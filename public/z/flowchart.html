@@ -29,7 +29,7 @@
     --font-head: 'Kanit', sans-serif;
     --topbar-h: 54px;
     --subbar-h: 44px;
-    --sidebar-w: 210px;
+    --sidebar-w: 150px;
   }
 
   body.mode-mono {
@@ -304,6 +304,7 @@
     display: flex; align-items: center; gap: 12px; pointer-events: none;
   }
   .dock-row > * { pointer-events: auto; }
+  @media (max-width: 1150px) { .dock-row { flex-wrap: wrap-reverse; gap: 8px; } .legend-dock { flex: 0 0 auto; } }
   .zoom-pct { font-size: 11.5px; font-weight: 600; min-width: 42px; text-align: center; }
 
   .legend-dock {
@@ -878,7 +879,7 @@ if (new URLSearchParams(window.location.search).get("embed") === "1") {
 
 const nodeMap = new Map(NODES.map(n => [n.id, n]));
 function getAsmeColor() { return state.colorMode === "mono" ? "#2a3239" : "#d21244"; }
-function getSidebarW() { return window.innerWidth <= 900 ? 150 : 210; }
+function getSidebarW() { return 150; }
 
 function escXML(s) {
   return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
