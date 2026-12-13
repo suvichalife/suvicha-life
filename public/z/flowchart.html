@@ -286,8 +286,8 @@
 
   /* Floating Zoom & Legend Docks */
   .zoom-dock {
-    position: absolute;
-    bottom: 14px; left: calc(var(--sidebar-w) + 12px);
+    position: static;
+    flex: 0 0 auto;
     display: flex; align-items: center; gap: 4px;
     background: rgba(255,255,255,0.95);
     border: 1px solid var(--border-strong);
@@ -296,11 +296,19 @@
     box-shadow: 0 4px 14px rgba(42,50,57,0.08);
     z-index: 25;
   }
+  /* zoom + legend sit side by side so they can never overlap */
+  .dock-row {
+    position: absolute; z-index: 25;
+    bottom: 14px; left: calc(var(--sidebar-w) + 12px);
+    right: 232px;                      /* leaves room for the minimap */
+    display: flex; align-items: center; gap: 12px; pointer-events: none;
+  }
+  .dock-row > * { pointer-events: auto; }
   .zoom-pct { font-size: 11.5px; font-weight: 600; min-width: 42px; text-align: center; }
 
   .legend-dock {
-    position: absolute;
-    bottom: 14px; left: calc(var(--sidebar-w) + 250px);
+    position: static;
+    flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none;
     display: flex; align-items: center; gap: 10px;
     background: rgba(255,255,255,0.95);
     border: 1px solid var(--border-light);
@@ -501,6 +509,7 @@
     <svg id="canvas-svg" xmlns="http://www.w3.org/2000/svg"></svg>
 
     <!-- Zoom Dock -->
+    <div class="dock-row">
     <div class="zoom-dock">
       <button class="btn" id="btn-zoom-out" style="padding:0 8px;">−</button>
       <span class="zoom-pct" id="zoom-pct">72%</span>
@@ -511,6 +520,7 @@
 
     <!-- ASME Legend Dock -->
     <div class="legend-dock" id="legend-dock"></div>
+    </div>
 
     <!-- Minimap -->
     <div id="minimap-box" title="คลิกเพื่อเลื่อนดูพื้นที่แผนผัง">
