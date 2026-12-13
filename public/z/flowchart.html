@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="ตัวอย่างผัง Work Flow ศูนย์กระจายสินค้า">
+<title>DC End-to-End ASME Swimlane Flowchart — ศูนย์กระจายสินค้า</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-canvas: #f5f6f8;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f5f6f8;
+    --bg-panel: #ffffff;
+    --ink-primary: #2a3239;
+    --ink-secondary: #2a3239;
+    --ink-muted: #555b61;
+    --border-light: #e4e5e6;
+    --border-strong: #8a9992;
+    --grid-line: #e4e5e6;
+    --accent-asme: #d21244;
+    --accent-asme-soft: #fbeaee;
+    --accent-highlight: #d21244;
+    --lane-divider: #8a9992;
+    --font-ui: 'Kanit', sans-serif;
+    --font-head: 'Kanit', sans-serif;
+    --topbar-h: 54px;
+    --subbar-h: 44px;
+    --sidebar-w: 210px;
+  }
+
+  body.mode-mono {
+    --accent-asme: #2a3239;
+    --accent-asme-soft: #f5f6f8;
+    --accent-highlight: #2a3239;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: var(--font-ui);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Embed Mode (?embed=1) */
+  body.is-embed .topbar { display: none; }
+  body.is-embed { --topbar-h: 0px; }
+
+  /* Top Header Bar */
+  .topbar {
+    height: var(--topbar-h);
+    background: #20262b;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+    border-bottom: 1px solid #2a3239;
+    z-index: 50;
+    position: relative;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: var(--accent-asme); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-weight: 600; font-size: 13px;
+    flex-shrink: 0;
+  }
+  body.mode-mono .brand-mark { background: #2a3239; }
+  .brand-title {
+    font-family: var(--font-head); font-size: 15px; font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-sub { font-size: 11px; color: #8a9992; white-space: nowrap; }
+  .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* Sub Bar Controls */
+  .subbar {
+    height: var(--subbar-h);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+    z-index: 40;
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .subbar::-webkit-scrollbar { display: none; }
+
+  .ctrl-group {
+    display: flex; align-items: center; gap: 5px;
+    padding-right: 10px;
+    border-right: 1px solid var(--border-light);
+    flex-shrink: 0;
+  }
+  .ctrl-group:last-child { border-right: none; padding-right: 0; }
+  .ctrl-label { font-size: 11px; color: var(--ink-muted); font-weight: 600; white-space: nowrap; }
+
+  select, input[type="text"] {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    height: 29px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--ink-primary);
+    outline: none;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--ink-primary); }
+
+  .btn {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    height: 29px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--ink-primary);
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .btn:hover { background: var(--bg-subtle); border-color: var(--ink-primary); }
+  .btn.active { background: var(--ink-primary); color: #fff; border-color: var(--ink-primary); }
+  .btn-dark { background: #2a3239; color: #f5f6f8; border-color: #555b61; }
+  .btn-dark:hover { background: #20262b; border-color: #8a9992; }
+  .btn-accent { background: var(--accent-asme); color: #fff; border-color: var(--accent-asme); }
+  .btn-accent:hover { opacity: 0.9; }
+
+  .stat-pill {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 9px; border-radius: 99px;
+    background: var(--bg-subtle); color: var(--ink-secondary);
+    border: 1px solid var(--border-light);
+    white-space: nowrap;
+  }
+
+  /* Main Workspace */
+  .workspace {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - var(--topbar-h) - var(--subbar-h));
+    overflow: hidden;
+    display: flex;
+  }
+
+  #viewport {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    overflow: hidden;
+    cursor: grab;
+    background-color: var(--bg-canvas);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+    user-select: none;
+    touch-action: none;
+  }
+  #viewport.panning { cursor: grabbing; }
+
+  #canvas-svg {
+    position: absolute;
+    top: 0; left: 0;
+    transform-origin: 0 0;
+    overflow: visible;
+  }
+
+  /* Sticky Left Lane Sidebar */
+  #sticky-lanes {
+    position: absolute;
+    top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100%;
+    pointer-events: none;
+    z-index: 15;
+    overflow: hidden;
+    border-right: 2px solid #e4e5e6;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(4px);
+    box-shadow: 2px 0 10px rgba(42,50,57,0.04);
+  }
+  #sticky-lanes-inner { position: absolute; top: 0; left: 0; width: 100%; }
+  .lane-badge {
+    position: absolute;
+    left: 0; width: var(--sidebar-w);
+    padding: 9px 12px;
+    border-bottom: 1.5px dashed var(--lane-divider);
+    pointer-events: auto;
+    display: flex; flex-direction: column; justify-content: flex-start; gap: 3px;
+    background: rgba(255,255,255,0.96);
+    cursor: pointer;
+    transition: background 0.15s;
+    overflow: hidden;
+  }
+  .lane-badge:hover { background: #f5f6f8; }
+  .lane-badge.lane-focused { background: var(--accent-asme-soft); border-left: 3px solid var(--accent-asme); }
+  .lane-idx { font-size: 10px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.4px; }
+  .lane-name { font-family: var(--font-head); font-size: 13px; font-weight: 500; color: var(--ink-primary); line-height: 1.25; }
+  .lane-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .lane-chip {
+    font-size: 10px; padding: 1px 5px; border-radius: 3px;
+    background: var(--bg-subtle); color: var(--ink-secondary);
+    border: 1px solid var(--border-light);
+  }
+  .lane-chip.q-chip { background: #fbeaee; color: #d21244; border-color: #f6ccd8; font-weight: 600; }
+  body.mode-mono .lane-chip.q-chip { background: #e4e5e6; color: #2a3239; border-color: #8a9992; }
+
+  /* Right Inspector Drawer */
+  #inspector {
+    width: 360px;
+    max-width: 90vw;
+    height: 100%;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border-light);
+    box-shadow: -4px 0 20px rgba(42,50,57,0.06);
+    z-index: 30;
+    display: flex; flex-direction: column;
+    transition: width 0.2s ease;
+    flex-shrink: 0;
+  }
+  #inspector.closed { width: 0; overflow: hidden; border-left: none; box-shadow: none; }
+  .insp-head {
+    padding: 13px 16px;
+    background: #20262b; color: #fff;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .insp-close {
+    background: transparent; border: 1px solid #555b61; color: #e4e5e6;
+    width: 26px; height: 26px; border-radius: 5px; cursor: pointer;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .insp-close:hover { background: #2a3239; }
+  .insp-body {
+    flex: 1; overflow-y: auto; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .insp-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 9px 12px;
+  }
+  .insp-lbl {
+    font-size: 10.5px; font-weight: 700; color: var(--ink-muted);
+    letter-spacing: 0.3px; margin-bottom: 3px;
+  }
+  .insp-val { font-size: 12.5px; color: var(--ink-primary); line-height: 1.5; }
+  .insp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .insp-note-q { background: #fbeaee; border-color: #f6ccd8; }
+  body.mode-mono .insp-note-q { background: #f5f6f8; border-color: #8a9992; }
+
+  .jump-list { display: flex; flex-direction: column; gap: 5px; }
+  .jump-btn {
+    text-align: left; width: 100%;
+    padding: 7px 9px; border-radius: 6px;
+    border: 1px solid var(--border-light);
+    background: #fff; cursor: pointer;
+    font-family: var(--font-ui); font-size: 12px; color: var(--ink-primary);
+    display: flex; align-items: center; gap: 8px;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .jump-btn:hover { border-color: var(--accent-asme); background: var(--accent-asme-soft); }
+  .jump-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    background: #2a3239; color: #fff; flex-shrink: 0;
+  }
+  .jump-tag.cross { background: var(--accent-asme); }
+
+  /* Floating Zoom & Legend Docks */
+  .zoom-dock {
+    position: absolute;
+    bottom: 14px; left: calc(var(--sidebar-w) + 12px);
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 4px 6px;
+    box-shadow: 0 4px 14px rgba(42,50,57,0.08);
+    z-index: 25;
+  }
+  .zoom-pct { font-size: 11.5px; font-weight: 600; min-width: 42px; text-align: center; }
+
+  .legend-dock {
+    position: absolute;
+    bottom: 14px; left: calc(var(--sidebar-w) + 250px);
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 6px 12px;
+    box-shadow: 0 4px 14px rgba(42,50,57,0.06);
+    z-index: 25;
+    font-size: 11px; color: var(--ink-secondary);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+  /* Minimap */
+  #minimap-box {
+    position: absolute;
+    bottom: 14px; right: 14px;
+    width: 204px; height: 126px;
+    background: rgba(255,255,255,0.94);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(42,50,57,0.1);
+    z-index: 25;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  #minimap-canvas { width: 100%; height: 100%; display: block; }
+
+  /* Custom Lane Picker Popover */
+  #lane-picker {
+    position: fixed;
+    top: calc(var(--topbar-h) + var(--subbar-h) + 6px);
+    left: 220px;
+    width: 300px;
+    max-height: 70vh;
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(42,50,57,0.16);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+  }
+  #lane-picker.open { display: flex; }
+  .lp-head {
+    padding: 10px 12px; border-bottom: 1px solid var(--border-light);
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 600; font-size: 12.5px;
+  }
+  .lp-list { padding: 8px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .lp-item {
+    display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer;
+    padding: 3px 4px; border-radius: 4px;
+  }
+  .lp-item:hover { background: var(--bg-subtle); }
+  .lp-foot {
+    padding: 8px 12px; border-top: 1px solid var(--border-light);
+    display: flex; gap: 6px; justify-content: space-between;
+  }
+
+  /* Embed Code Modal */
+  #embed-modal {
+    position: fixed; inset: 0; background: rgba(42,50,57,0.45);
+    z-index: 200; display: none; align-items: center; justify-content: center;
+  }
+  #embed-modal.open { display: flex; }
+  .modal-card {
+    width: 520px; max-width: 92vw; background: #fff;
+    border-radius: 10px; padding: 18px 20px;
+    box-shadow: 0 18px 48px rgba(42,50,57,0.22);
+  }
+  .modal-card h3 { font-family: var(--font-head); font-size: 16px; margin-bottom: 8px; }
+  .modal-card p { font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 10px; line-height: 1.5; }
+  .code-box {
+    width: 100%; font-family: 'Kanit', sans-serif;
+    font-size: 11.5px; padding: 10px; border-radius: 6px;
+    border: 1px solid var(--border-strong); background: #f5f6f8;
+    color: #2a3239; resize: none; height: 82px;
+  }
+
+  /* SVG Interactive States */
+  .svg-node { cursor: pointer; transition: opacity 0.15s; }
+  .svg-node .node-box { transition: stroke 0.12s, stroke-width 0.12s, fill 0.12s; }
+  .svg-node:hover .node-box { stroke: var(--accent-highlight); stroke-width: 2.2; }
+  .svg-node.is-selected .node-box { stroke: var(--accent-highlight); stroke-width: 2.8; fill: var(--accent-asme-soft); }
+  .svg-node.is-search-hit .node-box { stroke: #e37995; stroke-width: 2.8; fill: #f6ccd8; }
+  .svg-node.is-dimmed { opacity: 0.16; }
+
+  .svg-edge { transition: opacity 0.15s, stroke 0.15s; }
+  .svg-edge.is-dimmed { opacity: 0.08; }
+  .svg-edge.is-highlighted { opacity: 1 !important; }
+
+  .cross-edge-group { cursor: pointer; transition: opacity 0.15s; }
+  .cross-edge-group.is-dimmed { opacity: 0.06; }
+  .cross-edge-group.is-soft { opacity: 0.24; }
+  .cross-edge-group:hover, .cross-edge-group.is-highlighted { opacity: 1 !important; }
+
+  @media (max-width: 900px) {
+    :root { --sidebar-w: 150px; }
+    .legend-dock { display: none; }
+    #minimap-box { width: 150px; height: 96px; }
+  }
+
+  @media print {
+    .topbar, .subbar, #inspector, .zoom-dock, .legend-dock, #minimap-box, #sticky-lanes { display: none !important; }
+    .workspace, #viewport { height: auto !important; overflow: visible !important; }
+    #canvas-svg { transform: none !important; position: static !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER BAR -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">DC</div>
+    <div>
+      <div class="brand-title">DC End-to-End ASME Swimlane Flowchart</div>
+      <div class="brand-sub">แผนผังกระบวนการศูนย์กระจายสินค้าแบบ Interactive · มาตรฐานสัญลักษณ์ ASME + เส้นส่งต่อข้ามฝ่าย</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-dark" id="btn-embed" title="คัดลอกโค้ด iframe แปะเว็บ">&lt;/&gt; โค้ดแปะเว็บ</button>
+    <button class="btn btn-dark" id="btn-export-svg" title="ดาวน์โหลดไฟล์เวกเตอร์ SVG">Export SVG</button>
+    <button class="btn btn-accent" id="btn-print" title="พิมพ์หรือบันทึกเป็น PDF">พิมพ์ / PDF</button>
+  </div>
+</header>
+
+<!-- SUB BAR CONTROLS -->
+<div class="subbar">
+  <div class="ctrl-group">
+    <span class="ctrl-label">สายงาน:</span>
+    <select id="preset-select">
+      <option value="ALL">ภาพรวมทุกหน่วยงาน (All Lanes)</option>
+      <option value="E2E_DC1">สายงาน DC1 กระเบื้องไทย (End-to-End)</option>
+      <option value="E2E_FITTING">สายงาน Fitting & Miniload (End-to-End)</option>
+      <option value="E2E_DC3_DC5">สายงาน DC3 & DC5 กระเบื้องนำเข้า (End-to-End)</option>
+      <option value="E2E_DC6_10">สายงานคลังภายนอก DC6, DC7, DC8, DC10</option>
+      <option value="E2E_OUTBOUND">สายงานปลายน้ำ DC2, CS, Planning, DCX & ทีมหลังส่ง</option>
+      <option value="INBOUND_GATE">เฉพาะด่านรับเข้า (ข้อมูลรับ + ข้อมูลคลัง + บัญชี)</option>
+    </select>
+    <button class="btn" id="btn-lane-picker">เลือกฝ่ายเอง ▾</button>
+  </div>
+
+  <div class="ctrl-group">
+    <span class="ctrl-label">รูปแบบผัง:</span>
+    <button class="btn active" id="btn-mode-card">การ์ดละเอียด</button>
+    <button class="btn" id="btn-mode-sketch">สัญลักษณ์แบบร่าง</button>
+  </div>
+
+  <div class="ctrl-group">
+    <span class="ctrl-label">เส้นข้ามฝ่าย:</span>
+    <select id="cross-mode">
+      <option value="smart">อัจฉริยะ (ชัดเมื่อชี้/คลิก)</option>
+      <option value="all">แสดงทั้งหมดชัดเจน</option>
+      <option value="selected">เฉพาะจุดที่คลิกเลือก</option>
+      <option value="none">ซ่อนเส้นข้ามฝ่าย</option>
+    </select>
+  </div>
+
+  <div class="ctrl-group">
+    <button class="btn active" id="btn-style-accent" title="ขาว-เทา-ดำ + สัญลักษณ์ ASME สีแดงแบบภาพร่าง">แบบร่าง (ASME แดง)</button>
+    <button class="btn" id="btn-style-mono" title="ขาว-เทา-ดำล้วน">ขาว-เทา-ดำล้วน</button>
+  </div>
+
+  <div class="ctrl-group">
+    <input type="text" id="search-input" placeholder="ค้นหา เช่น VT01N, MIGO, ASRS, Q-Doc, ?" style="width:200px;" />
+    <button class="btn" id="btn-only-q" title="ไฮไลต์เฉพาะจุดที่มีคำถาม (?) รอเก็บข้อมูลหน้างาน">จุดรอเก็บ (?)</button>
+    <button class="btn" id="btn-clear-sel">ล้างเลือก</button>
+  </div>
+
+  <div class="ctrl-group">
+    <span class="stat-pill" id="stat-summary">กำลังโหลด...</span>
+  </div>
+</div>
+
+<!-- CUSTOM LANE PICKER POPOVER -->
+<div id="lane-picker">
+  <div class="lp-head">
+    <span>เลือกหน่วยงานที่ต้องการแสดง</span>
+    <button class="btn" id="lp-close" style="height:22px;padding:0 7px;">✕</button>
+  </div>
+  <div class="lp-list" id="lp-list"></div>
+  <div class="lp-foot">
+    <div style="display:flex;gap:4px;">
+      <button class="btn" id="lp-all">ทั้งหมด</button>
+      <button class="btn" id="lp-none">ล้าง</button>
+    </div>
+    <button class="btn btn-accent" id="lp-apply">นำไปใช้</button>
+  </div>
+</div>
+
+<!-- MAIN WORKSPACE -->
+<div class="workspace">
+  <div id="viewport">
+    <!-- Sticky Left Lane Labels -->
+    <div id="sticky-lanes">
+      <div id="sticky-lanes-inner"></div>
+    </div>
+
+    <!-- Main Interactive SVG Canvas -->
+    <svg id="canvas-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <!-- Zoom Dock -->
+    <div class="zoom-dock">
+      <button class="btn" id="btn-zoom-out" style="padding:0 8px;">−</button>
+      <span class="zoom-pct" id="zoom-pct">72%</span>
+      <button class="btn" id="btn-zoom-in" style="padding:0 8px;">+</button>
+      <button class="btn" id="btn-fit">พอดีหน้าจอ</button>
+      <button class="btn" id="btn-reset">100%</button>
+    </div>
+
+    <!-- ASME Legend Dock -->
+    <div class="legend-dock" id="legend-dock"></div>
+
+    <!-- Minimap -->
+    <div id="minimap-box" title="คลิกเพื่อเลื่อนดูพื้นที่แผนผัง">
+      <canvas id="minimap-canvas" width="204" height="126"></canvas>
+    </div>
+  </div>
+
+  <!-- Right Inspector Drawer -->
+  <aside id="inspector" class="closed">
+    <div class="insp-head">
+      <div>
+        <div style="font-size:11px;color:#8a9992;" id="insp-dept">หน่วยงาน</div>
+        <div style="font-family:var(--font-head);font-size:15.5px;font-weight:500;margin-top:2px;" id="insp-title">ขั้นที่ —</div>
+      </div>
+      <button class="insp-close" id="insp-close">✕</button>
+    </div>
+    <div class="insp-body" id="insp-body"></div>
+  </aside>
+</div>
+
+<!-- EMBED MODAL -->
+<div id="embed-modal">
+  <div class="modal-card">
+    <h3>นำแผนผังนี้ไปแปะในเว็บไซต์ของคุณ</h3>
+    <p>ไฟล์นี้เป็นเว็บแอปไฟล์เดี่ยว (Standalone HTML) สามารถอัปโหลดขึ้นโฮสต์แล้วแปะด้วยโค้ด <code>&lt;iframe&gt;</code> ด้านล่างได้ทันที โดยพารามิเตอร์ <code>?embed=1</code> จะซ่อนแถบหัวด้านบนให้กลมกลืนกับหน้าเว็บของคุณ</p>
+    <textarea class="code-box" id="embed-code-text" readonly><iframe src="DC_ASME_Swimlane_Flowchart.html?embed=1" width="100%" height="780" style="border:1px solid #e4e5e6;border-radius:10px;" allowfullscreen></iframe></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn" id="btn-copy-embed">คัดลอกโค้ด</button>
+      <button class="btn btn-accent" id="btn-close-embed">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// 1. MASTER DC PROCESS DATA (16 DEPARTMENTS, REAL STEPS, BRANCHES & CROSS-LINKS)
+// =========================================================================
+const DEPT_ORDER = [
+  "ฝ่ายข้อมูลรับ",
+  "DC1 (กระเบื้องไทย)",
+  "Fitting & Miniload",
+  "DC5 (ASRS 60x60)",
+  "DC3 (VNA นำเข้า)",
+  "DC6 (Surface)",
+  "DC7 (เครื่องใช้ไฟฟ้า)",
+  "DC8 (AGV สุขภัณฑ์)",
+  "DC10 (Lighting)",
+  "Milk Run",
+  "Consolidation (DC2)",
+  "DC2 Outbound",
+  "ฝ่าย CS (ลูกค้าภายนอก)",
+  "ฝ่าย Planning (สาขา)",
+  "ทีมหลังส่ง / DCX / Return",
+  "ข้อมูลคลัง & บัญชี"
+];
+
+// Compact helper to build nodes cleanly: [id, dept, secTitle, step, sym, col, row, act, meth, owner, loc, note, isEnd, hasQ]
+const N = (id, dept, secTitle, step, sym, col, row, act, meth, owner, loc, note="", isEnd=false, hasQ=false) => ({
+  id, dept, secTitle, step, code: step.replace(/\s*\(End\)/i, ""), sym, localCol: col, localRow: row,
+  act, meth, owner, loc, note, isEnd, hasQ: hasQ || act.includes("?") || note.includes("?")
+});
+
+const NODES = [
+  // --- 1. ฝ่ายข้อมูลรับ (Inbound Gate) ---
+  N("IN_1", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "1", "○", 0, 0, "โรงงาน/เวนเดอร์จองคิวเข้าส่งสินค้าล่วงหน้า 3 วันผ่านระบบ VMS", "ระบบ VMS", "โรงงาน / เวนเดอร์", "ระบบ VMS", "รวมบริษัทในเครือ (เวิลด์ฯ, บุญไลท์ฯ) ไม่มีบายพาส"),
+  N("IN_2", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "2", "⇒", 1, 0, "รถเวนเดอร์ขับเข้าโครงการและจอดรอส่งเอกสาร", "ขับรถ", "คนขับของโรงงาน", "ประตูโครงการ -> หน้าข้อมูลรับ", "เฉลี่ย ~40 โรงงาน / 200–500 บิล/วัน"),
+  N("IN_3", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "3", "⇒", 2, 0, "คนขับเดินวางบิลโรงงานเรียงลำดับคิวที่ช่องหน้าต่างแผนกข้อมูลรับ", "เดิน / วางเอกสาร", "คนขับของโรงงาน", "หน้าต่างฝ่ายข้อมูลรับ", "วางใบกำกับภาษี / Delivery Note ตามคิวมาก่อน-หลัง"),
+  N("IN_5", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "5", "□", 3, 0, "พนักงานข้อมูลรับเปิด VMS ค้นหาชื่อบริษัทและตรวจคิวจอง (Manual Search)", "ระบบ VMS", "พนักงานข้อมูลรับ", "ฝ่ายข้อมูลรับ (DC)", "ระบบไม่เด้งเช็กอินอัตโนมัติ"),
+  N("IN_5_1", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "5-1 (End)", "⇒", 4, 0, "กรณีไม่ได้จอง VMS - หากรถแน่นตีกลับทันที / หากรถน้อยอนุโลมลงของ", "ตรวจสอบ / ตีกลับ", "ข้อมูลรับ / คลัง", "ฝ่ายข้อมูลรับ (DC)", "ตีกลับ: โรงงานรับผิดชอบค่าขนส่งเอง", true),
+  N("IN_5_2", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "5-2", "○", 4, 1, "กรณีจองคิว VMS ถูกต้องตามกำหนด - ส่งเข้าตรวจ PO ต่อ", "ยืนยันคิวจอง", "พนักงานข้อมูลรับ", "ฝ่ายข้อมูลรับ (DC)", ""),
+  N("IN_6", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "6", "□", 5, 1, "คีย์เลข PO ในหน้าจอ SAP ปกติ (ชะลอใช้ OCR เพราะอ่านช้า/ผิดพลาดบ่อย)", "SAP หน้าจอปกติ", "พนักงานข้อมูลรับ", "ฝ่ายข้อมูลรับ (DC)", "หน้าจอปกติกรอง PO ยกเลิก/ไม่คอนเฟิร์ม/ก่อนกำหนดให้ทันที (OCR ไม่กรอง?)"),
+  N("IN_6_E", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "6-1..3", "○", 6, 0, "กรณี PO ยกเลิก / ข้อมูลไม่ตรง / มาส่งก่อนกำหนด - ประสานจัดซื้อปลดล็อกหรือขนกลับ", "โทรศัพท์ / SAP", "คนขับ / จัดซื้อ (BTG)", "ฝ่ายข้อมูลรับ (DC)", "หากยืนยันยกเลิกขนของกลับทันที"),
+  N("IN_7", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "7", "○", 6, 1, "พิมพ์ 'ใบตรวจสอบการรับสินค้าเข้าคลัง' 2 ชุด และ 7.1 แม็กมุมชุดคืนข้อมูลรับ", "SAP / เครื่องปรินต์", "พนักงานข้อมูลรับ", "ฝ่ายข้อมูลรับ (DC)", "ชุดคลัง 1 ชุด + ชุดคืนข้อมูลรับ 1 ชุด"),
+  N("IN_8", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "8", "○", 7, 1, "กด Check-in รถเวนเดอร์ในระบบ VMS และเรียกคนขับรับเอกสารทั้งหมด", "ระบบ VMS", "พนักงานข้อมูลรับ", "เคาน์เตอร์ข้อมูลรับ", ""),
+  N("IN_9_1", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "9-1.1", "D", 8, 0, "กรณีคลังใน (DC1, Fitting) - รับบัตรคิว รปภ. และจอดรอช่องจอดว่าง", "บัตรคิว รปภ.", "คนขับ / รปภ.", "ลานรอคิวคลังใน", "Fitting มี 3 ช่อง (10–12) มักรอนาน 2–3 ชม."),
+  N("IN_9_2", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "9-2", "⇒", 8, 1, "กรณีคลังภายนอก (DC3/5, DC6, DC7, DC8, DC10) - ขับตรงไปลงของทันที", "ขับรถตรงไปคลัง", "คนขับของโรงงาน", "คลังภายนอก", "ไม่ต้องขอคิว รปภ."),
+  N("IN_11_1", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "11-1.1", "○", 9, 0, "กรณีตรวจรับไม่ผ่าน - ยึดบิลตัวจริงทั้งชุดไว้ทั้งหมด & ถ่ายสำเนาให้คนขับเคลียร์โรงงาน", "ยึดบิลจริง / สำเนา", "พนักงานข้อมูลรับ", "ฝ่ายข้อมูลรับ (DC)", "ขาดส่ง / บาร์โค้ดไม่ตรง / ชำรุด / ผิดรุ่น"),
+  N("IN_11_1_2", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "11-1.2", "D", 10, 0, "เคลียร์ 3 แนวทาง: (1) ส่งซ่อม 3 วัน (2) โรงงานออก CN หน้าตั๋ว (3) เปลี่ยนบิลข้อมูลรับเซ็นจบเอง", "รอซ่อม / CN / แก้บิล", "โรงงาน / ข้อมูลรับ", "ฝ่ายข้อมูลรับ (DC)", "ระหว่างรอซ่อม/CN สินค้าส่วนที่ผ่านรับเข้า SAP อย่างไร?"),
+  N("IN_11_2", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "11-2.2", "○", 9, 1, "กรณีตรวจรับผ่าน - คนขับแยกเอกสารเองด้านนอก ประทับตราส่งผ่าน & ยื่นคืนช่อง", "ประทับตรา / ยื่นคืน", "คนขับของโรงงาน", "ด้านนอกข้อมูลรับ", ""),
+  N("IN_11_2_3", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "11-2.3", "○", 10, 1, "กด Check-out รถในระบบ VMS, ประกบใบตรวจรับไว้หน้าแรก & สแกนเข้า Q-Doc ทุกใบ", "VMS / Q-Doc", "พนักงานข้อมูลรับ", "ฝ่ายข้อมูลรับ (DC)", "ให้ทุกสาขาเปิดเช็กสถานะ PO ได้ออนไลน์"),
+  N("IN_12_1", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "12-1 (End)", "▽", 11, 0, "กลุ่ม E-Tax - พักเก็บในห้อง เช็ก SAP Mvt 101 เช้าวันถัดไป & เก็บเข้าโรล DC1 (2–3 เดือน)", "SAP 101 / เก็บโรล", "พนักงานข้อมูลรับ", "ห้องข้อมูลรับ -> โรล DC1", "บัญชีดึง E-Tax จากระบบเอง", true),
+  N("IN_12_2", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "12-2.1", "□", 11, 1, "กลุ่ม Non E-Tax - 15:00–16:00 รัน SAP Mvt 101 เทียบยอดรับเข้าคลัง (ค้างเช็กซ้ำ 08:00)", "SAP (Mvt 101)", "พนักงานข้อมูลรับ", "ฝ่ายข้อมูลรับ (DC)", "ต้องรับครบ 100% ทุกรหัสจึงส่งบัญชีได้"),
+  N("IN_12_2_E", "ฝ่ายข้อมูลรับ", "กระบวนการหลัก (Inbound Gate)", "12-2.2 (End)", "⇒", 12, 1, "09:00 น. วันถัดไป เดินนำเฉพาะใบกำกับภาษีตัวจริง (Non E-Tax) ส่งฝ่ายบัญชี (เก็บใบรับลงโรล)", "เดินส่งบิลจริง", "พนักงานข้อมูลรับ", "ข้อมูลรับ -> ฝ่ายบัญชี", "จบกระบวนการส่งตั้งหนี้ฝ่ายบัญชี", true),
+  N("IN_A1", "ฝ่ายข้อมูลรับ", "รอบกลางคืน DC1", "A-1..3", "○", 13, 0, "[รอบกลางคืน DC1] 19:00–20:00 น. เปิดพิมพ์ใบตรวจรับล่วงหน้าตามจำนวนรถส่งให้ DC1", "SAP / เครื่องปรินต์", "ข้อมูลรับ (พี่เย็น/OT)", "ข้อมูลรับ -> DC1", "กรณี PO ไม่ตรงกะดึกเช็ก/รับเข้าคืนนั้นอย่างไร?"),
+
+  // --- 2. DC1 (กระเบื้องไทย) ---
+  N("DC1_I1", "DC1 (กระเบื้องไทย)", "ขารับ (Inbound)", "I-1", "D", 0, 0, "คนขับรอคิว รปภ. เรียกเข้าช่องจอดขารับ DC1", "รอคิว / บัตรคิว", "คนขับของโรงงาน", "หน้าคลัง DC1", "รองรับ 6W, 10W, เทรลเลอร์"),
+  N("DC1_I2", "DC1 (กระเบื้องไทย)", "ขารับ (Inbound)", "I-3", "○", 1, 0, "ยื่นใบตรวจรับ 2 ชุด (กลางวัน) หรือดึงใบเปิดล่วงหน้า (>20:00 น.) & โฟล์กลิฟต์ DC1 ตักลง", "รถโฟล์กลิฟต์", "โฟล์กลิฟต์ขารับ DC1", "หน้าลาน Buffer DC1", "พนักงานคลัง DC1 ตักลงเอง ต่างจาก Fitting"),
+  N("DC1_I7", "DC1 (กระเบื้องไทย)", "ขารับ (Inbound)", "I-7", "□", 2, 0, "เช็กเกอร์ตรวจนับกล่อง แบตช์ เฉดสี & สภาพสินค้า (ไม่ผ่าน: โน้ต/ถ่ายรูปส่งกลุ่ม)", "ตรวจนับ / กระดาษ", "เช็กเกอร์ขารับ DC1", "หน้าลานขารับ DC1", "ผ่าน: เซ็น 2 ชุด คืนคนขับ 1 ชุด"),
+  N("DC1_I8", "DC1 (กระเบื้องไทย)", "ขารับ (Inbound)", "I-8-3.3", "○", 3, 0, "ส่งชุดคลังให้ Data ดึง Empty Location คีย์ SAP ออก SU & ทวนสอบจำนวนกล่องก่อนแปะ", "SAP / เครื่องปรินต์ SU", "Data / พนักงานขารับ", "ออฟฟิศ -> หน้าลาน DC1", "ห้ามแปะ SU สลับระหว่างพาเลทเต็มกับพาเลทเศษ"),
+  N("DC1_I9", "DC1 (กระเบื้องไทย)", "ขารับ (Inbound)", "I-8-3.9", "⇒", 4, 0, "โฟล์กลิฟต์ตักพาเลทพักหน้า Row -> รอเปลี่ยนเป็นรถนั่งข้าง (Reach Truck)", "โฟล์กลิฟต์ / พักรอ", "พนักงานขารับ DC1", "หน้า Row แร็ก DC1", "โฟล์กลิฟต์ท้ายยาวเสี่ยงชนเสาแร็ก"),
+  N("DC1_I12", "DC1 (กระเบื้องไทย)", "ขารับ (Inbound)", "I-8-3.12", "▽", 5, 0, "Reach Truck อ่านป้าย SU สอยเก็บขึ้นชั้นแร็กตามตำแหน่ง", "Reach Truck", "คนขับ Reach Truck", "ช่องชั้นแร็ก DC1", "ยิงยืนยันในระบบหลังสอยเก็บหรือไม่?"),
+  N("DC1_I13", "DC1 (กระเบื้องไทย)", "ขารับ (Inbound)", "I-9 (End)", "□", 6, 0, "08:00 น. วันถัดมา พิมพ์ใบ TBC เดินตรวจตำแหน่งรับเข้า (ขาด/เกินแจ้งหัวหน้าและ QA ปรับยอด)", "รายงาน TBC / SAP", "ทีม QA คลัง DC1", "พื้นที่แร็ก DC1", "มี Cycle Count 100 แบบ Fitting/DC8 หรือไม่?", true),
+  N("DC1_O1", "DC1 (กระเบื้องไทย)", "ขาจ่าย (Outbound)", "O-1", "○", 7, 0, "รับ DO จาก CS/Planning ส่งเข้าหน้าจอแอป OA / DC Smart ติดรถยก", "แอป OA / DC Smart", "Data DC1", "หน้าจอรถยก DC1", "เที่ยว 1 (<16:00), Hub (17–18), เที่ยว 2 (18:00+)"),
+  N("DC1_O3_1", "DC1 (กระเบื้องไทย)", "ขาจ่าย (Outbound)", "O-3-1 (End)", "⇒", 8, 0, "งานด่วน DCX - พนักงานประจำจุดเบิก เช็ก และตักข้ามไปส่งจุด Express ทันที", "โฟล์กลิฟต์", "พนักงานจุด DCX", "DC1 -> จุด DCX", "ไม่รอเข้าคิวทีม Milk Run", true),
+  N("DC1_O3_2", "DC1 (กระเบื้องไทย)", "ขาจ่าย (Outbound)", "O-3-2", "□", 8, 1, "รอบปกติ - คนขับเลื่อนจัด Priority เอง, Reach Truck ตักลง & ออกจุดมี Wi-Fi กด Confirm พิมพ์ใบจ่าย/ทอน", "Reach Truck / Wi-Fi", "คนขับขาจ่าย DC1", "ช่องแร็ก -> หน้าช่อง", "Pain Point: งานเที่ยว 2 มักทับเที่ยว 1 บนจอ"),
+  N("DC1_O4", "DC1 (กระเบื้องไทย)", "ขาจ่าย (Outbound)", "O-4-2", "○", 9, 1, "วางโซนเลขท้าย DO -> เต็มพาเลทข้ามไปเช็ก / มีใบทอนเมียนมาแยกแถวจ่าย-ทอน (แตกแจ้ง LINE บล็อก Damage)", "คัดแยกมือ / LINE", "แรงงานเมียนมา / เช็กเกอร์", "โซนคัดแยก DC1", "พาเลททอน Reach Truck เก็บคืนกด Confirm Keep"),
+  N("DC1_O5", "DC1 (กระเบื้องไทย)", "ขาจ่าย (Outbound)", "O-5-2", "□", 10, 1, "เช็กเกอร์ยิง Handheld ใบจ่าย ตรวจครบทุกพาเลท กดปั้นหน้าพาเลท & พิมพ์ใบ FG (QR Code) แปะ", "Handheld / ใบ FG", "เช็กเกอร์ขาจ่าย DC1", "โซนเช็ก DC1", "ใบ FG สรุปทั้งชุด DO ให้ Milk Run ยิง"),
+  N("DC1_O6", "DC1 (กระเบื้องไทย)", "ขาจ่าย (Outbound)", "O-6 (End)", "D", 11, 1, "ส่งมอบทีม Milk Run ยิง QR ตักข้าม DC2 หรือโยกพักโซนเที่ยว 1 / เที่ยว 2 รอตัก", "รอ Milk Run", "พนักงาน DC1 / Milk Run", "จุดพักรอ Milk Run", "วางหลาย DO ซ้อนจุดพักเดิมได้ไหม?", true),
+
+  // --- 3. Fitting & Miniload ---
+  N("FT_I1", "Fitting & Miniload", "ขารับ (Inbound)", "I-1", "D", 0, 0, "รถเวนเดอร์รอคิว รปภ. ช่องจอด 10–12 (มีแค่ 3 ช่อง รอนาน 2–3 ชม.)", "รอคิว VMS / รปภ.", "คนขับของโรงงาน", "หน้าคลัง Fitting", "Pain Point: ฌามไพบูลย์/เฮเฟเล่ รอนาน"),
+  N("FT_I3", "Fitting & Miniload", "ขารับ (Inbound)", "I-3..5", "□", 1, 0, "เวนเดอร์ยกลงและแยกกองเองหน้าลาน -> เช็กเกอร์ตรวจนับระบบกระดาษล้วน เซ็น 2 ชุด", "กระดาษ / สายตา", "คนขับ / เช็กเกอร์", "หน้าลานขารับ Fitting", "ไม่มี Checker App"),
+  N("FT_I7_1", "Fitting & Miniload", "ขารับ (Inbound)", "I-7-1", "▽", 2, 0, "โซนแร็ก 04/05 & ชั้น 2 - หาช่องว่างด้วยความจำส่วนตัว จดโลเคชันลงกระดาษส่ง Data คีย์ SAP ย้อนหลัง", "Manual / กระดาษ", "พนักงานคลัง / น้องมิ้นท์", "โซน 04/05 -> ห้อง Data", "เสี่ยงจดผิด & Delay อัปเดตสต็อกกี่ ชม.?"),
+  N("FT_I7_2", "Fitting & Miniload", "ขารับ (Inbound)", "I-7-2", "▽", 2, 1, "เครื่อง Miniload (010) - วางพักราง ปล่อยตะกร้าขึ้นเก็บอัตโนมัติ & Data กด Complete", "ASRS Miniload 010", "พนักงานคลัง / Data", "เครื่อง Miniload 010", "มีขั้นตอนยิงผูกตะกร้าอย่างไร?"),
+  N("FT_I8", "Fitting & Miniload", "ขารับ (Inbound)", "I-8", "□", 3, 0, "08:00–09:00 น. ทำ Cycle Count 912 (รับเข้า) และ 100 (นับ 100% วันละ 2 Row)", "กระดาษ / เดินนับ", "ทีม QA คลัง Fitting", "คลัง Fitting (DC)", "วนครบทั้งคลังใน 1 เดือน"),
+  N("FT_O2_1", "Fitting & Miniload", "ขาจ่าย (Outbound)", "O-2-1", "○", 4, 0, "โซน 04/05 - Data พิมพ์ใบจัดกระดาษ -> หัวหน้า (พี่บอล) เรียง Priority เอง -> พนักงานเดินหยิบทั้งวัน", "เดินหยิบกระดาษ", "พี่บอล / พนักงานจัด", "โซน 04/05 Fitting", "เดินเยอะเป็นสาเหตุหลัก Turnover สูง"),
+  N("FT_O2_2", "Fitting & Miniload", "ขาจ่าย (Outbound)", "O-2-2", "○", 4, 1, "โซน Miniload 010 - Data รวม DO เป็น Batch -> ปล่อยตะกร้า สแกนหยิบ แปะสติกเกอร์ & พิมพ์ DO", "Batch Miniload", "พนักงาน Miniload", "สถานี Miniload 010", "พบตัวสแกนบางจุดชำรุด?"),
+  N("FT_O3_1", "Fitting & Miniload", "ขาจ่าย (Outbound)", "O-3-1 (End)", "D", 5, 0, "ข้อยกเว้นสาขาเกษตร - วางพักจุดเฉพาะให้ทีมจัดส่งเข้ามาตรวจนับและแพ็กเอง 100%", "วางพักเฉพาะ", "ทีมจัดส่ง (Outbound)", "จุดพักสาขาเกษตร", "ไม่ขึ้นโต๊ะเช็กและไม่ทำใบเที่ยว", true),
+  N("FT_O3_2", "Fitting & Miniload", "ขาจ่าย (Outbound)", "O-3-2", "□", 5, 1, "บังคับนำสินค้าทุกชิ้นขึ้นเรียงตรวจบนโต๊ะใต้กล้อง CCTV -> แพ็กลงกล่องเขียนกำกับ", "โต๊ะเช็ก + CCTV", "เช็กเกอร์ / พนักงานแพ็ก", "โต๊ะเช็ก Fitting", "แคปภาพเป็นหลักฐานกันสาขาเคลม"),
+  N("FT_O4", "Fitting & Miniload", "ขาจ่าย (Outbound)", "O-4..5", "D", 6, 1, "วางพักรอฝ่ายข้อมูลออกเลข Shipment หลังแพ็กเสร็จ -> แปะใบ Shipment 1 ป้าย/ชุด", "รอเลข Shipment", "ฝ่ายข้อมูล Fitting", "โซนพักรอ Shipment", "คำนวณปริมาตรก่อนแพ็กไม่ได้"),
+  N("FT_O6", "Fitting & Miniload", "ขาจ่าย (Outbound)", "O-6 (End)", "⇒", 7, 1, "กทม. ตักลงโซน Fitting Temporary (DC2) / ตจว. วางหน้าทางออกรอจัดส่งตัก + เช็ก 916 เช้า", "โฟล์กลิฟต์ / รถลาก", "พนักงาน Fitting / จัดส่ง", "Fitting -> DC2", "จัดส่งรู้ได้ไงว่าแปะ Shipment เสร็จแล้ว?", true),
+
+  // --- 4. DC5 (ASRS 60x60) ---
+  N("DC5_I1", "DC5 (ASRS 60x60)", "ขารับ (Inbound)", "I-1..3", "□", 0, 0, "ตู้คอนเทนเนอร์เข้า 40–46 ตู้/วัน (เกินแคป 20 ตู้) -> ลงตู้แยกกอง -> เวิลด์ฯ เช็กสภาพ/กล่องรา", "ใบแพลนตู้ / สายตา", "ทีมลงตู้ / เวิลด์ฯ", "ลานลงตู้ DC3/DC5", "อินเดียพบบาร์โค้ดกล่องถูกแต่ของในผิด"),
+  N("DC5_I6", "DC5 (ASRS 60x60)", "ขารับ (Inbound)", "I-6", "□", 1, 0, "เช็กเกอร์ DC5 คัดแยกขนาดแผ่น: ไซส์ >1.20 ม. โอน DC3 (6-1) / 60x60 เต็มพาเลทเข้า DC5 (6-2)", "คัดแยกขนาด", "เช็กเกอร์ขารับ DC5", "ลานลงตู้ DC5", ""),
+  N("DC5_I8", "DC5 (ASRS 60x60)", "ขารับ (Inbound)", "I-7..9", "□", 2, 0, "แปะ SU วางเข้า Gate 1–2 -> สแกนบาร์โค้ด ชั่งน้ำหนัก (<=1.5 ตัน) & วัดขนาดเทียบ Master Pallet", "ตาชั่ง / เซนเซอร์ ASRS", "ระบบ ASRS อัตโนมัติ", "Gate 1–2 หน้า DC5", "เกินเกณฑ์สายพานตีกลับให้เรียงใหม่"),
+  N("DC5_I12", "DC5 (ASRS 60x60)", "ขารับ (Inbound)", "I-12..13", "▽", 3, 0, "เครนอัตโนมัติ ASRS เก็บขึ้นชั้น -> พนักงานกด Confirm บนจอมอนิเตอร์ให้สต็อกขึ้นระบบสาขา", "เครน ASRS / SAP", "เครน ASRS / คนคุมจอ", "คลัง DC5", "ใช้แคป ~60% (ทำ Cycle Count อย่างไร?)"),
+  N("DC5_O2", "DC5 (ASRS 60x60)", "ขาจ่าย (Outbound)", "O-1..3", "⇒", 4, 0, "Planning ปล่อย DO (10–11 น. & 17–18 น.) -> เครนเบิกพาเลทเต็มออก 3 สถานีจ่าย (1 DO จบ 1 สถานี)", "เครน ASRS / จอทีวี", "ระบบ ASRS", "สถานีจ่าย 1–3 DC5", "เบิกได้เฉพาะเต็มพาเลทแม้สั่ง 1 แผ่น"),
+  N("DC5_O5_1", "DC5 (ASRS 60x60)", "ขาจ่าย (Outbound)", "O-5-1", "○", 5, 0, "กรณีจ่ายเต็มพาเลท - พิมพ์แปะสติกเกอร์ส่งเช็กเกอร์ทันที", "เครื่องปรินต์สถานี", "พนักงานสถานีจ่าย", "สถานีจ่าย DC5", ""),
+  N("DC5_O5_2", "DC5 (ASRS 60x60)", "ขาจ่าย (Outbound)", "O-5-2", "D", 5, 1, "กรณีตัดเศษ - แยกจ่าย & ยิงโอนพาเลทเศษเข้า DC3 (หากติดจองระบบล็อกย้ายไม่ได้ ต้องกองพักรอ!)", "สแกนโอนย้าย", "พนักงานคัดแยก DC5", "รอยต่อ DC5 -> DC3", "ห้ามคืนเศษเข้า ASRS เสี่ยงแผ่นหล่น"),
+  N("DC5_O8", "DC5 (ASRS 60x60)", "ขาจ่าย (Outbound)", "O-7..9 (End)", "□", 6, 0, "เช็กเกอร์ตรวจนับ ยิงบาร์โค้ด เขียนชื่อกำกับ -> Express ส่งเอง / ปกติพักรอ Milk Run", "Handheld / ปากกา", "เช็กเกอร์ DC5", "หลังคลัง DC5", "หน้าฝนน้ำสาดต้องคลุมผ้าใบ", true),
+
+  // --- 5. DC3 (VNA นำเข้า) ---
+  N("DC3_I1", "DC3 (VNA นำเข้า)", "ขารับ (Inbound)", "I-1..2", "⇒", 0, 0, "รับกระเบื้องไซส์ใหญ่ (>1.20 ม.) จากหน้าตู้ & พาเลทเศษทอนจาก DC5 -> ทีมเสิร์ฟวางหน้า 15 Row", "โฟล์กลิฟต์เสิร์ฟ", "ทีมเสิร์ฟ DC3", "ด้านหน้าช่อง A–JD DC3", "หากช่องเต็มวางกอง Bulk; ซากแตกเก็บรอบัญชีตรวจ"),
+  N("DC3_I6", "DC3 (VNA นำเข้า)", "ขารับ (Inbound)", "I-6..7", "▽", 1, 0, "รถ VNA (แบ่งคันละ ~3 Row) ยกกระเช้าสูง 11–12 ม. หมุนงาเก็บขึ้นชั้น & กด Keep", "รถ VNA", "คนขับ VNA", "ช่องทางเดินแคบ DC3", "มีรถเสียรออะไหล่ 2 คัน (มี TBC เช้าหรือไม่?)"),
+  N("DC3_O3", "DC3 (VNA นำเข้า)", "ขาจ่าย (Outbound)", "O-1..4", "□", 2, 0, "คนขับ VNA ล็อกอินดูงานเฉพาะ Row ตนเอง & เลื่อนจัด Priority เอง (ควบคู่ฟังวอ/LINE)", "หน้าจอรถ VNA", "คนขับ VNA", "บนรถ VNA DC3", "ระบบไม่ดีด Express/CRT ขึ้นบนสุด"),
+  N("DC3_O8_1", "DC3 (VNA นำเข้า)", "ขาจ่าย (Outbound)", "O-8-1 (End)", "⇒", 3, 0, "งานด่วน Express ชิ้นน้อย - หยิบมือบนกระเช้า พิมพ์เขียน DCX กด Keep & ขับไปส่งจุด DCX เอง", "หยิบมือ / VNA", "คนขับ VNA", "DC3 -> จุด DCX", "ไม่ต้องตักทั้งพาเลท", true),
+  N("DC3_O8_2", "DC3 (VNA นำเข้า)", "ขาจ่าย (Outbound)", "O-8-2", "○", 3, 1, "งานปกติ - หมุนงาตักพาเลท พิมพ์ใบจ่าย/ทอน (แกะป้ายเก่า) & คืนพาเลททอนเข้าตำแหน่งเดิมกด Keep", "VNA / เครื่องปรินต์", "คนขับ VNA / คัดแยก", "หลังคลัง DC3", "คืนเศษได้แม้สินค้าติดจอง"),
+  N("DC3_O10", "DC3 (VNA นำเข้า)", "ขาจ่าย (Outbound)", "O-9..14 (End)", "□", 4, 1, "เช็กเกอร์ตรวจ ยิงบาร์โค้ด เขียนชื่อกำกับ -> แยกโซนรอ Milk Run (แบตหมดสลับลูกชาร์จ >=6 ชม.)", "Handheld / ปากกา", "เช็กเกอร์ / Milk Run", "หลังคลัง DC3", "บางครั้ง QR ไม่โชว์เลขช่อง T; ปิดงาน 24:00 น.", true),
+
+  // --- 6. DC6 (Surface) ---
+  N("DC6_I1", "DC6 (Surface)", "ขารับ & ขาจ่าย", "I-3..7", "□", 0, 0, "เวนเดอร์ลงของ 2 ตึก เช็กเกอร์นับกระดาษ -> วิ่งถือใบรับไปออฟฟิศ (พี่อ้น) ออก SU กลับมาแปะ", "กระดาษ / เดินวิ่ง", "เช็กเกอร์ / พี่อ้น", "DC6 ตึก 1–2", "Motion Waste เดินไปกลับออฟฟิศ; ไม่มีพัดลม"),
+  N("DC6_I9", "DC6 (Surface)", "ขารับ & ขาจ่าย", "I-9", "▽", 1, 0, "จัดเก็บ 3 แบบ: แร็ก SPC/ไวนิล (ซ้อน <=2), ซอยช่องบัว/จ๊อยท์, กอง Bulk J7–J9 พาเลทยาวพิเศษ", "รถยก / ช่วยยกมือ", "ทีม DC6 (6 คน)", "แร็ก / Bulk J7–J9", "แก้ป้าย SU ค้างเก่าก่อนออดิท + รับ Damage Return"),
+  N("DC6_O3", "DC6 (Surface)", "ขารับ & ขาจ่าย", "O-2..8", "○", 2, 0, "CS ส่ง DO เข้าคอม + แจ้งกลุ่ม LINE -> เช็กเกอร์พิมพ์ใบจัด เดินหยิบตึก 1–2", "LINE / ใบจัดกระดาษ", "เช็กเกอร์ / ทีม 6 คน", "ออฟฟิศ -> ตึก 1–2", "สินค้าชิ้นยาวต้องใช้หลายคนช่วยยก"),
+  N("DC6_O11", "DC6 (Surface)", "ขารับ & ขาจ่าย", "O-10..13", "○", 3, 0, "แพ็กตาม SOP (1–5 ชิ้นม้วน / 6–10 ไม่ม้วนวางพาเลทยาว) -> กด Complete DC Smart", "SOP / DC Smart", "พนักงาน / เช็กเกอร์", "จุดแพ็ก DC6", "รอปรับ SOP ให้เข้ากับตึกใหม่"),
+  N("DC6_O15", "DC6 (Surface)", "ขารับ & ขาจ่าย", "O-15..18 (End)", "D", 4, 0, "วางพัก 2 ช่องรอครบ 5–6 พาเลท -> โหลดขึ้นรถ 6 ล้อขนเข้า DC2 Outbound", "รถบรรทุก 6 ล้อ", "ทีมรถ 6 ล้อ", "DC6 -> DC2 Outbound", "มี Cycle Count ประจำวันอย่างไร?", true),
+
+  // --- 7. DC7 (เครื่องใช้ไฟฟ้า) ---
+  N("DC7_I5", "DC7 (เครื่องใช้ไฟฟ้า)", "ขารับ & ขาจ่าย", "I-1..5", "▽", 0, 0, "[Workaround] เวนเดอร์ลงของเช็กหน้าประตู -> รีบตักเก็บขึ้นชั้นทันทีเพราะไม่มีลานพัก Buffer", "รถยก (ผิด SOP)", "เช็กเกอร์ / พนักงาน DC7", "หน้าคลัง -> แร็ก DC7", "ปีหน้ามีแผนร่นแร็กเปิดลาน Buffer"),
+  N("DC7_I7", "DC7 (เครื่องใช้ไฟฟ้า)", "ขารับ & ขาจ่าย", "I-6..9", "○", 1, 0, "ส่งบิลให้ Data (พี่ภู่/หมิว) คีย์ MIGO SAP พิมพ์ SU เดินแปะย้อนหลัง + Cycle Check ประจำวัน", "SAP (MIGO) / SU", "Data / ผู้ดูแลพื้นที่", "ออฟฟิศ -> แร็ก DC7", "รหัส Cycle Count คืออะไร?"),
+  N("DC7_O2", "DC7 (เครื่องใช้ไฟฟ้า)", "ขารับ & ขาจ่าย", "O-1..4", "○", 2, 0, "DO <=300 รายการ/วัน เข้าจอรถ -> เลื่อน Priority เอง ตัก & ปรินต์ใบจากเครื่องบนรถ", "แอปหน้าจอรถ", "คนขับขาจ่าย DC7", "คลัง DC7", "สิ้นเดือนล้นต้องวางพักฝั่งตรงข้าม"),
+  N("DC7_O5", "DC7 (เครื่องใช้ไฟฟ้า)", "ขารับ & ขาจ่าย", "O-5..8 (End)", "□", 3, 0, "เช็กเกอร์ตรวจบิล ปั้นพาเลทบนแท็บเล็ต -> รอ Milk Run รถ 6 ล้อยิงรับส่งเข้าช่อง T (DC2)", "แท็บเล็ต / รถ 6 ล้อ", "เช็กเกอร์ / Milk Run", "DC7 -> ช่อง T (DC2)", "ขั้นตอนคืนทอนและแจ้งแตกทำอย่างไร?", true),
+
+  // --- 8. DC8 (AGV สุขภัณฑ์) ---
+  N("DC8_I6", "DC8 (AGV สุขภัณฑ์)", "ขารับ & ขาจ่าย AGV", "I-1..8", "○", 0, 0, "ลงของใส่พาเลท QR -> สแกน PO/Inv กรอกจำนวน ยิง QR พาเลทกด Complete วนจนครบ", "Terminal / QR พาเลท", "เช็กเกอร์ DC8", "จุดรับเข้า DC8", "สุขภัณฑ์ Lixil/Toto/Cotto, เครื่องซักผ้า"),
+  N("DC8_I12", "DC8 (AGV สุขภัณฑ์)", "ขารับ & ขาจ่าย AGV", "I-9..14", "▽", 1, 0, "เข็นเข้าช่อง Inbound วัดสูงไฟเขียว -> AGV (4 คัน) เก็บ Dynamic -> รอซิงก์ SAP ~5 นาที", "AGV / Middleware", "รถ AGV (4 คัน)", "ช่อง Inbound -> แร็ก", "Wi-Fi ล่มหยุดทั้งคลัง; เช้าเช็ก 902 พบยอด Diff SAP"),
+  N("DC8_O2", "DC8 (AGV สุขภัณฑ์)", "ขารับ & ขาจ่าย AGV", "O-1..3", "□", 2, 0, "Express แทรกคิวอัตโนมัติ / ปกติคุม WIP Limit 8 DO -> AGV เบิกออกวาง 2 แถว Outbound", "Middleware WIP 8 DO", "ระบบ Middleware / AGV", "โซน Outbound DC8", "จุดแข็ง: แทรก Express อัตโนมัติ"),
+  N("DC8_O6", "DC8 (AGV สุขภัณฑ์)", "ขารับ & ขาจ่าย AGV", "O-4..9", "○", 3, 0, "คัดแยก สแกนปิดงาน (ปลด WIP เหลือ 7) ถ่ายรูปแท็บเล็ต -> เข็นพาเลทเศษคืน Inbound เก็บ Dynamic ใหม่", "แท็บเล็ต / Dynamic ABC", "เช็กเกอร์ / AGV", "Outbound <-> Inbound", "เศษไม่กลับช่องเดิม ระบบคำนวณ ABC ใหม่"),
+  N("DC8_O12", "DC8 (AGV สุขภัณฑ์)", "ขารับ & ขาจ่าย AGV", "O-10..15 (End)", "D", 4, 0, "รอ Milk Run 6 ล้อ/พ่วงรับรอบ 1–2 เข้า DC2 + นับสต็อก MO ต้อง Freeze ระบบทั้งคลัง (มีช่างโตโยต้าดูแล)", "รถ 6 ล้อ / Freeze MO", "Milk Run / ช่างโตโยต้า", "DC8 -> DC2 Outbound", "โหมด QC เลือกเลขพาเลทได้แต่ต้องคืนครบเดิมเป๊ะ", true),
+
+  // --- 9. DC10 (Lighting) ---
+  N("DC10_I1", "DC10 (Lighting)", "ขารับ & ขาจ่าย", "I-1..4", "□", 0, 0, "รับเวนเดอร์ (พื้นที่ชนจุดขึ้นของ) + โอนจากสาขา (เลข 46) -> เช็กกระดาษ & QC โคมไฟ/L-Claim/โลอะไหล่", "กระดาษ / QC แก้ว", "เช็กเกอร์ / QC 1 คน", "หน้าคลัง / L-Claim DC10", "ไม่มี DC Smart & Handheld"),
+  N("DC10_I5", "DC10 (Lighting)", "ขารับ & ขาจ่าย", "I-4..8", "▽", 1, 0, "เดินหาโลว่างเก็บแยกแบรนด์ (L&E, Schneider, Lamptan, Philips, ชั้น 2 ไฟช่อ) จดมือส่ง Data คีย์ SAP", "จดมือ / SAP", "พนักงาน / Data 2 คน", "ชั้น 1–2 -> ออฟฟิศ DC10", "ยังไม่แปะ SU จริง"),
+  N("DC10_O2", "DC10 (Lighting)", "ขารับ & ขาจ่าย", "O-1..9", "○", 2, 0, "ดึงใบสั่งจ่ายเลข 48 หน้าเมนูดำ -> หน้าเหลือง B6G -> พิมพ์ใบจัดเดินหยิบ แยกโซนลูกค้า/สาขา พิมพ์ป้ายแปะเอง", "เมนูดำ 48 / B6G", "Data / ไทย+เมียนมา", "ออฟฟิศ -> โซนเช็ก DC10", "เคส NPI เปิดกล้อง CCTV ดูย้อนหลัง (กล้องเป็นเส้น)"),
+  N("DC10_O11", "DC10 (Lighting)", "ขารับ & ขาจ่าย", "O-11 (End)", "⇒", 3, 0, "ส่ง 4 ทาง: ออนไลน์รับเอง, Express, ส่งบ้าน & ไดรเวอร์คลังขับรถไปส่งหน้าลาน DC2 เอง (~10 พาเลท/วัน)", "รถคลัง DC10 ส่งเอง", "ไดรเวอร์คลัง DC10", "DC10 -> หน้าลาน DC2", "ไม่มี Milk Run มารับ; วางเอกสารบนพาเลทเลย", true),
+
+  // --- 10. Milk Run ---
+  N("MR_1", "Milk Run", "ลำเลียงภายในสู่ DC2", "1", "□", 0, 0, "ดูคิวงานจัดเสร็จบนแท็บเล็ต DC Smart (เห็นจำนวนงานค้างและจุดปลายทาง แต่ไม่ระบุจุดต้นทาง)", "แท็บเล็ต DC Smart", "พี่อานนท์ / พี่ตอง", "หน้าคลังต้นทาง", "ขาด Dashboard กลางแจ้งเตือนงานค้าง"),
+  N("MR_2_1", "Milk Run", "ลำเลียงภายในสู่ DC2", "2-1", "⇒", 1, 0, "คลังใน (DC1, Fitting, DC3, DC5) - ยิง QR ใบ FG ตักพาเลทข้ามทางวิ่ง Fork Way (5 ม.) สู่ DC2", "Handheld / โฟล์กลิฟต์", "ทีม Milk Run โฟล์กลิฟต์", "คลังใน -> DC2", ""),
+  N("MR_2_2", "Milk Run", "ลำเลียงภายในสู่ DC2", "2-2", "⇒", 1, 1, "คลังนอก (DC6, DC7, DC8) - รถ 6 ล้อ/รถพ่วงรับตามรอบ -> โฟล์กลิฟต์ DC2 ตักลงช่อง P/T", "รถ 6 ล้อ / รถพ่วง", "ทีม Milk Run รถยนต์", "คลังนอก -> DC2", "DC10 ไม่ผ่าน Milk Run"),
+  N("MR_3", "Milk Run", "ลำเลียงภายในสู่ DC2", "3", "○", 2, 0, "วางพาเลทลงช่อง Zone P / Zone T & ยิงบาร์โค้ดตำแหน่งยืนยันสถานะ 'คอนเฟิร์มลง'", "Handheld ยิง 2 จุด", "พนักงาน Milk Run", "ช่อง P / T (DC2)", "Pain Point: บางคนยิงบ้างไม่ยิงบ้าง (<100%)"),
+  N("MR_4", "Milk Run", "ลำเลียงภายในสู่ DC2", "4 (End)", "⇒", 3, 0, "หากเช็กเกอร์ DC2 แจ้งของไม่ครบ - วิ่งกลับไปติดตามตรวจสอบที่หน้าคลังต้นทาง", "ประสานงาน / วิ่งตาม", "พนักงาน Milk Run", "DC2 -> คลังต้นทาง", "", true),
+
+  // --- 11. Consolidation (DC2) ---
+  N("CN_1", "Consolidation (DC2)", "รวมพาเลท 2 จังหวะ & งานโอน", "1", "□", 0, 0, "เฝ้าระวังความหนาแน่นพาเลทในช่องเทียบเส้นเหลืองและเส้นแดง (รับได้ 12 พาเลท มักมา 14–15)", "ตรวจหน้าลาน", "พี่วัฒน์ / เช็กเกอร์", "Zone P / Zone T (DC2)", "ช่องวางชนหลัง Back-to-Back"),
+  N("CN_1_1", "Consolidation (DC2)", "รวมพาเลท 2 จังหวะ & งานโอน", "1-1", "○", 1, 0, "ล้นเส้นแดง -> 'รวมจังหวะที่ 1 (ดิ๊บ/ยุบเศษ)' ดึงพาเลทเปล่าออกเปิดพื้นที่ทันที", "ยกมือ (เมียนมา 3–4 คน)", "ทีมรวม Consolidate", "หัวช่องติด Fork Way", "เสี่ยงรถโฟล์กลิฟต์เฉี่ยวคนยืนรวม"),
+  N("CN_2", "Consolidation (DC2)", "รวมพาเลท 2 จังหวะ & งานโอน", "2", "□", 2, 0, "เช็กเกอร์ 6 โซนตรวจเช็กสินค้าจริงเทียบใบสรุปกระดาษ 100% (ขาดตาม Milk Run / แตกแจ้งคลังเบิกชดเชย)", "ใบสรุปเปเปอร์", "เช็กเกอร์ 6 โซน", "Zone P / Zone T (DC2)", "ยังไม่มี Handheld เช็กหน้าลาน"),
+  N("CN_4", "Consolidation (DC2)", "รวมพาเลท 2 จังหวะ & งานโอน", "4..6", "○", 3, 0, "ครบชุด Shipment -> 'รวมจังหวะที่ 2 (ปั้นพาเลทขึ้นรถ)' 60x60=40 กล่อง, เรียงมือ <=3 ชั้น, แปะใบปะหน้า", "เรียงมือตามมาตรฐาน", "ทีมรวม (พี่วัฒน์)", "Zone P / Zone T (DC2)", "งาน Hub 20 เจ้า ยุบเหลือ 10 พาเลทขึ้น 10W"),
+  N("CN_7", "Consolidation (DC2)", "รวมพาเลท 2 จังหวะ & งานโอน", "7 (End)", "⇒", 4, 0, "ส่งเอกสารชุดรวมเสร็จให้ฝ่ายข้อมูลจัดส่งคีย์ขอรถเข้าโหลด", "เดินส่งเอกสาร", "เช็กเกอร์ / ข้อมูล DC2", "ลาน DC2 -> ออฟฟิศ", "", true),
+  N("CN_8", "Consolidation (DC2)", "รวมพาเลท 2 จังหวะ & งานโอน", "8 (End)", "○", 4, 1, "[ทีมโอน (สังกัดคอนโซล)] รับสินค้าโอนจากสาขา (ระบบ 1.5 Cut-off 16:00) ตรวจรับลงตำแหน่ง", "ตรวจรับ / ลงตำแหน่ง", "ทีมโอน (พี่วัฒน์)", "จุดโอน DC2", "เอกสารและหน้าจอระบบงานโอนคืออะไร?", true),
+
+  // --- 12. DC2 Outbound ---
+  N("OB_1_1", "DC2 Outbound", "จัดส่ง 4 ช่องทาง & ตาชั่ง", "1-1 (End)", "⇒", 0, 0, "ช่องทาง 1 (ส่งตรง Zone P: 4WT P1–P80, ช่องจอด 1–22) - คนขับทวนนับเรียงจุดส่ง โหลดขึ้นรถ ส่งเซ็นรับคืน", "กระบะ / 6W / ใบ Billing", "คนขับ CRT/ซับ / Outbound", "Zone P -> บ้านลูกค้า", "คนขับเดินจัดของติด Fork Way 5 ม.", true),
+  N("OB_1_2", "DC2 Outbound", "จัดส่ง 4 ช่องทาง & ตาชั่ง", "1-2", "○", 0, 1, "ช่องทาง 2 (Hub/Stock: HUB P81–149, STOCK, Zone T, เทรลเลอร์ D1–10) - โฟล์กลิฟต์โหลดขึ้นรถใหญ่", "โฟล์กลิฟต์ / 10W / เทรลเลอร์", "ทีม Outbound (พี่เซฟ)", "Zone T / D1–D10", "ขึ้นจุดเดียวลงจุดเดียวให้สาขาแยกต่อ"),
+  N("OB_2", "DC2 Outbound", "จัดส่ง 4 ช่องทาง & ตาชั่ง", "2 (End)", "□", 1, 1, "ด่านตาชั่งป้ายบุญถาวร (10 ล้อ <=25 ตัน, เทรลเลอร์ <=50 ตัน) -> เกินวนถอดของ / ผ่านปล่อยรถออก DC", "ตาชั่งน้ำหนักรถบรรทุก", "จนท.ตาชั่ง / คนขับ", "ตาชั่งป้ายบุญถาวร DC", "คุมกฎหมายน้ำหนักทุกคัน", true),
+  N("OB_1_3", "DC2 Outbound", "จัดส่ง 4 ช่องทาง & ตาชั่ง", "1-3 (End)", "D", 2, 0, "ช่องทาง 3 (ออนไลน์ Shopee/Lazada) - แพ็กติด Track Label โซน Packing Online เข็นข้าม Fork Way รอ Flash/SPX", "แพ็ก / เข็นข้ามถนน", "ทีมออนไลน์ (2 คน)", "Packing -> Online สีส้ม", "Pain Point: เข็นข้ามทางรถเทรลเลอร์", true),
+  N("OB_1_4", "DC2 Outbound", "จัดส่ง 4 ช่องทาง & ตาชั่ง", "1-4 (End)", "⇒", 2, 1, "ช่องทาง 4 (DCX & Same Day) - ส่งมอบลูกค้ารับเองที่ช่อง DCX หรือรับแผนที่จาก Express จัดรถส่งด่วนภายในวัน", "DCX / รถส่งด่วน", "ทีม Express / จัดส่ง", "โซน DCX ขวาล่าง DC2", "อยู่ชิดสี่แยกหลักฝั่งขวา", true),
+
+  // --- 13. ฝ่าย CS (ลูกค้าภายนอก) ---
+  N("CS_1", "ฝ่าย CS (ลูกค้าภายนอก)", "External Customer E2E", "1..3", "□", 0, 0, "หน้าร้านจองคิว 1.5 (Cut-off 16:00 น.) -> พนักงานชั้นล่างดึงคิวรายชั่วโมง (~130 คิวเที่ยว 1)", "ระบบจองคิว 1.5", "หน้าร้าน / CS จัดส่ง", "สาขา -> ออฟฟิศ CS DC2", "4 รอบ: 08–10, 10–14, 14–17, 22:00+"),
+  N("CS_4", "ฝ่าย CS (ลูกค้าภายนอก)", "External Customer E2E", "4..7", "□", 1, 0, "พิมพ์กระดาษ 2 ชุด (ใบสรุปใบเบิก + Shipping Label) -> คำนวณรถมือ & แยกเงื่อนไข Hub & Spoke", "กระดาษ / คำนวณมือ", "พนักงาน CS / จัดส่ง", "ออฟฟิศ CS DC2", "ขาด Dimension Master Data; 6W+ ส่งตรง / กระบะเข้า Hub"),
+  N("CS_8", "ฝ่าย CS (ลูกค้าภายนอก)", "External Customer E2E", "8..9", "○", 2, 0, "Call Center โทรนัดยืนยัน 100% -> ไม่สะดวกรถแก้รถคงเวลาเดิม / ไม่สะดวกเวลาเลื่อนส่ง / ผ่านส่งทำชิป", "โทรศัพท์ 100%", "Call Center (CS)", "ออฟฟิศ CS DC2", ""),
+  N("CS_10", "ฝ่าย CS (ลูกค้าภายนอก)", "External Customer E2E", "10..12", "D", 3, 0, "SAP 'VT01N' สร้าง Shipment (1 คัน=1 ชิป) + Add รถ CRT (~74 คัน) รอตอบกลับเลขทะเบียนรถ", "SAP VT01N / ระบบ CRT", "จัดส่ง / บ.คันติโรจน์", "ออฟฟิศจัดส่ง <-> CRT", "แผน ม.ค. ลด Cap เที่ยว 1 เหลือ 80–100 คิว"),
+  N("CS_13", "ฝ่าย CS (ลูกค้าภายนอก)", "External Customer E2E", "13..14", "⇒", 4, 0, "เปิด 'โปรแกรมส่งบิล' กรอกสายรถ+ตำแหน่ง (เช่น 1/CRT/P01) กดส่งหน้าจอไปทุกคลัง", "โปรแกรมส่งบิล", "พนักงานจัดส่ง", "ออฟฟิศ -> คลังทุกแห่ง", "ทำงานสลับ 6–7 หน้าจอ"),
+  N("CS_18", "ฝ่าย CS (ลูกค้าภายนอก)", "External Customer E2E", "18..20", "□", 5, 0, "เช็ก 2 ระบบ (SAP Confirm TO + DC Smart คอนเฟิร์มลง) -> พิมพ์ใบ Billing สีเขียว แลกใบคิว CRT", "SAP + DC Smart", "ห้องทำบิลล่าง", "ออฟฟิศจัดส่ง DC2", "ห้ามออก Billing ก่อนทุก TO Confirm ครบ"),
+  N("CS_22", "ฝ่าย CS (ลูกค้าภายนอก)", "External Customer E2E", "22..25 (End)", "○", 6, 0, "ขึ้นของกด 'Shipment Complete' -> ส่งถึงลูกค้าเซ็นรับ -> คืนใบกด 'Shipment End' -> CRT วางบิล", "SAP Complete / End", "จัดส่ง / คนขับ / CRT", "DC2 -> ลูกค้า -> CRT", "Gap: ไม่มีระบบติดตามเวลาถึงมือลูกค้าจริง", true),
+
+  // --- 14. ฝ่าย Planning (ลูกค้าสาขา) ---
+  N("PL_1", "ฝ่าย Planning (สาขา)", "Internal Branch Replenishment", "1..2", "○", 0, 0, "สาขาขายของสต็อกพร่อง -> ระบบ RP คำนวณ Min-Max ส่งมารอสะสมใน SAP", "ระบบ RP (Min-Max)", "ระบบ RP อัตโนมัติ", "สาขา -> SAP กลาง", ""),
+  N("PL_3_1", "ฝ่าย Planning (สาขา)", "Internal Branch Replenishment", "3-1", "⇒", 1, 0, "กลุ่ม Non-Tile (Fitting) - ระบบ Bot ตัดออเดอร์อัตโนมัติ 01:00–เช้า วิ่งตรงเข้าหน้าจอ Fitting", "Bot อัตโนมัติ", "ระบบ Bot", "SAP -> คลัง Fitting", "ไม่ต้องผ่านทีมพี่อ้อย"),
+  N("PL_3_2", "ฝ่าย Planning (สาขา)", "Internal Branch Replenishment", "3-2", "○", 1, 1, "กลุ่ม Tile (กระเบื้อง) - ทีมพี่อ้อยตัดบิลด้วยมือใน SAP 07:00–11:00 น. ส่งเข้าคลังกระเบื้อง", "คนตัดมือ SAP", "ทีม Planning (พี่อ้อย)", "ออฟฟิศ Planning", "เงื่อนไขแบตช์/เฉดซับซ้อน กำลังพัฒนา Bot"),
+  N("PL_4", "ฝ่าย Planning (สาขา)", "Internal Branch Replenishment", "4..6", "○", 2, 0, "ทำ Shipment (VT01N) & ส่งบิลคลัง (Fitting คิ้ว/ประตูประเมินพาเลทพลาดต้องถอด/ยุบชิปหน้างาน)", "SAP VT01N / ส่งบิล", "พนักงานจัดส่ง", "ออฟฟิศจัดส่ง DC2", "สาขาไกลตีเป็นเที่ยว 1 ขึ้นค้างทั้งหมด"),
+  N("PL_13", "ฝ่าย Planning (สาขา)", "Internal Branch Replenishment", "13..16 (End)", "□", 3, 0, "รถถึงสาขาประทับตราทันที (ให้เวลาตรวจ 3 วัน) -> สาขากด GR ใน SAP (DC ต้องเปิดเช็กเองไม่มี Alert)", "SAP (GR Check)", "สาขา / จัดส่ง DC", "สาขาปลายทาง <-> DC", "ขาด Alert แจ้งเตือนเมื่อสาขากด GR", true),
+
+  // --- 15. ทีมหลังส่ง / DCX / Return ---
+  N("EX_1", "ทีมหลังส่ง / DCX / Return", "ข้อยกเว้น & งานพิเศษ", "เลื่อนส่ง", "D", 0, 0, "เลื่อนส่งหลังจัดเสร็จ - ล็อกช่องแอปพี่กร -> 1–2 วันพักโซนเลื่อนส่ง / >=7 วันถอย DO ทีมคืนคลังเก็บ", "แอปพี่กร / ถอย DO", "จัดส่ง / CS / คืนคลัง", "โซนเลื่อนส่ง -> คลัง", "เส้นตายเคลียร์เคสเที่ยว 1 คือ 19:00–20:00 น."),
+  N("EX_3", "ทีมหลังส่ง / DCX / Return", "ข้อยกเว้น & งานพิเศษ", "ของแตก", "D", 1, 0, "พบกล่องล่างแตกขณะรวมพาเลท - แจ้งคลังต้นทางเบิกชดเชย (รอคิวจัดแทรก แต่ต้องจบภายในวัน)", "แจ้งเบิกชดเชย", "เช็กเกอร์ / คลังต้นทาง", "DC2 <-> คลังต้นทาง", "จุดช้าหลักใน DC2"),
+  N("EX_4", "ทีมหลังส่ง / DCX / Return", "ข้อยกเว้น & งานพิเศษ", "ทีมหลังส่ง", "□", 2, 0, "ลูกค้า/สาขาแจ้งของไม่ครบ (กฎ 3 วัน เกินสาขารับยอด) -> ตรวจ Outbound -> คลัง -> ออกใบส่งชั่วคราวฝากเที่ยวใหม่", "กฎเคลม 3 วัน", "ทีมหลังส่ง / OA", "DC2 -> คลัง -> จัดส่ง", "หาไม่เจอเบิกใหม่/โอนสาขา/เปิด PO"),
+  N("EX_DCX", "ทีมหลังส่ง / DCX / Return", "ข้อยกเว้น & งานพิเศษ", "DCX / SameDay", "○", 3, 0, "Express แซงทุกคิวให้ลูกค้ารับเองที่จุด DCX / Same Day เฉพาะ External ส่งแผนที่ให้จัดส่งเรียกรถด่วน", "ระบบ Express", "ทีม Express (น้องอาย)", "จุด DCX (DC2)", "รอสัมภาษณ์น้องอายขั้นตอนภายในโต๊ะ DCX?"),
+  N("EX_RET", "ทีมหลังส่ง / DCX / Return", "ข้อยกเว้น & งานพิเศษ", "Return (End)", "D", 4, 0, "พัสดุออนไลน์ตีกลับหลัง DC2 - แกะเช็กถ่ายรูปส่ง SO/Label รอส่วนกลางสั่งลดหนี้คืนคลังหรือเคลม", "ถ่ายรูป / รอส่วนกลาง", "DC2 / CS ส่วนกลาง", "หลัง DC2 -> จุดเคลม", "รอสัมภาษณ์ฝ่าย Return/เคลมโดยตรง?", true),
+
+  // --- 16. ข้อมูลคลัง & บัญชี ---
+  N("DA_1", "ข้อมูลคลัง & บัญชี", "จุดเชื่อมต่อระบบ", "Data-1", "○", 0, 0, "ฝ่ายข้อมูลคลัง: รับใบตรวจรับ ดึง Empty Location คีย์ SAP/MIGO พิมพ์ SU & ส่ง DO หน้าจอรถ / บล็อก Damage", "SAP / DC Smart / LINE", "พี่หมู / Data รายคลัง", "ออฟฟิศข้อมูลคลัง", "รอสัมภาษณ์หัวหน้าฝ่ายข้อมูลคลังโดยตรง?"),
+  N("AC_1", "ข้อมูลคลัง & บัญชี", "จุดเชื่อมต่อระบบ", "Acc-1", "○", 1, 0, "ฝ่ายบัญชี: 09:00 น. รับใบกำกับภาษี Non E-Tax ตัวจริง (E-Tax ดึงเองจากระบบ)", "บิลตัวจริง / SAP", "พนักงานฝ่ายบัญชี", "สำนักงานฝ่ายบัญชี", "รอสัมภาษณ์ขั้นตอนตั้งหนี้/CN/วางบิล CRT?"),
+  N("AC_2", "ข้อมูลคลัง & บัญชี", "จุดเชื่อมต่อระบบ", "Acc-2 (End)", "□", 2, 0, "ฝ่ายบัญชี & ออดิท: เข้าตรวจซากสินค้าแตกหักเสียหายจริงในคลัง (DC3/DC5) ก่อนอนุมัติทำลาย", "ตรวจสอบหน้างาน", "ฝ่ายบัญชี / ออดิท", "โซนรอทำลายคลัง", "", true),
+];
+
+// Intra-department sequential & branching edges
+const INTRA_EDGES = [
+  // Inbound Gate
+  ["IN_1","IN_2"],["IN_2","IN_3"],["IN_3","IN_5"],["IN_5","IN_5_1"],["IN_5","IN_5_2"],["IN_5_2","IN_6"],
+  ["IN_6","IN_6_E"],["IN_6","IN_7"],["IN_6_E","IN_7"],["IN_7","IN_8"],["IN_8","IN_9_1"],["IN_8","IN_9_2"],
+  ["IN_9_1","IN_11_1"],["IN_9_1","IN_11_2"],["IN_9_2","IN_11_2"],["IN_11_1","IN_11_1_2"],["IN_11_1_2","IN_11_2_3"],
+  ["IN_11_2","IN_11_2_3"],["IN_11_2_3","IN_12_1"],["IN_11_2_3","IN_12_2"],["IN_12_2","IN_12_2_E"],
+  // DC1
+  ["DC1_I1","DC1_I2"],["DC1_I2","DC1_I7"],["DC1_I7","DC1_I8"],["DC1_I8","DC1_I9"],["DC1_I9","DC1_I12"],["DC1_I12","DC1_I13"],
+  ["DC1_O1","DC1_O3_1"],["DC1_O1","DC1_O3_2"],["DC1_O3_2","DC1_O4"],["DC1_O4","DC1_O5"],["DC1_O5","DC1_O6"],
+  // Fitting
+  ["FT_I1","FT_I3"],["FT_I3","FT_I7_1"],["FT_I3","FT_I7_2"],["FT_I7_1","FT_I8"],["FT_I7_2","FT_I8"],
+  ["FT_O2_1","FT_O3_1"],["FT_O2_1","FT_O3_2"],["FT_O2_2","FT_O3_2"],["FT_O3_2","FT_O4"],["FT_O4","FT_O6"],
+  // DC5
+  ["DC5_I1","DC5_I6"],["DC5_I6","DC5_I8"],["DC5_I8","DC5_I12"],
+  ["DC5_O2","DC5_O5_1"],["DC5_O2","DC5_O5_2"],["DC5_O5_1","DC5_O8"],["DC5_O5_2","DC5_O8"],
+  // DC3
+  ["DC3_I1","DC3_I6"],["DC3_O3","DC3_O8_1"],["DC3_O3","DC3_O8_2"],["DC3_O8_2","DC3_O10"],
+  // DC6
+  ["DC6_I1","DC6_I9"],["DC6_O3","DC6_O11"],["DC6_O11","DC6_O15"],
+  // DC7
+  ["DC7_I5","DC7_I7"],["DC7_O2","DC7_O5"],
+  // DC8
+  ["DC8_I6","DC8_I12"],["DC8_O2","DC8_O6"],["DC8_O6","DC8_O12"],
+  // DC10
+  ["DC10_I1","DC10_I5"],["DC10_O2","DC10_O11"],
+  // Milk Run
+  ["MR_1","MR_2_1"],["MR_1","MR_2_2"],["MR_2_1","MR_3"],["MR_2_2","MR_3"],["MR_3","MR_4"],
+  // Consolidation
+  ["CN_1","CN_1_1"],["CN_1_1","CN_2"],["CN_1","CN_2"],["CN_2","CN_4"],["CN_4","CN_7"],
+  // DC2 Outbound
+  ["OB_1_2","OB_2"],
+  // CS
+  ["CS_1","CS_4"],["CS_4","CS_8"],["CS_8","CS_10"],["CS_10","CS_13"],["CS_13","CS_18"],["CS_18","CS_22"],
+  // Planning
+  ["PL_1","PL_3_1"],["PL_1","PL_3_2"],["PL_3_1","PL_4"],["PL_3_2","PL_4"],["PL_4","PL_13"],
+].map(([from, to]) => ({ from, to }));
+
+// Cross-Department Handover Links (oneway / bidir)
+const CROSS_EDGES = [
+  // Inbound Gate -> Warehouses
+  { from: "IN_9_1", to: "DC1_I1", label: "บัตรคิว รปภ. + ใบตรวจรับ", dir: "oneway", cat: "inbound" },
+  { from: "IN_9_1", to: "FT_I1", label: "บัตรคิว รปภ. (ช่อง 10–12)", dir: "oneway", cat: "inbound" },
+  { from: "IN_A1", to: "DC1_I2", label: "ใบตรวจรับล่วงหน้า (>20:00 น.)", dir: "oneway", cat: "inbound" },
+  { from: "IN_9_2", to: "DC5_I1", label: "ใบตรวจรับตู้คอนเทนเนอร์", dir: "oneway", cat: "inbound" },
+  { from: "IN_9_2", to: "DC6_I1", label: "ขับตรงลง DC6", dir: "oneway", cat: "inbound" },
+  { from: "IN_9_2", to: "DC7_I5", label: "ขับตรงลง DC7", dir: "oneway", cat: "inbound" },
+  { from: "IN_9_2", to: "DC8_I6", label: "ขับตรงลง DC8 (PO/Inv)", dir: "oneway", cat: "inbound" },
+  { from: "IN_9_2", to: "DC10_I1", label: "ขับตรงลง DC10", dir: "oneway", cat: "inbound" },
+
+  // Warehouses <-> Inbound Gate (Return Docs / Exception)
+  { from: "DC1_I7", to: "IN_11_1", label: "ไม่ผ่าน: ยึดบิลเคลียร์ 3 ทาง", dir: "bidir", cat: "exception" },
+  { from: "DC1_I7", to: "IN_11_2", label: "คืนใบตรวจรับ + บิลเซ็นแล้ว", dir: "oneway", cat: "doc" },
+  { from: "FT_I3", to: "IN_11_2", label: "คืนชุดเอกสารบิลโรงงาน", dir: "oneway", cat: "doc" },
+
+  // DC5 <-> DC3 Transfer
+  { from: "DC5_I6", to: "DC3_I1", label: "ไซส์ >1.20 ม. โอนเก็บ DC3", dir: "oneway", cat: "transfer" },
+  { from: "DC5_O5_2", to: "DC3_I1", label: "พาเลทเศษทอน DC5 โอน DC3", dir: "oneway", cat: "transfer" },
+
+  // CS & Planning -> Warehouses (Orders)
+  { from: "CS_13", to: "DC1_O1", label: "ปล่อย DO (1/CRT/P01)", dir: "oneway", cat: "order" },
+  { from: "CS_13", to: "FT_O2_1", label: "ปล่อย DO งานลูกค้า", dir: "oneway", cat: "order" },
+  { from: "CS_13", to: "DC5_O2", label: "ปล่อย DO 3 สถานี ASRS", dir: "oneway", cat: "order" },
+  { from: "CS_13", to: "DC3_O3", label: "ปล่อย DO จอรถ VNA", dir: "oneway", cat: "order" },
+  { from: "CS_13", to: "DC6_O3", label: "ส่ง DO + แจ้ง LINE", dir: "oneway", cat: "order" },
+  { from: "CS_13", to: "DC7_O2", label: "ปล่อย DO จอรถ DC7", dir: "oneway", cat: "order" },
+  { from: "CS_13", to: "DC8_O2", label: "ปล่อย DO เข้า Middleware", dir: "oneway", cat: "order" },
+  { from: "CS_13", to: "DC10_O2", label: "ปล่อยคำสั่งจ่าย DC10", dir: "oneway", cat: "order" },
+  { from: "PL_3_1", to: "FT_O2_1", label: "Bot ตัด Non-Tile (01:00+)", dir: "oneway", cat: "order" },
+  { from: "PL_3_2", to: "DC1_O1", label: "Planning ตัดกระเบื้อง (07–11 น.)", dir: "oneway", cat: "order" },
+  { from: "PL_3_2", to: "DC3_O3", label: "Planning ตัดกระเบื้องนำเข้า", dir: "oneway", cat: "order" },
+
+  // Warehouses -> Milk Run / DCX / Consolidation
+  { from: "DC1_O6", to: "MR_2_1", label: "ยิง QR ใบ FG ตักข้าม DC2", dir: "oneway", cat: "transport" },
+  { from: "FT_O6", to: "MR_2_1", label: "Fitting Temporary / รอตัก", dir: "oneway", cat: "transport" },
+  { from: "DC5_O8", to: "MR_2_1", label: "ยิง QR ตักข้าม DC2", dir: "oneway", cat: "transport" },
+  { from: "DC3_O10", to: "MR_2_1", label: "ยิง QR ตักข้าม DC2", dir: "oneway", cat: "transport" },
+  { from: "DC6_O15", to: "MR_2_2", label: "รถ 6 ล้อขนเข้า DC2", dir: "oneway", cat: "transport" },
+  { from: "DC7_O5", to: "MR_2_2", label: "รถ 6 ล้อ/พ่วง -> ช่อง T", dir: "oneway", cat: "transport" },
+  { from: "DC8_O12", to: "MR_2_2", label: "รถ 6 ล้อ/พ่วง รอบ 1–2", dir: "oneway", cat: "transport" },
+  { from: "DC10_O11", to: "CN_1", label: "ไดรเวอร์ DC10 ส่งเองหน้าลาน DC2", dir: "oneway", cat: "transport" },
+  { from: "DC1_O3_1", to: "EX_DCX", label: "ส่งด่วน DCX ทันที", dir: "oneway", cat: "express" },
+  { from: "DC3_O8_1", to: "EX_DCX", label: "หยิบมือ Express ส่งจุด DCX", dir: "oneway", cat: "express" },
+
+  // Milk Run <-> Consolidation -> Outbound -> CS/Exceptions/Accounting
+  { from: "MR_3", to: "CN_1", label: "วางช่อง P/T + ยิงคอนเฟิร์มลง", dir: "oneway", cat: "transport" },
+  { from: "CN_2", to: "MR_4", label: "แจ้ง Milk Run ตามของขาด", dir: "bidir", cat: "exception" },
+  { from: "MR_3", to: "CS_18", label: "คอนเฟิร์มลง -> ตรวจ 2 ระบบออก Billing", dir: "oneway", cat: "doc" },
+  { from: "CN_7", to: "OB_1_1", label: "รวมเสร็จ -> โหลดส่งตรง Zone P", dir: "oneway", cat: "outbound" },
+  { from: "CN_7", to: "OB_1_2", label: "รวมเสร็จ -> โหลด Hub/Stock Zone T", dir: "oneway", cat: "outbound" },
+  { from: "CS_18", to: "OB_1_1", label: "ใบ Billing สีเขียว -> โหลดขึ้นรถ", dir: "oneway", cat: "doc" },
+  { from: "EX_DCX", to: "OB_1_4", label: "ส่งแผนที่ Same Day / จุด DCX", dir: "oneway", cat: "express" },
+  { from: "CS_8", to: "EX_1", label: "ลูกค้าเลื่อนส่ง -> แอปพี่กร", dir: "oneway", cat: "exception" },
+  { from: "CN_2", to: "EX_3", label: "พบของแตกหน้าลาน -> เบิกชดเชย", dir: "bidir", cat: "exception" },
+  { from: "OB_1_1", to: "EX_4", label: "ลูกค้าได้ของไม่ครบ -> กฎ 3 วัน", dir: "oneway", cat: "exception" },
+  { from: "PL_13", to: "EX_4", label: "สาขาได้ของไม่ครบ -> กฎ 3 วัน", dir: "oneway", cat: "exception" },
+  { from: "OB_1_3", to: "EX_RET", label: "พัสดุออนไลน์ตีกลับหลัง DC2", dir: "oneway", cat: "exception" },
+
+  // Data Warehouse & Accounting
+  { from: "IN_12_2", to: "DA_1", label: "ติดตามบิลค้างรับ SAP 101", dir: "bidir", cat: "doc" },
+  { from: "DC1_I8", to: "DA_1", label: "คีย์ SAP / ออก SU", dir: "bidir", cat: "doc" },
+  { from: "DC7_I7", to: "DA_1", label: "MIGO / ออก SU ย้อนหลัง", dir: "bidir", cat: "doc" },
+  { from: "IN_12_2_E", to: "AC_1", label: "ส่งบิลจริง Non E-Tax (09:00 น.)", dir: "oneway", cat: "doc" },
+  { from: "DC3_I1", to: "AC_2", label: "ตรวจซากแตกก่อนทำลาย", dir: "oneway", cat: "doc" },
+  { from: "CS_22", to: "AC_1", label: "CRT วางบิลค่าขนส่ง", dir: "oneway", cat: "doc" },
+];
+
+const PRESETS = {
+  ALL: DEPT_ORDER.slice(),
+  E2E_DC1: ["ฝ่ายข้อมูลรับ", "DC1 (กระเบื้องไทย)", "Milk Run", "Consolidation (DC2)", "DC2 Outbound", "ฝ่าย CS (ลูกค้าภายนอก)", "ฝ่าย Planning (สาขา)", "ทีมหลังส่ง / DCX / Return", "ข้อมูลคลัง & บัญชี"],
+  E2E_FITTING: ["ฝ่ายข้อมูลรับ", "Fitting & Miniload", "ฝ่าย Planning (สาขา)", "Milk Run", "Consolidation (DC2)", "DC2 Outbound", "ฝ่าย CS (ลูกค้าภายนอก)", "ข้อมูลคลัง & บัญชี"],
+  E2E_DC3_DC5: ["ฝ่ายข้อมูลรับ", "DC5 (ASRS 60x60)", "DC3 (VNA นำเข้า)", "Milk Run", "Consolidation (DC2)", "DC2 Outbound", "ฝ่าย CS (ลูกค้าภายนอก)", "ฝ่าย Planning (สาขา)", "ทีมหลังส่ง / DCX / Return", "ข้อมูลคลัง & บัญชี"],
+  E2E_DC6_10: ["ฝ่ายข้อมูลรับ", "DC6 (Surface)", "DC7 (เครื่องใช้ไฟฟ้า)", "DC8 (AGV สุขภัณฑ์)", "DC10 (Lighting)", "Milk Run", "Consolidation (DC2)", "DC2 Outbound"],
+  E2E_OUTBOUND: ["ฝ่าย CS (ลูกค้าภายนอก)", "ฝ่าย Planning (สาขา)", "Milk Run", "Consolidation (DC2)", "DC2 Outbound", "ทีมหลังส่ง / DCX / Return", "ข้อมูลคลัง & บัญชี"],
+  INBOUND_GATE: ["ฝ่ายข้อมูลรับ", "ข้อมูลคลัง & บัญชี"],
+};
+
+const ASME_META = {
+  "○": { name: "ปฏิบัติงาน (Operation)", va: "Value-Added (VA)" },
+  "⇒": { name: "เคลื่อนย้าย (Transport)", va: "Non-Value-Added (NVA)" },
+  "□": { name: "ตรวจสอบ (Inspection)", va: "NNVA (ควบคุมคุณภาพ)" },
+  "D": { name: "รอคอย (Delay)", va: "Non-Value-Added (Waste)" },
+  "▽": { name: "จัดเก็บ (Storage)", va: "NNVA (ควบคุมสต็อก)" },
+};
+
+// =========================================================================
+// 2. APPLICATION STATE & HELPERS
+// =========================================================================
+const state = {
+  visibleDepts: new Set(PRESETS.ALL),
+  displayMode: "card",      // "card" | "sketch"
+  crossMode: "smart",       // "smart" | "all" | "selected" | "none"
+  colorMode: "accent",      // "accent" | "mono"
+  selectedNodeId: null,
+  focusedDept: null,
+  searchQuery: "",
+  onlyQHighlight: false,
+  scale: 0.72,
+  panX: 222,
+  panY: 16,
+  layout: null,
+};
+
+if (new URLSearchParams(window.location.search).get("embed") === "1") {
+  document.body.classList.add("is-embed");
+}
+
+const nodeMap = new Map(NODES.map(n => [n.id, n]));
+function getAsmeColor() { return state.colorMode === "mono" ? "#2a3239" : "#d21244"; }
+function getSidebarW() { return window.innerWidth <= 900 ? 150 : 210; }
+
+function escXML(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function wrapThaiText(text, maxChars, maxLines) {
+  if (!text) return [""];
+  const clean = text.replace(/\s+/g, " ").trim();
+  const lines = [];
+  let rem = clean;
+  while (rem.length > 0 && lines.length < maxLines) {
+    if (rem.length <= maxChars) { lines.push(rem); break; }
+    if (lines.length === maxLines - 1) { lines.push(rem.slice(0, maxChars - 1) + "…"); break; }
+    let cut = maxChars;
+    const slice = rem.slice(0, maxChars + 1);
+    const sp = Math.max(slice.lastIndexOf(" "), slice.lastIndexOf("/"), slice.lastIndexOf(")"));
+    if (sp > maxChars * 0.52) cut = sp + 1;
+    lines.push(rem.slice(0, cut).trim());
+    rem = rem.slice(cut).trim();
+  }
+  return lines;
+}
+
+// =========================================================================
+// 3. VECTOR ASME SYMBOL GENERATOR
+// =========================================================================
+function asmeIconSVG(sym, cx, cy, size, strokeColor) {
+  const c = strokeColor || getAsmeColor();
+  const r = size / 2;
+  if (sym === "○") {
+    return `<circle cx="${cx}" cy="${cy}" r="${r * 0.86}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+  }
+  if (sym === "□") {
+    const s = size * 0.84;
+    return `<rect x="${cx - s/2}" y="${cy - s/2}" width="${s}" height="${s}" fill="none" stroke="${c}" stroke-width="2.2" rx="1.5"/>`;
+  }
+  if (sym === "D") {
+    const w = size * 0.86, h = size * 0.86;
+    const x0 = cx - w/2, y0 = cy - h/2;
+    return `<path d="M ${x0} ${y0} L ${x0 + w*0.42} ${y0} A ${h/2} ${h/2} 0 0 1 ${x0 + w*0.42} ${y0 + h} L ${x0} ${y0 + h} Z" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+  }
+  if (sym === "▽") {
+    const w = size * 0.94, h = size * 0.84;
+    return `<polygon points="${cx - w/2},${cy - h/2} ${cx + w/2},${cy - h/2} ${cx},${cy + h/2}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  }
+  if (sym === "⇒") {
+    const w = size * 0.96, h = size * 0.72;
+    const xL = cx - w/2, xM = cx + w*0.06, xR = cx + w/2;
+    const yT = cy - h/2, yB = cy + h/2, yIT = cy - h*0.2, yIB = cy + h*0.2;
+    return `<path d="M ${xL} ${yIT} L ${xM} ${yIT} L ${xM} ${yT} L ${xR} ${cy} L ${xM} ${yB} L ${xM} ${yIB} L ${xL} ${yIB} Z" fill="none" stroke="${c}" stroke-width="1.9" stroke-linejoin="round"/>`;
+  }
+  return `<circle cx="${cx}" cy="${cy}" r="${r*0.7}" fill="none" stroke="${c}" stroke-width="2"/>`;
+}
+
+function verticalAsmeArrowSVG(cx, cy, dirDown, isBidir, color) {
+  const c = color || getAsmeColor();
+  if (isBidir) {
+    return `<g transform="translate(${cx},${cy})">
+      <rect x="-10" y="-12" width="20" height="24" rx="4" fill="#ffffff" stroke="${c}" stroke-width="1.2"/>
+      <path d="M 0 -8 L 5 -2 L 2 -2 L 2 2 L 5 2 L 0 8 L -5 2 L -2 2 L -2 -2 L -5 -2 Z" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>
+    </g>`;
+  }
+  const rot = dirDown ? 90 : -90;
+  return `<g transform="translate(${cx},${cy})">
+    <circle cx="0" cy="0" r="10.5" fill="#ffffff" stroke="${c}" stroke-width="1.2"/>
+    <g transform="rotate(${rot})">${asmeIconSVG("⇒", 0, 0, 14, c)}</g>
+  </g>`;
+}
+
+// =========================================================================
+// 4. LAYOUT & ORTHOGONAL ROUTING ENGINE
+// =========================================================================
+function computeLayout() {
+  const isCard = state.displayMode === "card";
+  const nodeW = isCard ? 228 : 118;
+  const nodeH = isCard ? 84 : 62;
+  const colGap = isCard ? 54 : 48;
+  const rowGap = isCard ? 26 : 22;
+  const lanePadTop = 28;
+  const lanePadBot = 26;
+  const startX = 28;
+
+  const activeDepts = DEPT_ORDER.filter(d => state.visibleDepts.has(d));
+  const lanes = [];
+  const placedNodes = new Map();
+  let curY = 14;
+  let maxCanvasW = 1100;
+
+  activeDepts.forEach((dept, laneIdx) => {
+    const deptNodes = NODES.filter(n => n.dept === dept);
+    let maxCol = 0, maxRow = 0;
+    const symCnt = { "○": 0, "⇒": 0, "□": 0, "D": 0, "▽": 0 };
+    let qCnt = 0;
+
+    deptNodes.forEach(n => {
+      if (n.localCol > maxCol) maxCol = n.localCol;
+      if (n.localRow > maxRow) maxRow = n.localRow;
+      if (symCnt[n.sym] !== undefined) symCnt[n.sym]++;
+      if (n.hasQ) qCnt++;
+    });
+
+    const laneContentH = (maxRow + 1) * nodeH + maxRow * rowGap;
+    const laneH = Math.max(122, lanePadTop + laneContentH + lanePadBot);
+
+    deptNodes.forEach(n => {
+      const x = startX + n.localCol * (nodeW + colGap);
+      const y = curY + lanePadTop + n.localRow * (nodeH + rowGap);
+      placedNodes.set(n.id, { ...n, x, y, w: nodeW, h: nodeH, cx: x + nodeW/2, cy: y + nodeH/2 });
+    });
+
+    const laneRight = startX + (maxCol + 1) * (nodeW + colGap) + 60;
+    if (laneRight > maxCanvasW) maxCanvasW = laneRight;
+
+    lanes.push({ laneIdx, dept, y: curY, h: laneH, stepCount: deptNodes.length, symCnt, qCnt });
+    curY += laneH;
+  });
+
+  const activeIntra = INTRA_EDGES.filter(e => placedNodes.has(e.from) && placedNodes.has(e.to));
+  const activeCross = CROSS_EDGES.filter(e => placedNodes.has(e.from) && placedNodes.has(e.to));
+
+  return { width: maxCanvasW, height: curY + 40, nodeW, nodeH, lanes, placedNodes, activeIntra, activeCross };
+}
+
+function orthoIntraPath(u, v) {
+  const x1 = u.x + u.w, y1 = u.cy;
+  const x2 = v.x, y2 = v.cy;
+  if (Math.abs(y1 - y2) < 2 && x2 > x1) return `M ${x1} ${y1} L ${x2} ${y2}`;
+  if (x2 >= x1 + 8) {
+    const midX = x1 + Math.min(22, (x2 - x1) / 2);
+    const r = Math.min(6, Math.abs(y2 - y1) / 2, Math.abs(midX - x1), Math.abs(x2 - midX));
+    const dy = y2 > y1 ? 1 : -1;
+    return `M ${x1} ${y1} L ${midX - r} ${y1} Q ${midX} ${y1} ${midX} ${y1 + dy*r} L ${midX} ${y2 - dy*r} Q ${midX} ${y2} ${midX + r} ${y2} L ${x2} ${y2}`;
+  }
+  const midY = (u.y + u.h + v.y) / 2;
+  return `M ${u.cx} ${u.y + u.h} L ${u.cx} ${midY} L ${v.cx} ${midY} L ${v.cx} ${v.y}`;
+}
+
+function orthoCrossPath(u, v, idx) {
+  const goingDown = v.cy > u.cy;
+  const x1 = u.cx + ((idx % 5) - 2) * 5;
+  const y1 = goingDown ? (u.y + u.h) : u.y;
+  const x2 = v.cx + (((idx + 2) % 5) - 2) * 5;
+  const y2 = goingDown ? v.y : (v.y + v.h);
+  const jog = 14 + (idx % 4) * 6;
+  const midY = goingDown
+    ? y1 + Math.min(jog + 16, Math.max(14, (y2 - y1) * 0.28))
+    : y1 - Math.min(jog + 16, Math.max(14, (y1 - y2) * 0.28));
+  const path = `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
+  const badgeX = Math.abs(x2 - x1) < 20 ? (x1 + x2) / 2 : x2;
+  const badgeY = Math.abs(x2 - x1) < 20 ? (y1 + y2) / 2 : (midY + y2) / 2;
+  return { path, goingDown, badgeX, badgeY, labelX: (x1 + x2) / 2, labelY: midY - 6 };
+}
+
+// =========================================================================
+// 5. MAIN RENDERER
+// =========================================================================
+function render() {
+  const L = computeLayout();
+  state.layout = L;
+
+  const asmeColor = getAsmeColor();
+  const isCard = state.displayMode === "card";
+  const svg = document.getElementById("canvas-svg");
+  svg.setAttribute("width", L.width);
+  svg.setAttribute("height", L.height);
+  svg.setAttribute("viewBox", `0 0 ${L.width} ${L.height}`);
+
+  // Compute highlights
+  const hiNodes = new Set(), hiIntra = new Set(), hiCross = new Set();
+  if (state.selectedNodeId && L.placedNodes.has(state.selectedNodeId)) {
+    const sel = state.selectedNodeId;
+    hiNodes.add(sel);
+    L.activeIntra.forEach((e, idx) => {
+      if (e.from === sel || e.to === sel) { hiIntra.add(idx); hiNodes.add(e.from); hiNodes.add(e.to); }
+    });
+    const snap = new Set(hiNodes);
+    L.activeIntra.forEach((e, idx) => {
+      if (snap.has(e.from) || snap.has(e.to)) { hiIntra.add(idx); hiNodes.add(e.from); hiNodes.add(e.to); }
+    });
+    L.activeCross.forEach((e, idx) => {
+      if (e.from === sel || e.to === sel) { hiCross.add(idx); hiNodes.add(e.from); hiNodes.add(e.to); }
+    });
+  } else if (state.focusedDept) {
+    L.placedNodes.forEach((n, id) => { if (n.dept === state.focusedDept) hiNodes.add(id); });
+    L.activeIntra.forEach((e, idx) => {
+      const u = L.placedNodes.get(e.from);
+      if (u && u.dept === state.focusedDept) hiIntra.add(idx);
+    });
+    L.activeCross.forEach((e, idx) => {
+      const u = L.placedNodes.get(e.from), v = L.placedNodes.get(e.to);
+      if ((u && u.dept === state.focusedDept) || (v && v.dept === state.focusedDept)) {
+        hiCross.add(idx); hiNodes.add(e.from); hiNodes.add(e.to);
+      }
+    });
+  } else if (state.onlyQHighlight) {
+    L.placedNodes.forEach((n, id) => { if (n.hasQ) hiNodes.add(id); });
+  }
+
+  const hasFilterDim = (state.selectedNodeId !== null) || (state.focusedDept !== null) || state.onlyQHighlight;
+
+  // Search hits
+  const q = state.searchQuery.trim().toLowerCase();
+  const searchHits = new Set();
+  if (q.length > 0) {
+    L.placedNodes.forEach((n, id) => {
+      const hay = `${n.step} ${n.act} ${n.meth} ${n.owner} ${n.loc} ${n.note} ${n.dept}`.toLowerCase();
+      if (hay.includes(q)) searchHits.add(id);
+    });
+  }
+
+  const parts = [];
+  parts.push(`<defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2a3239"/>
+    </marker>
+    <marker id="arr-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="${asmeColor}"/>
+    </marker>
+  </defs>`);
+
+  // 1. Swimlane Bands & Dashed Dividers
+  parts.push(`<g id="layer-lanes">`);
+  L.lanes.forEach((ln, i) => {
+    const bg = i % 2 === 1 ? "rgba(245,246,248,0.52)" : "rgba(255,255,255,0.42)";
+    parts.push(`<rect x="0" y="${ln.y}" width="${L.width}" height="${ln.h}" fill="${bg}" />`);
+    parts.push(`<line x1="0" y1="${ln.y + ln.h}" x2="${L.width}" y2="${ln.y + ln.h}" stroke="#8a9992" stroke-width="1.5" stroke-dasharray="12 7" />`);
+  });
+  parts.push(`</g>`);
+
+  // 2. Intra-Department Edges
+  parts.push(`<g id="layer-intra-edges">`);
+  L.activeIntra.forEach((e, idx) => {
+    const u = L.placedNodes.get(e.from), v = L.placedNodes.get(e.to);
+    const d = orthoIntraPath(u, v);
+    const isHi = hiIntra.has(idx);
+    const isDim = hasFilterDim && !isHi;
+    const strokeCol = isHi ? asmeColor : "#2a3239";
+    const marker = isHi ? "url(#arr-accent)" : "url(#arr-dark)";
+
+    parts.push(`<path class="svg-edge ${isDim ? 'is-dimmed' : ''} ${isHi ? 'is-highlighted' : ''}" d="${d}" fill="none" stroke="${strokeCol}" stroke-width="${isHi ? 2.4 : 1.5}" marker-end="${marker}" />`);
+
+    // In Sketch Mode, stamp mini ASME ⇒ arrow on horizontal lines leading to Transport steps
+    if (!isCard && v.sym === "⇒" && Math.abs(u.cy - v.cy) < 2 && (v.x - (u.x + u.w)) >= 28) {
+      const mx = (u.x + u.w + v.x) / 2;
+      parts.push(`<g class="svg-edge ${isDim ? 'is-dimmed' : ''}">
+        <rect x="${mx - 9}" y="${u.cy - 8}" width="18" height="16" rx="3" fill="#ffffff"/>
+        ${asmeIconSVG("⇒", mx, u.cy, 14, isHi ? asmeColor : getAsmeColor())}
+      </g>`);
+    }
+  });
+  parts.push(`</g>`);
+
+  // 3. Cross-Department Handover Edges
+  parts.push(`<g id="layer-cross-edges">`);
+  if (state.crossMode !== "none") {
+    L.activeCross.forEach((e, idx) => {
+      const isHi = hiCross.has(idx);
+      if (state.crossMode === "selected" && !isHi) return;
+      const u = L.placedNodes.get(e.from), v = L.placedNodes.get(e.to);
+      const route = orthoCrossPath(u, v, idx);
+
+      let cls = "cross-edge-group";
+      if (hasFilterDim) cls += isHi ? " is-highlighted" : " is-dimmed";
+      else if (state.crossMode === "smart" && L.lanes.length > 5) cls += " is-soft";
+
+      const baseCol = e.cat === "exception" ? "#d21244" : "#2a3239";
+      const finalCol = isHi ? asmeColor : (state.colorMode === "mono" ? "#2a3239" : baseCol);
+      const dash = (e.cat === "exception" || e.dir === "bidir") ? `stroke-dasharray="6 4"` : "";
+      const mEnd = isHi ? "url(#arr-accent)" : "url(#arr-dark)";
+      const mStart = e.dir === "bidir" ? `marker-start="${mEnd}"` : "";
+      const lbl = e.label.length > 30 ? e.label.slice(0, 29) + "…" : e.label;
+      const pillW = Math.max(82, Math.min(186, lbl.length * 5.8 + 18));
+
+      parts.push(`<g class="${cls}" data-to="${e.to}">
+        <path d="${route.path}" fill="none" stroke="transparent" stroke-width="12"/>
+        <path d="${route.path}" fill="none" stroke="${finalCol}" stroke-width="${isHi ? 2.4 : 1.6}" ${dash} ${mStart} marker-end="${mEnd}"/>
+        ${verticalAsmeArrowSVG(route.badgeX, route.badgeY, route.goingDown, e.dir === "bidir", finalCol)}
+        <rect x="${route.labelX - pillW/2}" y="${route.labelY - 10}" width="${pillW}" height="17" rx="4" fill="#ffffff" stroke="${finalCol}" stroke-width="1"/>
+        <text x="${route.labelX}" y="${route.labelY + 2}" text-anchor="middle" font-family="Kanit, sans-serif" font-size="9.5" font-weight="600" fill="${finalCol}">${escXML(lbl)}</text>
+      </g>`);
+    });
+  }
+  parts.push(`</g>`);
+
+  // 4. Nodes (Card Mode vs Sketch Mode)
+  parts.push(`<g id="layer-nodes">`);
+  L.placedNodes.forEach((n, id) => {
+    const isSel = state.selectedNodeId === id;
+    const isHit = searchHits.has(id);
+    const isDim = hasFilterDim && !hiNodes.has(id) && !isHit;
+    const cls = `svg-node ${isSel ? 'is-selected' : ''} ${isHit ? 'is-search-hit' : ''} ${isDim ? 'is-dimmed' : ''}`;
+
+    if (isCard) {
+      const lines = wrapThaiText(n.act, 30, 2);
+      const qBadge = n.hasQ
+        ? `<g transform="translate(${n.x + n.w - 24}, ${n.y + 5})">
+             <rect width="19" height="15" rx="3" fill="${state.colorMode === 'mono' ? '#2a3239' : '#fbeaee'}" stroke="${state.colorMode === 'mono' ? '#2a3239' : '#d21244'}" stroke-width="1"/>
+             <text x="9.5" y="11" text-anchor="middle" font-size="9.5" font-weight="700" fill="${state.colorMode === 'mono' ? '#fff' : '#d21244'}">?</text>
+           </g>` : "";
+      const endTag = n.isEnd
+        ? `<rect x="${n.x + n.w - (n.hasQ ? 58 : 34)}" y="${n.y + 5}" width="29" height="15" rx="3" fill="#2a3239"/>
+           <text x="${n.x + n.w - (n.hasQ ? 43.5 : 19.5)}" y="${n.y + 15.5}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#fff">END</text>` : "";
+      const ownerShort = n.owner.length > 26 ? n.owner.slice(0, 25) + "…" : n.owner;
+
+      parts.push(`<g class="${cls}" data-id="${id}">
+        <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6" fill="#ffffff" stroke="#2a3239" stroke-width="1.35"/>
+        <rect x="${n.x + 1}" y="${n.y + 1}" width="${n.w - 2}" height="23" rx="5" fill="#f5f6f8"/>
+        <line x1="${n.x}" y1="${n.y + 24}" x2="${n.x + n.w}" y2="${n.y + 24}" stroke="#e4e5e6" stroke-width="1"/>
+        ${asmeIconSVG(n.sym, n.x + 15, n.y + 12.5, 14, asmeColor)}
+        <text x="${n.x + 28}" y="${n.y + 16}" font-family="Kanit, sans-serif" font-size="11" font-weight="600" fill="#2a3239">${escXML(n.code)}</text>
+        ${endTag}${qBadge}
+        <text x="${n.x + 10}" y="${n.y + 40}" font-family="Kanit, sans-serif" font-size="10.5" fill="#2a3239">${escXML(lines[0] || "")}</text>
+        <text x="${n.x + 10}" y="${n.y + 55}" font-family="Kanit, sans-serif" font-size="10.5" fill="#2a3239">${escXML(lines[1] || "")}</text>
+        <text x="${n.x + 10}" y="${n.y + 74}" font-family="Kanit, sans-serif" font-size="9" fill="#555b61">${escXML(ownerShort)}</text>
+      </g>`);
+    } else {
+      const shortLbl = wrapThaiText(n.act, 16, 1)[0];
+      const qDot = n.hasQ
+        ? `<circle cx="${n.x + n.w - 8}" cy="${n.y + 8}" r="5.5" fill="${asmeColor}"/>
+           <text x="${n.x + n.w - 8}" y="${n.y + 11}" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">?</text>` : "";
+      parts.push(`<g class="${cls}" data-id="${id}">
+        <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="5" fill="#ffffff" stroke="#2a3239" stroke-width="1.4"/>
+        ${asmeIconSVG(n.sym, n.cx, n.y + 21, 20, asmeColor)}
+        <text x="${n.cx}" y="${n.y + 43}" text-anchor="middle" font-family="Kanit, sans-serif" font-size="10.5" font-weight="600" fill="#2a3239">${escXML(n.code)}${n.isEnd ? ' · End' : ''}</text>
+        <text x="${n.cx}" y="${n.y + 55}" text-anchor="middle" font-family="Kanit, sans-serif" font-size="8.5" fill="#555b61">${escXML(shortLbl)}</text>
+        ${qDot}
+      </g>`);
+    }
+  });
+  parts.push(`</g>`);
+
+  svg.innerHTML = parts.join("");
+
+  svg.querySelectorAll(".svg-node").forEach(el => {
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      selectNode(el.getAttribute("data-id"));
+    });
+  });
+
+  svg.querySelectorAll(".cross-edge-group").forEach(el => {
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const toId = el.getAttribute("data-to");
+      selectNode(toId);
+      focusNode(toId);
+    });
+  });
+
+  renderStickyLanes(L);
+  document.getElementById("stat-summary").textContent =
+    `${L.lanes.length} ฝ่าย · ${L.placedNodes.size} ขั้นตอน · ${L.activeCross.length} เส้นข้ามฝ่าย`;
+  renderLegend();
+  applyTransform();
+}
+
+function renderStickyLanes(L) {
+  const container = document.getElementById("sticky-lanes-inner");
+  container.innerHTML = L.lanes.map((ln, idx) => `
+    <div class="lane-badge ${state.focusedDept === ln.dept ? 'lane-focused' : ''}"
+         style="top:${ln.y}px; height:${ln.h}px;"
+         data-dept="${escXML(ln.dept)}"
+         title="คลิกเพื่อไฮไลต์เฉพาะ ${escXML(ln.dept)} และเส้นส่งต่อที่เกี่ยวข้อง">
+      <div class="lane-idx">ฝ่ายที่ ${idx + 1}</div>
+      <div class="lane-name">${escXML(ln.dept)}</div>
+      <div class="lane-meta">
+        <span class="lane-chip">${ln.stepCount} ขั้น</span>
+        <span class="lane-chip">○${ln.symCnt["○"]} ⇒${ln.symCnt["⇒"]} □${ln.symCnt["□"]}</span>
+        ${ln.qCnt > 0 ? `<span class="lane-chip q-chip">? ${ln.qCnt}</span>` : ""}
+      </div>
+    </div>
+  `).join("");
+
+  container.querySelectorAll(".lane-badge").forEach(el => {
+    el.addEventListener("click", () => {
+      const d = el.getAttribute("data-dept");
+      state.selectedNodeId = null;
+      closeInspector();
+      state.focusedDept = (state.focusedDept === d) ? null : d;
+      render();
+    });
+  });
+}
+
+function renderLegend() {
+  const c = getAsmeColor();
+  const items = [["○","ปฏิบัติงาน"],["⇒","เคลื่อนย้าย"],["□","ตรวจสอบ"],["D","รอคอย"],["▽","จัดเก็บ"]];
+  document.getElementById("legend-dock").innerHTML = items.map(([sym, lbl]) => `
+    <span class="leg-item">
+      <svg width="16" height="16" viewBox="0 0 18 18">${asmeIconSVG(sym, 9, 9, 14, c)}</svg>
+      <span>${lbl}</span>
+    </span>
+  `).join("") + `<span class="leg-item" style="border-left:1px solid #e4e5e6;padding-left:8px;"><strong>?</strong> รอเก็บข้อมูล</span>`;
+}
+
+// =========================================================================
+// 6. TRANSFORM, PAN, ZOOM & MINIMAP
+// =========================================================================
+function applyTransform() {
+  const svg = document.getElementById("canvas-svg");
+  svg.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+
+  if (state.layout) {
+    const badges = document.getElementById("sticky-lanes-inner").querySelectorAll(".lane-badge");
+    state.layout.lanes.forEach((ln, idx) => {
+      const b = badges[idx];
+      if (!b) return;
+      const topPx = state.panY + ln.y * state.scale;
+      const hPx = ln.h * state.scale;
+      b.style.top = `${topPx}px`;
+      b.style.height = `${hPx}px`;
+      b.querySelector(".lane-meta").style.display = hPx < 64 ? "none" : "flex";
+      b.querySelector(".lane-idx").style.display = hPx < 42 ? "none" : "block";
+    });
+  }
+  document.getElementById("zoom-pct").textContent = `${Math.round(state.scale * 100)}%`;
+  drawMinimap();
+}
+
+function drawMinimap() {
+  const L = state.layout;
+  if (!L) return;
+  const cvs = document.getElementById("minimap-canvas");
+  const ctx = cvs.getContext("2d");
+  const mw = cvs.width, mh = cvs.height;
+  ctx.clearRect(0, 0, mw, mh);
+  ctx.fillStyle = "#f5f6f8";
+  ctx.fillRect(0, 0, mw, mh);
+
+  const s = Math.min(mw / L.width, mh / L.height);
+  const ox = (mw - L.width * s) / 2;
+  const oy = (mh - L.height * s) / 2;
+
+  L.lanes.forEach((ln, i) => {
+    ctx.fillStyle = i % 2 === 1 ? "#f5f6f8" : "#ffffff";
+    ctx.fillRect(ox, oy + ln.y * s, L.width * s, ln.h * s);
+    ctx.strokeStyle = "#e4e5e6";
+    ctx.beginPath();
+    ctx.moveTo(ox, oy + (ln.y + ln.h) * s);
+    ctx.lineTo(ox + L.width * s, oy + (ln.y + ln.h) * s);
+    ctx.stroke();
+  });
+
+  L.placedNodes.forEach((n, id) => {
+    ctx.fillStyle = (id === state.selectedNodeId) ? getAsmeColor() : (n.hasQ ? "#8a9992" : "#2a3239");
+    ctx.fillRect(ox + n.x * s, oy + n.y * s, Math.max(2, n.w * s), Math.max(1.5, n.h * s));
+  });
+
+  const vp = document.getElementById("viewport");
+  const sw = getSidebarW();
+  const vx = (sw - state.panX) / state.scale;
+  const vy = (0 - state.panY) / state.scale;
+  const vW = (vp.clientWidth - sw) / state.scale;
+  const vH = vp.clientHeight / state.scale;
+
+  ctx.strokeStyle = getAsmeColor();
+  ctx.lineWidth = 1.5;
+  ctx.fillStyle = state.colorMode === "mono" ? "rgba(42,50,57,0.08)" : "rgba(210,18,68,0.08)";
+  ctx.fillRect(ox + vx * s, oy + vy * s, vW * s, vH * s);
+  ctx.strokeRect(ox + vx * s, oy + vy * s, vW * s, vH * s);
+}
+
+function fitToView() {
+  const L = state.layout;
+  if (!L) return;
+  const vp = document.getElementById("viewport");
+  const sw = getSidebarW();
+  const fitScale = Math.min((vp.clientWidth - sw - 24) / L.width, (vp.clientHeight - 64) / L.height);
+  state.scale = Math.max(0.28, Math.min(1.0, fitScale));
+  state.panX = sw + 12;
+  state.panY = 12;
+  applyTransform();
+}
+
+function focusNode(nodeId) {
+  const L = state.layout;
+  if (!L || !L.placedNodes.has(nodeId)) return;
+  const n = L.placedNodes.get(nodeId);
+  const vp = document.getElementById("viewport");
+  const sw = getSidebarW();
+  state.scale = Math.max(state.scale, 0.85);
+  state.panX = sw + (vp.clientWidth - sw) / 2 - n.cx * state.scale;
+  state.panY = vp.clientHeight / 2 - n.cy * state.scale;
+  applyTransform();
+}
+
+// =========================================================================
+// 7. RIGHT INSPECTOR DRAWER
+// =========================================================================
+function selectNode(nodeId) {
+  state.selectedNodeId = nodeId;
+  state.focusedDept = null;
+  render();
+  openInspector(nodeId);
+}
+
+function closeInspector() {
+  document.getElementById("inspector").classList.add("closed");
+}
+
+function openInspector(nodeId) {
+  const n = nodeMap.get(nodeId);
+  if (!n) return;
+  document.getElementById("inspector").classList.remove("closed");
+  const meta = ASME_META[n.sym] || { name: n.sym, va: "" };
+  document.getElementById("insp-dept").textContent = `${n.dept} · ${n.secTitle}`;
+  document.getElementById("insp-title").textContent = `ขั้นที่ ${n.step}`;
+
+  const upIntra = INTRA_EDGES.filter(e => e.to === nodeId).map(e => ({ node: nodeMap.get(e.from), label: "ก่อนหน้า", isCross: false }));
+  const downIntra = INTRA_EDGES.filter(e => e.from === nodeId).map(e => ({ node: nodeMap.get(e.to), label: "ถัดไป", isCross: false }));
+  const upCross = CROSS_EDGES.filter(e => e.to === nodeId).map(e => ({ node: nodeMap.get(e.from), label: "รับจาก: " + e.label, isCross: true }));
+  const downCross = CROSS_EDGES.filter(e => e.from === nodeId).map(e => ({ node: nodeMap.get(e.to), label: "ส่งต่อ: " + e.label, isCross: true }));
+
+  const makeJumps = (list) => list.filter(x => x.node).map(x => `
+    <button class="jump-btn" data-jump="${x.node.id}">
+      <span class="jump-tag ${x.isCross ? 'cross' : ''}">${escXML(x.isCross ? x.node.dept.split(" ")[0] : x.node.code)}</span>
+      <span style="flex:1;min-width:0;">
+        <div style="font-weight:600;">${escXML(x.isCross ? `${x.node.code} · ${x.label}` : x.node.step)}</div>
+        <div style="font-size:11px;color:#555b61;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escXML(x.node.act)}</div>
+      </span>
+    </button>
+  `).join("");
+
+  const body = document.getElementById("insp-body");
+  body.innerHTML = `
+    <div class="insp-card" style="display:flex;align-items:center;gap:12px;">
+      <svg width="34" height="34" viewBox="0 0 36 36" style="flex-shrink:0;">
+        ${asmeIconSVG(n.sym, 18, 18, 28, getAsmeColor())}
+      </svg>
+      <div>
+        <div style="font-weight:700;font-size:13px;">${escXML(meta.name)}</div>
+        <div style="font-size:11.5px;color:#555b61;">${escXML(meta.va)}</div>
+      </div>
+    </div>
+    <div class="insp-card">
+      <div class="insp-lbl">รายละเอียดกิจกรรม</div>
+      <div class="insp-val">${escXML(n.act)}</div>
+    </div>
+    <div class="insp-grid">
+      <div class="insp-card">
+        <div class="insp-lbl">วิธีการ / ระบบ</div>
+        <div class="insp-val">${escXML(n.meth || "—")}</div>
+      </div>
+      <div class="insp-card">
+        <div class="insp-lbl">ผู้ปฏิบัติงาน</div>
+        <div class="insp-val">${escXML(n.owner || "—")}</div>
+      </div>
+    </div>
+    <div class="insp-card">
+      <div class="insp-lbl">สถานที่ปฏิบัติงาน</div>
+      <div class="insp-val">${escXML(n.loc || "—")}</div>
+    </div>
+    ${n.note ? `
+      <div class="insp-card ${n.hasQ ? 'insp-note-q' : ''}">
+        <div class="insp-lbl">${n.hasQ ? 'หมายเหตุ & จุดรอเก็บข้อมูลหน้างาน (?)' : 'หมายเหตุ / Pain Points'}</div>
+        <div class="insp-val">${escXML(n.note)}</div>
+      </div>` : ""}
+    ${(upCross.length + downCross.length) > 0 ? `
+      <div>
+        <div class="insp-lbl" style="margin-bottom:5px;">เส้นส่งต่อข้ามฝ่าย (${upCross.length + downCross.length})</div>
+        <div class="jump-list">${makeJumps([...upCross, ...downCross])}</div>
+      </div>` : ""}
+    ${upIntra.length > 0 ? `
+      <div>
+        <div class="insp-lbl" style="margin-bottom:5px;">ขั้นตอนก่อนหน้าในฝ่าย (${upIntra.length})</div>
+        <div class="jump-list">${makeJumps(upIntra)}</div>
+      </div>` : ""}
+    ${downIntra.length > 0 ? `
+      <div>
+        <div class="insp-lbl" style="margin-bottom:5px;">ขั้นตอนถัดไปในฝ่าย (${downIntra.length})</div>
+        <div class="jump-list">${makeJumps(downIntra)}</div>
+      </div>` : ""}
+  `;
+
+  body.querySelectorAll(".jump-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-jump");
+      const targetNode = nodeMap.get(targetId);
+      if (targetNode && !state.visibleDepts.has(targetNode.dept)) {
+        state.visibleDepts.add(targetNode.dept);
+        syncLanePickerCheckboxes();
+      }
+      selectNode(targetId);
+      focusNode(targetId);
+    });
+  });
+}
+
+// =========================================================================
+// 8. EXPORT SVG & LANE PICKER
+// =========================================================================
+function exportSVG() {
+  const L = state.layout;
+  if (!L) return;
+  const origSvg = document.getElementById("canvas-svg");
+  const leftPad = 215;
+  const totalW = L.width + leftPad;
+  const totalH = L.height;
+
+  const laneLabelsSVG = L.lanes.map((ln, idx) => `
+    <rect x="0" y="${ln.y}" width="${leftPad}" height="${ln.h}" fill="#f5f6f8" stroke="#e4e5e6" stroke-width="1"/>
+    <line x1="0" y1="${ln.y + ln.h}" x2="${leftPad}" y2="${ln.y + ln.h}" stroke="#8a9992" stroke-width="1.5" stroke-dasharray="10 6"/>
+    <text x="14" y="${ln.y + 24}" font-family="Kanit, sans-serif" font-size="10" font-weight="700" fill="#555b61">ฝ่ายที่ ${idx + 1}</text>
+    <text x="14" y="${ln.y + 44}" font-family="Kanit, sans-serif" font-size="13" font-weight="700" fill="#2a3239">${escXML(ln.dept)}</text>
+    <text x="14" y="${ln.y + 62}" font-family="Kanit, sans-serif" font-size="10" fill="#555b61">${ln.stepCount} ขั้น (○${ln.symCnt["○"]} ⇒${ln.symCnt["⇒"]} □${ln.symCnt["□"]})</text>
+  `).join("");
+
+  const svgDoc = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
+  <rect width="${totalW}" height="${totalH}" fill="#f5f6f8"/>
+  <g>${laneLabelsSVG}</g>
+  <line x1="${leftPad}" y1="0" x2="${leftPad}" y2="${totalH}" stroke="#8a9992" stroke-width="2"/>
+  <g transform="translate(${leftPad},0)">${origSvg.innerHTML}</g>
+</svg>`;
+
+  const blob = new Blob([svgDoc], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `DC_ASME_Swimlane_${document.getElementById("preset-select").value}.svg`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function buildLanePicker() {
+  document.getElementById("lp-list").innerHTML = DEPT_ORDER.map(d => {
+    const cnt = NODES.filter(n => n.dept === d).length;
+    return `<label class="lp-item">
+      <input type="checkbox" value="${escXML(d)}" ${state.visibleDepts.has(d) ? 'checked' : ''} />
+      <span style="flex:1;">${escXML(d)}</span>
+      <span style="font-size:11px;color:#555b61;">${cnt}</span>
+    </label>`;
+  }).join("");
+}
+
+function syncLanePickerCheckboxes() {
+  document.querySelectorAll("#lp-list input[type=checkbox]").forEach(cb => {
+    cb.checked = state.visibleDepts.has(cb.value);
+  });
+}
+
+// =========================================================================
+// 9. EVENT LISTENERS (MOUSE, TOUCH, WHEEL, CONTROLS)
+// =========================================================================
+const vp = document.getElementById("viewport");
+let isPanning = false, dragStartX = 0, dragStartY = 0, panStartX = 0, panStartY = 0;
+
+function startPan(clientX, clientY, target) {
+  if (target.closest("#sticky-lanes") || target.closest(".zoom-dock") || target.closest(".legend-dock") || target.closest("#minimap-box")) return;
+  isPanning = true;
+  vp.classList.add("panning");
+  dragStartX = clientX; dragStartY = clientY;
+  panStartX = state.panX; panStartY = state.panY;
+}
+function movePan(clientX, clientY) {
+  if (!isPanning) return;
+  state.panX = panStartX + (clientX - dragStartX);
+  state.panY = panStartY + (clientY - dragStartY);
+  applyTransform();
+}
+function endPan() {
+  if (isPanning) { isPanning = false; vp.classList.remove("panning"); }
+}
+
+vp.addEventListener("mousedown", e => startPan(e.clientX, e.clientY, e.target));
+window.addEventListener("mousemove", e => movePan(e.clientX, e.clientY));
+window.addEventListener("mouseup", endPan);
+
+vp.addEventListener("touchstart", e => {
+  if (e.touches.length === 1) startPan(e.touches[0].clientX, e.touches[0].clientY, e.target);
+}, { passive: true });
+window.addEventListener("touchmove", e => {
+  if (isPanning && e.touches.length === 1) movePan(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+window.addEventListener("touchend", endPan);
+
+vp.addEventListener("click", e => {
+  if (e.target === vp || e.target.id === "canvas-svg" || e.target.closest("#layer-lanes")) {
+    if (state.selectedNodeId || state.focusedDept) {
+      state.selectedNodeId = null; state.focusedDept = null;
+      closeInspector(); render();
+    }
+  }
+});
+
+vp.addEventListener("wheel", e => {
+  e.preventDefault();
+  const rect = vp.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const zoomFactor = e.deltaY < 0 ? 1.1 : 0.91;
+  const newScale = Math.max(0.2, Math.min(2.2, state.scale * zoomFactor));
+  const ratio = newScale / state.scale;
+  state.panX = mx - (mx - state.panX) * ratio;
+  state.panY = my - (my - state.panY) * ratio;
+  state.scale = newScale;
+  applyTransform();
+}, { passive: false });
+
+document.getElementById("minimap-box").addEventListener("mousedown", e => {
+  const L = state.layout; if (!L) return;
+  const cvs = document.getElementById("minimap-canvas");
+  const rect = cvs.getBoundingClientRect();
+  const s = Math.min(cvs.width / L.width, cvs.height / L.height);
+  const ox = (cvs.width - L.width * s) / 2, oy = (cvs.height - L.height * s) / 2;
+  const worldX = (e.clientX - rect.left - ox) / s;
+  const worldY = (e.clientY - rect.top - oy) / s;
+  const sw = getSidebarW();
+  state.panX = sw + (vp.clientWidth - sw) / 2 - worldX * state.scale;
+  state.panY = vp.clientHeight / 2 - worldY * state.scale;
+  applyTransform();
+});
+
+document.getElementById("preset-select").addEventListener("change", e => {
+  state.visibleDepts = new Set(PRESETS[e.target.value] || PRESETS.ALL);
+  state.selectedNodeId = null; state.focusedDept = null;
+  closeInspector(); syncLanePickerCheckboxes(); render(); fitToView();
+});
+
+const picker = document.getElementById("lane-picker");
+document.getElementById("btn-lane-picker").addEventListener("click", () => picker.classList.toggle("open"));
+document.getElementById("lp-close").addEventListener("click", () => picker.classList.remove("open"));
+document.getElementById("lp-all").addEventListener("click", () => document.querySelectorAll("#lp-list input").forEach(cb => cb.checked = true));
+document.getElementById("lp-none").addEventListener("click", () => document.querySelectorAll("#lp-list input").forEach(cb => cb.checked = false));
+document.getElementById("lp-apply").addEventListener("click", () => {
+  const chosen = [...document.querySelectorAll("#lp-list input:checked")].map(cb => cb.value);
+  if (!chosen.length) return;
+  state.visibleDepts = new Set(chosen);
+  state.selectedNodeId = null; state.focusedDept = null;
+  closeInspector(); picker.classList.remove("open"); render(); fitToView();
+});
+
+document.getElementById("btn-mode-card").addEventListener("click", () => {
+  state.displayMode = "card";
+  document.getElementById("btn-mode-card").classList.add("active");
+  document.getElementById("btn-mode-sketch").classList.remove("active");
+  render();
+});
+document.getElementById("btn-mode-sketch").addEventListener("click", () => {
+  state.displayMode = "sketch";
+  document.getElementById("btn-mode-sketch").classList.add("active");
+  document.getElementById("btn-mode-card").classList.remove("active");
+  render();
+});
+
+document.getElementById("cross-mode").addEventListener("change", e => { state.crossMode = e.target.value; render(); });
+
+document.getElementById("btn-style-accent").addEventListener("click", () => {
+  state.colorMode = "accent"; document.body.classList.remove("mode-mono");
+  document.getElementById("btn-style-accent").classList.add("active");
+  document.getElementById("btn-style-mono").classList.remove("active");
+  render();
+});
+document.getElementById("btn-style-mono").addEventListener("click", () => {
+  state.colorMode = "mono"; document.body.classList.add("mode-mono");
+  document.getElementById("btn-style-mono").classList.add("active");
+  document.getElementById("btn-style-accent").classList.remove("active");
+  render();
+});
+
+document.getElementById("search-input").addEventListener("input", e => {
+  state.searchQuery = e.target.value; render();
+  const q = state.searchQuery.trim().toLowerCase();
+  if (q.length >= 2 && state.layout) {
+    for (const [id, n] of state.layout.placedNodes.entries()) {
+      if (`${n.step} ${n.act} ${n.meth} ${n.owner} ${n.loc} ${n.note}`.toLowerCase().includes(q)) {
+        focusNode(id); break;
+      }
+    }
+  }
+});
+
+document.getElementById("btn-only-q").addEventListener("click", e => {
+  state.onlyQHighlight = !state.onlyQHighlight;
+  e.target.classList.toggle("active", state.onlyQHighlight);
+  render();
+});
+
+document.getElementById("btn-clear-sel").addEventListener("click", () => {
+  state.selectedNodeId = null; state.focusedDept = null; state.onlyQHighlight = false; state.searchQuery = "";
+  document.getElementById("search-input").value = "";
+  document.getElementById("btn-only-q").classList.remove("active");
+  closeInspector(); render();
+});
+
+document.getElementById("insp-close").addEventListener("click", () => {
+  state.selectedNodeId = null; closeInspector(); render();
+});
+
+document.getElementById("btn-zoom-in").addEventListener("click", () => { state.scale = Math.min(2.2, state.scale * 1.18); applyTransform(); });
+document.getElementById("btn-zoom-out").addEventListener("click", () => { state.scale = Math.max(0.2, state.scale * 0.84); applyTransform(); });
+document.getElementById("btn-fit").addEventListener("click", fitToView);
+document.getElementById("btn-reset").addEventListener("click", () => { state.scale = 1.0; state.panX = getSidebarW() + 12; state.panY = 14; applyTransform(); });
+
+document.getElementById("btn-export-svg").addEventListener("click", exportSVG);
+document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+const embedModal = document.getElementById("embed-modal");
+document.getElementById("btn-embed").addEventListener("click", () => embedModal.classList.add("open"));
+document.getElementById("btn-close-embed").addEventListener("click", () => embedModal.classList.remove("open"));
+document.getElementById("btn-copy-embed").addEventListener("click", () => {
+  const ta = document.getElementById("embed-code-text");
+  ta.select();
+  try { document.execCommand("copy"); } catch (err) {}
+  document.getElementById("btn-copy-embed").textContent = "คัดลอกแล้ว ✓";
+  setTimeout(() => { document.getElementById("btn-copy-embed").textContent = "คัดลอกโค้ด"; }, 1800);
+});
+
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    picker.classList.remove("open"); embedModal.classList.remove("open");
+    state.selectedNodeId = null; state.focusedDept = null;
+    closeInspector(); render();
+  }
+});
+
+// Boot
+buildLanePicker();
+render();
+state.scale = 0.72;
+state.panX = getSidebarW() + 12;
+state.panY = 14;
+applyTransform();
+</script>
+</body>
+</html>

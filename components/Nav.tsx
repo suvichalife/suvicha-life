@@ -110,9 +110,18 @@ export default function Nav() {
                 <a
                   href="/x/"
                   onClick={() => setOpen(false)}
-                  className="font-body block px-5 pb-5 pt-3 text-[23px] font-bold leading-snug text-ink transition-opacity duration-300 hover:opacity-50"
+                  className="font-body block px-5 pb-3 pt-3 text-[23px] font-bold leading-snug text-ink transition-opacity duration-300 hover:opacity-50"
                 >
                   X
+                </a>
+                <div className="mx-5 border-t" style={{ borderColor: "var(--gray)" }} />
+                {/* plain <a>: /z/ is a static page in public/ (passcode gate) */}
+                <a
+                  href="/z/"
+                  onClick={() => setOpen(false)}
+                  className="font-body block px-5 pb-5 pt-3 text-[23px] font-bold leading-snug text-ink transition-opacity duration-300 hover:opacity-50"
+                >
+                  Z
                 </a>
               </div>
             </div>
