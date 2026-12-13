@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="ตัวอย่างผัง Work Flow ศูนย์กระจายสินค้า">
 <title>DC End-to-End ASME Swimlane Flowchart — ศูนย์กระจายสินค้า</title>
@@ -40,12 +40,14 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 100%; height: 100%; overflow: hidden;
+    width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: manipulation;
     font-family: var(--font-ui);
     background: var(--bg-canvas);
     color: var(--ink-primary);
     -webkit-font-smoothing: antialiased;
   }
+  /* locked to the real visible screen (iPad Safari: 100vh is taller than what you can see) */
+  body { position: fixed; inset: 0; display: flex; flex-direction: column; }
 
   /* Embed Mode (?embed=1) */
   body.is-embed .topbar { display: none; }
@@ -153,7 +155,7 @@
   .workspace {
     position: relative;
     width: 100%;
-    height: calc(100vh - var(--topbar-h) - var(--subbar-h));
+    flex: 1 1 0; min-height: 0;
     overflow: hidden;
     display: flex;
   }
@@ -419,8 +421,6 @@
     </div>
   </div>
   <div class="topbar-actions">
-    <button class="btn btn-dark" id="btn-embed" title="คัดลอกโค้ด iframe แปะเว็บ">&lt;/&gt; โค้ดแปะเว็บ</button>
-    <button class="btn btn-dark" id="btn-export-svg" title="ดาวน์โหลดไฟล์เวกเตอร์ SVG">Export SVG</button>
     <button class="btn btn-accent" id="btn-print" title="พิมพ์หรือบันทึกเป็น PDF">พิมพ์ / PDF</button>
   </div>
 </header>
@@ -1267,7 +1267,28 @@ function renderLegend() {
 // =========================================================================
 // 6. TRANSFORM, PAN, ZOOM & MINIMAP
 // =========================================================================
+// keep zoom/pan inside the content: never show empty space beyond the chart
+const PAN_M = 12, PAN_MB = 64;   // PAN_MB leaves room for the zoom / legend docks at the bottom
+function minScale() {
+  const L = state.layout, v = document.getElementById("viewport");
+  if (!L || !v.clientWidth) return 0.2;
+  const sw = getSidebarW();
+  return Math.min((v.clientWidth - sw - PAN_M * 2) / L.width, (v.clientHeight - PAN_M - PAN_MB) / L.height, 1);
+}
+function clampView() {
+  const L = state.layout, v = document.getElementById("viewport");
+  if (!L || !v.clientWidth) return;
+  state.scale = Math.max(minScale(), Math.min(2.2, state.scale));
+  const sw = getSidebarW(), cw = L.width * state.scale, ch = L.height * state.scale;
+  const W = v.clientWidth - sw, H = v.clientHeight;
+  if (cw + PAN_M * 2 <= W) state.panX = sw + (W - cw) / 2;
+  else state.panX = Math.max(v.clientWidth - cw - PAN_M, Math.min(sw + PAN_M, state.panX));
+  if (ch + PAN_M + PAN_MB <= H) state.panY = PAN_M;
+  else state.panY = Math.max(H - ch - PAN_MB, Math.min(PAN_M, state.panY));
+}
+
 function applyTransform() {
+  clampView();
   const svg = document.getElementById("canvas-svg");
   svg.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
 
@@ -1337,7 +1358,7 @@ function fitToView() {
   const vp = document.getElementById("viewport");
   const sw = getSidebarW();
   const fitScale = Math.min((vp.clientWidth - sw - 24) / L.width, (vp.clientHeight - 64) / L.height);
-  state.scale = Math.max(0.28, Math.min(1.0, fitScale));
+  state.scale = Math.max(minScale(), Math.min(1.0, fitScale));
   state.panX = sw + 12;
   state.panY = 12;
   applyTransform();
@@ -1537,13 +1558,45 @@ vp.addEventListener("mousedown", e => startPan(e.clientX, e.clientY, e.target));
 window.addEventListener("mousemove", e => movePan(e.clientX, e.clientY));
 window.addEventListener("mouseup", endPan);
 
+// 1 finger = pan, 2 fingers = pinch zoom (anchored on the midpoint of the fingers)
+let pinch = null;
+function pinchInfo(e) {
+  const a = e.touches[0], b = e.touches[1], r = vp.getBoundingClientRect();
+  return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
+           cx: (a.clientX + b.clientX) / 2 - r.left, cy: (a.clientY + b.clientY) / 2 - r.top };
+}
 vp.addEventListener("touchstart", e => {
-  if (e.touches.length === 1) startPan(e.touches[0].clientX, e.touches[0].clientY, e.target);
+  if (e.touches.length >= 2) {
+    endPan();
+    const p = pinchInfo(e);
+    pinch = { d: p.d, scale: state.scale, wx: (p.cx - state.panX) / state.scale, wy: (p.cy - state.panY) / state.scale };
+  } else if (e.touches.length === 1) {
+    startPan(e.touches[0].clientX, e.touches[0].clientY, e.target);
+  }
 }, { passive: true });
 window.addEventListener("touchmove", e => {
-  if (isPanning && e.touches.length === 1) movePan(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: true });
-window.addEventListener("touchend", endPan);
+  if (pinch && e.touches.length >= 2) {
+    e.preventDefault();
+    const p = pinchInfo(e);
+    state.scale = Math.max(minScale(), Math.min(2.2, pinch.scale * p.d / pinch.d));
+    state.panX = p.cx - pinch.wx * state.scale;
+    state.panY = p.cy - pinch.wy * state.scale;
+    applyTransform();
+  } else if (isPanning && e.touches.length === 1) {
+    movePan(e.touches[0].clientX, e.touches[0].clientY);
+  }
+}, { passive: false });
+function touchDone(e) {
+  if (pinch && e.touches.length < 2) {
+    pinch = null;
+    if (e.touches.length === 1) startPan(e.touches[0].clientX, e.touches[0].clientY, vp);  // keep panning with the remaining finger
+  } else if (!pinch) endPan();
+}
+window.addEventListener("touchend", touchDone);
+window.addEventListener("touchcancel", touchDone);
+// stop Safari's own page zoom
+["gesturestart", "gesturechange", "gestureend"].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
+window.addEventListener("resize", () => applyTransform());
 
 vp.addEventListener("click", e => {
   if (e.target === vp || e.target.id === "canvas-svg" || e.target.closest("#layer-lanes")) {
@@ -1559,7 +1612,7 @@ vp.addEventListener("wheel", e => {
   const rect = vp.getBoundingClientRect();
   const mx = e.clientX - rect.left, my = e.clientY - rect.top;
   const zoomFactor = e.deltaY < 0 ? 1.1 : 0.91;
-  const newScale = Math.max(0.2, Math.min(2.2, state.scale * zoomFactor));
+  const newScale = Math.max(minScale(), Math.min(2.2, state.scale * zoomFactor));
   const ratio = newScale / state.scale;
   state.panX = mx - (mx - state.panX) * ratio;
   state.panY = my - (my - state.panY) * ratio;
@@ -1658,15 +1711,15 @@ document.getElementById("insp-close").addEventListener("click", () => {
 });
 
 document.getElementById("btn-zoom-in").addEventListener("click", () => { state.scale = Math.min(2.2, state.scale * 1.18); applyTransform(); });
-document.getElementById("btn-zoom-out").addEventListener("click", () => { state.scale = Math.max(0.2, state.scale * 0.84); applyTransform(); });
+document.getElementById("btn-zoom-out").addEventListener("click", () => { state.scale = Math.max(minScale(), state.scale * 0.84); applyTransform(); });
 document.getElementById("btn-fit").addEventListener("click", fitToView);
 document.getElementById("btn-reset").addEventListener("click", () => { state.scale = 1.0; state.panX = getSidebarW() + 12; state.panY = 14; applyTransform(); });
 
-document.getElementById("btn-export-svg").addEventListener("click", exportSVG);
+document.getElementById("btn-export-svg")?.addEventListener("click", exportSVG);
 document.getElementById("btn-print").addEventListener("click", () => window.print());
 
 const embedModal = document.getElementById("embed-modal");
-document.getElementById("btn-embed").addEventListener("click", () => embedModal.classList.add("open"));
+document.getElementById("btn-embed")?.addEventListener("click", () => embedModal.classList.add("open"));
 document.getElementById("btn-close-embed").addEventListener("click", () => embedModal.classList.remove("open"));
 document.getElementById("btn-copy-embed").addEventListener("click", () => {
   const ta = document.getElementById("embed-code-text");
