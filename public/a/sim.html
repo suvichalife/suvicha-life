@@ -1355,7 +1355,7 @@ function renderNodes() {
           <div class="lv-cell"><span class="lv-lbl">คิวรอ</span><span class="lv-val ${isOverWip ? "crit" : (isWarnWip ? "warn" : "")}">${qLen}</span></div>
           <div class="lv-cell"><span class="lv-lbl">กำลังทำ</span><span class="lv-val">${ns.busy.length}/${m.n}</span></div>
           <div class="lv-cell"><span class="lv-lbl">เสร็จแล้ว</span><span class="lv-val">${ns.done}</span></div>
-          <div class="lv-cell"><span class="lv-lbl">Util</span><span class="lv-val ${fillCls}">${utilPct}%</span></div>
+          <div class="lv-cell"><span class="lv-lbl">Utilization</span><span class="lv-val ${fillCls}">${utilPct}%</span></div>
         </div>
         <div class="util-bar"><div class="util-fill ${fillCls}" style="width:${Math.min(100, utilPct)}%;"></div></div>
         <div class="dbr-time-row">${dbrStr}</div>
