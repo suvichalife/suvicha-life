@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Outbound Flow & Mini Plant Sim Studio</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #f5f6f8;
+    --border: #e4e5e6;
+    --border-strong: #8a9992;
+    --text: #2a3239;
+    --text-muted: #555b61;
+    --text-light: #6a6f74;
+    --primary: #2a3239;
+    --primary-dark: #20262b;
+    --teal: #2a3239;
+    --indigo: #d21244;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --red: #d21244;
+    --red-bg: #fbeaee;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --shadow: 0 4px 12px rgba(42,50,57, 0.08);
+    --radius: 10px;
+    --font: 'Kanit', sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; font-family: var(--font);
+    background: var(--bg); color: var(--text); font-size: 13px;
+  }
+  #app {
+    display: flex; flex-direction: column; position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden;
+  }
+
+  /* Top Bar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 8px 14px; background: #2a3239; color: #fff;
+    border-bottom: 1px solid #2a3239; flex-shrink: 0; flex-wrap: wrap; z-index: 40;
+  }
+  .brand-group { display: flex; align-items: center; gap: 10px; }
+  .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; }
+  .sync-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer;
+    background: #2a3239; color: #e4e5e6; border: 1px solid #555b61; transition: 0.15s;
+  }
+  .sync-pill:hover { background: #555b61; color: #fff; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #8a9992; }
+  .sync-pill.connected .sync-dot { background: #22c55e; }
+  .sync-pill.connected { color: #86efac; border-color: #16a34a; }
+  .sync-pill.syncing .sync-dot { background: #f59e0b; animation: pulse 1s infinite; }
+  .sync-pill.error .sync-dot { background: #d21244; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .nav-tabs { display: flex; gap: 4px; background: #2a3239; padding: 3px; border-radius: 8px; }
+  .nav-tab {
+    border: none; background: transparent; color: #e4e5e6; padding: 6px 12px;
+    border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+    font-family: var(--font); transition: 0.15s; white-space: nowrap;
+  }
+  .nav-tab.active { background: #ffffff; color: #2a3239; }
+  .nav-tab:hover:not(.active) { color: #fff; background: rgba(255,255,255,0.08); }
+
+  .toolbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid #555b61; background: #2a3239; color: #f5f6f8;
+    padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: var(--font); transition: 0.15s; white-space: nowrap;
+  }
+  .btn:hover { background: #555b61; }
+  .btn-primary { background: var(--primary); border-color: #20262b; color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-teal { background: var(--teal); border-color: #2a3239; color: #fff; }
+  .btn-teal:hover { background: #20262b; }
+  .btn-light { background: #ffffff; border: 1px solid var(--border); color: var(--text); }
+  .btn-light:hover { background: #f5f6f8; }
+  .btn-light.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-danger { background: #fbeaee; border: 1px solid #e37995; color: var(--red); }
+  .btn-danger:hover { background: #f6ccd8; }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  .sel {
+    background: #2a3239; color: #fff; border: 1px solid #555b61;
+    padding: 5px 8px; border-radius: 7px; font-size: 12px; font-family: var(--font);
+    max-width: 230px;
+  }
+  .sel-light {
+    background: #fff; color: var(--text); border: 1px solid var(--border);
+    padding: 6px 8px; border-radius: 6px; font-size: 12px; font-family: var(--font); width: 100%;
+  }
+
+  /* Subbar: KPI & Live Andon Strip */
+  .kpibar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; flex-wrap: wrap; z-index: 30;
+  }
+  .kpi-list { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .kpi-chip {
+    display: flex; flex-direction: column; padding: 3px 10px;
+    border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border);
+    min-width: 108px;
+  }
+  .kpi-chip.clickable { cursor: pointer; }
+  .kpi-chip.clickable:hover { border-color: var(--primary); background: #f5f6f8; }
+  .kpi-lbl { font-size: 10px; font-weight: 600; color: var(--text-light); }
+  .kpi-val { font-size: 13px; font-weight: 700; color: var(--text); }
+  .kpi-val.red { color: var(--red); }
+  .kpi-val.amber { color: var(--amber); }
+  .kpi-val.green { color: var(--green); }
+
+  .andon-strip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px;
+    border-radius: 8px; font-size: 12px; font-weight: 700; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text-muted); cursor: pointer;
+  }
+  .andon-strip.warn { background: var(--amber-bg); border-color: #f59e0b; color: var(--amber); }
+  .andon-strip.crit { background: var(--red-bg); border-color: #d21244; color: var(--red); }
+  .andon-strip.ok   { background: var(--green-bg); border-color: #22c55e; color: var(--green); }
+  .andon-lamp { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+
+  /* Sub Controls Bar (Canvas View Only) */
+  .canvas-controls {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 14px; background: #f5f6f8; border-bottom: 1px solid var(--border);
+    flex-shrink: 0; flex-wrap: wrap; z-index: 25;
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .seg-group {
+    display: inline-flex; background: #e4e5e6; padding: 2px; border-radius: 7px; gap: 2px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--text-muted); padding: 4px 10px;
+    border-radius: 5px; font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: var(--font);
+  }
+  .seg-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(42,50,57,0.1); }
+
+  /* Main View Containers */
+  .view-pane { display: none; flex: 1; min-height: 0; position: relative; overflow: hidden; }
+  .view-pane.active { display: flex; flex-direction: column; }
+
+  /* Viewport & World Canvas */
+  #viewport {
+    position: relative; flex: 1; width: 100%; height: 100%; overflow: hidden;
+    background-color: #f5f6f8;
+    background-image: radial-gradient(#e4e5e6 1px, transparent 1px);
+    background-size: 20px 20px;
+    touch-action: none; user-select: none; cursor: grab;
+  }
+  #viewport.panning { cursor: grabbing; }
+  #viewport.connect-mode { cursor: crosshair; }
+
+  #world {
+    position: absolute; top: 0; left: 0; transform-origin: 0 0; text-rendering: geometricPrecision;
+  }
+  #flow-frame {
+    position: absolute; border: 2px dashed #e4e5e6; border-radius: 16px;
+    background: rgba(255, 255, 255, 0.52); pointer-events: none;
+  }
+  #svg-layer {
+    position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; z-index: 5;
+  }
+  #svg-layer .edge-hit { pointer-events: stroke; cursor: pointer; }
+  #svg-layer .edge-label-g { pointer-events: all; cursor: pointer; }
+  #nodes-layer { position: absolute; top: 0; left: 0; z-index: 10; }
+  #tokens-layer { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; z-index: 20; }
+
+  /* Pipeline SVG Animations */
+  .pipe-dash {
+    stroke-dasharray: 8 10;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .pipe-dash.slow { animation-duration: 3.4s; }
+  .pipe-dash.blocked { animation-play-state: paused; stroke-dasharray: 3 6; opacity: 0.7; }
+  .pipe-rope { stroke-dasharray: 7 7; animation: flowDashRev 2.2s linear infinite; }
+  @keyframes flowDash { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+  @keyframes flowDashRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 28; } }
+
+  /* Station Card */
+  .node-card {
+    position: absolute; width: 266px; background: #ffffff;
+    border: 1.5px solid var(--border); border-radius: 11px;
+    box-shadow: var(--shadow); transition: box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
+    display: flex; flex-direction: column;
+  }
+  .node-card:hover { border-color: var(--primary); box-shadow: 0 8px 20px rgba(42,50,57,0.14); }
+  .node-card.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(42,50,57,0.22); }
+  .node-card.connect-src { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(42,50,57,0.3); }
+  .node-card.status-warn { border-color: #f59e0b; }
+  .node-card.status-crit { border-color: #d21244; box-shadow: 0 0 0 2px rgba(210,18,68,0.18); }
+  .node-card.inactive { opacity: 0.48; background: #f5f6f8; border-style: dashed; }
+  .node-card.inactive .node-desc { text-decoration: line-through; color: var(--text-light); }
+
+  /* Visual Input Buffer Stack Tray (Attached to inflow side!) */
+  .buffer-tray {
+    position: absolute; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 6px 10px; border-radius: 9px;
+    background: #ffffff; border: 1.5px solid #e4e5e6;
+    box-shadow: 0 2px 6px rgba(42,50,57,0.08); font-size: 12.5px; z-index: 15;
+    pointer-events: none;
+  }
+  .buffer-tray.pos-top {
+    left: 6px; right: 6px; bottom: calc(100% + 6px);
+  }
+  .buffer-tray.pos-left {
+    left: 6px; right: 6px; bottom: calc(100% + 6px);
+  }
+  .buffer-tray.warn { background: #fffbeb; border-color: #f59e0b; }
+  .buffer-tray.crit { background: #fbeaee; border-color: #d21244; }
+  .buf-blocks-wrap {
+    position: relative; flex: 1; height: 22px; background: #f5f6f8;
+    border-radius: 4px; overflow: hidden; display: flex; align-items: center; gap: 1.5px; padding: 2px;
+  }
+  .buf-blk { height: 16px; min-width: 6px; max-width: 14px; flex: 0 0 auto; border-radius: 2px; }
+  .buf-redline {
+    position: absolute; top: 0; bottom: 0; width: 2px; background: #d21244; z-index: 3;
+  }
+  .buf-meta { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 700; color: var(--text); }
+  .buf-wait { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+  .buf-over {
+    background: #d21244; color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700;
+  }
+
+  .node-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 7px 9px; border-bottom: 1px solid #e4e5e6; border-radius: 9px 9px 0 0;
+    background: #f5f6f8; cursor: move;
+  }
+  .node-hdr-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .st-id {
+    font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+    background: #2a3239; color: #fff; flex-shrink: 0;
+  }
+  .dbr-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+    background: #e4e5e6; color: #555b61; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .node-hdr-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+  /* ON/OFF Switch */
+  .sw-btn {
+    border: 1px solid #e4e5e6; border-radius: 999px; padding: 2px 7px;
+    font-size: 10px; font-weight: 800; cursor: pointer; font-family: var(--font);
+    transition: 0.15s;
+  }
+  .sw-btn.on  { background: var(--green-bg); border-color: #86efac; color: var(--green); }
+  .sw-btn.off { background: #e4e5e6; border-color: #e4e5e6; color: #6a6f74; }
+
+  /* 3-Dot Edit Button */
+  .dots-btn {
+    width: 24px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid #e4e5e6; background: #ffffff; border-radius: 6px;
+    color: #555b61; cursor: pointer; padding: 0; transition: 0.15s;
+  }
+  .dots-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .node-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .node-desc {
+    font-size: 11.5px; font-weight: 600; line-height: 1.35; color: var(--text);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .node-people {
+    display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: var(--text-muted);
+    background: #f5f6f8; padding: 4px 6px; border-radius: 5px; border: 1px solid #e4e5e6;
+  }
+  .node-people span b { color: var(--text); font-weight: 600; }
+  .node-specs {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    font-size: 10.5px; color: var(--text-muted); flex-wrap: wrap;
+  }
+  .spec-pill {
+    background: #f5f6f8; border: 1px solid #e4e5e6; border-radius: 4px;
+    padding: 1px 5px; font-weight: 600; color: #555b61;
+  }
+  .node-foot {
+    padding: 6px 10px 8px; border-top: 1px solid #e4e5e6; background: #f5f6f8;
+    border-radius: 0 0 9px 9px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .live-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center;
+  }
+  .lv-cell { background: #f5f6f8; border-radius: 5px; padding: 3px 2px; }
+  .lv-lbl { font-size: 9px; color: var(--text-light); display: block; }
+  .lv-val { font-size: 11px; font-weight: 800; color: var(--text); }
+  .lv-val.crit { color: var(--red); }
+  .lv-val.warn { color: var(--amber); }
+  .util-bar { width: 100%; height: 5px; background: #e4e5e6; border-radius: 99px; overflow: hidden; }
+  .util-fill { height: 100%; background: #16a34a; transition: width 0.2s; }
+  .util-fill.warn { background: #f59e0b; }
+  .util-fill.crit { background: #d21244; }
+
+  .dbr-time-row {
+    display: flex; justify-content: space-between; font-size: 10px; color: var(--indigo); font-weight: 700;
+  }
+
+  /* Bottom Simulation Dock */
+  .sim-dock {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 14px; background: #ffffff; border-top: 1px solid var(--border);
+    flex-shrink: 0; flex-wrap: wrap; z-index: 30;
+  }
+  .sim-clock {
+    font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
+    background: #2a3239; color: #fff; padding: 5px 12px; border-radius: 7px;
+  }
+  .chk-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
+    padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: #f5f6f8; cursor: pointer;
+  }
+  .chk-pill input { margin: 0; accent-color: var(--primary); }
+
+  /* Floating Zoom Controls */
+  .zoom-pad {
+    position: absolute; right: 14px; bottom: 14px; z-index: 25;
+    display: flex; flex-direction: column; gap: 4px;
+    background: rgba(255,255,255,0.95); padding: 5px; border-radius: 10px;
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .zoom-pad button {
+    width: 34px; height: 32px; border: 1px solid #e4e5e6; background: #fff;
+    border-radius: 6px; font-weight: 700; font-size: 13px; color: var(--text); cursor: pointer;
+  }
+  .zoom-pad button:hover { background: #f5f6f8; }
+  .zoom-pct { text-align: center; font-size: 10px; font-weight: 700; color: var(--text-muted); padding: 2px 0; }
+
+  /* Legend Box */
+  .legend-pad {
+    position: absolute; left: 14px; bottom: 14px; z-index: 25;
+    display: flex; flex-direction: column; gap: 4px; max-width: calc(100% - 90px);
+    background: rgba(255,255,255,0.94); padding: 6px 10px; border-radius: 9px;
+    border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 11px; font-weight: 600;
+  }
+  .lg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .lg-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%; }
+  .lg-h { color: var(--text); font-weight: 800; min-width: 92px; }
+  .lg-sq { width: 10px; height: 14px; border-radius: 2px; }
+  .lg-line { width: 18px; height: 4px; border-radius: 2px; }
+
+
+  /* ===== TAB: Line Balance view ===== */
+  #view-line { background: #f5f6f8; }
+  .lb-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .lb-ctrl label { font-size: 12px; font-weight: 600; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
+  .lb-ctrl input[type=number], .lb-ctrl select { padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 7px; font-family: var(--font); font-size: 13px; font-weight: 600; background: #fff; }
+  .lb-ctrl input[type=number] { width: 84px; }
+  .lb-ctrl input[type=range] { width: 220px; accent-color: #2a3239; }
+  .lb-clock { font-size: 18px; font-weight: 800; letter-spacing: .5px; min-width: 64px; }
+  .lb-sum { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 14px; flex-shrink: 0; }
+  .lb-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; min-width: 150px; box-shadow: var(--shadow); }
+  .lb-card .k { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .lb-card .v { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .lb-card.ok { border-color: #22c55e; background: #dcfce7; } .lb-card.ok .v { color: #15803d; }
+  .lb-card.bad { border-color: #d21244; background: #fbeaee; } .lb-card.bad .v { color: #d21244; }
+  .lb-card.warn { border-color: #f59e0b; background: #fffbeb; } .lb-card.warn .v { color: #b45309; }
+  .lb-view { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; user-select: none; cursor: grab;
+    background-color: #eef0f2; background-image: radial-gradient(#cfd3d6 1px, transparent 1px); background-size: 20px 20px; }
+  .lb-view.panning { cursor: grabbing; }
+  .lb-line { position: absolute; top: 0; left: 0; transform-origin: 0 0; display: flex; align-items: center; gap: 0; width: max-content; padding: 16px 20px 24px; }
+  .lb-ctrl input[type=time] { padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 7px; font-family: var(--font); font-size: 13px; font-weight: 600; background: #fff; }
+  .lb-col { display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .lb-arrow { width: 34px; flex: 0 0 34px; text-align: center; color: #8a9992; font-size: 22px; font-weight: 800; align-self: center; }
+  .lb-st { width: 196px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .lb-pile { min-height: 88px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 4px; }
+  .lb-pile .stack { display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 2px; width: 150px; align-content: flex-start; }
+  .lb-pile .sq { width: 15px; height: 11px; border-radius: 2px; }
+  .lb-pile .cnt { font-size: 12px; font-weight: 800; margin-top: 3px; }
+  .lb-box { background: #fff; border: 2px solid #8a9992; border-radius: 12px; padding: 8px 10px; box-shadow: var(--shadow); }
+  .lb-st.ok .lb-box { border-color: #22c55e; } .lb-st.warn .lb-box { border-color: #f59e0b; } .lb-st.crit .lb-box { border-color: #d21244; }
+  .lb-st.bn .lb-box { box-shadow: 0 0 0 4px rgba(210,18,68,0.22); }
+  .lb-id { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: 13px; }
+  .lb-tag { background: #d21244; color: #fff; font-size: 10.5px; padding: 1px 7px; border-radius: 999px; }
+  .lb-desc { font-size: 11px; color: var(--text-muted); line-height: 1.35; margin: 4px 0; height: 30px; overflow: hidden; }
+  .lb-who { font-size: 11px; font-weight: 600; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-ppl { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; }
+  .lb-ppl button { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border-strong); background: #f5f6f8; font-weight: 800; font-size: 15px; cursor: pointer; font-family: var(--font); touch-action: manipulation; }
+  .lb-ppl button:active { background: #e4e5e6; }
+  .lb-rate { font-size: 11px; color: var(--text-muted); font-weight: 600; margin: 4px 0; }
+  .lb-bar { height: 8px; border-radius: 4px; background: #e4e5e6; overflow: hidden; }
+  .lb-bar > i { display: block; height: 100%; background: #16a34a; }
+  .lb-st.warn .lb-bar > i { background: #f59e0b; } .lb-st.crit .lb-bar > i { background: #d21244; }
+  .lb-done { font-size: 11px; font-weight: 600; margin-top: 5px; color: var(--text-muted); }
+  .lb-note { font-size: 11.5px; color: var(--text-muted); padding: 0 14px 10px; line-height: 1.5; }
+
+  /* Slide-Over Drawer (Edit Station / Edge / Params) */
+  .drawer-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(42,50,57,0.35); z-index: 60;
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; right: -430px; width: 410px; max-width: 94vw; height: 100vh;
+    background: #ffffff; border-left: 1px solid var(--border); box-shadow: -8px 0 28px rgba(42,50,57,0.16);
+    z-index: 70; display: flex; flex-direction: column; transition: right 0.2s ease;
+  }
+  .drawer.open { right: 0; }
+  .drawer-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: #2a3239; color: #fff; flex-shrink: 0;
+  }
+  .drawer-hdr h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .drawer-body { padding: 14px 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 11px; }
+  .drawer-foot {
+    padding: 10px 16px; border-top: 1px solid var(--border); background: #f5f6f8;
+    display: flex; justify-content: space-between; gap: 8px; flex-shrink: 0;
+  }
+  .fld { display: flex; flex-direction: column; gap: 4px; }
+  .fld label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .fld input, .fld select, .fld textarea {
+    padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 12.5px; font-family: var(--font); color: var(--text); background: #fff; width: 100%;
+  }
+  .fld textarea { resize: vertical; min-height: 54px; }
+  .fld-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fld-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  /* Modal (Google Sheets Sync Settings) */
+  .modal-wrap {
+    display: none; position: fixed; inset: 0; background: rgba(42,50,57,0.5);
+    z-index: 80; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-wrap.open { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 12px; width: 560px; max-width: 100%; max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 45px rgba(42,50,57,0.28);
+  }
+
+  /* Tab 2: Waves & 18 Branches */
+  .scroll-page { flex: 1; overflow-y: auto; padding: 16px 20px 40px; }
+  .panel-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(42,50,57,0.04);
+  }
+  .panel-title {
+    font-size: 14px; font-weight: 800; margin: 0 0 10px 0; color: var(--text);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.data-tbl th {
+    background: #2a3239; color: #fff; padding: 8px; text-align: left; font-weight: 700;
+    border: 1px solid #555b61; white-space: nowrap;
+  }
+  table.data-tbl td { padding: 6px 8px; border: 1px solid #e4e5e6; vertical-align: middle; }
+  table.data-tbl tr:nth-child(even) td { background: #f5f6f8; }
+  table.data-tbl input, table.data-tbl select {
+    padding: 4px 6px; border: 1px solid #e4e5e6; border-radius: 4px; font-size: 12px; font-family: var(--font);
+  }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-red   { background: var(--red-bg); color: var(--red); }
+
+  /* Tab 3: Manual & PPC Guide */
+  .manual-grid { display: grid; grid-template-columns: 240px 1fr; gap: 16px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 820px) { .manual-grid { grid-template-columns: 1fr; } }
+  .toc-box {
+    position: sticky; top: 0; align-self: start; background: #fff;
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  }
+  .toc-link {
+    display: block; padding: 7px 9px; border-radius: 6px; color: var(--text-muted);
+    text-decoration: none; font-weight: 600; font-size: 12px; margin-bottom: 4px; cursor: pointer;
+  }
+  .toc-link:hover { background: #f5f6f8; color: var(--primary); }
+  .formula-box {
+    background: #f5f6f8; border-left: 4px solid var(--primary); padding: 10px 14px;
+    border-radius: 0 8px 8px 0; margin: 8px 0; font-family: 'Kanit', sans-serif;
+    font-size: 12.5px; color: #2a3239;
+  }
+  .manual-sec h2 { margin: 0 0 8px 0; font-size: 16px; color: var(--primary); border-bottom: 2px solid #e4e5e6; padding-bottom: 6px; }
+  .manual-sec h4 { margin: 12px 0 5px 0; font-size: 13px; color: var(--text); }
+  .manual-sec p, .manual-sec li { line-height: 1.6; color: #555b61; margin: 4px 0; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #2a3239; color: #fff; padding: 9px 16px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: 0.25s; z-index: 120; box-shadow: 0 10px 25px rgba(42,50,57,0.25);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-title">Outbound Flow & Mini Plant Sim Studio</div>
+      <button id="sync-status-btn" class="sync-pill" onclick="openSyncModal()" title="คลิกเพื่อตั้งค่าการเชื่อม Google Sheets">
+        <span class="sync-dot"></span>
+        <span id="sync-status-text">ยังไม่เชื่อม Google Sheet</span>
+      </button>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="canvas" onclick="switchTab('canvas')">แผนผัง & จำลอง (Canvas)</button>
+      <button class="nav-tab" data-tab="line" onclick="switchTab('line')">จำลองสายพาน (Line Balance)</button>
+      <button class="nav-tab" data-tab="waves" onclick="switchTab('waves')">แผนเวฟ 18 สาขา (Waves)</button>
+      <button class="nav-tab" data-tab="manual" onclick="switchTab('manual')">คู่มือและหลักการ PPC</button>
+    </nav>
+
+    <div class="toolbar-actions">
+      <button class="btn" onclick="pullFromSheet()" title="ดึงข้อมูลล่าสุดจาก Google Sheets">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        ดึงจาก Sheet
+      </button>
+      <button class="btn btn-teal" onclick="pushToSheet()" title="บันทึกข้อมูลปัจจุบันขึ้น Google Sheets">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        บันทึกขึ้น Sheet
+      </button>
+      <button class="btn" onclick="openSyncModal()" title="ตั้งค่า URL และ Token ของ Google Sheets">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        ตั้งค่า Sheet
+      </button>
+    </div>
+  </header>
+
+  <!-- LIVE KPI & ANDON STRIP -->
+  <section class="kpibar">
+    <div class="kpi-list">
+      <div class="kpi-chip">
+        <span class="kpi-lbl">สถานีเปิดใช้งาน</span>
+        <span class="kpi-val" id="kpi-active">-</span>
+      </div>
+      <div class="kpi-chip">
+        <span class="kpi-lbl">เป้าปล่อยเผื่อ Yield (B)</span>
+        <span class="kpi-val" id="kpi-bwave">-</span>
+      </div>
+      <div class="kpi-chip">
+        <span class="kpi-lbl">Cumulative Yield</span>
+        <span class="kpi-val" id="kpi-yield">-</span>
+      </div>
+      <div class="kpi-chip clickable" onclick="focusBottleneck()" title="คลิกเพื่อโฟกัสไปที่สถานีคอขวด">
+        <span class="kpi-lbl">คอขวดทางทฤษฎี (คลิกดู)</span>
+        <span class="kpi-val" id="kpi-bn">-</span>
+      </div>
+      <div class="kpi-chip">
+        <span class="kpi-lbl">รถ Milk Run ขั้นต่ำ</span>
+        <span class="kpi-val" id="kpi-mr">-</span>
+      </div>
+      <div class="kpi-chip">
+        <span class="kpi-lbl">ผลจำลอง (เสร็จ / เป้า)</span>
+        <span class="kpi-val" id="kpi-sim-done">0 / 0</span>
+      </div>
+    </div>
+
+    <div id="andon-tracker" class="andon-strip ok" onclick="focusLiveCongested()" title="คลิกเพื่อเลื่อนหน้าจอไปยังจุดที่งานกองสูงสุด">
+      <span class="andon-lamp"></span>
+      <span id="andon-text">สถานะสายงานปกติ — พร้อมเริ่มจำลอง</span>
+    </div>
+  </section>
+
+  <!-- TAB 1: INTERACTIVE CANVAS & SIMULATION -->
+  <main id="view-canvas" class="view-pane active">
+    <div class="canvas-controls">
+      <div class="ctrl-group">
+        <select id="scenario-select" class="sel" onchange="onScenarioChange(this.value)">
+          <option value="ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)">ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)</option>
+          <option value="ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)">ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)</option>
+          <option value="ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)">ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)</option>
+          <option value="กำหนดเอง (Custom เปิด/ปิดทีละสถานี)">กำหนดเอง (Custom เปิด/ปิดทีละสถานี)</option>
+        </select>
+
+        <div class="seg-group" title="สลับทิศทางแผนผัง">
+          <button class="seg-btn active" id="btn-orient-v" onclick="setOrientation('vertical')">แนวตั้ง</button>
+          <button class="seg-btn" id="btn-orient-h" onclick="setOrientation('horizontal')">แนวนอน</button>
+        </div>
+
+        <div class="seg-group" title="โหมดการทำงานบนผืนผ้าใบ">
+          <button class="seg-btn active" id="btn-mode-move" onclick="setCanvasMode('move')">ย้าย/แก้ไข</button>
+          <button class="seg-btn" id="btn-mode-connect" onclick="setCanvasMode('connect')">ลากเชื่อมเส้น</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <button class="btn btn-light btn-sm" onclick="addNewStation()">+ เพิ่มสถานี</button>
+        <button class="btn btn-light btn-sm" onclick="openParamsDrawer()">พารามิเตอร์กลาง</button>
+        <button class="btn btn-light btn-sm" onclick="autoLayout(true)">จัดแถวอัตโนมัติ</button>
+        <button class="btn btn-light btn-sm" onclick="fitToView()">พอดีหน้าจอ</button>
+      </div>
+    </div>
+
+    <div id="viewport">
+      <div id="world">
+        <div id="flow-frame"></div>
+        <svg id="svg-layer"></svg>
+        <div id="nodes-layer"></div>
+        <svg id="tokens-layer"></svg>
+      </div>
+
+      <!-- Floating Legend -->
+      <div class="legend-pad">
+        <div class="lg-row"><b class="lg-h">ชนิดเส้น</b>
+          <span class="lg-item"><span class="lg-line" style="background:#2563eb;"></span>Info Flow (ข้อมูล)</span>
+          <span class="lg-item"><span class="lg-line" style="background:#2a3239;"></span>Product Flow (สินค้า)</span>
+          <span class="lg-item"><span class="lg-line" style="background:#16a34a;"></span>Move Kanban (ใบเรียกงาน)</span>
+          <span class="lg-item"><span class="lg-line" style="background:#8a9992; border-top:2px dashed #fff;"></span>Bypass (ข้ามสถานีที่ปิด)</span>
+          <span class="lg-item"><span class="lg-line" style="background:repeating-linear-gradient(90deg, #7c3aed 0 6px, transparent 6px 10px);"></span>DBR Rope (สัญญาณดึงงาน)</span>
+        </div>
+        <div class="lg-row"><b class="lg-h">สถานะท่อ</b>
+          <span class="lg-item"><span class="lg-line" style="background:#f59e0b;"></span>ส้ม = ปลายทางเริ่มแน่น (Util เกิน 100% หรือคิว ≥ 65% ของ WIP)</span>
+          <span class="lg-item"><span class="lg-line" style="background:#d21244;"></span>แดง = ท่ออั้น (คิวเต็ม WIP)</span>
+        </div>
+        <div class="lg-row"><b class="lg-h">แถบคิวหน้าสถานี</b>
+          <span class="lg-item"><span class="lg-sq" style="background:#16a34a;"></span>เขียว = ปกติ</span>
+          <span class="lg-item"><span class="lg-sq" style="background:#f59e0b;"></span>เหลือง = คิว ≥ 70% ของ WIP</span>
+          <span class="lg-item"><span class="lg-sq" style="background:#d21244;"></span>แดง = เกิน WIP Limit (เส้นแดง)</span>
+        </div>
+      </div>
+
+      <!-- Floating Zoom Pad -->
+      <div class="zoom-pad">
+        <button onclick="zoomBy(1.18)" title="ซูมเข้า">+</button>
+        <div class="zoom-pct" id="zoom-pct">100%</div>
+        <button onclick="zoomBy(0.84)" title="ซูมออก">-</button>
+        <button onclick="fitToView()" title="พอดีหน้าจอ" style="font-size:10px;">FIT</button>
+      </div>
+    </div>
+
+    <!-- Bottom Simulation Dock -->
+    <footer class="sim-dock">
+      <div class="ctrl-group">
+        <button id="btn-play" class="btn btn-primary" onclick="toggleSim()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          เริ่มจำลอง
+        </button>
+        <button class="btn btn-light" onclick="resetSim()">รีเซ็ต</button>
+        <span class="sim-clock" id="sim-clock">07:00</span>
+
+        <div class="seg-group" title="ความเร็วการจำลอง">
+          <button class="seg-btn" data-spd="5" onclick="setSimSpeed(5)">5x</button>
+          <button class="seg-btn active" data-spd="20" onclick="setSimSpeed(20)">20x</button>
+          <button class="seg-btn" data-spd="40" onclick="setSimSpeed(40)">40x</button>
+          <button class="seg-btn" data-spd="60" onclick="setSimSpeed(60)">60x</button>
+        </div>
+
+        <div class="seg-group" title="โหมดปล่อยออเดอร์">
+          <button class="seg-btn active" id="btn-rel-wave" onclick="setReleaseMode('wave')">Wave / Pull</button>
+          <button class="seg-btn" id="btn-rel-push" onclick="setReleaseMode('push')">Push (07:00)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="chk-pill"><input type="checkbox" id="chk-wip" checked onchange="toggleSimOption('useWipLimit', this.checked)">คุม WIP Limit</label>
+        <label class="chk-pill"><input type="checkbox" id="chk-buf" checked onchange="toggleSimOption('showBufferStack', this.checked)">ถาดกองงาน</label>
+        <label class="chk-pill"><input type="checkbox" id="chk-rope" checked onchange="toggleSimOption('showRope', this.checked)">เส้น DBR Rope</label>
+        <label class="chk-pill"><input type="checkbox" id="chk-autosync" onchange="toggleAutoSync(this.checked)">Auto-Sync Sheet</label>
+      </div>
+    </footer>
+  </main>
+
+  <!-- TAB 2: 18 BRANCHES & WAVE QUOTA PLAN -->
+  <section id="view-waves" class="view-pane">
+    <div class="scroll-page">
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>สรุปโควตารายเวฟ 1 ชั่วโมงและกติกา Pull-Forward (ซิงก์กับชีต 3_18_Branch_Wave_Plan)</span>
+          <button class="btn btn-teal btn-sm" onclick="pushToSheet()">บันทึกแผนเวฟขึ้น Sheet</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-tbl" id="wave-summary-tbl"></table>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>รายการจัดกลุ่ม 18 สาขา (จัดลำดับด้วยกฎ DDATE — สายไกลปล่อยก่อนเพื่อไม่ให้ยึดช่อง DC2)</span>
+          <button class="btn btn-primary btn-sm" onclick="addBranchRow()">+ เพิ่มสาขา</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-tbl" id="branch-tbl"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: LINE BALANCE (who does what, where the work piles up) -->
+  <section id="view-line" class="view-pane">
+    <div class="lb-ctrl">
+      <label>ปล่อยงานเข้า <input type="number" id="lb-total" min="1" step="10" value="500"> DO</label>
+      <button class="btn btn-light" onclick="lbUsePlan()" title="เป้าปล่อยเผื่อ Yield × ชั่วโมงทำงาน = ยอดที่ต้องปล่อยเพื่อให้ได้ยอดสำเร็จตามแผน">ใช้เป้าตามแผน</button>
+      <label>รูปแบบปล่อย
+        <select id="lb-mode">
+          <option value="hourly">ทุกชั่วโมง (เวฟ) ตลอดกะ</option>
+          <option value="once">ปล่อยทีเดียวตอน 07:00</option>
+        </select>
+      </label>
+      <label>เริ่มปล่อย <input type="time" id="lb-start" value="07:00"></label>
+      <label>ปล่อยนาน <input type="number" id="lb-hours" min="1" max="24" step="1" value="8"> ชม.</label>
+      <label>เส้นตาย <input type="time" id="lb-cut" value="16:00"></label>
+      <div class="seg-group" title="ความเร็วการจำลอง (นาทีจำลองต่อวินาที)">
+        <button class="seg-btn" data-lbspd="5" onclick="lbSetSpeed(5)">5x</button>
+        <button class="seg-btn active" data-lbspd="20" onclick="lbSetSpeed(20)">20x</button>
+        <button class="seg-btn" data-lbspd="40" onclick="lbSetSpeed(40)">40x</button>
+        <button class="seg-btn" data-lbspd="60" onclick="lbSetSpeed(60)">60x</button>
+        <button class="seg-btn" data-lbspd="180" onclick="lbSetSpeed(180)">180x</button>
+      </div>
+      <button class="btn btn-primary" id="lb-play" onclick="lbTogglePlay()">เล่น</button>
+      <button class="btn btn-light" onclick="lbReset()">เริ่มใหม่</button>
+      <button class="btn btn-light" onclick="lbClearWhatIf()">คืนค่าจำนวนคนเดิม</button>
+      <span class="lb-clock" id="lb-clock">07:00</span>
+      <input type="range" id="lb-slider" min="0" max="0" value="0">
+    </div>
+    <div class="lb-sum" id="lb-sum"></div>
+    <div class="lb-note" id="lb-note"></div>
+    <div class="lb-view" id="lb-view">
+      <div class="lb-line" id="lb-line"></div>
+      <div class="zoom-pad">
+        <button onclick="lbZoomBy(1.18)" title="ซูมเข้า">+</button>
+        <div class="zoom-pct" id="lb-zoom-pct">100%</div>
+        <button onclick="lbZoomBy(0.85)" title="ซูมออก">−</button>
+        <button onclick="lbFit()" title="พอดีหน้าจอ" style="font-size:10px;">FIT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PPC MANUAL & GUIDE -->
+  <section id="view-manual" class="view-pane">
+    <div class="scroll-page">
+      <div class="manual-grid">
+        <aside class="toc-box">
+          <div style="font-weight:800; margin-bottom:8px; color:#2a3239;">สารบัญคู่มือ</div>
+          <a class="toc-link" onclick="scrollManual('sec-1')">บทที่ 1: วิธีใช้และเชื่อมต่อ Google Sheets</a>
+          <a class="toc-link" onclick="scrollManual('sec-2')">บทที่ 2: ความหมายตัวแปรและสัญญาณงานกอง</a>
+          <a class="toc-link" onclick="scrollManual('sec-3')">บทที่ 3: สูตรคำนวณ PPC พร้อมตัวอย่างจริง</a>
+          <a class="toc-link" onclick="scrollManual('sec-4')">บทที่ 4: กระบวนการคิด End-to-End PPC</a>
+        </aside>
+
+        <div>
+          <article id="sec-1" class="panel-card manual-sec">
+            <h2>บทที่ 1: วิธีใช้โปรแกรมและการเชื่อมต่อ Google Sheets แบบ 2 ทาง</h2>
+            <h4>1.1 การแก้ไขผังและสถานีงานบนหน้าจอ</h4>
+            <ul>
+              <li><strong>แก้ไขคุณสมบัติสถานีทันที:</strong> กดปุ่ม <strong>3 จุด (...)</strong> ข้างสวิตช์เปิด-ปิดมุมบนขวาของกล่องสถานี เพื่อแก้ชื่อ ผู้รับผิดชอบ ผู้ปฏิบัติงาน จำนวนคน/รถ เวลาปกติ (tm) เวลา PERT ค่า Yield ขอบเขต WIP Limit และสัดส่วนงานไหลผ่าน (%)</li>
+              <li><strong>เปิด-ปิด Bypass ชั่วคราว:</strong> กดสวิตช์ <strong>ON/OFF</strong> บนกล่องใดก็ได้ เมื่อปิดสถานี ระบบจะวาดเส้นโค้งประสีเขียว (Bypass) อ้อมข้ามกล่องนั้นและคำนวณคอขวดใหม่ทันที</li>
+              <li><strong>ลากย้ายกล่องและเชื่อมเส้นอิสระ:</strong> ในโหมด <strong>ย้าย/แก้ไข</strong> สามารถลากแถบหัวกล่องเพื่อจัดตำแหน่งได้ทั้งแนวตั้งและแนวนอน หากต้องการเชื่อมเส้นใหม่ ให้สลับไปโหมด <strong>ลากเชื่อมเส้น</strong> แล้วแตะกล่องต้นทางตามด้วยกล่องปลายทาง คลิกที่ป้ายบนท่อเพื่อแก้ % แบ่งงานหรือลบเส้นได้</li>
+            </ul>
+            <h4>1.2 ขั้นตอนผูกกับ Google Sheets (ทำครั้งเดียว ใช้งานได้ทั้งคอมและ iPad)</h4>
+            <ol>
+              <li>อัปโหลดไฟล์ <strong>DC_Stock_Wave_Routing_LineBalancing_Model_v3.xlsx</strong> ขึ้น Google Drive แล้วเปิดด้วย Google Sheets จากนั้นเลือกเมนู <strong>File -> Save as Google Sheets</strong></li>
+              <li>ใน Google Sheets ไปที่เมนู <strong>Extensions -> Apps Script</strong> วางโค้ดจากไฟล์ <strong>DC_Outbound_Flow_AppsScript_Code.js</strong> ตั้งรหัส <code>API_SECRET</code> แล้วกด <strong>Deploy -> New deployment -> Web app</strong> (Execute as: Me, Who has access: Anyone)</li>
+              <li>คัดลอก Web App URL (ลงท้ายด้วย <code>/exec</code>) มากรอกในปุ่ม <strong>ตั้งค่า Sheet</strong> บนหน้าเว็บนี้ จากนั้นใช้ปุ่ม <strong>ดึงจาก Sheet</strong> และ <strong>บันทึกขึ้น Sheet</strong> (หรือเปิดสวิตช์ Auto-Sync) โดย Apps Script จะไม่เขียนทับคอลัมน์สูตรใดๆ ใน Sheet</li>
+            </ol>
+          </article>
+
+          <article id="sec-2" class="panel-card manual-sec">
+            <h2>บทที่ 2: ความหมายตัวแปรและวิธีสังเกตจุดที่งานกำลังกอง (Congestion Visibility)</h2>
+            <ul>
+              <li><strong>จำนวนสถานีคู่ขนาน (N):</strong> จำนวนคน โต๊ะตรวจ หรือรถโฟล์กลิฟต์ที่ทำงานพร้อมกันได้ในสถานีนั้น</li>
+              <li><strong>เวลาปกติ (tm) และเวลา PERT (to, tp):</strong> กรอกเฉพาะ <code>tm</code> ช่องเดียวระบบก็คำนวณได้ทันที หากกรอกครบ 3 ค่า ระบบจะเฉลี่ยถ่วงน้ำหนักด้วยสูตร PERT เพื่อสะท้อนความผันผวนหน้างาน</li>
+              <li><strong>Yield (1 - d):</strong> อัตราความถูกต้องปลอดของขาด แตก หรือหยิบผิด หากเว้นว่างจะนับเป็น 100%</li>
+              <li><strong>WIP Limit (เส้นแดง):</strong> จำนวนงานรอคิวสูงสุดที่ยอมรับได้หน้าสถานี (เช่น 12 พาเลทหน้าช่อง Consolidate DC2)</li>
+              <li><strong>สัดส่วนงานไหลผ่าน (Flow Share %):</strong> เปอร์เซ็นต์ของปริมาณงานทั้งหมดที่ไหลเข้าสู่สถานีนี้ เช่น 40% ไปทาง RPA Bot และ 60% ไปทางทีม Manual</li>
+            </ul>
+            <h4>วิธีดูจุดที่งานกำลังกองบนหน้าจอขณะกดเริ่มจำลอง</h4>
+            <ul>
+              <li><strong>ถาดกองงาน (Input Buffer Stack):</strong> แปะอยู่ด้านบนของทุกกล่อง แสดงแท่งงานสีตามรอบเวฟที่มารอคิว พร้อมขีด <strong>เส้นแดง (WIP Limit)</strong> และเวลาที่ต้องรอคิวโดยประมาณ (<code>รอ ~XX นาที</code>) หากกองเกินเส้นแดงจะขึ้นป้ายสีแดง <code>ล้น +จำนวน</code></li>
+              <li><strong>เอฟเฟกต์ท่อรถติด (Back-Pressure):</strong> เมื่อหน้าสถานีปลายทางเริ่มแออัด เส้นประบนท่อที่ไหลเข้าจะวิ่งช้าลงหรือหยุดนิ่ง ปลอกท่อจะขยายหนาเป็นสีส้มหรือสีแดง และแสดงป้ายเตือนอัตราไหลเข้าสูงกว่าไหลออก</li>
+              <li><strong>แถบ Andon ด้านบนขวา:</strong> แจ้งชื่อสถานีที่มีงานกองหนักที่สุด ณ เวลานั้นแบบเรียลไทม์ สามารถคลิกที่แถบเพื่อเลื่อนหน้าจอไปยังจุดคอขวดทันที</li>
+            </ul>
+          </article>
+
+          <article id="sec-3" class="panel-card manual-sec">
+            <h2>บทที่ 3: สูตรคำนวณทางวิศวกรรม PPC พร้อมตัวอย่างจริง</h2>
+            <h4>1. เวลาคาดหวังตามหลัก PERT (บทที่ 9)</h4>
+            <div class="formula-box">te = (to + 4 * tm + tp) / 6</div>
+            <p>ตัวอย่าง ST-11 (ปั้นพาเลทซ้ำ): เร็วสุด 25 นาที ปกติ 40 นาที ช้าสุด 65 นาที จะได้ <code>te = (25 + 160 + 65) / 6 = 41.7 นาที/Shipment</code></p>
+
+            <h4>2. ปริมาณงานปล่อยจริงเผื่อความสูญเสียจากคุณภาพ (Capacity with Yield Loss — บทที่ 7)</h4>
+            <div class="formula-box">Cumulative Yield (Y) = (1 - d1) * (1 - d2) * ... * (1 - dn)<br>Gross Input per Wave (B) = (Daily Good Output / Shift Hours) / Y</div>
+            <p>ตัวอย่าง: เป้าส่งออก 500 DO/วัน (8 ชม. = 62.5 DO/เวฟ) หาก Cumulative Yield ทั้งสายเท่ากับ 82.1% ระบบต้องรองรับปริมาณงานจริง <code>B = 62.5 / 0.821 = 76.1 DO/เวฟ</code> (เทียบเท่า 3.04 Shipment/เวฟ)</p>
+
+            <h4>3. กำลังการผลิตที่มีประสิทธิผลและอัตราใช้งาน (Effective Capacity & Utilization — บทที่ 7)</h4>
+            <div class="formula-box">Effective Capacity = (Wave_Min * N / te) * (1 / (1 + Cushion)) * Yield_station<br>Utilization (%) = Station Demand / Effective Capacity</div>
+            <p>หากอัตราใช้งานเกิน <strong>100%</strong> หมายถึงสถานีนั้นเป็นคอขวด (Bottleneck) งานจะไหลเข้ามากกว่าไหลออกจนเกิดกองสะสมขึ้นเรื่อยๆ ตลอดวัน</p>
+
+            <h4>4. การจัดตารางเวลาถอยหลัง DBR (Backward Scheduling — บทที่ 6)</h4>
+            <div class="formula-box">Latest Start (LS) = Latest Finish (LF) - (Max Stage Processing Time + Buffer)</div>
+            <p>คำนวณถอยหลังจากเวลาเส้นตายปล่อยรถ (16:00 น.) ย้อนกลับผ่าน 6 ช่วง DBR ไปจนถึงเวลาปล่อยเวฟสุดท้ายของทีม Planning</p>
+          </article>
+
+          <article id="sec-4" class="panel-card manual-sec">
+            <h2>บทที่ 4: กระบวนการคิด End-to-End PPC สำหรับงานสต็อกสาขา 18 สาขา</h2>
+            <ol>
+              <li><strong>Heijunka & Small-Bucket Wave Release:</strong> แทนที่จะปล่อยออเดอร์ทั้งวันลงไปทีเดียวแบบ Push จนช่วงเช้าว่างและช่วงเย็นอัดแน่น ให้ซอยการปล่อยงานเป็นเวฟรายชั่วโมง (1 เวฟ = 1 ชม.)</li>
+              <li><strong>จัดลำดับสาขาด้วยกฎ DDATE (ห้ามใช้ SPT):</strong> เนื่องจากสินค้าจากหลายคลังต้องมาประกอบรวมขึ้นรถคันเดียวกันที่ DC2 จึงต้องปล่อยสาขาสายไกลที่รถออกก่อนในเวฟแรกๆ เพื่อไม่ให้งานชิ้นเล็กไปยึดช่องวางค้างไว้</li>
+              <li><strong>TOC Drum-Buffer-Rope (DBR) & Move Kanban:</strong> ใช้สถานีคอขวดที่ DC2 เป็นตัวเคาะจังหวะความเร็ว (Drum) คุมพื้นที่พักหน้าคอขวดไม่ให้เกินเส้นแดง (Buffer) และส่งสัญญาณกดสร้าง SU เรียก Milk Run แบบดึง (Pull)</li>
+              <li><strong>Shop Floor I/O Control & Nemawashi:</strong> ติดตามงานเข้า–ออกและค่า Yield รายชั่วโมง เมื่อเกิดสัญญาณ Andon ให้โยกคนทักษะหลากหลาย (Floating Labor) เข้าเสริมจุดคอขวดทันที พร้อมสื่อสารตกลงตัวเลขร่วมกับหัวหน้าหน้างานแบบ Catchball</li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- SLIDE-OVER EDIT DRAWER -->
+<div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="edit-drawer" class="drawer">
+  <div class="drawer-hdr">
+    <h3 id="drawer-title">แก้ไขสถานี</h3>
+    <button class="btn btn-sm" onclick="closeDrawer()">ปิด</button>
+  </div>
+  <div id="drawer-body" class="drawer-body"></div>
+  <div id="drawer-foot" class="drawer-foot"></div>
+</aside>
+
+<!-- GOOGLE SHEETS SYNC SETTINGS MODAL -->
+<div id="sync-modal" class="modal-wrap" onclick="if(event.target===this) closeSyncModal()">
+  <div class="modal-box">
+    <div class="drawer-hdr">
+      <h3>เชื่อมต่อ Google Sheets (2-Way Sync) และสำรองข้อมูล</h3>
+      <button class="btn btn-sm" onclick="closeSyncModal()">ปิด</button>
+    </div>
+    <div class="drawer-body">
+      <div class="fld">
+        <label>Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
+        <input type="url" id="inp-gas-url" placeholder="https://script.google.com/macros/s/...../exec">
+      </div>
+      <div class="fld">
+        <label>API Secret Token (ต้องตรงกับค่า API_SECRET ใน Apps Script)</label>
+        <input type="text" id="inp-gas-token" placeholder="API_SECRET">
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveSyncConfigAndPull()">บันทึกตั้งค่า & ดึงข้อมูลจาก Sheet</button>
+        <button class="btn btn-teal" onclick="saveSyncConfigAndPush()">บันทึกตั้งค่า & ส่งข้อมูลขึ้น Sheet</button>
+      </div>
+      <div style="border-top:1px solid #e4e5e6; padding-top:10px; margin-top:4px;">
+        <div style="font-size:11.5px; font-weight:700; margin-bottom:6px; color:#555b61;">สำรองและกู้คืนโปรเจกต์ (Local JSON Backup)</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-light btn-sm" onclick="exportJsonFile()">ดาวน์โหลดไฟล์ .json</button>
+          <button class="btn btn-light btn-sm" onclick="document.getElementById('file-json-imp').click()">เปิดไฟล์ .json</button>
+          <button class="btn btn-danger btn-sm" onclick="resetToDefault()">รีเซ็ตกลับค่าตั้งต้น</button>
+          <input type="file" id="file-json-imp" accept=".json" style="display:none" onchange="importJsonFile(event)">
+        </div>
+      </div>
+      <div style="background:#f5f6f8; border:1px solid #e4e5e6; border-radius:8px; padding:10px; font-size:11.5px; line-height:1.55; color:#555b61;">
+        <strong>ขั้นตอนตั้งค่าครั้งแรก (ทำครั้งเดียว):</strong><br>
+        1. อัปโหลดไฟล์ <strong>DC_Stock_Wave_Routing_LineBalancing_Model_v3.xlsx</strong> ขึ้น Google Drive แล้วเปิดด้วย Google Sheets กด <strong>File -> Save as Google Sheets</strong><br>
+        2. ไปที่ <strong>Extensions -> Apps Script</strong> วางโค้ดจากไฟล์ <strong>DC_Outbound_Flow_AppsScript_Code.js</strong> แล้วกด Deploy -> New deployment -> Web app (Execute as: Me, Access: Anyone)<br>
+        3. นำลิงก์ <code>/exec</code> ที่ได้มาวางด้านบน การแก้ไขบนหน้าเว็บและบน iPad จะอัปเดตลง Google Sheets โดยไม่เขียนทับคอลัมน์สูตร
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================================
+ * 1. STATE & DEFAULT DATA (Synced 100% with v3.xlsx)
+ * ============================================================================ */
+const STORAGE_KEY = "dc_outbound_studio_v7_sheets";
+const SYNC_CFG_KEY = "dc_outbound_sheets_cfg_v1";
+const DEFAULT_DATA = {"scenario": "ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)", "params": {"dailyDO": 500, "shiftHours": 8, "waveMin": 60, "cushion": 0.2, "cutoffMinutes": 960, "tileRatio": 0.6, "doPerShip": 25, "palPerDo": 1.2, "palPerShip": 10, "dcShare": 0.35, "mrCycleMin": 5, "mrPalPerTrip": 1, "dbrBuffers": [10, 15, 10, 15, 10, 10]}, "stations": [{"id": "ST-01", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "ระบบต้นน้ำ", "desc": "ระบบ RP Run คำนวณยอดเติมสต็อก Min-Max จาก 18 สาขา และส่งเข้าสู่กองคำสั่ง CS/Planning", "flowType": "Info Flow", "accountable": "ฝ่าย Planning / IT", "operator": "ระบบ SAP (RP Run)", "uom": "รอบเวฟ", "n": 1, "tm": 10, "to": 5, "tp": 15, "yield": 0.995, "wip": 0, "flowShare": 1, "note": "เกินเวลาตัดรอบรัน RP | เช็กเวลาปิดยอด RP Run (?)", "posXV": 380, "posYV": 70, "posXH": 80, "posYH": 270}, {"id": "ST-02A", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "[กิ่ง Auto — Non-Tile] RPA Bot ตัดออเดอร์สร้าง DO และ TO อัตโนมัติ (00:00/01:00–เช้า)", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "RPA Bot (อัตโนมัติ)", "uom": "DO", "n": 1, "tm": 0.5, "to": 0.3, "tp": 1, "yield": 0.995, "wip": 50, "flowShare": 0.4, "note": "Bot ค้าง/ไม่รัน | ยืนยันขอบเขตคลังที่ Bot ตัดและยอด DO/วัน (?)", "posXV": 190, "posYV": 335, "posXH": 450, "posYH": 120}, {"id": "ST-02B", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "[กิ่ง Manual — Tile] ตัดออเดอร์สร้าง DO และ TO เองใน SAP รายเวฟ (เริ่ม 07:00 น.)", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "ทีมแอดมิน Planning", "uom": "DO", "n": 2, "tm": 2, "to": 1.5, "tp": 3, "yield": 0.985, "wip": 30, "flowShare": 0.6, "note": "ปล่อยเวฟ 1 ช้ากว่า 08:00 น. | เก็บยอดจริง DO/ชม. จากพี่อ้อย", "posXV": 570, "posYV": 335, "posXH": 450, "posYH": 420}, {"id": "ST-03", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "พิมพ์เอกสาร 'ใบสรุปใบเบิก' (ตัวแทน DO) ส่งต่อให้ทีมจัดเที่ยว [จุดต้องยืนยันผู้พิมพ์]", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "ทีมแอดมิน Planning", "uom": "Shipment", "n": 1, "tm": 3, "to": 2, "tp": 5, "yield": 0.99, "wip": 10, "flowShare": 1, "note": "กระดาษค้างรอพิมพ์ >10 นาที | เจ้านายให้เช็กว่าใครพิมพ์ (?)", "posXV": 380, "posYV": 600, "posXH": 820, "posYH": 270}, {"id": "ST-04", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "จัดเที่ยว / ข้อมูล", "desc": "คำนวณรถ สร้างเลข Shipment (VT01N) และคีย์ส่งหน้าจอสีดำ (เที่ยว/ขนส่ง/ช่องวาง) เข้าคลัง", "flowType": "Info Flow", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "ทีมจัดเที่ยว / ข้อมูลจัดส่ง", "uom": "Shipment", "n": 2, "tm": 8, "to": 5, "tp": 14, "yield": 0.985, "wip": 10, "flowShare": 1, "note": "ปล่อยหน้าจอช้ากว่าเวฟ | ยืนยันหลัก 1 Shipment : 1 ช่องวาง", "posXV": 380, "posYV": 865, "posXH": 1190, "posYH": 270}, {"id": "ST-05", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] โฟล์กลิฟต์/Reach Truck รับงานหน้าจอ หยิบพาเลทลง Station พิมพ์สติกเกอร์ (1 หรือ 2 ใบ)", "flowType": "Product + Info", "accountable": "พี่ปอนด์ (คลังสินค้า)", "operator": "คนขับ Reach Truck / โฟล์กลิฟต์", "uom": "พาเลท", "n": 4, "tm": 5, "to": 3, "tp": 8, "yield": 0.985, "wip": 12, "flowShare": 1, "note": "ตักเกิน 6 นาที/พาเลท | เช็กจำนวนรถจริงและพาเลท/ชม. กับพี่ปอนด์", "posXV": 190, "posYV": 1130, "posXH": 1560, "posYH": 120}, {"id": "ST-06", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] คัดแยกจ่าย–ทอน (กรณีไม่เต็มพาเลท) นำเศษเก็บคืนช่องเดิมและกด Confirm Keep", "flowType": "Product + Info", "accountable": "พี่ไทสัน (หัวหน้า DC1)", "operator": "พนักงานคัดแยก (เมียนมา)", "uom": "พาเลท", "n": 3, "tm": 3.5, "to": 2, "tp": 6, "yield": 0.98, "wip": 10, "flowShare": 1, "note": "เศษทอนค้างไม่ Confirm Keep | เช็กสัดส่วนงานตัดเศษ (%)", "posXV": 190, "posYV": 1395, "posXH": 1930, "posYH": 120}, {"id": "ST-07", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] เช็กเกอร์ตรวจนับเทียบ DO และกด 'สร้าง SU (ปั้นพาเลท)' ยิงสัญญาณเรียก Milk Run", "flowType": "Product + Info", "accountable": "พี่ไทสัน (หัวหน้า DC1)", "operator": "เช็กเกอร์ขาจ่ายคลัง", "uom": "พาเลท", "n": 3, "tm": 3, "to": 2, "tp": 5, "yield": 0.985, "wip": 10, "flowShare": 1, "note": "ของรอเช็กเกิน WIP | ยืนยันตรรกะสร้าง SU เรียก Milk Run ทุกคลัง", "posXV": 190, "posYV": 1660, "posXH": 2300, "posYH": 120}, {"id": "ST-05P", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสายกระดาษ", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง Fitting (Miniload)", "desc": "[สายกระดาษ — ไม่มี DC Smart] ข้อมูลคลังพิมพ์ใบเบิก (TO) + ใบสรุป (DO) ให้ Picker เดินหยิบจัดลงจุดพัก", "flowType": "Product + Info", "accountable": "พี่บอล (หัวหน้า Fitting)", "operator": "พนักงานเดินหยิบ (Picker)", "uom": "พาเลท", "n": 4, "tm": 7, "to": 4, "tp": 12, "yield": 0.975, "wip": 15, "flowShare": 1, "note": "ใบจัดค้างรอหัวหน้าเรียงคิว | ใช้แทน ST-05..07 สำหรับ Fitting/DC6/DC10", "posXV": 570, "posYV": 1130, "posXH": 1560, "posYH": 420}, {"id": "ST-06P", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสายกระดาษ", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง Fitting (Miniload)", "desc": "[สายกระดาษ — ไม่มี DC Smart] เช็กเกอร์ตรวจเทียบใบสรุป แพ็ก/ติดป้าย และแจ้ง Data กด Confirm TO ใน SAP มือ", "flowType": "Product + Info", "accountable": "พี่บอล (หัวหน้า Fitting)", "operator": "เช็กเกอร์ขาจ่ายคลัง", "uom": "พาเลท", "n": 3, "tm": 5.5, "to": 3.5, "tp": 9, "yield": 0.975, "wip": 12, "flowShare": 1, "note": "รอ Data คีย์ Confirm TO / รอเลข Shipment หลังแพ็กเสร็จ", "posXV": 570, "posYV": 1395, "posXH": 1930, "posYH": 420}, {"id": "ST-08", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "3-Milk Run", "dept": "ทีม Milk Run", "desc": "ทีม Milk Run (ย้ายอย่างเดียวไม่ตรวจ) ตักพาเลทวางช่อง DC2 และสแกนยืนยัน 2 จุด (SU + Location)", "flowType": "Product Flow", "accountable": "พี่อานนท์ / พี่ตอง (Milk Run)", "operator": "คนขับโฟล์กลิฟต์ Milk Run", "uom": "พาเลท", "n": 4, "tm": 5, "to": 3.5, "tp": 7.5, "yield": 0.98, "wip": 8, "flowShare": 1, "note": "ยิงสแกน 2 จุดไม่ครบ 100% | เช็กเวลาวิ่งไป–กลับและจำนวนรถจริง", "posXV": 380, "posYV": 1925, "posXH": 2670, "posYH": 270}, {"id": "ST-09", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "4-DC2 Consolidate", "dept": "DC2 — Consolidate", "desc": "เช็กเกอร์คอนโซลตรวจของครบตาม Shipment (คุมไม่ให้ล้นเส้นแดง >12 พาเลท) และแจ้งข้อมูลจัดส่ง", "flowType": "Product + Info", "accountable": "พี่วัฒน์ (Consolidate)", "operator": "เช็กเกอร์คอนโซล + ทีมรวม DC2", "uom": "Shipment", "n": 2, "tm": 25, "to": 15, "tp": 40, "yield": 0.975, "wip": 12, "flowShare": 1, "note": "ล้นเส้นแดง >12 พาเลท | แยกบทบาท Consolidate กับ Shipping ให้ชัด", "posXV": 380, "posYV": 2190, "posXH": 3040, "posYH": 270}, {"id": "ST-10", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "5-DC2 Shipping", "dept": "DC2 — Shipping", "desc": "ข้อมูลจัดส่ง Confirm และเรียกรถเข้าจอด -> คนขับถือ 'ใบ Trip' มาแลกชุดเอกสารจัดเที่ยว (Inspect)", "flowType": "Info Flow", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "ทีมจัดเที่ยว / ข้อมูลจัดส่ง", "uom": "Shipment", "n": 2, "tm": 8, "to": 5, "tp": 14, "yield": 0.99, "wip": 8, "flowShare": 1, "note": "รถรอแลกใบ Trip >15 นาที | เก็บเวลารอคิวช่องจอดจริง (?)", "posXV": 380, "posYV": 2455, "posXH": 3410, "posYH": 270}, {"id": "ST-11", "manualOn": "ใช้งาน", "scenTag": "เฉพาะทางเลือก As-Is", "dbrGroup": "5-DC2 Shipping", "dept": "DC2 — Shipping", "desc": "[จุดซ้ำซ้อน As-Is] คนรถตรวจของและปั้นพาเลทซ้ำรอบที่ 2 ที่ช่องจอด (ปิดอัตโนมัติในทางเลือก To-Be)", "flowType": "Product Flow", "accountable": "พี่เซฟ (DC2 Outbound)", "operator": "คนขับรถขนส่ง (CRT/รถร่วม)", "uom": "Shipment", "n": 2, "tm": 40, "to": 25, "tp": 65, "yield": 0.975, "wip": 6, "flowShare": 1, "note": "ปั้นซ้ำซ้อนเกิน 45 นาที/Shipment | เป้าหมาย To-Be: เหลือเจ้าเดียว!", "posXV": 380, "posYV": 2720, "posXH": 3780, "posYH": 270}, {"id": "ST-12", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "6-โหลดและส่งออก", "dept": "DC2 — Shipping", "desc": "เรียกโฟล์กลิฟต์ตักพาเลทขึ้นรถ ชั่งน้ำหนักตาชั่ง (<=25T/50T) และถ่ายรูปเข้า gistic กด Confirm รับ", "flowType": "Product + Info", "accountable": "พี่เซฟ (DC2 Outbound)", "operator": "คนขับโฟล์กลิฟต์ DC2", "uom": "Shipment", "n": 2, "tm": 22, "to": 15, "tp": 35, "yield": 0.99, "wip": 6, "flowShare": 1, "note": "รอโฟล์กลิฟต์ >10 นาที / น้ำหนักเกิน | เก็บเวลารอโฟล์กลิฟต์จริง", "posXV": 380, "posYV": 2985, "posXH": 4150, "posYH": 270}, {"id": "ST-13", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "6-โหลดและส่งออก", "dept": "ขนส่ง & สาขา", "desc": "ส่งถึงสาขา -> สาขาเซ็นรับ (เก็บใบสรุป+Q-Doc / คืนใบนำส่ง) -> ข้อมูลจัดส่งกด Shipment END", "flowType": "Product + Info", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "เจ้าหน้าที่รับสินค้าสาขา", "uom": "Shipment", "n": 1, "tm": 5, "to": 3, "tp": 9, "yield": 0.995, "wip": 10, "flowShare": 1, "note": "ไม่กด Shipment END (วางบิลไม่ได้) | gistic เชื่อม API ปิดออโต้ได้", "posXV": 380, "posYV": 3250, "posXH": 4520, "posYH": 270}], "branches": [{"no": 1, "name": "สาขาสุราษฎร์ธานี (ตัวอย่างสายไกล)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 32, "actual": 28}, {"no": 2, "name": "สาขาเชียงใหม่ / ภาคเหนือ (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 30, "actual": 24}, {"no": 3, "name": "สาขาอุดรธานี / อีสาน (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 28, "actual": 22}, {"no": 4, "name": "สาขาโคราช / สายไกล 4 (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 30, "actual": 26}, {"no": 5, "name": "สาขารังสิต (ตัวอย่างเจ้านาย)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 35, "actual": 35}, {"no": 6, "name": "สาขาพัทยา / ตะวันออก (?)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 30, "actual": 32}, {"no": 7, "name": "สาขาหัวหิน / ตะวันตก (?)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 25, "actual": 22}, {"no": 8, "name": "สาขาบางนา (Hub หลัก)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 35, "actual": 38}, {"no": 9, "name": "สาขาพุทธมณฑล (DCB)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 32, "actual": 30}, {"no": 10, "name": "สาขารัชดาภิเษก (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 28, "actual": 28}, {"no": 11, "name": "สาขาเกษตร-นวมินทร์ (Fitting พิเศษ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 25, "actual": 25}, {"no": 12, "name": "สาขาพระราม 2 (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 28, "actual": 30}, {"no": 13, "name": "สาขาธนบุรี / ราชพฤกษ์ (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 24}, {"no": 14, "name": "สาขาหลักที่ 14 (รอระบุชื่อ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 22}, {"no": 15, "name": "สาขาหลักที่ 15 (รอระบุชื่อ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 25}, {"no": 16, "name": "สาขาย่อย/อื่นๆ ที่ 1 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 23, "actual": 20}, {"no": 17, "name": "สาขาย่อย/อื่นๆ ที่ 2 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 22, "actual": 22}, {"no": 18, "name": "สาขาย่อย/อื่นๆ ที่ 3 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 22, "actual": 20}], "waves": [{"name": "Wave 1", "window": "07:00 - 08:00", "quota": 120}, {"name": "Wave 2", "window": "08:00 - 09:00", "quota": 120}, {"name": "Wave 3", "window": "09:00 - 10:00", "quota": 110}, {"name": "Wave 4", "window": "10:00 - 11:00", "quota": 80}, {"name": "Wave 5", "window": "11:00 - 12:00", "quota": 70}, {"name": "Wave 6", "window": "13:00 - 14:00", "quota": 0}], "edges": [{"id": "E-01", "from": "ST-01", "to": "ST-02A", "splitPct": 0.4, "type": "info", "label": "Non-Tile 40%"}, {"id": "E-02", "from": "ST-01", "to": "ST-02B", "splitPct": 0.6, "type": "info", "label": "Tile 60%"}, {"id": "E-03", "from": "ST-02A", "to": "ST-03", "splitPct": 1, "type": "info", "label": "DO + TO (Auto)"}, {"id": "E-04", "from": "ST-02B", "to": "ST-03", "splitPct": 1, "type": "info", "label": "DO + TO (Manual)"}, {"id": "E-05", "from": "ST-03", "to": "ST-04", "splitPct": 1, "type": "info", "label": "ใบสรุปใบเบิก"}, {"id": "E-06", "from": "ST-04", "to": "ST-05", "splitPct": 1, "type": "info", "label": "หน้าจอ DC Smart"}, {"id": "E-07", "from": "ST-05", "to": "ST-06", "splitPct": 1, "type": "product", "label": "พาเลทลง Station"}, {"id": "E-08", "from": "ST-06", "to": "ST-07", "splitPct": 1, "type": "product", "label": "จ่าย–ทอนเสร็จ"}, {"id": "E-09", "from": "ST-07", "to": "ST-08", "splitPct": 1, "type": "kanban", "label": "Move Kanban (SU)"}, {"id": "E-10", "from": "ST-04", "to": "ST-05P", "splitPct": 1, "type": "info", "label": "ใบเบิกกระดาษ TO/DO"}, {"id": "E-11", "from": "ST-05P", "to": "ST-06P", "splitPct": 1, "type": "product", "label": "หยิบลงจุดพัก"}, {"id": "E-12", "from": "ST-06P", "to": "ST-08", "splitPct": 1, "type": "kanban", "label": "Confirm TO -> ย้าย"}, {"id": "E-13", "from": "ST-08", "to": "ST-09", "splitPct": 1, "type": "product", "label": "สแกน 2 จุดเข้า DC2"}, {"id": "E-14", "from": "ST-09", "to": "ST-10", "splitPct": 1, "type": "info", "label": "แจ้งครบ -> เรียกรถ"}, {"id": "E-15", "from": "ST-10", "to": "ST-11", "splitPct": 1, "type": "product", "label": "แลกใบ Trip -> ปั้นซ้ำ"}, {"id": "E-16", "from": "ST-11", "to": "ST-12", "splitPct": 1, "type": "product", "label": "พร้อมโหลดขึ้นรถ"}, {"id": "E-17", "from": "ST-12", "to": "ST-13", "splitPct": 1, "type": "product", "label": "ชั่งน้ำหนัก + gistic"}], "simConfig": {"orientation": "vertical", "releaseMode": "wave", "useWipLimit": true, "simSpeed": 20, "showRope": true, "showBufferStack": true, "lastSyncedAt": "-"}};
+
+const DBR_STAGES = [
+  "1-Planning", "2-คลังต้นทาง", "3-Milk Run",
+  "4-DC2 Consolidate", "5-DC2 Shipping", "6-โหลดและส่งออก"
+];
+const WAVE_COLORS = ["#2a3239", "#d21244", "#8a9992", "#e37995", "#555b61", "#9fa3a6"];
+
+let state = loadLocalState();
+let syncCfg = loadSyncCfg();
+let canvasMode = "move"; // 'move' | 'connect'
+let connectSourceId = null;
+let selectedNodeId = null;
+let autoSyncEnabled = false;
+let autoSyncTimer = null;
+
+// Viewport Transform & Bounds
+const CARD_W = 266;
+const CARD_H = 237;
+let view = { x: 20, y: 20, scale: 1, minScale: 0.25, maxScale: 2.0 };
+let worldBounds = { minX: 0, minY: 0, maxX: 1000, maxY: 3100, pad: 70 };
+
+// Analytical metrics cache
+let analytics = { stations: {}, cumYield: 1, bWave: 75, shipWave: 3, palWave: 30, bottleneckId: null, maxUtil: 0, mrTotal: 0, dbrTimes: {} };
+
+// Simulation Engine State
+let sim = {
+  running: false,
+  simMin: 420, // 07:00
+  lastRafTs: null,
+  rafId: null,
+  tokens: [], // {id, waveIdx, nodeId, state:'queue'|'proc'|'transit', remMin, edgeId, prog, fromId, toId}
+  nextTokenId: 1,
+  releasedWaves: {},
+  totalReleased: 0,
+  totalCompleted: 0,
+  totalDefects: 0,
+  makespanMin: null,
+  nodeStats: {}, // id -> {queue:[], busy:[], done:0, defects:0, busyMin:0, inCount:0, outCount:0}
+  topCongestedId: null,
+  topOverflow: 0
+};
+
+function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+function cleanBlankStations(stList) {
+  if (!Array.isArray(stList)) return [];
+  return stList.filter(s => {
+    if (!s) return false;
+    const desc = String(s.desc || "").trim();
+    if (!desc) return false;
+    if (desc.startsWith("(ช่องว่าง")) return false;
+    return true;
+  });
+}
+
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.stations) && parsed.params) {
+        const beforeLen = parsed.stations.length;
+        parsed.stations = cleanBlankStations(parsed.stations);
+        if (parsed.stations.length === 0) return deepClone(DEFAULT_DATA);
+        parsed._needsRelayout = (parsed.stations.length !== beforeLen);
+        return parsed;
+      }
+    }
+  } catch (_) {}
+  return deepClone(DEFAULT_DATA);
+}
+function saveLocalState(triggerSync = false) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  if (triggerSync && autoSyncEnabled && syncCfg.url) {
+    clearTimeout(autoSyncTimer);
+    setSyncBadge("syncing", "รอ Auto-Sync...");
+    autoSyncTimer = setTimeout(() => pushToSheet(true), 1800);
+  }
+}
+function loadSyncCfg() {
+  try {
+    const raw = localStorage.getItem(SYNC_CFG_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (_) {}
+  return { url: "", token: "" };
+}
+function saveSyncCfg() {
+  try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (_) {}
+}
+
+/* ============================================================================
+ * 2. PPC ANALYTICAL ENGINE (Exact Parity with Excel v3 Formulas!)
+ * ============================================================================ */
+function isStationActive(s) {
+  if (!s || !s.desc || s.manualOn === "ปิดไว้") return false;
+  const sc = state.scenario;
+  if (sc === "กำหนดเอง (Custom เปิด/ปิดทีละสถานี)") return true;
+  if (s.scenTag === "ทุกทางเลือก") return true;
+  if (sc === "ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)") {
+    return s.scenTag === "เฉพาะสาย DC Smart" || s.scenTag === "เฉพาะทางเลือก As-Is";
+  }
+  if (sc === "ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)") {
+    return s.scenTag === "เฉพาะสาย DC Smart" || s.scenTag === "เฉพาะทางเลือก To-Be";
+  }
+  if (sc === "ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)") {
+    return s.scenTag === "เฉพาะสายกระดาษ" || s.scenTag === "เฉพาะทางเลือก As-Is";
+  }
+  return false;
+}
+
+function calcStationTe(s) {
+  const tm = Number(s.tm);
+  const to = s.to !== null && s.to !== "" && !isNaN(Number(s.to)) ? Number(s.to) : null;
+  const tp = s.tp !== null && s.tp !== "" && !isNaN(Number(s.tp)) ? Number(s.tp) : null;
+  if (to !== null && tp !== null && !isNaN(tm)) return (to + 4 * tm + tp) / 6;
+  return !isNaN(tm) && tm > 0 ? tm : 0;
+}
+
+function recomputeAnalytics() {
+  const p = state.params;
+  const mWave = (Number(p.dailyDO) || 500) / Math.max(1, Number(p.shiftHours) || 8);
+  let cumY = 1;
+  let activeCount = 0;
+
+  state.stations.forEach(s => {
+    if (isStationActive(s)) {
+      activeCount++;
+      const y = (s.yield !== null && s.yield !== "" && !isNaN(Number(s.yield))) ? Number(s.yield) : 1;
+      cumY *= y;
+    }
+  });
+
+  const bWave = cumY > 0 ? mWave / cumY : mWave;
+  const shipWave = (Number(p.doPerShip) || 25) > 0 ? bWave / Number(p.doPerShip) : 0;
+  const palWave = bWave * (Number(p.dcShare) || 0.35) * (Number(p.palPerDo) || 1.2);
+  const waveMin = Number(p.waveMin) || 60;
+  const cushionFactor = 1 / (1 + (Number(p.cushion) || 0.2));
+
+  const map = {};
+  let maxUtil = 0, bnId = null;
+  const stageMaxDur = {};
+  DBR_STAGES.forEach(g => stageMaxDur[g] = 0);
+
+  state.stations.forEach(s => {
+    const active = isStationActive(s);
+    const te = active ? calcStationTe(s) : 0;
+    const n = active ? (Number(s.n) || 1) : 0;
+    const y = (s.yield !== null && s.yield !== "" && !isNaN(Number(s.yield))) ? Number(s.yield) : 1;
+    const fshare = (s.flowShare !== null && s.flowShare !== "" && !isNaN(Number(s.flowShare))) ? Number(s.flowShare) : 1;
+
+    let baseDem = bWave;
+    if (s.uom === "รอบเวฟ") baseDem = 1;
+    else if (s.uom === "DO") baseDem = bWave;
+    else if (s.uom === "Shipment") baseDem = shipWave;
+    else if (s.uom === "พาเลท") baseDem = palWave;
+    const dem = active ? baseDem * fshare : 0;
+
+    const eCap = (active && te > 0) ? ((waveMin * n) / te) * cushionFactor * y : 0;
+    const util = (active && eCap > 0) ? dem / eCap : 0;
+    const durMin = (active && n > 0) ? (dem * te) / n : 0;
+    const nReq = (active && te > 0 && y > 0) ? Math.ceil((dem * te) / (waveMin * cushionFactor * y)) : 0;
+
+    map[s.id] = { active, te, n, y, fshare, dem, eCap, util, durMin, nReq };
+    if (active && util > maxUtil) { maxUtil = util; bnId = s.id; }
+    if (active && stageMaxDur[s.dbrGroup] !== undefined && durMin > stageMaxDur[s.dbrGroup]) {
+      stageMaxDur[s.dbrGroup] = durMin;
+    }
+  });
+
+  // Backward DBR Scheduling from cutoffMinutes
+  const dbrTimes = {};
+  let curLF = Number(p.cutoffMinutes) || 960;
+  for (let i = DBR_STAGES.length - 1; i >= 0; i--) {
+    const g = DBR_STAGES[i];
+    const dur = stageMaxDur[g] || 0;
+    const hasActive = state.stations.some(s => isStationActive(s) && s.dbrGroup === g);
+    const buf = hasActive ? (Number((p.dbrBuffers || [])[i]) || 0) : 0;
+    const ls = curLF - (dur + buf);
+    dbrTimes[g] = { ls, lf: curLF, dur, buf };
+    curLF = ls;
+  }
+
+  // Milk Run Fleet Sizing
+  const mrTripsPerHr = (waveMin / Math.max(0.5, Number(p.mrCycleMin) || 5)) * cushionFactor;
+  const mrPalPerHr = mrTripsPerHr * Math.max(1, Number(p.mrPalPerTrip) || 1);
+  const mrTotal = Math.ceil((bWave * (Number(p.palPerDo) || 1.2)) / Math.max(0.1, mrPalPerHr));
+
+  analytics = {
+    activeCount, stations: map, cumYield: cumY, bWave, shipWave, palWave,
+    bottleneckId: bnId, maxUtil, mrTotal, dbrTimes
+  };
+  updateKPIBar();
+}
+
+function fmtMin(m) {
+  let mm = Math.round(m);
+  if (mm < 0) mm += 1440;
+  const h = Math.floor(mm / 60) % 24;
+  const mn = mm % 60;
+  return String(h).padStart(2, "0") + ":" + String(mn).padStart(2, "0");
+}
+
+function updateKPIBar() {
+  document.getElementById("kpi-active").textContent = analytics.activeCount + " สถานี";
+  document.getElementById("kpi-bwave").textContent = analytics.bWave.toFixed(1) + " DO/เวฟ";
+  document.getElementById("kpi-yield").textContent = (analytics.cumYield * 100).toFixed(1) + "%";
+  const bnEl = document.getElementById("kpi-bn");
+  if (analytics.bottleneckId) {
+    bnEl.textContent = analytics.bottleneckId + " (" + (analytics.maxUtil * 100).toFixed(0) + "%)";
+    bnEl.className = "kpi-val " + (analytics.maxUtil > 1 ? "red" : (analytics.maxUtil > 0.85 ? "amber" : "green"));
+  } else {
+    bnEl.textContent = "-"; bnEl.className = "kpi-val";
+  }
+  document.getElementById("kpi-mr").textContent = analytics.mrTotal + " คัน";
+  document.getElementById("kpi-sim-done").textContent = sim.totalCompleted + " / " + sim.totalReleased + (sim.makespanMin ? " (" + fmtMin(sim.makespanMin) + ")" : "");
+}
+
+/* ============================================================================
+ * 3. RENDER FLOW CANVAS (Nodes, Input Buffer Stacks, Dual-Layer Pipelines, Bypass, Rope)
+ * ============================================================================ */
+function getNodePos(s) {
+  const isH = state.simConfig.orientation === "horizontal";
+  const x = isH ? (Number(s.posXH) || 80) : (Number(s.posXV) || 360);
+  const y = isH ? (Number(s.posYH) || 240) : (Number(s.posYV) || 60);
+  return { x, y };
+}
+
+function setNodePos(s, x, y) {
+  if (state.simConfig.orientation === "horizontal") {
+    s.posXH = Math.round(x); s.posYH = Math.round(y);
+  } else {
+    s.posXV = Math.round(x); s.posYV = Math.round(y);
+  }
+}
+
+function computeWorldBounds() {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  state.stations.forEach(s => {
+    const p = getNodePos(s);
+    if (p.x < minX) minX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.x + CARD_W > maxX) maxX = p.x + CARD_W;
+    if (p.y + CARD_H > maxY) maxY = p.y + CARD_H;
+  });
+  if (!isFinite(minX)) { minX = 0; minY = 0; maxX = 900; maxY = 800; }
+  const pad = 110;
+  worldBounds = {
+    minX: minX - pad, minY: minY - pad,
+    maxX: maxX + pad, maxY: maxY + pad,
+    w: (maxX - minX) + pad * 2,
+    h: (maxY - minY) + pad * 2
+  };
+  const frame = document.getElementById("flow-frame");
+  frame.style.left = (minX - 42) + "px";
+  frame.style.top = (minY - 52) + "px";
+  frame.style.width = (maxX - minX + 84) + "px";
+  frame.style.height = (maxY - minY + 96) + "px";
+}
+
+function hasActivePath(startId, targetId, activeOutMap) {
+  const vis = new Set([startId]);
+  const q = [startId];
+  while (q.length) {
+    const cur = q.shift();
+    const outs = activeOutMap[cur] || [];
+    for (const ne of outs) {
+      if (ne.to === targetId) return true;
+      if (!vis.has(ne.to)) { vis.add(ne.to); q.push(ne.to); }
+    }
+  }
+  return false;
+}
+
+function getEffectiveEdges() {
+  const activeSet = new Set(state.stations.filter(isStationActive).map(s => s.id));
+  const outMap = {};
+  const activeOutMap = {};
+  state.edges.forEach(e => {
+    if (!outMap[e.from]) outMap[e.from] = [];
+    outMap[e.from].push(e);
+    if (activeSet.has(e.from) && activeSet.has(e.to)) {
+      if (!activeOutMap[e.from]) activeOutMap[e.from] = [];
+      activeOutMap[e.from].push(e);
+    }
+  });
+
+  const resolved = [];
+  const seenBypass = new Set();
+
+  state.edges.forEach(e => {
+    const fromAct = activeSet.has(e.from);
+    const toAct = activeSet.has(e.to);
+    if (fromAct && toAct) {
+      resolved.push({ ...e, visualState: "active" });
+    } else {
+      resolved.push({ ...e, visualState: "dim" });
+      if (fromAct && !toAct) {
+        const visited = new Set([e.from]);
+        const stack = [e.to];
+        while (stack.length) {
+          const cur = stack.pop();
+          if (visited.has(cur)) continue;
+          visited.add(cur);
+          const outs = outMap[cur] || [];
+          outs.forEach(ne => {
+            if (activeSet.has(ne.to)) {
+              const bKey = e.from + "->" + ne.to;
+              // วาดเส้น Bypass เฉพาะเมื่อ e.from ยังไม่มีเส้นทางที่เปิดใช้งานวิ่งไปถึง ne.to ได้อยู่แล้ว!
+              if (!seenBypass.has(bKey) && !hasActivePath(e.from, ne.to, activeOutMap)) {
+                seenBypass.add(bKey);
+                resolved.push({
+                  id: "BYP-" + e.from + "-" + ne.to,
+                  from: e.from, to: ne.to,
+                  splitPct: e.splitPct || 1,
+                  type: "bypass",
+                  label: "Bypass (ข้าม " + e.to + ")",
+                  visualState: "bypass"
+                });
+              }
+            } else {
+              stack.push(ne.to);
+            }
+          });
+        }
+      }
+    }
+  });
+  return resolved;
+}
+
+function getEdgePathPoints(fromNode, toNode, isBypass) {
+  const isH = state.simConfig.orientation === "horizontal";
+  const fp = getNodePos(fromNode);
+  const tp = getNodePos(toNode);
+  let x1, y1, x2, y2, cx1, cy1, cx2, cy2;
+
+  if (!isH) {
+    // Vertical: bottom center -> top center (above buffer tray if shown)
+    x1 = fp.x + CARD_W / 2;
+    y1 = fp.y + CARD_H;
+    x2 = tp.x + CARD_W / 2;
+    y2 = tp.y - (state.simConfig.showBufferStack ? 28 : 2);
+    if (isBypass) {
+      // Curve smoothly around the right side of skipped card
+      const swing = Math.max(fp.x, tp.x) + CARD_W + 78;
+      x1 = fp.x + CARD_W; y1 = fp.y + CARD_H * 0.65;
+      x2 = tp.x + CARD_W; y2 = tp.y + CARD_H * 0.35;
+      cx1 = swing; cy1 = y1 + 30;
+      cx2 = swing; cy2 = y2 - 30;
+    } else {
+      const dy = Math.max(40, Math.abs(y2 - y1) * 0.45);
+      cx1 = x1; cy1 = y1 + dy;
+      cx2 = x2; cy2 = y2 - dy;
+    }
+  } else {
+    // Horizontal: right center -> left center
+    x1 = fp.x + CARD_W;
+    y1 = fp.y + CARD_H / 2;
+    x2 = tp.x;
+    y2 = tp.y + CARD_H / 2;
+    if (isBypass) {
+      const swingY = Math.max(fp.y, tp.y) + CARD_H + 62;
+      x1 = fp.x + CARD_W * 0.65; y1 = fp.y + CARD_H;
+      x2 = tp.x + CARD_W * 0.35; y2 = tp.y + CARD_H;
+      cx1 = x1 + 30; cy1 = swingY;
+      cx2 = x2 - 30; cy2 = swingY;
+    } else {
+      const dx = Math.max(40, Math.abs(x2 - x1) * 0.45);
+      cx1 = x1 + dx; cy1 = y1;
+      cx2 = x2 - dx; cy2 = y2;
+    }
+  }
+  const d = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+  // Cubic bezier midpoint at t = 0.5
+  const mx = 0.125*x1 + 0.375*cx1 + 0.375*cx2 + 0.125*x2;
+  const my = 0.125*y1 + 0.375*cy1 + 0.375*cy2 + 0.125*y2;
+  // Tangent angle at t = 0.5
+  const tx = 0.75*(cx1 - x1) + 1.5*(cx2 - cx1) + 0.75*(x2 - cx2);
+  const ty = 0.75*(cy1 - y1) + 1.5*(cy2 - cy1) + 0.75*(y2 - cy2);
+  const ang = Math.atan2(ty, tx) * 180 / Math.PI;
+  return { d, x1, y1, cx1, cy1, cx2, cy2, x2, y2, mx, my, ang };
+}
+
+function evalCubic(pts, t) {
+  const u = 1 - t;
+  const x = u*u*u*pts.x1 + 3*u*u*t*pts.cx1 + 3*u*t*t*pts.cx2 + t*t*t*pts.x2;
+  const y = u*u*u*pts.y1 + 3*u*u*t*pts.cy1 + 3*u*t*t*pts.cy2 + t*t*t*pts.y2;
+  return { x, y };
+}
+
+function renderAll() {
+  recomputeAnalytics();
+  computeWorldBounds();
+  renderNodes();
+  renderEdgesSVG();
+  renderTokensSVG();
+  clampView();
+  applyViewTransform();
+  renderWavesTab();
+}
+
+function renderNodes() {
+  const layer = document.getElementById("nodes-layer");
+  layer.innerHTML = "";
+  const showBuf = state.simConfig.showBufferStack;
+
+  state.stations.forEach(s => {
+    const pos = getNodePos(s);
+    const m = analytics.stations[s.id] || { active: false, te: 0, n: 0, util: 0, dem: 0, eCap: 0 };
+    const ns = sim.nodeStats[s.id] || { queue: [], busy: [], done: 0, defects: 0 };
+    const qLen = ns.queue.length;
+    const wipLim = Number(s.wip) || 0;
+    const isOverWip = wipLim > 0 && qLen > wipLim;
+    const isWarnWip = wipLim > 0 && qLen >= wipLim * 0.7;
+
+    let statusCls = "";
+    if (!m.active) statusCls = "inactive";
+    else if (isOverWip || m.util > 1) statusCls = "status-crit";
+    else if (isWarnWip || m.util > 0.85) statusCls = "status-warn";
+
+    const card = document.createElement("div");
+    card.className = `node-card ${statusCls} ${selectedNodeId === s.id ? "selected" : ""} ${connectSourceId === s.id ? "connect-src" : ""}`;
+    card.dataset.id = s.id;
+    card.style.left = pos.x + "px";
+    card.style.top = pos.y + "px";
+
+    // Input Buffer Stack Tray (Attached to top inflow mouth!)
+    let bufHtml = "";
+    if (showBuf && m.active) {
+      const trayCls = isOverWip ? "crit" : (isWarnWip ? "warn" : "");
+      const maxSlots = Math.max(wipLim > 0 ? Math.ceil(wipLim * 1.4) : 12, qLen, 8);
+      const redLinePct = wipLim > 0 ? Math.min(96, (wipLim / maxSlots) * 100) : -1;
+      const shown = Math.min(qLen, 18);
+      const blocks = Array.from({ length: shown }, (_, bi) => {
+        // Visual Control: green = normal, yellow = queue >= 70% of WIP, red = beyond the WIP limit
+        // (when more than 18 jobs are queued the 18 blocks are scaled to the whole queue)
+        const qi = Math.floor(bi * qLen / shown);
+        const col = (wipLim > 0 && qi >= wipLim) ? "#d21244" : (isWarnWip ? "#f59e0b" : "#16a34a");
+        return `<span class="buf-blk" style="background:${col};"></span>`;
+      }).join("");
+      const estWait = (qLen > 0 && m.te > 0 && m.n > 0) ? Math.round((qLen * m.te) / m.n) : 0;
+      const overBadge = isOverWip ? `<span class="buf-over">ล้น +${qLen - wipLim}</span>` : "";
+      bufHtml = `
+        <div class="buffer-tray pos-top ${trayCls}">
+          <div class="buf-blocks-wrap">
+            ${blocks}
+            ${redLinePct > 0 ? `<span class="buf-redline" style="left:${redLinePct}%;" title="เส้นแดง WIP Limit = ${wipLim}"></span>` : ""}
+          </div>
+          <div class="buf-meta">
+            <span>คิว ${qLen}${wipLim > 0 ? "/" + wipLim : ""}</span>
+            ${estWait > 0 ? `<span class="buf-wait">~${estWait}น.</span>` : ""}
+            ${overBadge}
+          </div>
+        </div>`;
+    }
+
+    const dbrT = analytics.dbrTimes[s.dbrGroup];
+    const dbrStr = (m.active && dbrT) ? `<span>DBR: ${fmtMin(dbrT.ls)} - ${fmtMin(dbrT.lf)}</span><span>${m.durMin.toFixed(0)} น./เวฟ</span>` : `<span>ปิดใช้งานในทางเลือกนี้</span><span>-</span>`;
+    const utilPct = Math.round(m.util * 100);
+    const fillCls = m.util > 1 ? "crit" : (m.util > 0.85 ? "warn" : "");
+    const fsharePct = Math.round((m.fshare || 1) * 100);
+
+    card.innerHTML = `
+      ${bufHtml}
+      <div class="node-hdr" data-drag-handle="1">
+        <div class="node-hdr-left">
+          <span class="st-id">${esc(s.id)}</span>
+          <span class="dbr-tag" title="${esc(s.dbrGroup)}">${esc(s.dbrGroup)}</span>
+        </div>
+        <div class="node-hdr-right">
+          <button class="sw-btn ${s.manualOn === "ใช้งาน" ? "on" : "off"}" onclick="event.stopPropagation(); toggleStationOn('${s.id}')" title="เปิด/ปิดสถานี (Bypass)">
+            ${s.manualOn === "ใช้งาน" ? "ON" : "OFF"}
+          </button>
+          <button class="dots-btn" onclick="event.stopPropagation(); openStationDrawer('${s.id}')" title="แก้ไขสถานีนี้">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="node-body">
+        <div class="node-desc" title="${esc(s.desc)}">${esc(s.desc)}</div>
+        <div class="node-people">
+          <span><b>รับผิดชอบ:</b> ${esc(s.accountable || "-")}</span>
+          <span><b>ปฏิบัติงาน:</b> ${esc(s.operator || "-")}</span>
+        </div>
+        <div class="node-specs">
+          <span class="spec-pill">${esc(s.uom)}</span>
+          <span class="spec-pill">N=${s.n || 0}</span>
+          <span class="spec-pill">te=${m.te ? m.te.toFixed(1) : "-"}น.</span>
+          <span class="spec-pill">Y=${s.yield ? (s.yield*100).toFixed(1) : "100"}%</span>
+          ${fsharePct < 100 ? `<span class="spec-pill" style="background:#e4e5e6;color:#20262b;">${fsharePct}%</span>` : ""}
+        </div>
+      </div>
+      <div class="node-foot">
+        <div class="live-grid">
+          <div class="lv-cell"><span class="lv-lbl">คิวรอ</span><span class="lv-val ${isOverWip ? "crit" : (isWarnWip ? "warn" : "")}">${qLen}</span></div>
+          <div class="lv-cell"><span class="lv-lbl">กำลังทำ</span><span class="lv-val">${ns.busy.length}/${m.n}</span></div>
+          <div class="lv-cell"><span class="lv-lbl">เสร็จแล้ว</span><span class="lv-val">${ns.done}</span></div>
+          <div class="lv-cell"><span class="lv-lbl">Util</span><span class="lv-val ${fillCls}">${utilPct}%</span></div>
+        </div>
+        <div class="util-bar"><div class="util-fill ${fillCls}" style="width:${Math.min(100, utilPct)}%;"></div></div>
+        <div class="dbr-time-row">${dbrStr}</div>
+      </div>
+    `;
+
+    card.addEventListener("pointerdown", e => onNodePointerDown(e, s.id));
+    layer.appendChild(card);
+  });
+}
+
+function renderEdgesSVG() {
+  const svg = document.getElementById("svg-layer");
+  const nodeById = {};
+  state.stations.forEach(s => nodeById[s.id] = s);
+  const effEdges = getEffectiveEdges();
+
+  let html = `
+    <defs>
+      <marker id="arr-info" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/></marker>
+      <marker id="arr-prod" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2a3239"/></marker>
+      <marker id="arr-kanb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/></marker>
+      <marker id="arr-byp"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#8a9992"/></marker>
+      <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+      <marker id="arr-crit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d21244"/></marker>
+      <marker id="arr-dim"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e4e5e6"/></marker>
+      <marker id="arr-rope" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/></marker>
+    </defs>`;
+
+  effEdges.forEach(e => {
+    const fn = nodeById[e.from], tn = nodeById[e.to];
+    if (!fn || !tn) return;
+    const isByp = e.visualState === "bypass";
+    const isDim = e.visualState === "dim";
+    const pts = getEdgePathPoints(fn, tn, isByp);
+
+    // Congestion Back-Pressure check at destination station!
+    const dstStat = sim.nodeStats[e.to] || { queue: [] };
+    const dstAn = analytics.stations[e.to] || { util: 0, dem: 0, eCap: 0 };
+    const dstWip = Number(tn.wip) || 0;
+    const isBlocked = !isDim && ((dstWip > 0 && dstStat.queue.length >= dstWip) || (sim.running && dstStat.queue.length >= 6 && dstAn.util > 1));
+    const isWarnPipe = !isDim && !isBlocked && ((dstWip > 0 && dstStat.queue.length >= dstWip * 0.65) || dstAn.util > 1);
+
+    let coreCol = "#2a3239", casingCol = "rgba(42,50,57,0.16)", marker = "arr-prod";
+    if (e.type === "info")   { coreCol = "#2563eb"; casingCol = "rgba(37,99,235,0.16)"; marker = "arr-info"; }
+    if (e.type === "kanban") { coreCol = "#16a34a"; casingCol = "rgba(22,163,74,0.18)"; marker = "arr-kanb"; }
+    if (isByp)               { coreCol = "#8a9992"; casingCol = "rgba(138,153,146,0.22)"; marker = "arr-byp"; }
+    if (isWarnPipe)          { coreCol = "#f59e0b"; casingCol = "rgba(245,158,11,0.30)"; marker = "arr-warn"; }
+    if (isBlocked)           { coreCol = "#d21244"; casingCol = "rgba(210,18,68,0.34)"; marker = "arr-crit"; }
+    if (isDim)               { coreCol = "#e4e5e6"; casingCol = "transparent"; marker = "arr-dim"; }
+
+    const casingW = isBlocked ? 15 : (isWarnPipe ? 13 : 10);
+    const coreW = isDim ? 2 : (isBlocked ? 5.5 : 4.5);
+    const dashCls = isBlocked ? "pipe-dash blocked" : (isWarnPipe ? "pipe-dash slow" : "pipe-dash");
+
+    // Dual-layer pipeline
+    if (!isDim) {
+      html += `<path d="${pts.d}" fill="none" stroke="${casingCol}" stroke-width="${casingW}" stroke-linecap="round"/>`;
+    }
+    html += `<path d="${pts.d}" fill="none" stroke="${coreCol}" stroke-width="${coreW}" stroke-linecap="round" ${isByp ? 'stroke-dasharray="9 6"' : ''} marker-end="url(#${marker})"/>`;
+    if (!isDim && !isByp) {
+      html += `<path d="${pts.d}" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" class="${dashCls}" opacity="0.85"/>`;
+    }
+    // Midpoint chevron arrow
+    if (!isDim) {
+      html += `<g transform="translate(${pts.mx},${pts.my}) rotate(${pts.ang})">
+        <circle r="7.5" fill="#ffffff" stroke="${coreCol}" stroke-width="1.8"/>
+        <polygon points="-3,-3.5 4,0 -3,3.5" fill="${coreCol}"/>
+      </g>`;
+    }
+    // Hit target for clicking edge to edit (non-bypass edges only)
+    if (!isByp) {
+      html += `<path d="${pts.d}" fill="none" stroke="transparent" stroke-width="16" class="edge-hit" onclick="openEdgeDrawer('${e.id}')"/>`;
+    }
+
+    // Label pill + In/Out Delta badge when congested
+    const pctTxt = (e.splitPct && e.splitPct < 0.999) ? ` (${Math.round(e.splitPct*100)}%)` : "";
+    let lblTxt = (e.label || "") + pctTxt;
+    if (isBlocked && dstAn.dem > dstAn.eCap && dstAn.eCap > 0) {
+      lblTxt = `เข้า ${dstAn.dem.toFixed(1)} > ออก ${dstAn.eCap.toFixed(1)}/ชม.`;
+    }
+    if (lblTxt && !isDim) {
+      const padW = Math.max(58, lblTxt.length * 6.4 + 14);
+      const ly = pts.my - 18;
+      const bgFill = isBlocked ? "#fbeaee" : (isWarnPipe ? "#fffbeb" : "#ffffff");
+      html += `<g class="edge-label-g" ${!isByp ? `onclick="openEdgeDrawer('${e.id}')"` : ""}>
+        <rect x="${pts.mx - padW/2}" y="${ly - 10}" width="${padW}" height="19" rx="5" fill="${bgFill}" stroke="${coreCol}" stroke-width="1.2"/>
+        <text x="${pts.mx}" y="${ly + 3}" text-anchor="middle" font-size="10" font-weight="700" fill="${coreCol}">${esc(lblTxt)}</text>
+      </g>`;
+    }
+  });
+
+  // DBR Rope Backward Feedback Line (from last active station back to first active station!)
+  if (state.simConfig.showRope) {
+    const actives = state.stations.filter(isStationActive);
+    if (actives.length >= 2) {
+      const first = actives[0], last = actives[actives.length - 1];
+      const fp = getNodePos(first), lp = getNodePos(last);
+      const isH = state.simConfig.orientation === "horizontal";
+      let dRope, rx, ry;
+      if (!isH) {
+        const leftEdge = Math.min(...actives.map(s => getNodePos(s).x)) - 62;
+        const sx = lp.x, sy = lp.y + CARD_H / 2;
+        const ex = fp.x, ey = fp.y + CARD_H / 2;
+        dRope = `M ${sx} ${sy} L ${leftEdge} ${sy} L ${leftEdge} ${ey} L ${ex - 4} ${ey}`;
+        rx = leftEdge; ry = (sy + ey) / 2;
+      } else {
+        const topEdge = Math.min(...actives.map(s => getNodePos(s).y)) - 64;
+        const sx = lp.x + CARD_W / 2, sy = lp.y;
+        const ex = fp.x + CARD_W / 2, ey = fp.y;
+        dRope = `M ${sx} ${sy} L ${sx} ${topEdge} L ${ex} ${topEdge} L ${ex} ${ey - 4}`;
+        rx = (sx + ex) / 2; ry = topEdge;
+      }
+      const cutStr = fmtMin(state.params.cutoffMinutes || 960);
+      html += `<path d="${dRope}" fill="none" stroke="#7c3aed" stroke-width="2.5" class="pipe-rope" marker-end="url(#arr-rope)"/>`;
+      html += `<g>
+        <rect x="${rx - 78}" y="${ry - 11}" width="156" height="22" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.2"/>
+        <text x="${rx}" y="${ry + 3.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#20262b">DBR Rope ถอยหลังจาก ${cutStr}</text>
+      </g>`;
+    }
+  }
+
+  svg.innerHTML = html;
+}
+
+function renderTokensSVG() {
+  const layer = document.getElementById("tokens-layer");
+  const nodeById = {};
+  state.stations.forEach(s => nodeById[s.id] = s);
+  const effEdges = getEffectiveEdges();
+  const edgeByKey = {};
+  effEdges.forEach(e => {
+    edgeByKey[e.from + "->" + e.to] = e;
+  });
+
+  let html = "";
+  sim.tokens.forEach(tk => {
+    if (tk.state !== "transit") return;
+    const fn = nodeById[tk.fromId], tn = nodeById[tk.toId];
+    if (!fn || !tn) return;
+    const edge = edgeByKey[tk.fromId + "->" + tk.toId];
+    const pts = getEdgePathPoints(fn, tn, edge && edge.visualState === "bypass");
+    const xy = evalCubic(pts, Math.max(0, Math.min(1, tk.prog)));
+    const col = WAVE_COLORS[(tk.waveIdx || 0) % WAVE_COLORS.length];
+    html += `<g transform="translate(${xy.x},${xy.y})">
+      <circle r="11" fill="${col}" stroke="#ffffff" stroke-width="2.2"/>
+      <text y="3.5" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">W${(tk.waveIdx || 0) + 1}</text>
+    </g>`;
+  });
+  layer.innerHTML = html;
+}
+
+/* ============================================================================
+ * 4. STRICT PAN CLAMPING & FIT-TO-VIEW ZOOM LOCK (PC + iPad Touch!)
+ * ============================================================================ */
+function clampView() {
+  const vp = document.getElementById("viewport");
+  const vw = vp.clientWidth || 1000;
+  const vh = vp.clientHeight || 600;
+  const fitScale = Math.min(vw / Math.max(200, worldBounds.w), vh / Math.max(200, worldBounds.h));
+  view.minScale = Math.max(0.18, Math.min(1, fitScale * 0.96));
+  view.scale = Math.max(view.minScale, Math.min(view.maxScale, view.scale || view.minScale));
+
+  const scaledW = worldBounds.w * view.scale;
+  const scaledH = worldBounds.h * view.scale;
+
+  // If content fits inside viewport along an axis, center it strictly (zero blank-space drift!)
+  if (scaledW <= vw) {
+    view.x = (vw - scaledW) / 2 - worldBounds.minX * view.scale;
+  } else {
+    const maxX = -worldBounds.minX * view.scale;
+    const minX = vw - worldBounds.maxX * view.scale;
+    view.x = Math.max(minX, Math.min(maxX, view.x));
+  }
+  if (scaledH <= vh) {
+    view.y = (vh - scaledH) / 2 - worldBounds.minY * view.scale;
+  } else {
+    const maxY = -worldBounds.minY * view.scale;
+    const minY = vh - worldBounds.maxY * view.scale;
+    view.y = Math.max(minY, Math.min(maxY, view.y));
+  }
+}
+
+function applyViewTransform() {
+  document.getElementById("world").style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+  document.getElementById("zoom-pct").textContent = Math.round(view.scale * 100) + "%";
+}
+
+function fitToView() {
+  computeWorldBounds();
+  const vp = document.getElementById("viewport");
+  const vw = vp.clientWidth || 1000;
+  const vh = vp.clientHeight || 600;
+  view.scale = Math.min(1.0, Math.min(vw / Math.max(200, worldBounds.w), vh / Math.max(200, worldBounds.h)) * 0.96);
+  clampView();
+  applyViewTransform();
+}
+
+function zoomBy(factor, cx, cy) {
+  const vp = document.getElementById("viewport");
+  const rect = vp.getBoundingClientRect();
+  const px = cx !== undefined ? cx - rect.left : rect.width / 2;
+  const py = cy !== undefined ? cy - rect.top : rect.height / 2;
+  const oldS = view.scale;
+  const newS = Math.max(view.minScale, Math.min(view.maxScale, oldS * factor));
+  view.x = px - (px - view.x) * (newS / oldS);
+  view.y = py - (py - view.y) * (newS / oldS);
+  view.scale = newS;
+  clampView();
+  applyViewTransform();
+}
+
+function focusNode(nodeId) {
+  const s = state.stations.find(x => x.id === nodeId);
+  if (!s) return;
+  const vp = document.getElementById("viewport");
+  const pos = getNodePos(s);
+  view.scale = Math.max(view.scale, Math.min(1.0, Math.max(view.minScale, 0.85)));
+  view.x = vp.clientWidth / 2 - (pos.x + CARD_W / 2) * view.scale;
+  view.y = vp.clientHeight / 2 - (pos.y + CARD_H / 2) * view.scale;
+  clampView();
+  applyViewTransform();
+  selectedNodeId = nodeId;
+  renderNodes();
+}
+function focusBottleneck() { if (analytics.bottleneckId) focusNode(analytics.bottleneckId); }
+function focusLiveCongested() {
+  if (sim.topCongestedId) focusNode(sim.topCongestedId);
+  else if (analytics.bottleneckId) focusNode(analytics.bottleneckId);
+}
+
+/* Panning, Pinch Zoom & Node Dragging */
+let activePointers = new Map();
+let panDrag = null;
+let nodeDrag = null;
+let pinchStart = null;
+
+function initViewportEvents() {
+  const vp = document.getElementById("viewport");
+
+  vp.addEventListener("wheel", e => {
+    e.preventDefault();
+    zoomBy(e.deltaY < 0 ? 1.1 : 0.9, e.clientX, e.clientY);
+  }, { passive: false });
+
+  vp.addEventListener("pointerdown", e => {
+    if (e.target.closest(".zoom-pad") || e.target.closest(".legend-pad")) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      nodeDrag = null; panDrag = null;
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchStart = { dist, scale: view.scale, mx: (pts[0].x + pts[1].x) / 2, my: (pts[0].y + pts[1].y) / 2 };
+      return;
+    }
+    if (!e.target.closest(".node-card") && !e.target.closest(".edge-hit") && !e.target.closest(".edge-label-g")) {
+      panDrag = { sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y };
+      vp.classList.add("panning");
+      vp.setPointerCapture(e.pointerId);
+    }
+  });
+
+  vp.addEventListener("pointermove", e => {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    if (pinchStart && activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const factor = dist / Math.max(10, pinchStart.dist);
+      const targetScale = Math.max(view.minScale, Math.min(view.maxScale, pinchStart.scale * factor));
+      zoomBy(targetScale / view.scale, pinchStart.mx, pinchStart.my);
+      return;
+    }
+    if (nodeDrag) {
+      const dx = (e.clientX - nodeDrag.sx) / view.scale;
+      const dy = (e.clientY - nodeDrag.sy) / view.scale;
+      const s = state.stations.find(x => x.id === nodeDrag.id);
+      if (s) {
+        setNodePos(s, nodeDrag.ox + dx, nodeDrag.oy + dy);
+        const card = document.querySelector(`.node-card[data-id="${s.id}"]`);
+        if (card) { card.style.left = Math.round(nodeDrag.ox + dx) + "px"; card.style.top = Math.round(nodeDrag.oy + dy) + "px"; }
+        computeWorldBounds();
+        renderEdgesSVG();
+        renderTokensSVG();
+      }
+      return;
+    }
+    if (panDrag) {
+      view.x = panDrag.vx + (e.clientX - panDrag.sx);
+      view.y = panDrag.vy + (e.clientY - panDrag.sy);
+      clampView();
+      applyViewTransform();
+    }
+  });
+
+  const endPointer = e => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinchStart = null;
+    if (nodeDrag) {
+      nodeDrag = null;
+      clampView(); applyViewTransform();
+      saveLocalState(true);
+    }
+    if (panDrag) {
+      panDrag = null;
+      vp.classList.remove("panning");
+    }
+  };
+  vp.addEventListener("pointerup", endPointer);
+  vp.addEventListener("pointercancel", endPointer);
+  window.addEventListener("resize", () => { clampView(); applyViewTransform(); });
+}
+
+function onNodePointerDown(e, id) {
+  if (e.target.closest("button")) return;
+  if (canvasMode === "connect") {
+    e.stopPropagation();
+    if (!connectSourceId) {
+      connectSourceId = id;
+      renderNodes();
+      toast("เลือกต้นทาง " + id + " แล้ว — แตะกล่องปลายทางเพื่อสร้างท่อเชื่อม");
+    } else if (connectSourceId === id) {
+      connectSourceId = null; renderNodes();
+    } else {
+      const exists = state.edges.some(ed => ed.from === connectSourceId && ed.to === id);
+      if (!exists) {
+        const nextNum = state.edges.length + 1;
+        state.edges.push({
+          id: "E-" + String(nextNum).padStart(2, "0") + "-" + Date.now().toString().slice(-2),
+          from: connectSourceId, to: id, splitPct: 1, type: "product", label: "เส้นเชื่อมใหม่"
+        });
+        saveLocalState(true);
+        toast("เชื่อมท่อ " + connectSourceId + " -> " + id + " สำเร็จ");
+      } else {
+        toast("มีเส้นเชื่อมระหว่างสองสถานีนี้อยู่แล้ว");
+      }
+      connectSourceId = null;
+      renderAll();
+    }
+    return;
+  }
+  e.stopPropagation();
+  selectedNodeId = id;
+  const s = state.stations.find(x => x.id === id);
+  if (s) {
+    const p = getNodePos(s);
+    nodeDrag = { id, sx: e.clientX, sy: e.clientY, ox: p.x, oy: p.y };
+  }
+  renderNodes();
+}
+
+/* ============================================================================
+ * 5. MINI PLANT SIMULATION ENGINE (Wave/Pull vs Push + WIP Limit + Pile-Up!)
+ * ============================================================================ */
+function initNodeStats() {
+  sim.nodeStats = {};
+  state.stations.forEach(s => {
+    sim.nodeStats[s.id] = { queue: [], busy: [], done: 0, defects: 0 };
+  });
+}
+
+function resetSim() {
+  sim.running = false;
+  if (sim.rafId) cancelAnimationFrame(sim.rafId);
+  sim.simMin = 420; // 07:00
+  sim.lastRafTs = null;
+  sim.tokens = [];
+  sim.nextTokenId = 1;
+  sim.releasedWaves = {};
+  sim.totalReleased = 0;
+  sim.totalCompleted = 0;
+  sim.totalDefects = 0;
+  sim.makespanMin = null;
+  sim.topCongestedId = null;
+  sim.topOverflow = 0;
+  initNodeStats();
+  updatePlayButton();
+  document.getElementById("sim-clock").textContent = "07:00";
+  updateAndonTracker();
+  renderNodes();
+  renderEdgesSVG();
+  renderTokensSVG();
+  updateKPIBar();
+}
+
+function toggleSim() {
+  if (sim.running) {
+    sim.running = false;
+    if (sim.rafId) cancelAnimationFrame(sim.rafId);
+    updatePlayButton();
+  } else {
+    if (Object.keys(sim.nodeStats).length === 0) initNodeStats();
+    sim.running = true;
+    sim.lastRafTs = performance.now();
+    updatePlayButton();
+    sim.rafId = requestAnimationFrame(simLoop);
+  }
+}
+
+function updatePlayButton() {
+  const btn = document.getElementById("btn-play");
+  if (sim.running) {
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> หยุดชั่วคราว`;
+  } else {
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> เริ่มจำลอง`;
+  }
+}
+
+function buildActiveAdjacency() {
+  const eff = getEffectiveEdges().filter(e => e.visualState === "active" || e.visualState === "bypass");
+  const adj = {};
+  eff.forEach(e => {
+    if (!adj[e.from]) adj[e.from] = [];
+    adj[e.from].push(e);
+  });
+  return adj;
+}
+
+function spawnWaveOrders(waveIdx, countTokens) {
+  const actives = state.stations.filter(isStationActive);
+  if (!actives.length) return;
+  const startNode = actives[0];
+  for (let i = 0; i < countTokens; i++) {
+    const tk = {
+      id: sim.nextTokenId++,
+      waveIdx,
+      nodeId: startNode.id,
+      state: "queue",
+      remMin: 0,
+      fromId: null,
+      toId: null,
+      prog: 0
+    };
+    sim.tokens.push(tk);
+    if (!sim.nodeStats[startNode.id]) sim.nodeStats[startNode.id] = { queue: [], busy: [], done: 0, defects: 0 };
+    sim.nodeStats[startNode.id].queue.push(tk);
+    sim.totalReleased++;
+  }
+}
+
+function simLoop(ts) {
+  if (!sim.running) return;
+  const dtSec = Math.min(0.1, (ts - (sim.lastRafTs || ts)) / 1000);
+  sim.lastRafTs = ts;
+
+  const speed = Number(state.simConfig.simSpeed) || 20; // sim minutes per real second
+  const dtMin = dtSec * speed;
+  sim.simMin += dtMin;
+
+  // 1. Release orders according to Wave / Push mode
+  // Scale: 1 token represents 1 Shipment-equivalent unit (scaled cleanly from wave quotas / DO per Shipment)
+  const doPerShip = Math.max(5, Number(state.params.doPerShip) || 25);
+  const activeWaves = state.waves.filter(w => Number(w.quota) > 0);
+  const waveList = activeWaves.length ? activeWaves : [{ name: "Wave 1", quota: 120 }, { name: "Wave 2", quota: 120 }, { name: "Wave 3", quota: 110 }, { name: "Wave 4", quota: 80 }, { name: "Wave 5", quota: 70 }];
+
+  if (state.simConfig.releaseMode === "push") {
+    if (!sim.releasedWaves["push_all"] && sim.simMin >= 420) {
+      sim.releasedWaves["push_all"] = true;
+      waveList.forEach((w, idx) => {
+        const cnt = Math.max(2, Math.round((Number(w.quota) || 60) / doPerShip));
+        spawnWaveOrders(idx, cnt);
+      });
+    }
+  } else {
+    // Hourly Wave Release: 07:00, 08:00, 09:00, 10:00, 11:00, 13:00
+    const startMins = [420, 480, 540, 600, 660, 780];
+    waveList.forEach((w, idx) => {
+      const tRel = startMins[idx] !== undefined ? startMins[idx] : 420 + idx * 60;
+      if (!sim.releasedWaves["w" + idx] && sim.simMin >= tRel) {
+        sim.releasedWaves["w" + idx] = true;
+        const cnt = Math.max(2, Math.round((Number(w.quota) || 60) / doPerShip));
+        spawnWaveOrders(idx, cnt);
+      }
+    });
+  }
+
+  const adj = buildActiveAdjacency();
+  const useWip = state.simConfig.useWipLimit;
+  const nodeMap = {};
+  state.stations.forEach(s => nodeMap[s.id] = s);
+
+  // 2. Advance transit tokens along pipelines
+  sim.tokens.forEach(tk => {
+    if (tk.state === "transit") {
+      tk.prog += dtMin / 4.5; // ~4.5 sim minutes visual transit time
+      if (tk.prog >= 1) {
+        tk.state = "queue";
+        tk.nodeId = tk.toId;
+        tk.prog = 0;
+        if (!sim.nodeStats[tk.nodeId]) sim.nodeStats[tk.nodeId] = { queue: [], busy: [], done: 0, defects: 0 };
+        sim.nodeStats[tk.nodeId].queue.push(tk);
+      }
+    }
+  });
+
+  // 3. Process busy tokens & dispatch to next stations
+  state.stations.forEach(s => {
+    const m = analytics.stations[s.id];
+    if (!m || !m.active) return;
+    const ns = sim.nodeStats[s.id] || (sim.nodeStats[s.id] = { queue: [], busy: [], done: 0, defects: 0 });
+
+    // Effective time per Shipment-equivalent token at this station
+    let mult = 1;
+    if (s.uom === "DO") mult = doPerShip;
+    else if (s.uom === "พาเลท") mult = doPerShip * (Number(state.params.dcShare) || 0.35) * (Number(state.params.palPerDo) || 1.2);
+    else if (s.uom === "รอบเวฟ") mult = 0.25;
+    const tokenProcMin = Math.max(2, m.te * mult * (1 + (Number(state.params.cushion) || 0.2)));
+
+    // Start queued tokens into available parallel servers
+    const capN = Math.max(1, m.n);
+    while (ns.busy.length < capN && ns.queue.length > 0) {
+      const tk = ns.queue.shift();
+      tk.state = "proc";
+      tk.remMin = tokenProcMin;
+      ns.busy.push(tk);
+    }
+
+    // Advance busy tokens
+    const stillBusy = [];
+    ns.busy.forEach(tk => {
+      tk.remMin -= dtMin;
+      if (tk.remMin <= 0) {
+        const outs = adj[s.id] || [];
+        if (outs.length === 0) {
+          // Terminal station completed!
+          tk.state = "done";
+          ns.done++;
+          sim.totalCompleted++;
+          if (sim.totalCompleted >= sim.totalReleased && sim.totalReleased > 0) {
+            sim.makespanMin = sim.simMin;
+          }
+        } else {
+          // Pick downstream edge using splitPct weights
+          let targetEdge = outs[0];
+          if (outs.length > 1) {
+            const totalW = outs.reduce((acc, ed) => acc + (Number(ed.splitPct) || 1), 0);
+            let r = Math.random() * totalW;
+            for (const ed of outs) {
+              r -= (Number(ed.splitPct) || 1);
+              if (r <= 0) { targetEdge = ed; break; }
+            }
+          }
+          const dstNode = nodeMap[targetEdge.to];
+          const dstStat = sim.nodeStats[targetEdge.to] || { queue: [] };
+          const dstWip = dstNode ? (Number(dstNode.wip) || 0) : 0;
+
+          // Pull / CONWIP WIP Limit Check: hold inside server if downstream buffer full!
+          if (useWip && dstWip > 0 && dstStat.queue.length >= dstWip) {
+            tk.remMin = 0;
+            stillBusy.push(tk);
+          } else {
+            // Check Yield loss (small rework delay)
+            if (Math.random() > (m.y || 1)) {
+              ns.defects++;
+              sim.totalDefects++;
+              tk.remMin = tokenProcMin * 0.6;
+              stillBusy.push(tk);
+            } else {
+              ns.done++;
+              tk.state = "transit";
+              tk.fromId = s.id;
+              tk.toId = targetEdge.to;
+              tk.prog = 0;
+            }
+          }
+        }
+      } else {
+        stillBusy.push(tk);
+      }
+    });
+    ns.busy = stillBusy;
+  });
+
+  // 4. Update Live UI
+  document.getElementById("sim-clock").textContent = fmtMin(sim.simMin);
+  updateAndonTracker();
+  renderNodes();
+  renderEdgesSVG();
+  renderTokensSVG();
+  updateKPIBar();
+
+  // Auto-stop if all waves released & all tokens finished (or past 22:00)
+  const allRel = state.simConfig.releaseMode === "push"
+    ? !!sim.releasedWaves["push_all"]
+    : waveList.every((_, i) => !!sim.releasedWaves["w" + i]);
+  if ((allRel && sim.totalCompleted >= sim.totalReleased && sim.totalReleased > 0) || sim.simMin >= 1320) {
+    sim.running = false;
+    updatePlayButton();
+    const cut = Number(state.params.cutoffMinutes) || 960;
+    const onTime = sim.simMin <= cut;
+    toast("จำลองเสร็จสิ้นเวลา " + fmtMin(sim.simMin) + (onTime ? " (ทันเส้นตาย " + fmtMin(cut) + ")" : " (เกินเส้นตาย " + fmtMin(cut) + ")"));
+    return;
+  }
+  sim.rafId = requestAnimationFrame(simLoop);
+}
+
+function updateAndonTracker() {
+  const el = document.getElementById("andon-tracker");
+  const txt = document.getElementById("andon-text");
+  let worstId = null, worstScore = -1, worstQ = 0, worstWip = 0, worstOver = 0;
+
+  state.stations.forEach(s => {
+    if (!isStationActive(s)) return;
+    const ns = sim.nodeStats[s.id] || { queue: [] };
+    const q = ns.queue.length;
+    const w = Number(s.wip) || 0;
+    const over = w > 0 ? Math.max(0, q - w) : 0;
+    const ratio = w > 0 ? q / w : (q / 10);
+    if (q > 0 && ratio > worstScore) {
+      worstScore = ratio; worstId = s.id; worstQ = q; worstWip = w; worstOver = over;
+    }
+  });
+
+  sim.topCongestedId = worstId;
+  sim.topOverflow = worstOver;
+
+  if (worstOver > 0) {
+    el.className = "andon-strip crit";
+    txt.textContent = `Andon แดง: ${worstId} งานกองล้น WIP (${worstQ}/${worstWip}, เกิน +${worstOver}) — คลิกโฟกัส`;
+  } else if (worstId && worstScore >= 0.7) {
+    el.className = "andon-strip warn";
+    txt.textContent = `เฝ้าระวัง: ${worstId} งานเริ่มกองหน้าสถานี (${worstQ}${worstWip ? "/" + worstWip : ""}) — คลิกโฟกัส`;
+  } else if (sim.running) {
+    el.className = "andon-strip ok";
+    txt.textContent = worstId ? `สายงานไหลคล่อง (คิวสูงสุด ${worstId}: ${worstQ})` : "สายงานไหลคล่อง ไม่มีงานกองค้าง";
+  } else {
+    el.className = "andon-strip ok";
+    txt.textContent = analytics.maxUtil > 1
+      ? `เตือนก่อนรัน: ${analytics.bottleneckId} มี Util ${(analytics.maxUtil*100).toFixed(0)}% (>100%) — กดเริ่มจำลองเพื่อดูงานกอง`
+      : "สถานะสายงานสมดุล — กดเริ่มจำลองเพื่อทดสอบการปล่อยเวฟ";
+  }
+}
+
+/* ============================================================================
+ * 6. CONTROLS, DRAWERS (3-DOT EDIT, EDGE EDIT, PARAMS), LAYOUT
+ * ============================================================================ */
+function onScenarioChange(val) {
+  state.scenario = val;
+  resetSim();
+  renderAll();
+  saveLocalState(true);
+}
+
+function setOrientation(orient) {
+  state.simConfig.orientation = orient;
+  document.getElementById("btn-orient-v").classList.toggle("active", orient === "vertical");
+  document.getElementById("btn-orient-h").classList.toggle("active", orient === "horizontal");
+  renderAll();
+  fitToView();
+  saveLocalState(true);
+}
+
+function setCanvasMode(mode) {
+  canvasMode = mode;
+  connectSourceId = null;
+  document.getElementById("btn-mode-move").classList.toggle("active", mode === "move");
+  document.getElementById("btn-mode-connect").classList.toggle("active", mode === "connect");
+  document.getElementById("viewport").classList.toggle("connect-mode", mode === "connect");
+  renderNodes();
+  if (mode === "connect") toast("โหมดลากเชื่อมเส้น: แตะกล่องต้นทาง แล้วแตะกล่องปลายทาง");
+}
+
+function setSimSpeed(spd) {
+  state.simConfig.simSpeed = spd;
+  document.querySelectorAll("[data-spd]").forEach(b => b.classList.toggle("active", Number(b.dataset.spd) === spd));
+  saveLocalState(false);
+}
+
+function setReleaseMode(mode) {
+  state.simConfig.releaseMode = mode;
+  document.getElementById("btn-rel-wave").classList.toggle("active", mode === "wave");
+  document.getElementById("btn-rel-push").classList.toggle("active", mode === "push");
+  resetSim();
+  saveLocalState(true);
+}
+
+function toggleSimOption(key, checked) {
+  state.simConfig[key] = checked;
+  renderAll();
+  saveLocalState(true);
+}
+
+function toggleAutoSync(checked) {
+  autoSyncEnabled = checked;
+  if (checked && !syncCfg.url) {
+    toast("กรุณาใส่ลิงก์ Google Apps Script ในปุ่ม 'ตั้งค่า Sheet' ก่อนเปิด Auto-Sync");
+    document.getElementById("chk-autosync").checked = false;
+    autoSyncEnabled = false;
+    openSyncModal();
+  } else if (checked) {
+    toast("เปิด Auto-Sync แล้ว: ทุกการแก้ไขจะบันทึกขึ้น Google Sheets อัตโนมัติ");
+  }
+}
+
+function toggleStationOn(id) {
+  const s = state.stations.find(x => x.id === id);
+  if (!s) return;
+  s.manualOn = (s.manualOn === "ใช้งาน") ? "ปิดไว้" : "ใช้งาน";
+  resetSim();
+  renderAll();
+  saveLocalState(true);
+  toast(s.id + ": " + (s.manualOn === "ใช้งาน" ? "เปิดใช้งานแล้ว" : "ปิดสถานี (Bypass อัตโนมัติ)"));
+}
+
+function addNewStation() {
+  if (state.stations.length >= 25) {
+    toast("ครบจำนวนสูงสุด 25 สถานีที่รองรับในชีต Excel v3 แล้ว");
+    return;
+  }
+  let idx = state.stations.length + 1;
+  let newId = "ST-" + String(idx).padStart(2, "0");
+  while (state.stations.some(s => s.id === newId)) { idx++; newId = "ST-" + String(idx).padStart(2, "0"); }
+
+  const last = state.stations[state.stations.length - 1];
+  const xv = last ? (Number(last.posXV) || 360) : 360;
+  const yv = last ? (Number(last.posYV) || 2600) + 230 : 200;
+  const xh = last ? (Number(last.posXH) || 4000) + 350 : 200;
+  const yh = last ? (Number(last.posYH) || 260) : 260;
+
+  const newSt = {
+    id: newId, manualOn: "ใช้งาน", scenTag: "ทุกทางเลือก", dbrGroup: "2-คลังต้นทาง",
+    dept: "คลัง DC1 (กระเบื้องไทย)", desc: "ขั้นตอนใหม่ (คลิก 3 จุดเพื่อแก้ไข)",
+    flowType: "Product + Info", accountable: "พี่ปอนด์ (คลังสินค้า)", operator: "เช็กเกอร์ขาจ่ายคลัง",
+    uom: "พาเลท", n: 2, tm: 5, to: null, tp: null, yield: 0.99, wip: 10, flowShare: 1,
+    note: "", posXV: xv, posYV: yv, posXH: xh, posYH: yh
+  };
+  state.stations.push(newSt);
+  renderAll();
+  focusNode(newId);
+  openStationDrawer(newId);
+  saveLocalState(true);
+}
+
+function autoLayout(fitAfter = true, silent = false) {
+  // ล้างช่องว่างสำรองออกก่อนจัดผังทุกครั้ง และแยกสถานีที่ยังไม่เชื่อมเส้นไปไว้ด้านล่างสุดไม่ให้เบียด ST-01
+  state.stations = cleanBlankStations(state.stations);
+  const isH = state.simConfig.orientation === "horizontal";
+  const inDeg = {}, outDeg = {}, adj = {};
+  state.stations.forEach(s => { inDeg[s.id] = 0; outDeg[s.id] = 0; adj[s.id] = []; });
+  state.edges.forEach(e => {
+    if (adj[e.from] && inDeg[e.to] !== undefined) {
+      adj[e.from].push(e.to); inDeg[e.to]++; outDeg[e.from]++;
+    }
+  });
+
+  const disconnected = state.stations.filter(s => inDeg[s.id] === 0 && outDeg[s.id] === 0);
+  const connected = state.stations.filter(s => !(inDeg[s.id] === 0 && outDeg[s.id] === 0));
+
+  const rank = {};
+  const q = connected.filter(s => inDeg[s.id] === 0).map(s => s.id);
+  q.forEach(id => rank[id] = 0);
+  let maxRank = 0;
+  while (q.length) {
+    const u = q.shift();
+    (adj[u] || []).forEach(v => {
+      rank[v] = Math.max(rank[v] || 0, (rank[u] || 0) + 1);
+      if (rank[v] > maxRank) maxRank = rank[v];
+      inDeg[v]--;
+      if (inDeg[v] <= 0) q.push(v);
+    });
+  }
+  const byRank = {};
+  connected.forEach((s, idx) => {
+    const r = rank[s.id] !== undefined ? rank[s.id] : idx;
+    if (r > maxRank) maxRank = r;
+    if (!byRank[r]) byRank[r] = [];
+    byRank[r].push(s);
+  });
+  // สถานีใหม่ที่ยังไม่ได้เชื่อมเส้น ให้วางต่อท้ายด้านล่างสุดเป็นแถวเดียว
+  if (disconnected.length) {
+    byRank[maxRank + 1] = disconnected;
+  }
+
+  Object.keys(byRank).sort((a,b) => Number(a) - Number(b)).forEach(rk => {
+    const grp = byRank[rk];
+    const rIdx = Number(rk);
+    grp.forEach((s, i) => {
+      const offset = (i - (grp.length - 1) / 2);
+      if (!isH) {
+        s.posXV = Math.round(380 + offset * 420);
+        s.posYV = Math.round(70 + rIdx * 360);
+      } else {
+        s.posXH = Math.round(80 + rIdx * 420);
+        s.posYH = Math.round(270 + offset * 360);
+      }
+    });
+  });
+  renderAll();
+  if (fitAfter) fitToView();
+  saveLocalState(!silent);
+  if (!silent) toast("จัดระเบียบผังอัตโนมัติเรียบร้อย");
+}
+
+function openStationDrawer(id) {
+  const s = state.stations.find(x => x.id === id);
+  if (!s) return;
+  selectedNodeId = id;
+  renderNodes();
+  document.getElementById("drawer-title").textContent = "แก้ไขสถานี: " + s.id;
+  document.getElementById("drawer-body").innerHTML = `
+    <div class="fld-row2">
+      <div class="fld"><label>รหัสสถานี</label><input id="ed-id" value="${esc(s.id)}"></div>
+      <div class="fld"><label>เปิด/ปิด (Bypass)</label>
+        <select id="ed-on">
+          <option value="ใช้งาน" ${s.manualOn==="ใช้งาน"?"selected":""}>ใช้งาน (ON)</option>
+          <option value="ปิดไว้" ${s.manualOn==="ปิดไว้"?"selected":""}>ปิดไว้ (OFF / Bypass)</option>
+        </select>
+      </div>
+    </div>
+    <div class="fld-row2">
+      <div class="fld"><label>เงื่อนไขทางเลือก</label>
+        <select id="ed-stag">
+          ${["ทุกทางเลือก","เฉพาะสาย DC Smart","เฉพาะสายกระดาษ","เฉพาะทางเลือก As-Is","เฉพาะทางเลือก To-Be"].map(o=>`<option ${s.scenTag===o?"selected":""}>${o}</option>`).join("")}
+        </select>
+      </div>
+      <div class="fld"><label>กลุ่มช่วง DBR</label>
+        <select id="ed-dbr">
+          ${DBR_STAGES.map(o=>`<option ${s.dbrGroup===o?"selected":""}>${o}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div class="fld"><label>ขั้นตอนการทำงาน (รายละเอียดในกล่อง)</label><textarea id="ed-desc">${esc(s.desc)}</textarea></div>
+    <div class="fld-row2">
+      <div class="fld"><label>หน่วยงาน</label><input id="ed-dept" value="${esc(s.dept)}"></div>
+      <div class="fld"><label>ประเภทการไหล</label>
+        <select id="ed-ftype">
+          ${["Info Flow","Product Flow","Product + Info"].map(o=>`<option ${s.flowType===o?"selected":""}>${o}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div class="fld-row2">
+      <div class="fld"><label>ผู้รับผิดชอบ (Accountable)</label><input id="ed-acc" value="${esc(s.accountable)}"></div>
+      <div class="fld"><label>ผู้ปฏิบัติงานจริง (Operator)</label><input id="ed-op" value="${esc(s.operator)}"></div>
+    </div>
+    <div class="fld-row3">
+      <div class="fld"><label>หน่วยวัด (UOM)</label>
+        <select id="ed-uom">
+          ${["รอบเวฟ","DO","TO","พาเลท","Shipment","รายการ"].map(o=>`<option ${s.uom===o?"selected":""}>${o}</option>`).join("")}
+        </select>
+      </div>
+      <div class="fld"><label>จำนวนคน/รถ (N)</label><input type="number" step="1" min="1" id="ed-n" value="${s.n ?? 1}"></div>
+      <div class="fld"><label>WIP Limit (เส้นแดง)</label><input type="number" step="1" min="0" id="ed-wip" value="${s.wip ?? 10}"></div>
+    </div>
+    <div class="fld-row3">
+      <div class="fld"><label>เวลาปกติ tm (นาที)</label><input type="number" step="0.1" id="ed-tm" value="${s.tm ?? ""}"></div>
+      <div class="fld"><label>เร็วสุด to (ไม่บังคับ)</label><input type="number" step="0.1" id="ed-to" value="${s.to ?? ""}"></div>
+      <div class="fld"><label>ช้าสุด tp (ไม่บังคับ)</label><input type="number" step="0.1" id="ed-tp" value="${s.tp ?? ""}"></div>
+    </div>
+    <div class="fld-row2">
+      <div class="fld"><label>Yield เป้า (%) (เว้น=100%)</label><input type="number" step="0.1" min="1" max="100" id="ed-yld" value="${s.yield ? (s.yield*100).toFixed(1) : ""}"></div>
+      <div class="fld"><label>สัดส่วนงานไหลผ่าน (%)</label><input type="number" step="1" min="1" max="100" id="ed-fshare" value="${Math.round((s.flowShare ?? 1)*100)}"></div>
+    </div>
+    <div class="fld"><label>เกณฑ์เตือน Andon & หมายเหตุตรวจสอบหน้างาน</label><textarea id="ed-note">${esc(s.note)}</textarea></div>
+  `;
+  document.getElementById("drawer-foot").innerHTML = `
+    <button class="btn btn-danger" onclick="deleteStation('${s.id}')">ลบสถานีนี้</button>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-light" onclick="closeDrawer()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveStationDrawer('${s.id}')">บันทึกการแก้ไข</button>
+    </div>
+  `;
+  openDrawer();
+}
+
+function saveStationDrawer(oldId) {
+  const s = state.stations.find(x => x.id === oldId);
+  if (!s) return;
+  const newId = document.getElementById("ed-id").value.trim() || oldId;
+  if (newId !== oldId) {
+    state.edges.forEach(e => {
+      if (e.from === oldId) e.from = newId;
+      if (e.to === oldId) e.to = newId;
+    });
+    s.id = newId;
+  }
+  s.manualOn = document.getElementById("ed-on").value;
+  s.scenTag = document.getElementById("ed-stag").value;
+  s.dbrGroup = document.getElementById("ed-dbr").value;
+  s.desc = document.getElementById("ed-desc").value.trim();
+  s.dept = document.getElementById("ed-dept").value.trim();
+  s.flowType = document.getElementById("ed-ftype").value;
+  s.accountable = document.getElementById("ed-acc").value.trim();
+  s.operator = document.getElementById("ed-op").value.trim();
+  s.uom = document.getElementById("ed-uom").value;
+  s.n = Number(document.getElementById("ed-n").value) || 1;
+  s.wip = Number(document.getElementById("ed-wip").value) || 0;
+  s.tm = parseOptNum(document.getElementById("ed-tm").value);
+  s.to = parseOptNum(document.getElementById("ed-to").value);
+  s.tp = parseOptNum(document.getElementById("ed-tp").value);
+  const yPct = parseOptNum(document.getElementById("ed-yld").value);
+  s.yield = yPct !== null ? Math.min(1, Math.max(0.01, yPct / 100)) : null;
+  const fsPct = parseOptNum(document.getElementById("ed-fshare").value);
+  s.flowShare = fsPct !== null ? Math.min(1, Math.max(0.01, fsPct / 100)) : 1;
+  s.note = document.getElementById("ed-note").value.trim();
+
+  closeDrawer();
+  resetSim();
+  renderAll();
+  saveLocalState(true);
+  toast("อัปเดตสถานี " + s.id + " เรียบร้อย");
+}
+
+function deleteStation(id) {
+  state.stations = state.stations.filter(s => s.id !== id);
+  state.edges = state.edges.filter(e => e.from !== id && e.to !== id);
+  closeDrawer();
+  resetSim();
+  renderAll();
+  saveLocalState(true);
+  toast("ลบสถานี " + id + " แล้ว");
+}
+
+function openEdgeDrawer(edgeId) {
+  const e = state.edges.find(x => x.id === edgeId);
+  if (!e) return;
+  document.getElementById("drawer-title").textContent = `แก้ไขเส้นเชื่อม: ${e.from} -> ${e.to}`;
+  document.getElementById("drawer-body").innerHTML = `
+    <div class="fld-row2">
+      <div class="fld"><label>ต้นทาง (From)</label><input value="${esc(e.from)}" disabled></div>
+      <div class="fld"><label>ปลายทาง (To)</label><input value="${esc(e.to)}" disabled></div>
+    </div>
+    <div class="fld"><label>ป้ายกำกับบนท่อ (Label)</label><input id="ee-lbl" value="${esc(e.label)}"></div>
+    <div class="fld-row2">
+      <div class="fld"><label>ประเภทท่อ</label>
+        <select id="ee-type">
+          <option value="info" ${e.type==="info"?"selected":""}>Info Flow (น้ำเงิน)</option>
+          <option value="product" ${e.type==="product"?"selected":""}>Product Flow (เขียวอมฟ้า)</option>
+          <option value="kanban" ${e.type==="kanban"?"selected":""}>Move Kanban (เขียวมรกต)</option>
+        </select>
+      </div>
+      <div class="fld"><label>สัดส่วนแยกไหล (% Split)</label><input type="number" min="1" max="100" id="ee-split" value="${Math.round((e.splitPct ?? 1)*100)}"></div>
+    </div>
+  `;
+  document.getElementById("drawer-foot").innerHTML = `
+    <button class="btn btn-danger" onclick="deleteEdge('${e.id}')">ลบเส้นเชื่อมนี้</button>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-light" onclick="closeDrawer()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveEdgeDrawer('${e.id}')">บันทึก</button>
+    </div>
+  `;
+  openDrawer();
+}
+
+function saveEdgeDrawer(edgeId) {
+  const e = state.edges.find(x => x.id === edgeId);
+  if (!e) return;
+  e.label = document.getElementById("ee-lbl").value.trim();
+  e.type = document.getElementById("ee-type").value;
+  e.splitPct = Math.min(1, Math.max(0.01, (Number(document.getElementById("ee-split").value) || 100) / 100));
+  closeDrawer();
+  renderAll();
+  saveLocalState(true);
+  toast("อัปเดตเส้นเชื่อมเรียบร้อย");
+}
+
+function deleteEdge(edgeId) {
+  state.edges = state.edges.filter(x => x.id !== edgeId);
+  closeDrawer();
+  renderAll();
+  saveLocalState(true);
+  toast("ลบเส้นเชื่อมแล้ว");
+}
+
+function openParamsDrawer() {
+  const p = state.params;
+  const cutStr = fmtMin(p.cutoffMinutes || 960);
+  document.getElementById("drawer-title").textContent = "พารามิเตอร์กลาง (ซิงก์กับชีต 2_Wave_&_Capacity_Model)";
+  document.getElementById("drawer-body").innerHTML = `
+    <div class="fld-row2">
+      <div class="fld"><label>ยอดออเดอร์เฉลี่ย (DO/วัน)</label><input type="number" id="gp-do" value="${p.dailyDO}"></div>
+      <div class="fld"><label>ชั่วโมงปล่อยเวฟ (ชม./วัน)</label><input type="number" id="gp-hrs" value="${p.shiftHours}"></div>
+    </div>
+    <div class="fld-row2">
+      <div class="fld"><label>ขนาดเวฟ (นาที/เวฟ)</label><input type="number" id="gp-wmin" value="${p.waveMin}"></div>
+      <div class="fld"><label>Capacity Cushion (%)</label><input type="number" id="gp-cush" value="${Math.round((p.cushion||0.2)*100)}"></div>
+    </div>
+    <div class="fld-row2">
+      <div class="fld"><label>เส้นตายปล่อยรถ (HH:MM)</label><input type="time" id="gp-cut" value="${cutStr}"></div>
+      <div class="fld"><label>DO ต่อ 1 Shipment</label><input type="number" step="0.5" id="gp-doship" value="${p.doPerShip}"></div>
+    </div>
+    <div class="fld-row2">
+      <div class="fld"><label>พาเลท ต่อ 1 DO (DC1)</label><input type="number" step="0.1" id="gp-paldo" value="${p.palPerDo}"></div>
+      <div class="fld"><label>สัดส่วนงานเข้าคลังต้นแบบ (%)</label><input type="number" id="gp-dcsh" value="${Math.round((p.dcShare||0.35)*100)}"></div>
+    </div>
+    <div class="fld-row2">
+      <div class="fld"><label>รอบวิ่ง Milk Run (นาที/เที่ยว)</label><input type="number" step="0.5" id="gp-mrc" value="${p.mrCycleMin}"></div>
+      <div class="fld"><label>พาเลท/เที่ยว Milk Run</label><input type="number" id="gp-mrp" value="${p.mrPalPerTrip}"></div>
+    </div>
+    <div style="font-size:11.5px; font-weight:700; color:#555b61; margin-top:4px;">เวลา Buffer เผื่อคิวของแต่ละช่วง DBR (นาที)</div>
+    <div class="fld-row3">
+      ${DBR_STAGES.map((g, i) => `<div class="fld"><label>${g}</label><input type="number" id="gp-buf-${i}" value="${(p.dbrBuffers||[])[i] ?? 10}"></div>`).join("")}
+    </div>
+  `;
+  document.getElementById("drawer-foot").innerHTML = `
+    <div></div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-light" onclick="closeDrawer()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveParamsDrawer()">บันทึกพารามิเตอร์</button>
+    </div>
+  `;
+  openDrawer();
+}
+
+function saveParamsDrawer() {
+  const p = state.params;
+  p.dailyDO = Number(document.getElementById("gp-do").value) || 500;
+  p.shiftHours = Number(document.getElementById("gp-hrs").value) || 8;
+  p.waveMin = Number(document.getElementById("gp-wmin").value) || 60;
+  p.cushion = (Number(document.getElementById("gp-cush").value) || 20) / 100;
+  const ct = (document.getElementById("gp-cut").value || "16:00").split(":");
+  p.cutoffMinutes = parseInt(ct[0],10)*60 + parseInt(ct[1],10);
+  p.doPerShip = Number(document.getElementById("gp-doship").value) || 25;
+  p.palPerDo = Number(document.getElementById("gp-paldo").value) || 1.2;
+  p.dcShare = (Number(document.getElementById("gp-dcsh").value) || 35) / 100;
+  p.mrCycleMin = Number(document.getElementById("gp-mrc").value) || 5;
+  p.mrPalPerTrip = Number(document.getElementById("gp-mrp").value) || 1;
+  p.dbrBuffers = DBR_STAGES.map((_, i) => Number(document.getElementById("gp-buf-" + i).value) || 0);
+
+  closeDrawer();
+  resetSim();
+  renderAll();
+  saveLocalState(true);
+  toast("อัปเดตพารามิเตอร์กลางเรียบร้อย");
+}
+
+function openDrawer() {
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.getElementById("edit-drawer").classList.add("open");
+}
+function closeDrawer() {
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.getElementById("edit-drawer").classList.remove("open");
+}
+
+/* ============================================================================
+ * 7. TAB 2: 18 BRANCHES & WAVE QUOTA EDITOR
+ * ============================================================================ */
+function renderWavesTab() {
+  const doPerShip = Math.max(1, Number(state.params.doPerShip) || 25);
+  let wHtml = `<thead><tr>
+    <th>รอบเวฟ</th><th>ช่วงเวลาปล่อยงาน</th><th>จำนวนสาขา</th><th>โควตาเป้า (DO)</th>
+    <th>ยอดจริงรวม (DO)</th><th>ช่องว่างดึงเติม (Pull-Forward)</th><th>เทียบเป็น Shipment</th><th>สถานะโหลดเวฟ</th>
+  </tr></thead><tbody>`;
+
+  state.waves.forEach((w, idx) => {
+    const cnt = state.branches.filter(b => b.wave === w.name).length;
+    const act = state.branches.filter(b => b.wave === w.name).reduce((s,b) => s + (Number(b.actual)||0), 0);
+    const gap = Math.max(0, (Number(w.quota)||0) - act);
+    const ships = act / doPerShip;
+    let stBadge = `<span class="badge badge-green">สมดุล (Heijunka)</span>`;
+    if ((Number(w.quota)||0) === 0) stBadge = `<span class="badge" style="background:#e4e5e6;color:#555b61;">สำรอง</span>`;
+    else if (act > w.quota * 1.1) stBadge = `<span class="badge badge-red">ล้นเวฟ (แบ่ง Lot)</span>`;
+    else if (act < w.quota * 0.85) stBadge = `<span class="badge badge-amber">ดึงเวฟถัดไปเติม +${gap}</span>`;
+
+    wHtml += `<tr>
+      <td><strong>${esc(w.name)}</strong></td>
+      <td><input value="${esc(w.window)}" style="width:120px" onchange="state.waves[${idx}].window=this.value; saveLocalState(true);"></td>
+      <td>${cnt} สาขา</td>
+      <td><input type="number" value="${w.quota}" style="width:85px" onchange="state.waves[${idx}].quota=Number(this.value)||0; renderWavesTab(); saveLocalState(true);"></td>
+      <td><strong>${act}</strong></td>
+      <td>${gap > 0 ? "+" + gap + " DO" : "-"}</td>
+      <td>${ships.toFixed(1)}</td>
+      <td>${stBadge}</td>
+    </tr>`;
+  });
+  wHtml += "</tbody>";
+  document.getElementById("wave-summary-tbl").innerHTML = wHtml;
+
+  let bHtml = `<thead><tr>
+    <th>#</th><th>ชื่อสาขา</th><th>กลุ่มระยะทาง (DDATE)</th><th>รอบเวฟ</th>
+    <th>เวลาปิด DTF</th><th>พยากรณ์ (DO)</th><th>ยอดจริง (DO)</th><th>ผลต่าง</th><th>ลบ</th>
+  </tr></thead><tbody>`;
+
+  state.branches.forEach((b, idx) => {
+    const diff = (Number(b.actual)||0) - (Number(b.fcst)||0);
+    const diffStr = diff > 0 ? "+" + diff : String(diff);
+    bHtml += `<tr>
+      <td>${idx + 1}</td>
+      <td><input value="${esc(b.name)}" style="width:210px" onchange="state.branches[${idx}].name=this.value; saveLocalState(true);"></td>
+      <td><input value="${esc(b.zone)}" style="width:155px" onchange="state.branches[${idx}].zone=this.value; saveLocalState(true);"></td>
+      <td><select onchange="state.branches[${idx}].wave=this.value; renderWavesTab(); saveLocalState(true);">
+        ${state.waves.map(w => `<option ${b.wave===w.name?"selected":""}>${esc(w.name)}</option>`).join("")}
+      </select></td>
+      <td><input type="time" value="${fmtMin(b.dtfMinutes || 480)}" onchange="const p=this.value.split(':'); state.branches[${idx}].dtfMinutes=parseInt(p[0],10)*60+parseInt(p[1],10); saveLocalState(true);"></td>
+      <td><input type="number" value="${b.fcst}" style="width:72px" onchange="state.branches[${idx}].fcst=Number(this.value)||0; renderWavesTab(); saveLocalState(true);"></td>
+      <td><input type="number" value="${b.actual}" style="width:72px" onchange="state.branches[${idx}].actual=Number(this.value)||0; renderWavesTab(); saveLocalState(true);"></td>
+      <td style="font-weight:700; color:${diff>5?'#d21244':(diff<-5?'#555b61':'#2a3239')};">${diffStr}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="state.branches.splice(${idx},1); renderWavesTab(); saveLocalState(true);">ลบ</button></td>
+    </tr>`;
+  });
+  bHtml += "</tbody>";
+  document.getElementById("branch-tbl").innerHTML = bHtml;
+}
+
+function addBranchRow() {
+  if (state.branches.length >= 22) { toast("ครบสูงสุด 22 สาขาที่รองรับในชีต 3 แล้ว"); return; }
+  state.branches.push({
+    no: state.branches.length + 1, name: "สาขาใหม่", zone: "3 - กทม. / ปริมณฑล",
+    wave: "Wave 5", dtfMinutes: 720, fcst: 20, actual: 20
+  });
+  renderWavesTab();
+  saveLocalState(true);
+}
+
+/* ============================================================================
+ * 8. GOOGLE SHEETS 2-WAY SYNC (GET Pull + CORS-Safe text/plain POST Push!)
+ * ============================================================================ */
+function setSyncBadge(cls, text) {
+  const pill = document.getElementById("sync-status-btn");
+  pill.className = "sync-pill " + cls;
+  document.getElementById("sync-status-text").textContent = text;
+}
+
+function openSyncModal() {
+  document.getElementById("inp-gas-url").value = syncCfg.url || "";
+  document.getElementById("inp-gas-token").value = syncCfg.token || "";
+  document.getElementById("sync-modal").classList.add("open");
+}
+function closeSyncModal() {
+  document.getElementById("sync-modal").classList.remove("open");
+}
+
+function readSyncInputs() {
+  syncCfg.url = document.getElementById("inp-gas-url").value.trim();
+  syncCfg.token = document.getElementById("inp-gas-token").value.trim();
+  saveSyncCfg();
+}
+
+function saveSyncConfigAndPull() {
+  readSyncInputs();
+  closeSyncModal();
+  pullFromSheet();
+}
+function saveSyncConfigAndPush() {
+  readSyncInputs();
+  closeSyncModal();
+  pushToSheet(false);
+}
+
+async function pullFromSheet() {
+  if (!syncCfg.url) {
+    toast("กรุณากรอกลิงก์ Google Apps Script Web App URL ก่อน");
+    openSyncModal();
+    return;
+  }
+  setSyncBadge("syncing", "กำลังดึงข้อมูลจาก Sheet...");
+  try {
+    const sep = syncCfg.url.includes("?") ? "&" : "?";
+    const url = `${syncCfg.url}${sep}token=${encodeURIComponent(syncCfg.token || "")}&t=${Date.now()}`;
+    const res = await fetch(url, { method: "GET" });
+    const json = await res.json();
+    if (json.status !== "ok" || !json.data) {
+      throw new Error(json.message || "รูปแบบข้อมูลตอบกลับไม่ถูกต้อง");
+    }
+    const d = json.data;
+    if (d.scenario) state.scenario = d.scenario;
+    if (d.params) state.params = d.params;
+    let strippedGhosts = false;
+    if (Array.isArray(d.stations) && d.stations.length) {
+      const cleaned = cleanBlankStations(d.stations);
+      strippedGhosts = cleaned.length !== d.stations.length;
+      if (cleaned.length) state.stations = cleaned;
+    }
+    if (Array.isArray(d.branches)) state.branches = d.branches;
+    if (Array.isArray(d.waves) && d.waves.length) state.waves = d.waves;
+    if (Array.isArray(d.edges) && d.edges.length) state.edges = d.edges;
+    if (d.simConfig) state.simConfig = { ...state.simConfig, ...d.simConfig };
+
+    syncUiControlsFromState();
+    resetSim();
+    // หากดึงมาแล้วมีช่องว่างสำรองติดมา หรือ ST-01 ถูกดันออกนอกแกนกลาง ให้จัดแถวอัตโนมัติทันที
+    const st01 = state.stations.find(s => s.id === "ST-01");
+    if (strippedGhosts || (st01 && Number(st01.posXV) < 0)) {
+      autoLayout(true, true);
+    } else {
+      saveLocalState(false);
+      renderAll();
+      fitToView();
+    }
+    setSyncBadge("connected", "ซิงก์ล่าสุด " + (json.syncedAt || "").split(" ")[1]);
+    toast("ดึงข้อมูลจาก Google Sheets สำเร็จ (" + state.stations.length + " สถานี)");
+  } catch (err) {
+    setSyncBadge("error", "ดึงข้อมูลไม่สำเร็จ");
+    toast("ดึงข้อมูลไม่สำเร็จ: " + err.message);
+  }
+}
+
+async function pushToSheet(isSilent = false) {
+  if (!syncCfg.url) {
+    if (!isSilent) { toast("กรุณากรอกลิงก์ Google Apps Script Web App URL ก่อน"); openSyncModal(); }
+    return;
+  }
+  setSyncBadge("syncing", "กำลังบันทึกลง Sheet...");
+  try {
+    // CRITICAL: text/plain;charset=utf-8 prevents CORS preflight OPTIONS failure on Chrome & iPad Safari!
+    const res = await fetch(syncCfg.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ token: syncCfg.token || "", payload: state })
+    });
+    const json = await res.json();
+    if (json.status !== "ok") throw new Error(json.message || "บันทึกไม่สำเร็จ");
+    state.simConfig.lastSyncedAt = json.syncedAt || "-";
+    saveLocalState(false);
+    setSyncBadge("connected", "บันทึกล่าสุด " + (json.syncedAt || "").split(" ")[1]);
+    if (!isSilent) toast("บันทึกขึ้น Google Sheets สำเร็จ (สูตรทั้งหมดปลอดภัย)");
+  } catch (err) {
+    setSyncBadge("error", "บันทึกลง Sheet ล้มเหลว");
+    toast("บันทึกไม่สำเร็จ: " + err.message);
+  }
+}
+
+/* Local JSON Backup & Reset */
+function exportJsonFile() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "DC_Outbound_Flow_Project.json";
+  a.click();
+  toast("ดาวน์โหลดไฟล์สำรอง .json แล้ว");
+}
+function importJsonFile(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const obj = JSON.parse(rd.result);
+      if (!obj.stations || !obj.params) throw new Error("โครงสร้างไฟล์ไม่ถูกต้อง");
+      state = obj;
+      syncUiControlsFromState();
+      saveLocalState(false);
+      resetSim();
+      renderAll();
+      fitToView();
+      closeSyncModal();
+      toast("นำเข้าไฟล์โปรเจกต์เรียบร้อย");
+    } catch (e) { toast("เปิดไฟล์ไม่สำเร็จ: " + e.message); }
+  };
+  rd.readAsText(f);
+}
+function resetToDefault() {
+  state = deepClone(DEFAULT_DATA);
+  syncUiControlsFromState();
+  saveLocalState(false);
+  resetSim();
+  renderAll();
+  fitToView();
+  closeSyncModal();
+  toast("รีเซ็ตข้อมูลกลับค่าตั้งต้นแล้ว");
+}
+
+/* ============================================================================
+ * 9. TABS, HELPERS & BOOTSTRAP
+ * ============================================================================ */
+
+/* ============================================================================
+ * 10. LINE BALANCE VIEW — who does what + where released work piles up
+ *     (reads the same stations / times / people / yield as the model; what-if
+ *      changes to the number of people here are local and never touch the data)
+ * ============================================================================ */
+const lb = { topo: null, res: null, idx: 0, playing: false, timer: null, nOv: {}, t0: 420, hours: 8, cut: 960, speed: 20, view: { x: 0, y: 0, s: 1 } };
+function lbParseTime(v, def) { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : def; }
+function lbReadParams() {
+  lb.t0 = lbParseTime(document.getElementById("lb-start").value, 420);
+  lb.hours = Math.max(1, Number(document.getElementById("lb-hours").value) || 8);
+  lb.cut = lbParseTime(document.getElementById("lb-cut").value, 960);
+}
+function lbSetSpeed(v) {
+  lb.speed = v;
+  document.querySelectorAll("[data-lbspd]").forEach(b => b.classList.toggle("active", Number(b.dataset.lbspd) === v));
+}
+
+function lbTopology() {
+  const act = state.stations.filter(isStationActive);
+  const set = new Set(act.map(s => s.id));
+  const edges = getEffectiveEdges().filter(e => e.visualState !== "dim" && set.has(e.from) && set.has(e.to));
+  const outs = {}, ins = {};
+  act.forEach(s => { outs[s.id] = []; ins[s.id] = []; });
+  edges.forEach(e => { outs[e.from].push({ to: e.to, w: Number(e.splitPct) > 0 ? Number(e.splitPct) : 1 }); ins[e.to].push(e.from); });
+  Object.keys(outs).forEach(id => { const t = outs[id].reduce((a, b) => a + b.w, 0) || 1; outs[id].forEach(o => o.w /= t); });
+  const connected = act.filter(s => outs[s.id].length || ins[s.id].length);
+  const loose = act.filter(s => !outs[s.id].length && !ins[s.id].length);
+  const rank = {}, indeg = {};
+  connected.forEach(s => indeg[s.id] = ins[s.id].length);
+  const q = connected.filter(s => indeg[s.id] === 0).map(s => s.id);
+  q.forEach(id => rank[id] = 0);
+  const order = [];
+  while (q.length) {
+    const u = q.shift(); order.push(u);
+    outs[u].forEach(o => { rank[o.to] = Math.max(rank[o.to] || 0, rank[u] + 1); if (--indeg[o.to] === 0) q.push(o.to); });
+  }
+  const cols = [];
+  order.forEach(id => { (cols[rank[id]] = cols[rank[id]] || []).push(id); });
+  return { act, outs, ins, order, cols: cols.filter(Boolean), sources: order.filter(id => !ins[id].length), loose };
+}
+
+function lbCap(s) {           // physical DO per minute this station can pass
+  const a = analytics.stations[s.id];
+  if (!a || !a.active) return 0;
+  const n = lb.nOv[s.id] != null ? lb.nOv[s.id] : a.n;
+  if (!(a.durMin > 0) || !(a.n > 0)) return Infinity;
+  return (analytics.bWave / a.durMin) * a.fshare * (n / a.n);
+}
+
+function lbSimulate(total, mode) {
+  const T = lb.topo, snaps = [];
+  const cap = {}, q = {}, done = {}, inTot = {}, peak = {};
+  T.order.forEach(id => {
+    cap[id] = lbCap(state.stations.find(s => s.id === id));
+    q[id] = 0; done[id] = 0; inTot[id] = 0; peak[id] = 0;
+  });
+  const H = lb.hours;
+  let finished = 0, t = 0;
+  const cutoff = lb.cut - lb.t0;
+  let atCutoff = null;
+  while (t <= 1440) {
+    let rel = 0;
+    if (mode === "once") { if (t === 0) rel = total; }
+    else if (t % 60 === 0 && t / 60 < H) rel = total / H;
+    if (rel > 0) T.sources.forEach(id => { q[id] += rel / T.sources.length; inTot[id] += rel / T.sources.length; });
+    const inflow = {}; T.order.forEach(id => inflow[id] = 0);
+    const busy = {};
+    T.order.forEach(id => {
+      const take = Math.min(q[id], cap[id]);
+      q[id] -= take; done[id] += take;
+      busy[id] = cap[id] === Infinity ? (take > 0 ? 1 : 0) : (cap[id] > 0 ? take / cap[id] : 0);
+      if (!T.outs[id].length) finished += take;
+      T.outs[id].forEach(o => { inflow[o.to] += take * o.w; });
+    });
+    T.order.forEach(id => { q[id] += inflow[id]; inTot[id] += inflow[id]; if (q[id] > peak[id]) peak[id] = q[id]; });
+    const snap = { q: {}, done: {}, busy };
+    T.order.forEach(id => { snap.q[id] = q[id]; snap.done[id] = done[id]; });
+    snap.finished = finished; snaps.push(snap);
+    if (t === cutoff) atCutoff = { finished, q: { ...snap.q } };
+    if (finished >= total - 1e-6) break;
+    t++;
+  }
+  const doneAll = finished >= total - 1e-6;
+  // bottleneck = station needing the most time for what is released
+  let bn = null, bnTime = -1;
+  T.order.forEach(id => { const need = cap[id] > 0 && cap[id] !== Infinity ? inTot[id] / cap[id] : 0; if (need > bnTime) { bnTime = need; bn = id; } });
+  return { snaps, cap, peak, doneAll, finishMin: lb.t0 + snaps.length - 1, total, bn, atCutoff, cutoff };
+}
+
+function lbRecompute(keepIdx) {
+  recomputeAnalytics();
+  lbReadParams();
+  lb.topo = lbTopology();
+  const total = Math.max(1, Number(document.getElementById("lb-total").value) || 1);
+  lb.res = lbSimulate(total, document.getElementById("lb-mode").value);
+  const sl = document.getElementById("lb-slider");
+  sl.max = lb.res.snaps.length - 1;
+  lb.idx = keepIdx ? Math.min(lb.idx, lb.res.snaps.length - 1) : 0;
+  sl.value = lb.idx;
+  lbRender();
+}
+
+function lbRender() {
+  const T = lb.topo, R = lb.res; if (!T || !R) return;
+  const snap = R.snaps[lb.idx];
+  document.getElementById("lb-clock").textContent = fmtMin(lb.t0 + lb.idx);
+  document.getElementById("lb-slider").value = lb.idx;
+  const cutoffMin = lb.cut;
+  const bnS = state.stations.find(s => s.id === R.bn);
+  const bnLabel = bnS ? R.bn + " (" + (bnS.operator || "").slice(0, 22) + ")" : "-";
+  let verdict, vcls;
+  if (R.doneAll && R.finishMin <= cutoffMin) { verdict = "ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "ok"; }
+  else if (R.doneAll) { verdict = "ไม่ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "bad"; }
+  else { verdict = "ไม่เสร็จภายใน 24 ชม."; vcls = "bad"; }
+  let late = "";
+  if (R.atCutoff) { const left = Math.round(R.total - R.atCutoff.finished); late = left > 0 ? left + " DO ยังค้างในสายตอน " + fmtMin(cutoffMin) : "ครบทุก DO ก่อน " + fmtMin(cutoffMin); }
+  else late = "ครบทุก DO ก่อน " + fmtMin(cutoffMin);
+  document.getElementById("lb-sum").innerHTML = `
+    <div class="lb-card ${vcls}"><div class="k">ผลลัพธ์ (เส้นตาย ${fmtMin(cutoffMin)})</div><div class="v">${verdict}</div></div>
+    <div class="lb-card ${R.atCutoff && R.total - R.atCutoff.finished > 0.5 ? "warn" : "ok"}"><div class="k">ที่เส้นตาย</div><div class="v">${late}</div></div>
+    <div class="lb-card bad"><div class="k">คอขวดของสายนี้</div><div class="v">${esc(bnLabel)}</div></div>
+    <div class="lb-card"><div class="k">ผ่านสายแล้ว ณ ${fmtMin(lb.t0 + lb.idx)}</div><div class="v">${Math.round(snap.finished)} / ${R.total} DO</div></div>`;
+  document.getElementById("lb-note").innerHTML = "ปล่อยงานเข้า = จำนวน DO ที่ปล่อยเข้าสายต้นน้ำ (ปุ่ม 'ใช้เป้าตามแผน' = ยอดที่ต้องปล่อยเผื่อของเสีย เพื่อให้ได้ " + (Number(state.params.dailyDO) || 500) + " DO สำเร็จ) · วิธีอ่าน: กองสี่เหลี่ยมเหนือกล่อง = งานที่รออยู่หน้าสถานี (เขียว = ปกติ, เหลือง = คิว ≥ 70% ของ WIP, แดง = เกิน WIP Limit) · แถบใต้กล่อง = สถานีนี้ทำงานเต็มกำลังแค่ไหนในนาทีนั้น · กด + / − ที่กล่องเพื่อลองเพิ่มลดคน (ทดลองเฉพาะหน้านี้ ไม่แก้ข้อมูลจริง)" +
+    (T.loose.length ? " · ไม่แสดง (ยังไม่เชื่อมเส้น): " + T.loose.map(s => s.id).join(", ") : "");
+  const maxQ = Math.max(1, ...T.order.filter(id => !T.sources.includes(id)).map(id => R.peak[id]), 1);
+  const unit = Math.max(1, Math.ceil(maxQ / 24));
+  const byId = {}; state.stations.forEach(s => byId[s.id] = s);
+  const colHtml = T.cols.map((ids, ci) => {
+    const boxes = ids.map(id => {
+      const s = byId[id], a = analytics.stations[id];
+      const qv = snap.q[id], wip = Number(s.wip) || 0;
+      const cls = (wip > 0 && qv > wip) ? "crit" : ((wip > 0 && qv >= wip * 0.7) ? "warn" : "ok");
+      const sqCol = cls === "crit" ? "#d21244" : (cls === "warn" ? "#f59e0b" : "#16a34a");
+      const nSq = Math.min(48, Math.ceil(qv / unit - 1e-9));
+      const sqs = Array.from({ length: nSq }, () => `<span class="sq" style="background:${sqCol};"></span>`).join("");
+      const n = lb.nOv[id] != null ? lb.nOv[id] : a.n;
+      const capHr = R.cap[id] === Infinity ? "ไม่จำกัด" : Math.round(R.cap[id] * 60) + " DO/ชม.";
+      const busyPct = Math.round((snap.busy[id] || 0) * 100);
+      const edited = lb.nOv[id] != null && lb.nOv[id] !== a.n;
+      const desc = String(s.desc || "").replace(/^\[[^\]]*\]\s*/, "");
+      return `<div class="lb-st ${cls} ${id === R.bn ? "bn" : ""}">
+        <div class="lb-pile"><div class="stack">${sqs}</div><div class="cnt">คิว ${Math.round(qv)}${wip > 0 ? " / " + wip : ""}</div></div>
+        <div class="lb-box">
+          <div class="lb-id"><span>${esc(id)}</span>${id === R.bn ? '<span class="lb-tag">คอขวด</span>' : ""}</div>
+          <div class="lb-desc" title="${esc(s.desc)}">${esc(desc)}</div>
+          <div class="lb-who" title="${esc(s.accountable)} · ${esc(s.operator)}">ผู้ทำ: ${esc(s.operator || s.accountable || "-")}</div>
+          <div class="lb-ppl"><span>จำนวนคน/เครื่อง${edited ? " *" : ""}</span><span><button onclick="lbNudge('${id}',-1)">−</button> <b>${n}</b> <button onclick="lbNudge('${id}',1)">+</button></span></div>
+          <div class="lb-rate">ความเร็ว ${capHr} · te=${a.te.toFixed(1)} น.</div>
+          <div class="lb-bar"><i style="width:${busyPct}%"></i></div>
+          <div class="lb-done">ผ่านแล้ว ${Math.round(snap.done[id])} DO</div>
+        </div></div>`;
+    }).join("");
+    return `<div class="lb-col">${boxes}</div>` + (ci < T.cols.length - 1 ? '<div class="lb-arrow">&#9654;</div>' : "");
+  }).join("");
+  document.getElementById("lb-line").innerHTML = colHtml;
+  lbApply();
+}
+
+/* ---- zoom & pan (same behaviour as the Canvas tab: wheel / pinch / drag, locked inside the content) ---- */
+function lbSize() { const el = document.getElementById("lb-line"), v = document.getElementById("lb-view"); return { cw: el.offsetWidth, ch: el.offsetHeight, vw: v.clientWidth, vh: v.clientHeight }; }
+function lbMinScale() { const z = lbSize(); if (!z.vw || !z.cw) return 0.2; return Math.min((z.vw - 16) / z.cw, (z.vh - 16) / z.ch, 1); }
+function lbClamp() {
+  const z = lbSize(), V = lb.view; if (!z.vw || !z.cw) return;
+  V.s = Math.max(lbMinScale(), Math.min(2, V.s));
+  const w = z.cw * V.s, hh = z.ch * V.s;
+  V.x = w <= z.vw ? (z.vw - w) / 2 : Math.max(z.vw - w, Math.min(0, V.x));
+  V.y = hh <= z.vh ? (z.vh - hh) / 2 : Math.max(z.vh - hh, Math.min(0, V.y));
+}
+function lbApply() {
+  lbClamp();
+  const V = lb.view;
+  document.getElementById("lb-line").style.transform = "translate(" + V.x + "px," + V.y + "px) scale(" + V.s + ")";
+  document.getElementById("lb-zoom-pct").textContent = Math.round(V.s * 100) + "%";
+}
+function lbFit() { lb.view.s = lbMinScale(); lb.view.x = 0; lb.view.y = 0; lbApply(); }
+function lbZoomAt(f, cx, cy) {
+  const V = lb.view, ns = Math.max(lbMinScale(), Math.min(2, V.s * f)), r = ns / V.s;
+  V.x = cx - (cx - V.x) * r; V.y = cy - (cy - V.y) * r; V.s = ns; lbApply();
+}
+function lbZoomBy(f) { const z = lbSize(); lbZoomAt(f, z.vw / 2, z.vh / 2); }
+(function lbInitView() {
+  const vw = document.getElementById("lb-view"); let pan = null, pinch = null;
+  const rel = (cx, cy) => { const r = vw.getBoundingClientRect(); return [cx - r.left, cy - r.top]; };
+  const isCtl = t => t.closest && t.closest("button, .zoom-pad");
+  vw.addEventListener("mousedown", e => { if (isCtl(e.target)) return; pan = { x: e.clientX, y: e.clientY, vx: lb.view.x, vy: lb.view.y }; vw.classList.add("panning"); });
+  window.addEventListener("mousemove", e => { if (!pan) return; lb.view.x = pan.vx + e.clientX - pan.x; lb.view.y = pan.vy + e.clientY - pan.y; lbApply(); });
+  window.addEventListener("mouseup", () => { pan = null; vw.classList.remove("panning"); });
+  vw.addEventListener("wheel", e => { e.preventDefault(); const [x, y] = rel(e.clientX, e.clientY); lbZoomAt(e.deltaY < 0 ? 1.1 : 0.91, x, y); }, { passive: false });
+  const pi = e => { const a = e.touches[0], b = e.touches[1], [cx, cy] = rel((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, cx, cy }; };
+  vw.addEventListener("touchstart", e => {
+    if (e.touches.length >= 2) { pan = null; const p = pi(e); pinch = { d: p.d, s: lb.view.s, wx: (p.cx - lb.view.x) / lb.view.s, wy: (p.cy - lb.view.y) / lb.view.s }; }
+    else if (e.touches.length === 1 && !isCtl(e.target)) pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, vx: lb.view.x, vy: lb.view.y };
+  }, { passive: true });
+  vw.addEventListener("touchmove", e => {
+    if (pinch && e.touches.length >= 2) { e.preventDefault(); const p = pi(e); lb.view.s = Math.max(lbMinScale(), Math.min(2, pinch.s * p.d / pinch.d)); lb.view.x = p.cx - pinch.wx * lb.view.s; lb.view.y = p.cy - pinch.wy * lb.view.s; lbApply(); }
+    else if (pan && e.touches.length === 1) { e.preventDefault(); lb.view.x = pan.vx + e.touches[0].clientX - pan.x; lb.view.y = pan.vy + e.touches[0].clientY - pan.y; lbApply(); }
+  }, { passive: false });
+  const done = e => { if (pinch && e.touches.length < 2) { pinch = null; pan = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, vx: lb.view.x, vy: lb.view.y } : null; } else if (!pinch) pan = null; };
+  vw.addEventListener("touchend", done); vw.addEventListener("touchcancel", done);
+  window.addEventListener("resize", () => { if (document.getElementById("view-line").classList.contains("active")) lbApply(); });
+})();
+
+function lbNudge(id, d) {
+  const a = analytics.stations[id];
+  const cur = lb.nOv[id] != null ? lb.nOv[id] : a.n;
+  lb.nOv[id] = Math.max(1, cur + d);
+  lbRecompute(true);
+}
+function lbUsePlan(silent) {
+  recomputeAnalytics();
+  document.getElementById("lb-hours").value = Number(state.params.shiftHours) || 8;
+  lbReadParams();
+  document.getElementById("lb-total").value = Math.round(analytics.bWave * lb.hours);
+  if (!silent) { lbStop(); lbRecompute(false); }
+}
+function lbClearWhatIf() { lb.nOv = {}; lbRecompute(true); }
+function lbReset() { lbStop(); lbRecompute(false); }
+function lbStop() { lb.playing = false; clearInterval(lb.timer); const b = document.getElementById("lb-play"); if (b) b.textContent = "เล่น"; }
+function lbTogglePlay() {
+  if (lb.playing) { lbStop(); return; }
+  if (!lb.res || lb.idx >= lb.res.snaps.length - 1) { lb.idx = 0; }
+  lb.playing = true; document.getElementById("lb-play").textContent = "หยุด";
+  const speed = () => lb.speed;
+  lb.timer = setInterval(() => {
+    lb.idx = Math.min(lb.res.snaps.length - 1, lb.idx + Math.max(1, Math.round(speed() / 20)));
+    lbRender();
+    if (lb.idx >= lb.res.snaps.length - 1) lbStop();
+  }, 50);
+}
+function lbInit() {
+  lbUsePlan(true);
+  ["lb-total", "lb-mode", "lb-start", "lb-hours", "lb-cut"].forEach(id => document.getElementById(id).addEventListener("change", () => { lbStop(); lbRecompute(false); }));
+  document.getElementById("lb-slider").addEventListener("input", e => { lbStop(); lb.idx = Number(e.target.value); lbRender(); });
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === "view-" + tab));
+  if (tab === "canvas") { clampView(); applyViewTransform(); }
+  if (tab === "waves") renderWavesTab();
+  if (tab === "line") { if (!lb.inited) { lbInit(); lb.inited = true; } lbStop(); lbRecompute(false); lbFit(); }
+  if (tab !== "line") lbStop();
+}
+function scrollManual(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function parseOptNum(v) {
+  if (v === "" || v === null || v === undefined) return null;
+  const n = Number(v);
+  return isNaN(n) ? null : n;
+}
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function syncUiControlsFromState() {
+  document.getElementById("scenario-select").value = state.scenario;
+  const o = state.simConfig.orientation || "vertical";
+  document.getElementById("btn-orient-v").classList.toggle("active", o === "vertical");
+  document.getElementById("btn-orient-h").classList.toggle("active", o === "horizontal");
+  const rm = state.simConfig.releaseMode || "wave";
+  document.getElementById("btn-rel-wave").classList.toggle("active", rm === "wave");
+  document.getElementById("btn-rel-push").classList.toggle("active", rm === "push");
+  document.getElementById("chk-wip").checked = state.simConfig.useWipLimit !== false;
+  document.getElementById("chk-buf").checked = state.simConfig.showBufferStack !== false;
+  document.getElementById("chk-rope").checked = state.simConfig.showRope !== false;
+  setSimSpeed(Number(state.simConfig.simSpeed) || 20);
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  initNodeStats();
+  initViewportEvents();
+  syncUiControlsFromState();
+  if (syncCfg.url) setSyncBadge("connected", "เชื่อม Sheet พร้อมใช้งาน");
+  if (state._needsRelayout || state.layoutVer !== 3) {
+    delete state._needsRelayout;
+    state.layoutVer = 3;
+    autoLayout(true, true);
+  } else {
+    renderAll();
+    setTimeout(fitToView, 60);
+  }
+});
+</script>
+</body>
+</html>
