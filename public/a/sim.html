@@ -374,7 +374,7 @@
   .lb-line { position: absolute; top: 0; left: 0; transform-origin: 0 0; display: flex; align-items: center; gap: 0; width: max-content; padding: 16px 20px 24px; }
   .lb-ctrl input[type=time] { padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 7px; font-family: var(--font); font-size: 13px; font-weight: 600; background: #fff; }
   .lb-col { display: flex; flex-direction: column; justify-content: center; gap: 22px; }
-  .lb-arrow { width: 34px; flex: 0 0 34px; text-align: center; color: #8a9992; font-size: 22px; font-weight: 800; align-self: center; }
+  .lb-arrow { width: 34px; flex: 0 0 34px; display: flex; align-items: center; justify-content: center; align-self: center; }
   .lb-st { width: 196px; display: flex; flex-direction: column; justify-content: flex-end; }
   .lb-pile { min-height: 88px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 4px; }
   .lb-pile .stack { display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 2px; width: 150px; align-content: flex-start; }
@@ -607,7 +607,7 @@
 
       <!-- Floating Legend -->
       <div class="legend-pad" id="legend-pad">
-        <button class="lg-toggle" onclick="toggleLegend()" title="ย่อ/ขยายคำอธิบายสี"><span class="car">&#9660;</span><span id="lg-toggle-txt">คำอธิบายสี/เส้น (ซ่อน)</span></button>
+        <button class="lg-toggle" onclick="toggleLegend()" title="ย่อ/ขยายคำอธิบายสี"><span class="car"><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path d="M0 0 L10 0 L5 7 Z" fill="#2a3239"/></svg></span><span id="lg-toggle-txt">คำอธิบายสี/เส้น (ซ่อน)</span></button>
         <div class="lg-row"><b class="lg-h">ชนิดเส้น</b>
           <span class="lg-item"><span class="lg-line" style="background:#2563eb;"></span>Info Flow (ข้อมูล)</span>
           <span class="lg-item"><span class="lg-line" style="background:#2a3239;"></span>Product Flow (สินค้า)</span>
@@ -2735,7 +2735,7 @@ function lbRender() {
   document.getElementById("lb-slider").value = lb.idx;
   const cutoffMin = lb.cut;
   const bnS = state.stations.find(s => s.id === R.bn);
-  const bnLabel = bnS ? R.bn + " (" + (bnS.operator || "").slice(0, 22) + ")" : "-";
+  const bnLabel = bnS ? R.bn + " · " + (bnS.operator || "") : "-";
   let verdict, vcls;
   if (R.doneAll && R.finishMin <= cutoffMin) { verdict = "ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "ok"; }
   else if (R.doneAll) { verdict = "ไม่ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "bad"; }
@@ -2778,7 +2778,7 @@ function lbRender() {
           <div class="lb-done">ผ่านแล้ว ${Math.round(snap.done[id])} DO</div>
         </div></div>`;
     }).join("");
-    return `<div class="lb-col">${boxes}</div>` + (ci < T.cols.length - 1 ? '<div class="lb-arrow">&#9654;</div>' : "");
+    return `<div class="lb-col">${boxes}</div>` + (ci < T.cols.length - 1 ? '<div class="lb-arrow"><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><line x1="2" y1="9" x2="22" y2="9" stroke="#8a9992" stroke-width="3" stroke-linecap="round"/><path d="M20 2 L29 9 L20 16 Z" fill="#8a9992"/></svg></div>' : "");
   }).join("");
   document.getElementById("lb-line").innerHTML = colHtml;
   lbApply();
