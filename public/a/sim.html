@@ -380,7 +380,8 @@
     background-color: #eef0f2; background-image: radial-gradient(#cfd3d6 1px, transparent 1px); background-size: 20px 20px; }
   .lb-view.panning { cursor: grabbing; }
   .lb-line { position: absolute; top: 0; left: 0; transform-origin: 0 0; display: flex; align-items: center; gap: 0; width: max-content; padding: 16px 20px 24px; }
-  .lb-ctrl input[type=time] { padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 7px; font-family: var(--font); font-size: 13px; font-weight: 600; background: #fff; }
+  .t24 { width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+  .lb-ctrl input.t24, .lb-ctrl input[type=time] { padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 7px; font-family: var(--font); font-size: 13px; font-weight: 600; background: #fff; }
   .lb-col { display: flex; flex-direction: column; justify-content: center; gap: 22px; }
   .lb-arrow { width: 34px; flex: 0 0 34px; display: flex; align-items: center; justify-content: center; align-self: center; }
   .lb-st { width: 196px; display: flex; flex-direction: column; justify-content: flex-end; }
@@ -591,11 +592,11 @@
       <button class="seg-btn active" id="btn-rel-wave" onclick="setReleaseMode('wave')">Wave / Pull (ทุกชั่วโมง)</button>
       <button class="seg-btn" id="btn-rel-push" onclick="setReleaseMode('push')">Push (ปล่อยทีเดียว)</button>
     </div>
-    <label>เส้นตาย <input type="time" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)"></label>
+    <label>เส้นตาย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)"></label>
     <span class="sb-sep only-line"></span>
     <label class="only-line">ปล่อยงานเข้า <input type="number" id="lb-total" min="1" step="10" value="500"> DO</label>
     <button class="btn btn-light only-line" onclick="lbUsePlan()" title="เป้าปล่อยเผื่อ Yield × ชั่วโมงทำงาน = ยอดที่ต้องปล่อยเพื่อให้ได้ยอดสำเร็จตามแผน">ใช้เป้าตามแผน</button>
-    <label class="only-line">เริ่มปล่อย <input type="time" id="lb-start" value="07:00"></label>
+    <label class="only-line">เริ่มปล่อย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="lb-start" value="07:00"></label>
     <label class="only-line">ปล่อยนาน <input type="number" id="lb-hours" min="1" max="24" step="1" value="8"> ชม.</label>
     <button class="btn btn-light only-line" onclick="lbClearWhatIf()">คืนค่าจำนวนคนเดิม</button>
     <input type="range" id="lb-slider" class="only-line" min="0" max="0" value="0">
@@ -656,7 +657,7 @@
           <span class="lg-item"><span class="lg-line" style="background:repeating-linear-gradient(90deg, #7c3aed 0 6px, transparent 6px 10px);"></span>DBR Rope (สัญญาณดึงงาน)</span>
         </div>
         <div class="lg-row"><b class="lg-h">สถานะท่อ</b>
-          <span class="lg-item"><span class="lg-line" style="background:#f59e0b;"></span>ส้ม = ปลายทางเริ่มแน่น (Util เกิน 100% หรือคิว ≥ 65% ของ WIP)</span>
+          <span class="lg-item"><span class="lg-line" style="background:#f59e0b;"></span>ส้ม = ปลายทางเริ่มแน่น (งานเข้ามามากกว่าที่ทำไหว หรือคิว ≥ 65% ของ WIP)</span>
           <span class="lg-item"><span class="lg-line" style="background:#d21244;"></span>แดง = ท่ออั้น (คิวเต็ม WIP)</span>
         </div>
         <div class="lg-row"><b class="lg-h">แถบคิวหน้าสถานี</b>
@@ -1764,6 +1765,21 @@ function updatePlayButton() {
     : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> เริ่มจำลอง';
   if (typeof updateStatusCards === "function" && typeof lb !== "undefined") updateStatusCards();
 }
+/* 24-hour time entry (no AM/PM): digits only, colon inserted automatically */
+document.addEventListener("input", e => {
+  const t = e.target; if (!t.classList || !t.classList.contains("t24")) return;
+  let d = t.value.replace(/\D/g, "").slice(0, 4);
+  t.value = d.length > 2 ? d.slice(0, 2) + ":" + d.slice(2) : d;
+});
+document.addEventListener("focusin", e => { if (e.target.classList && e.target.classList.contains("t24")) e.target.dataset.prev = e.target.value; });
+document.addEventListener("change", e => {
+  const t = e.target; if (!t.classList || !t.classList.contains("t24")) return;
+  const d = t.value.replace(/\D/g, "");
+  let hh, mm;
+  if (d.length <= 2) { hh = Number(d); mm = 0; } else { hh = Number(d.slice(0, d.length - 2)); mm = Number(d.slice(-2)); }
+  if (!d.length || hh > 23 || mm > 59) { t.value = t.dataset.prev || t.defaultValue || "00:00"; e.stopImmediatePropagation(); return; }
+  t.value = String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+}, true);
 function activeTab() { const b = document.querySelector(".nav-tab.active"); return b ? b.dataset.tab : "canvas"; }
 function simPlay() { if (activeTab() === "line") lbTogglePlay(); else toggleSim(); }
 function simReset() { if (activeTab() === "line") lbReset(); else resetSim(); }
@@ -1999,8 +2015,8 @@ function updateAndonTracker() {
   } else {
     el.className = "andon-strip ok";
     txt.textContent = analytics.maxUtil > 1
-      ? `เตือนก่อนรัน: ${analytics.bottleneckId} มี Util ${(analytics.maxUtil*100).toFixed(0)}% (>100%) — กดเริ่มจำลองเพื่อดูงานกอง`
-      : "สถานะสายงานสมดุล — กดเริ่มจำลองเพื่อทดสอบการปล่อยเวฟ";
+      ? `เตือนก่อนเริ่ม: ${analytics.bottleneckId} ทำงานไม่ทัน (งานเข้ามามากกว่าที่ทำไหว ${(analytics.maxUtil*100).toFixed(0)}% ของกำลังที่มี) — กดเริ่มจำลองเพื่อดูงานกองรอ`
+      : "สายงานสมดุล ทุกสถานีทำทัน — กดเริ่มจำลองเพื่อทดสอบการปล่อยเวฟ";
   }
 }
 
@@ -2351,7 +2367,7 @@ function openParamsDrawer() {
       <div class="fld"><label>Capacity Cushion (%)</label><input type="number" id="gp-cush" value="${Math.round((p.cushion||0.2)*100)}"></div>
     </div>
     <div class="fld-row2">
-      <div class="fld"><label>เส้นตายปล่อยรถ (HH:MM)</label><input type="time" id="gp-cut" value="${cutStr}"></div>
+      <div class="fld"><label>เส้นตายปล่อยรถ (HH:MM)</label><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="gp-cut" value="${cutStr}"></div>
       <div class="fld"><label>DO ต่อ 1 Shipment</label><input type="number" step="0.5" id="gp-doship" value="${p.doPerShip}"></div>
     </div>
     <div class="fld-row2">
@@ -2457,7 +2473,7 @@ function renderWavesTab() {
       <td><select onchange="state.branches[${idx}].wave=this.value; renderWavesTab(); saveLocalState(true);">
         ${state.waves.map(w => `<option ${b.wave===w.name?"selected":""}>${esc(w.name)}</option>`).join("")}
       </select></td>
-      <td><input type="time" value="${fmtMin(b.dtfMinutes || 480)}" onchange="const p=this.value.split(':'); state.branches[${idx}].dtfMinutes=parseInt(p[0],10)*60+parseInt(p[1],10); saveLocalState(true);"></td>
+      <td><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" value="${fmtMin(b.dtfMinutes || 480)}" onchange="const p=this.value.split(':'); state.branches[${idx}].dtfMinutes=parseInt(p[0],10)*60+parseInt(p[1],10); saveLocalState(true);"></td>
       <td><input type="number" value="${b.fcst}" style="width:72px" onchange="state.branches[${idx}].fcst=Number(this.value)||0; renderWavesTab(); saveLocalState(true);"></td>
       <td><input type="number" value="${b.actual}" style="width:72px" onchange="state.branches[${idx}].actual=Number(this.value)||0; renderWavesTab(); saveLocalState(true);"></td>
       <td style="font-weight:700; color:${diff>5?'#d21244':(diff<-5?'#555b61':'#2a3239')};">${diffStr}</td>
@@ -2656,9 +2672,9 @@ function liveBnCard(w) {
   return sCard(w.over ? "bad" : (w.ratio >= 0.7 ? "warn" : "ok"), "คอขวดตอนนี้", esc(stOp(w.id)) + " (คิว " + Math.round(w.q) + (w.wip ? "/" + w.wip : "") + ")");
 }
 function preCards(unitTxt) {
-  const bn = analytics.bottleneckId ? analytics.bottleneckId + " (Util " + (analytics.maxUtil * 100).toFixed(0) + "%)" : "-";
-  return sCard(analytics.maxUtil > 1 ? "warn" : "ok", "สถานะ", analytics.maxUtil > 1 ? "พร้อมเริ่ม — มีสถานี Util เกิน 100% คาดว่างานจะกอง" : "พร้อมเริ่ม — สายงานสมดุล")
-    + sCard("", "คอขวดทางทฤษฎี", esc(bn))
+  const bn = analytics.bottleneckId ? analytics.bottleneckId + " · งานเข้า " + (analytics.maxUtil * 100).toFixed(0) + "% ของกำลังทำ" : "-";
+  return sCard(analytics.maxUtil > 1 ? "warn" : "ok", "สถานะ", analytics.maxUtil > 1 ? "พร้อมเริ่ม — " + analytics.bottleneckId + " ทำไม่ทัน (งานเข้ามามากกว่าที่ทำไหว) คาดว่างานจะไปกองรอตรงนี้" : "พร้อมเริ่ม — ทุกสถานีทำทัน งานน่าจะไหลคล่อง")
+    + sCard("", "สถานีที่หนักสุด (คอขวด)", esc(bn))
     + sCard("", "เส้นตาย", fmtMin(Number(state.params.cutoffMinutes) || 960))
     + sCard("", "งานที่จะปล่อย", unitTxt);
 }
