@@ -304,7 +304,15 @@
     display: flex; justify-content: space-between; font-size: 10px; color: var(--indigo); font-weight: 700;
   }
 
-  /* Bottom Simulation Dock */
+  /* Shared control bar + status cards (Canvas and Line Balance) */
+  #app[data-tab="waves"] #sim-bar, #app[data-tab="manual"] #sim-bar,
+  #app[data-tab="waves"] #status-cards, #app[data-tab="manual"] #status-cards { display: none; }
+  #app[data-tab="line"] .only-canvas, #app[data-tab="canvas"] .only-line { display: none !important; }
+  #sim-bar .sb-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
+  #status-cards { padding: 8px 14px; gap: 8px; }
+  #status-cards .lb-card { flex: 1 1 190px; min-width: 0; padding: 6px 12px; }
+  #status-cards .lb-card .v { font-size: 14.5px; line-height: 1.3; word-break: break-word; }
+  /* Bottom Simulation Dock (unused) */
   .sim-dock {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 8px 14px; background: #ffffff; border-top: 1px solid var(--border);
@@ -498,7 +506,7 @@
 </style>
 </head>
 <body>
-<div id="app">
+<div id="app" data-tab="canvas">
   <!-- TOP NAVIGATION BAR -->
   <header class="topbar">
     <div class="brand-group">
@@ -566,6 +574,38 @@
       <span id="andon-text">สถานะสายงานปกติ — พร้อมเริ่มจำลอง</span>
     </div>
   </section>
+
+  <!-- SHARED CONTROL BAR (Canvas + Line Balance) -->
+  <div class="lb-ctrl" id="sim-bar">
+    <button id="btn-play" class="btn btn-primary" onclick="simPlay()"></button>
+    <button class="btn btn-light" onclick="simReset()">รีเซ็ต</button>
+    <span class="sim-clock" id="sim-clock">07:00</span>
+    <div class="seg-group" title="ความเร็วการจำลอง (นาทีจำลองต่อวินาที)">
+      <button class="seg-btn" data-spd="5" onclick="setSimSpeed(5)">5x</button>
+      <button class="seg-btn active" data-spd="20" onclick="setSimSpeed(20)">20x</button>
+      <button class="seg-btn" data-spd="40" onclick="setSimSpeed(40)">40x</button>
+      <button class="seg-btn" data-spd="60" onclick="setSimSpeed(60)">60x</button>
+      <button class="seg-btn" data-spd="180" onclick="setSimSpeed(180)">180x</button>
+    </div>
+    <div class="seg-group" title="โหมดปล่อยออเดอร์">
+      <button class="seg-btn active" id="btn-rel-wave" onclick="setReleaseMode('wave')">Wave / Pull (ทุกชั่วโมง)</button>
+      <button class="seg-btn" id="btn-rel-push" onclick="setReleaseMode('push')">Push (ปล่อยทีเดียว)</button>
+    </div>
+    <label>เส้นตาย <input type="time" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)"></label>
+    <span class="sb-sep only-line"></span>
+    <label class="only-line">ปล่อยงานเข้า <input type="number" id="lb-total" min="1" step="10" value="500"> DO</label>
+    <button class="btn btn-light only-line" onclick="lbUsePlan()" title="เป้าปล่อยเผื่อ Yield × ชั่วโมงทำงาน = ยอดที่ต้องปล่อยเพื่อให้ได้ยอดสำเร็จตามแผน">ใช้เป้าตามแผน</button>
+    <label class="only-line">เริ่มปล่อย <input type="time" id="lb-start" value="07:00"></label>
+    <label class="only-line">ปล่อยนาน <input type="number" id="lb-hours" min="1" max="24" step="1" value="8"> ชม.</label>
+    <button class="btn btn-light only-line" onclick="lbClearWhatIf()">คืนค่าจำนวนคนเดิม</button>
+    <input type="range" id="lb-slider" class="only-line" min="0" max="0" value="0">
+    <span class="sb-sep only-canvas"></span>
+    <label class="chk-pill only-canvas"><input type="checkbox" id="chk-wip" checked onchange="toggleSimOption('useWipLimit', this.checked)">คุม WIP Limit</label>
+    <label class="chk-pill only-canvas"><input type="checkbox" id="chk-buf" checked onchange="toggleSimOption('showBufferStack', this.checked)">ถาดกองงาน</label>
+    <label class="chk-pill only-canvas"><input type="checkbox" id="chk-rope" checked onchange="toggleSimOption('showRope', this.checked)">เส้น DBR Rope</label>
+    <label class="chk-pill only-canvas"><input type="checkbox" id="chk-autosync" onchange="toggleAutoSync(this.checked)">Auto-Sync Sheet</label>
+  </div>
+  <div class="lb-sum" id="status-cards"></div>
 
   <!-- TAB 1: INTERACTIVE CANVAS & SIMULATION -->
   <main id="view-canvas" class="view-pane active">
@@ -635,36 +675,6 @@
       </div>
     </div>
 
-    <!-- Bottom Simulation Dock -->
-    <footer class="sim-dock">
-      <div class="ctrl-group">
-        <button id="btn-play" class="btn btn-primary" onclick="toggleSim()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          เริ่มจำลอง
-        </button>
-        <button class="btn btn-light" onclick="resetSim()">รีเซ็ต</button>
-        <span class="sim-clock" id="sim-clock">07:00</span>
-
-        <div class="seg-group" title="ความเร็วการจำลอง">
-          <button class="seg-btn" data-spd="5" onclick="setSimSpeed(5)">5x</button>
-          <button class="seg-btn active" data-spd="20" onclick="setSimSpeed(20)">20x</button>
-          <button class="seg-btn" data-spd="40" onclick="setSimSpeed(40)">40x</button>
-          <button class="seg-btn" data-spd="60" onclick="setSimSpeed(60)">60x</button>
-        </div>
-
-        <div class="seg-group" title="โหมดปล่อยออเดอร์">
-          <button class="seg-btn active" id="btn-rel-wave" onclick="setReleaseMode('wave')">Wave / Pull</button>
-          <button class="seg-btn" id="btn-rel-push" onclick="setReleaseMode('push')">Push (07:00)</button>
-        </div>
-      </div>
-
-      <div class="ctrl-group">
-        <label class="chk-pill"><input type="checkbox" id="chk-wip" checked onchange="toggleSimOption('useWipLimit', this.checked)">คุม WIP Limit</label>
-        <label class="chk-pill"><input type="checkbox" id="chk-buf" checked onchange="toggleSimOption('showBufferStack', this.checked)">ถาดกองงาน</label>
-        <label class="chk-pill"><input type="checkbox" id="chk-rope" checked onchange="toggleSimOption('showRope', this.checked)">เส้น DBR Rope</label>
-        <label class="chk-pill"><input type="checkbox" id="chk-autosync" onchange="toggleAutoSync(this.checked)">Auto-Sync Sheet</label>
-      </div>
-    </footer>
   </main>
 
   <!-- TAB 2: 18 BRANCHES & WAVE QUOTA PLAN -->
@@ -694,32 +704,6 @@
 
   <!-- TAB: LINE BALANCE (who does what, where the work piles up) -->
   <section id="view-line" class="view-pane">
-    <div class="lb-ctrl">
-      <label>ปล่อยงานเข้า <input type="number" id="lb-total" min="1" step="10" value="500"> DO</label>
-      <button class="btn btn-light" onclick="lbUsePlan()" title="เป้าปล่อยเผื่อ Yield × ชั่วโมงทำงาน = ยอดที่ต้องปล่อยเพื่อให้ได้ยอดสำเร็จตามแผน">ใช้เป้าตามแผน</button>
-      <label>รูปแบบปล่อย
-        <select id="lb-mode">
-          <option value="hourly">ทุกชั่วโมง (เวฟ) ตลอดกะ</option>
-          <option value="once">ปล่อยทีเดียวตอน 07:00</option>
-        </select>
-      </label>
-      <label>เริ่มปล่อย <input type="time" id="lb-start" value="07:00"></label>
-      <label>ปล่อยนาน <input type="number" id="lb-hours" min="1" max="24" step="1" value="8"> ชม.</label>
-      <label>เส้นตาย <input type="time" id="lb-cut" value="16:00"></label>
-      <div class="seg-group" title="ความเร็วการจำลอง (นาทีจำลองต่อวินาที)">
-        <button class="seg-btn" data-lbspd="5" onclick="lbSetSpeed(5)">5x</button>
-        <button class="seg-btn active" data-lbspd="20" onclick="lbSetSpeed(20)">20x</button>
-        <button class="seg-btn" data-lbspd="40" onclick="lbSetSpeed(40)">40x</button>
-        <button class="seg-btn" data-lbspd="60" onclick="lbSetSpeed(60)">60x</button>
-        <button class="seg-btn" data-lbspd="180" onclick="lbSetSpeed(180)">180x</button>
-      </div>
-      <button class="btn btn-primary" id="lb-play" onclick="lbTogglePlay()">เล่น</button>
-      <button class="btn btn-light" onclick="lbReset()">เริ่มใหม่</button>
-      <button class="btn btn-light" onclick="lbClearWhatIf()">คืนค่าจำนวนคนเดิม</button>
-      <span class="lb-clock" id="lb-clock">07:00</span>
-      <input type="range" id="lb-slider" min="0" max="0" value="0">
-    </div>
-    <div class="lb-sum" id="lb-sum"></div>
     <div class="lb-note" id="lb-note"></div>
     <div class="lb-view" id="lb-view">
       <div class="lb-line" id="lb-line"></div>
@@ -1085,6 +1069,7 @@ function updateKPIBar() {
     bnEl.textContent = "-"; bnEl.className = "kpi-val";
   }
   document.getElementById("kpi-mr").textContent = analytics.mrTotal + " คัน";
+  updateStatusCards();
   document.getElementById("kpi-sim-done").textContent = sim.totalCompleted + " / " + sim.totalReleased + (sim.makespanMin ? " (" + fmtMin(sim.makespanMin) + ")" : "");
 }
 
@@ -1263,6 +1248,7 @@ function evalCubic(pts, t) {
 
 function renderAll() {
   recomputeAnalytics();
+  syncBarInputs();
   computeWorldBounds();
   renderNodes();
   renderEdgesSVG();
@@ -1735,6 +1721,7 @@ function resetSim() {
   sim.running = false;
   if (sim.rafId) cancelAnimationFrame(sim.rafId);
   sim.simMin = 420; // 07:00
+  sim.cutSnap = null; sim.peak = {};
   sim.lastRafTs = null;
   sim.tokens = [];
   sim.nextTokenId = 1;
@@ -1770,12 +1757,26 @@ function toggleSim() {
 }
 
 function updatePlayButton() {
-  const btn = document.getElementById("btn-play");
-  if (sim.running) {
-    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> หยุดชั่วคราว`;
-  } else {
-    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> เริ่มจำลอง`;
-  }
+  const btn = document.getElementById("btn-play"); if (!btn) return;
+  const running = activeTab() === "line" ? lb.playing : sim.running;
+  btn.innerHTML = running
+    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> หยุดชั่วคราว'
+    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> เริ่มจำลอง';
+  if (typeof updateStatusCards === "function" && typeof lb !== "undefined") updateStatusCards();
+}
+function activeTab() { const b = document.querySelector(".nav-tab.active"); return b ? b.dataset.tab : "canvas"; }
+function simPlay() { if (activeTab() === "line") lbTogglePlay(); else toggleSim(); }
+function simReset() { if (activeTab() === "line") lbReset(); else resetSim(); }
+function setCutoffFromBar(v) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(v || ""); if (!m) return;
+  state.params.cutoffMinutes = Number(m[1]) * 60 + Number(m[2]);
+  lbStop(); resetSim(); renderAll(); saveLocalState(true);
+  if (activeTab() === "line") lbRecompute(false);
+}
+function syncBarInputs() {
+  const el = document.getElementById("sb-cut"); if (!el || document.activeElement === el) return;
+  const c = Number(state.params.cutoffMinutes) || 960;
+  el.value = String(Math.floor(c / 60)).padStart(2, "0") + ":" + String(c % 60).padStart(2, "0");
 }
 
 function buildActiveAdjacency() {
@@ -2034,6 +2035,7 @@ function setCanvasMode(mode) {
 
 function setSimSpeed(spd) {
   state.simConfig.simSpeed = spd;
+  lb.speed = spd;
   document.querySelectorAll("[data-spd]").forEach(b => b.classList.toggle("active", Number(b.dataset.spd) === spd));
   saveLocalState(false);
 }
@@ -2042,7 +2044,9 @@ function setReleaseMode(mode) {
   state.simConfig.releaseMode = mode;
   document.getElementById("btn-rel-wave").classList.toggle("active", mode === "wave");
   document.getElementById("btn-rel-push").classList.toggle("active", mode === "push");
+  lbStop();
   resetSim();
+  if (activeTab() === "line") lbRecompute(false);
   saveLocalState(true);
 }
 
@@ -2627,6 +2631,92 @@ function resetToDefault() {
  * ============================================================================ */
 
 /* ============================================================================
+ * 11. SHARED STATUS CARDS (same look on Canvas and Line Balance; live while running, verdict when finished)
+ * ============================================================================ */
+function sCard(cls, k, v) { return '<div class="lb-card ' + cls + '"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
+function stOp(id) { const s = state.stations.find(x => x.id === id); return s ? id + " · " + (s.operator || "") : "-"; }
+function worstQueue(qOf) {
+  let w = null;
+  state.stations.forEach(s => {
+    if (!isStationActive(s)) return;
+    const q = qOf(s.id), wip = Number(s.wip) || 0;
+    if (!(q > 0.5)) return;
+    const ratio = wip > 0 ? q / wip : q / 10;
+    if (!w || ratio > w.ratio) w = { id: s.id, q, wip, ratio, over: wip > 0 && q > wip };
+  });
+  return w;
+}
+function liveStatusCard(w) {
+  if (w && w.over) return sCard("bad", "สถานะตอนนี้", "Andon แดง: " + w.id + " คิวล้น WIP (" + Math.round(w.q) + "/" + w.wip + ")");
+  if (w && w.ratio >= 0.7) return sCard("warn", "สถานะตอนนี้", "เฝ้าระวัง: " + w.id + " คิวเริ่มกอง (" + Math.round(w.q) + (w.wip ? "/" + w.wip : "") + ")");
+  return sCard("ok", "สถานะตอนนี้", "สายงานไหลคล่อง ไม่มีงานกองค้าง");
+}
+function liveBnCard(w) {
+  if (!w) return sCard("", "คอขวดตอนนี้", "ยังไม่มีคิวสะสม");
+  return sCard(w.over ? "bad" : (w.ratio >= 0.7 ? "warn" : "ok"), "คอขวดตอนนี้", esc(stOp(w.id)) + " (คิว " + Math.round(w.q) + (w.wip ? "/" + w.wip : "") + ")");
+}
+function preCards(unitTxt) {
+  const bn = analytics.bottleneckId ? analytics.bottleneckId + " (Util " + (analytics.maxUtil * 100).toFixed(0) + "%)" : "-";
+  return sCard(analytics.maxUtil > 1 ? "warn" : "ok", "สถานะ", analytics.maxUtil > 1 ? "พร้อมเริ่ม — มีสถานี Util เกิน 100% คาดว่างานจะกอง" : "พร้อมเริ่ม — สายงานสมดุล")
+    + sCard("", "คอขวดทางทฤษฎี", esc(bn))
+    + sCard("", "เส้นตาย", fmtMin(Number(state.params.cutoffMinutes) || 960))
+    + sCard("", "งานที่จะปล่อย", unitTxt);
+}
+function lbCards() {
+  const R = lb.res, T = lb.topo; if (!R || !T) return "";
+  const last = lb.idx >= R.snaps.length - 1, snap = R.snaps[lb.idx], cutoffMin = lb.cut, clock = lb.t0 + lb.idx;
+  if (lb.idx === 0 && !lb.playing && !last) return preCards(R.total + " DO");
+  if (last) {
+    let verdict, vcls;
+    if (R.doneAll && R.finishMin <= cutoffMin) { verdict = "ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "ok"; }
+    else if (R.doneAll) { verdict = "ไม่ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "bad"; }
+    else { verdict = "ไม่เสร็จภายใน 24 ชม."; vcls = "bad"; }
+    const left = R.atCutoff ? Math.round(R.total - R.atCutoff.finished) : 0;
+    const late = left > 0 ? left + " DO ยังค้างในสายตอน " + fmtMin(cutoffMin) : "ครบทุก DO ก่อน " + fmtMin(cutoffMin);
+    return sCard(vcls, "ผลลัพธ์ (เส้นตาย " + fmtMin(cutoffMin) + ")", verdict) + sCard(left > 0 ? "warn" : "ok", "ที่เส้นตาย", late)
+      + sCard("bad", "คอขวดของสายนี้", esc(stOp(R.bn))) + sCard("", "ผ่านสายแล้ว (เสร็จสิ้น)", Math.round(snap.finished) + " / " + R.total + " DO");
+  }
+  const w = worstQueue(id => snap.q[id] || 0);
+  const inLine = Object.values(snap.q).reduce((a, b) => a + b, 0);
+  const rem = cutoffMin - clock;
+  const dl = rem >= 0 ? sCard("ok", "เส้นตาย " + fmtMin(cutoffMin), "เหลืออีก " + Math.floor(rem / 60) + ":" + String(rem % 60).padStart(2, "0") + " ชม.")
+    : sCard("bad", "เส้นตาย " + fmtMin(cutoffMin), "เลยมา " + Math.floor(-rem / 60) + ":" + String((-rem) % 60).padStart(2, "0") + " ชม. ยังค้าง " + Math.round(R.total - snap.finished) + " DO");
+  return liveStatusCard(w) + sCard("", "ผ่านสายแล้ว ณ " + fmtMin(clock), Math.round(snap.finished) + " / " + R.total + " DO · ในสาย " + Math.round(inLine)) + liveBnCard(w) + dl;
+}
+function canvasCards() {
+  const cut = Number(state.params.cutoffMinutes) || 960;
+  const qOf = id => (sim.nodeStats[id] && sim.nodeStats[id].queue) ? sim.nodeStats[id].queue.length : 0;
+  if (sim.totalReleased === 0 && !sim.running) return preCards("ตามโควตาเวฟ (กดเริ่มจำลอง)");
+  const w = worstQueue(qOf);
+  sim.peak = sim.peak || {};
+  state.stations.forEach(s => { const q = qOf(s.id), wip = Number(s.wip) || 0, r = wip > 0 ? q / wip : q / 10; if (q > 0 && r > (sim.peak[s.id] || 0)) sim.peak[s.id] = r; });
+  const inLine = sim.totalReleased - sim.totalCompleted;
+  if (sim.cutSnap == null && sim.simMin >= cut) sim.cutSnap = inLine;
+  const allDone = sim.totalCompleted >= sim.totalReleased;
+  const done = !sim.running && sim.totalReleased > 0 && (allDone || sim.simMin >= 1320);
+  const unit = " Shipment";
+  if (done) {
+    const fin = sim.makespanMin || sim.simMin, ok = allDone && fin <= cut;
+    let pk = null, pr = 0; Object.keys(sim.peak).forEach(id => { if (sim.peak[id] > pr) { pr = sim.peak[id]; pk = id; } });
+    const left = sim.cutSnap || 0;
+    return sCard(ok ? "ok" : "bad", "ผลลัพธ์ (เส้นตาย " + fmtMin(cut) + ")", allDone ? (ok ? "ทัน" : "ไม่ทัน") + " — เสร็จ " + fmtMin(fin) : "ไม่ทัน — ยังไม่เสร็จเมื่อถึง " + fmtMin(fin) + " (ค้าง " + inLine + unit + ")")
+      + sCard(left > 0 ? "warn" : "ok", "ที่เส้นตาย", left > 0 ? left + unit + " ยังค้างในสายตอน " + fmtMin(cut) : "ครบทุกงานก่อน " + fmtMin(cut))
+      + sCard("bad", "คอขวดของสายนี้", esc(stOp(pk || analytics.bottleneckId)))
+      + sCard("", "ผ่านสายแล้ว (เสร็จสิ้น)", sim.totalCompleted + " / " + sim.totalReleased + unit);
+  }
+  const rem = cut - sim.simMin;
+  const dl = rem >= 0 ? sCard("ok", "เส้นตาย " + fmtMin(cut), "เหลืออีก " + Math.floor(rem / 60) + ":" + String(Math.floor(rem % 60)).padStart(2, "0") + " ชม.")
+    : sCard("bad", "เส้นตาย " + fmtMin(cut), "เลยมาแล้ว ยังค้าง " + inLine + unit);
+  return liveStatusCard(w) + sCard("", "ผ่านสายแล้ว ณ " + fmtMin(sim.simMin), sim.totalCompleted + " / " + sim.totalReleased + unit + " · ในสาย " + inLine) + liveBnCard(w) + dl;
+}
+function updateStatusCards() {
+  const el = document.getElementById("status-cards"); if (!el) return;
+  const tab = activeTab();
+  if (tab === "line") el.innerHTML = lbCards();
+  else if (tab === "canvas") el.innerHTML = canvasCards();
+}
+
+/* ============================================================================
  * 10. LINE BALANCE VIEW — who does what + where released work piles up
  *     (reads the same stations / times / people / yield as the model; what-if
  *      changes to the number of people here are local and never touch the data)
@@ -2636,11 +2726,7 @@ function lbParseTime(v, def) { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ""); re
 function lbReadParams() {
   lb.t0 = lbParseTime(document.getElementById("lb-start").value, 420);
   lb.hours = Math.max(1, Number(document.getElementById("lb-hours").value) || 8);
-  lb.cut = lbParseTime(document.getElementById("lb-cut").value, 960);
-}
-function lbSetSpeed(v) {
-  lb.speed = v;
-  document.querySelectorAll("[data-lbspd]").forEach(b => b.classList.toggle("active", Number(b.dataset.lbspd) === v));
+  lb.cut = Number(state.params.cutoffMinutes) || 960;
 }
 
 function lbTopology() {
@@ -2720,7 +2806,7 @@ function lbRecompute(keepIdx) {
   lbReadParams();
   lb.topo = lbTopology();
   const total = Math.max(1, Number(document.getElementById("lb-total").value) || 1);
-  lb.res = lbSimulate(total, document.getElementById("lb-mode").value);
+  lb.res = lbSimulate(total, state.simConfig.releaseMode === "push" ? "once" : "hourly");
   const sl = document.getElementById("lb-slider");
   sl.max = lb.res.snaps.length - 1;
   lb.idx = keepIdx ? Math.min(lb.idx, lb.res.snaps.length - 1) : 0;
@@ -2731,23 +2817,9 @@ function lbRecompute(keepIdx) {
 function lbRender() {
   const T = lb.topo, R = lb.res; if (!T || !R) return;
   const snap = R.snaps[lb.idx];
-  document.getElementById("lb-clock").textContent = fmtMin(lb.t0 + lb.idx);
+  document.getElementById("sim-clock").textContent = fmtMin(lb.t0 + lb.idx);
   document.getElementById("lb-slider").value = lb.idx;
-  const cutoffMin = lb.cut;
-  const bnS = state.stations.find(s => s.id === R.bn);
-  const bnLabel = bnS ? R.bn + " · " + (bnS.operator || "") : "-";
-  let verdict, vcls;
-  if (R.doneAll && R.finishMin <= cutoffMin) { verdict = "ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "ok"; }
-  else if (R.doneAll) { verdict = "ไม่ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "bad"; }
-  else { verdict = "ไม่เสร็จภายใน 24 ชม."; vcls = "bad"; }
-  let late = "";
-  if (R.atCutoff) { const left = Math.round(R.total - R.atCutoff.finished); late = left > 0 ? left + " DO ยังค้างในสายตอน " + fmtMin(cutoffMin) : "ครบทุก DO ก่อน " + fmtMin(cutoffMin); }
-  else late = "ครบทุก DO ก่อน " + fmtMin(cutoffMin);
-  document.getElementById("lb-sum").innerHTML = `
-    <div class="lb-card ${vcls}"><div class="k">ผลลัพธ์ (เส้นตาย ${fmtMin(cutoffMin)})</div><div class="v">${verdict}</div></div>
-    <div class="lb-card ${R.atCutoff && R.total - R.atCutoff.finished > 0.5 ? "warn" : "ok"}"><div class="k">ที่เส้นตาย</div><div class="v">${late}</div></div>
-    <div class="lb-card bad"><div class="k">คอขวดของสายนี้</div><div class="v">${esc(bnLabel)}</div></div>
-    <div class="lb-card"><div class="k">ผ่านสายแล้ว ณ ${fmtMin(lb.t0 + lb.idx)}</div><div class="v">${Math.round(snap.finished)} / ${R.total} DO</div></div>`;
+  updateStatusCards();
   document.getElementById("lb-note").innerHTML = "ปล่อยงานเข้า = จำนวน DO ที่ปล่อยเข้าสายต้นน้ำ (ปุ่ม 'ใช้เป้าตามแผน' = ยอดที่ต้องปล่อยเผื่อของเสีย เพื่อให้ได้ " + (Number(state.params.dailyDO) || 500) + " DO สำเร็จ) · วิธีอ่าน: กองสี่เหลี่ยมเหนือกล่อง = งานที่รออยู่หน้าสถานี (เขียว = ปกติ, เหลือง = คิว ≥ 70% ของ WIP, แดง = เกิน WIP Limit) · แถบใต้กล่อง = สถานีนี้ทำงานเต็มกำลังแค่ไหนในนาทีนั้น · กด + / − ที่กล่องเพื่อลองเพิ่มลดคน (ทดลองเฉพาะหน้านี้ ไม่แก้ข้อมูลจริง)" +
     (T.loose.length ? " · ไม่แสดง (ยังไม่เชื่อมเส้น): " + T.loose.map(s => s.id).join(", ") : "");
   const maxQ = Math.max(1, ...T.order.filter(id => !T.sources.includes(id)).map(id => R.peak[id]), 1);
@@ -2843,11 +2915,11 @@ function lbUsePlan(silent) {
 }
 function lbClearWhatIf() { lb.nOv = {}; lbRecompute(true); }
 function lbReset() { lbStop(); lbRecompute(false); }
-function lbStop() { lb.playing = false; clearInterval(lb.timer); const b = document.getElementById("lb-play"); if (b) b.textContent = "เล่น"; }
+function lbStop() { lb.playing = false; clearInterval(lb.timer); updatePlayButton(); }
 function lbTogglePlay() {
   if (lb.playing) { lbStop(); return; }
   if (!lb.res || lb.idx >= lb.res.snaps.length - 1) { lb.idx = 0; }
-  lb.playing = true; document.getElementById("lb-play").textContent = "หยุด";
+  lb.playing = true; updatePlayButton();
   const speed = () => lb.speed;
   lb.timer = setInterval(() => {
     lb.idx = Math.min(lb.res.snaps.length - 1, lb.idx + Math.max(1, Math.round(speed() / 20)));
@@ -2857,7 +2929,7 @@ function lbTogglePlay() {
 }
 function lbInit() {
   lbUsePlan(true);
-  ["lb-total", "lb-mode", "lb-start", "lb-hours", "lb-cut"].forEach(id => document.getElementById(id).addEventListener("change", () => { lbStop(); lbRecompute(false); }));
+  ["lb-total", "lb-start", "lb-hours"].forEach(id => document.getElementById(id).addEventListener("change", () => { lbStop(); lbRecompute(false); }));
   document.getElementById("lb-slider").addEventListener("input", e => { lbStop(); lb.idx = Number(e.target.value); lbRender(); });
 }
 
@@ -2871,12 +2943,16 @@ function toggleLegend(force) {
 document.addEventListener("DOMContentLoaded", () => { try { if (localStorage.getItem("legendCollapsed") === "1") toggleLegend(true); } catch (e) {} });
 
 function switchTab(tab) {
+  document.getElementById("app").dataset.tab = tab;
   document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === "view-" + tab));
   if (tab === "canvas") { clampView(); applyViewTransform(); }
   if (tab === "waves") renderWavesTab();
   if (tab === "line") { if (!lb.inited) { lbInit(); lb.inited = true; } lbStop(); lbRecompute(false); lbFit(); }
   if (tab !== "line") lbStop();
+  if (tab !== "canvas" && sim.running) toggleSim();
+  if (tab === "canvas") document.getElementById("sim-clock").textContent = fmtMin(sim.simMin);
+  updatePlayButton(); updateStatusCards();
 }
 function scrollManual(id) {
   const el = document.getElementById(id);
@@ -2911,6 +2987,7 @@ function syncUiControlsFromState() {
   document.getElementById("chk-buf").checked = state.simConfig.showBufferStack !== false;
   document.getElementById("chk-rope").checked = state.simConfig.showRope !== false;
   setSimSpeed(Number(state.simConfig.simSpeed) || 20);
+  updatePlayButton(); syncBarInputs();
 }
 
 window.addEventListener("DOMContentLoaded", () => {
