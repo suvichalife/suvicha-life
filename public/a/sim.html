@@ -657,7 +657,7 @@
           <span class="lg-item"><span class="lg-line" style="background:repeating-linear-gradient(90deg, #7c3aed 0 6px, transparent 6px 10px);"></span>DBR Rope (สัญญาณดึงงาน)</span>
         </div>
         <div class="lg-row"><b class="lg-h">สถานะท่อ</b>
-          <span class="lg-item"><span class="lg-line" style="background:#f59e0b;"></span>ส้ม = ปลายทางเริ่มแน่น (งานเข้ามามากกว่าที่ทำไหว หรือคิว ≥ 65% ของ WIP)</span>
+          <span class="lg-item"><span class="lg-line" style="background:#f59e0b;"></span>ส้ม = ปลายทางเริ่มแน่น (Utilization เกิน 100% หรือคิว ≥ 65% ของ WIP)</span>
           <span class="lg-item"><span class="lg-line" style="background:#d21244;"></span>แดง = ท่ออั้น (คิวเต็ม WIP)</span>
         </div>
         <div class="lg-row"><b class="lg-h">แถบคิวหน้าสถานี</b>
@@ -2015,7 +2015,7 @@ function updateAndonTracker() {
   } else {
     el.className = "andon-strip ok";
     txt.textContent = analytics.maxUtil > 1
-      ? `เตือนก่อนเริ่ม: ${analytics.bottleneckId} ทำงานไม่ทัน (งานเข้ามามากกว่าที่ทำไหว ${(analytics.maxUtil*100).toFixed(0)}% ของกำลังที่มี) — กดเริ่มจำลองเพื่อดูงานกองรอ`
+      ? `เตือนก่อนเริ่ม: คาดว่างานจะกองที่ ${analytics.bottleneckId} (Utilization ${(analytics.maxUtil*100).toFixed(0)}%) — กดเริ่มจำลองเพื่อดูงานกองรอ`
       : "สายงานสมดุล ทุกสถานีทำทัน — กดเริ่มจำลองเพื่อทดสอบการปล่อยเวฟ";
   }
 }
@@ -2672,8 +2672,8 @@ function liveBnCard(w) {
   return sCard(w.over ? "bad" : (w.ratio >= 0.7 ? "warn" : "ok"), "คอขวดตอนนี้", esc(stOp(w.id)) + " (คิว " + Math.round(w.q) + (w.wip ? "/" + w.wip : "") + ")");
 }
 function preCards(unitTxt) {
-  const bn = analytics.bottleneckId ? analytics.bottleneckId + " · งานเข้า " + (analytics.maxUtil * 100).toFixed(0) + "% ของกำลังทำ" : "-";
-  return sCard(analytics.maxUtil > 1 ? "warn" : "ok", "สถานะ", analytics.maxUtil > 1 ? "พร้อมเริ่ม — " + analytics.bottleneckId + " ทำไม่ทัน (งานเข้ามามากกว่าที่ทำไหว) คาดว่างานจะไปกองรอตรงนี้" : "พร้อมเริ่ม — ทุกสถานีทำทัน งานน่าจะไหลคล่อง")
+  const bn = analytics.bottleneckId ? analytics.bottleneckId + " · Utilization " + (analytics.maxUtil * 100).toFixed(0) + "%" : "-";
+  return sCard(analytics.maxUtil > 1 ? "warn" : "ok", "สถานะ", analytics.maxUtil > 1 ? "พร้อมเริ่ม — คาดว่างานจะกองที่ " + analytics.bottleneckId + " (Utilization " + (analytics.maxUtil * 100).toFixed(0) + "%)" : "พร้อมเริ่ม — ทุกสถานีทำทัน งานน่าจะไหลคล่อง")
     + sCard("", "สถานีที่หนักสุด (คอขวด)", esc(bn))
     + sCard("", "เส้นตาย", fmtMin(Number(state.params.cutoffMinutes) || 960))
     + sCard("", "งานที่จะปล่อย", unitTxt);
