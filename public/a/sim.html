@@ -261,6 +261,8 @@
     transition: 0.15s;
   }
   .sw-btn.on  { background: var(--green-bg); border-color: #86efac; color: var(--green); }
+  .sw-btn.stop { background: #fbeaee; border-color: #d21244; color: #d21244; }
+  .stop-tag { background: #d21244; color: #fff; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
   .sw-btn.off { background: #e4e5e6; border-color: #e4e5e6; color: #6a6f74; }
 
   /* 3-Dot Edit Button */
@@ -955,6 +957,9 @@ function saveSyncCfg() {
 /* ============================================================================
  * 2. PPC ANALYTICAL ENGINE (Exact Parity with Excel v3 Formulas!)
  * ============================================================================ */
+/* STOP = station stays in the flow but does not work (breakdown / no staff): work piles up in front of it.
+   Stored as manualOn = "หยุด" (the value the Google Sheet dropdown uses). BYPASS = manualOn "ปิดไว้" (step removed). */
+function isStationStopped(s) { return !!s && s.manualOn === "หยุด" && isStationActive(s); }
 function isStationActive(s) {
   if (!s || !s.desc || s.manualOn === "ปิดไว้") return false;
   const sc = state.scenario;
@@ -1280,8 +1285,9 @@ function renderNodes() {
     const isWarnWip = wipLim > 0 && qLen >= wipLim * 0.7;
 
     let statusCls = "";
+    const isStop = isStationStopped(s);
     if (!m.active) statusCls = "inactive";
-    else if (isOverWip || m.util > 1) statusCls = "status-crit";
+    else if (isStop || isOverWip || m.util > 1) statusCls = "status-crit";
     else if (isWarnWip || m.util > 0.85) statusCls = "status-warn";
 
     const card = document.createElement("div");
@@ -1331,11 +1337,11 @@ function renderNodes() {
       <div class="node-hdr" data-drag-handle="1">
         <div class="node-hdr-left">
           <span class="st-id">${esc(s.id)}</span>
-          <span class="dbr-tag" title="${esc(s.dbrGroup)}">${esc(s.dbrGroup)}</span>
+          <span class="dbr-tag" title="${esc(s.dbrGroup)}">${esc(s.dbrGroup)}</span>${isStop ? '<span class="stop-tag">หยุด</span>' : ""}
         </div>
         <div class="node-hdr-right">
-          <button class="sw-btn ${s.manualOn === "ใช้งาน" ? "on" : "off"}" onclick="event.stopPropagation(); toggleStationOn('${s.id}')" title="เปิด/ปิดสถานี (Bypass)">
-            ${s.manualOn === "ใช้งาน" ? "ON" : "OFF"}
+          <button class="sw-btn ${s.manualOn === "ใช้งาน" ? "on" : (s.manualOn === "หยุด" ? "stop" : "off")}" onclick="event.stopPropagation(); toggleStationOn('${s.id}')" title="กดสลับ: ON ทำงานปกติ / BYPASS ข้ามสถานี / STOP หยุดทำงาน (งานกองหน้าสถานี)">
+            ${s.manualOn === "ใช้งาน" ? "ON" : (s.manualOn === "หยุด" ? "STOP" : "BYPASS")}
           </button>
           <button class="dots-btn" onclick="event.stopPropagation(); openStationDrawer('${s.id}')" title="แก้ไขสถานีนี้">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>
@@ -1893,6 +1899,7 @@ function simLoop(ts) {
     const m = analytics.stations[s.id];
     if (!m || !m.active) return;
     const ns = sim.nodeStats[s.id] || (sim.nodeStats[s.id] = { queue: [], busy: [], done: 0, defects: 0 });
+    if (isStationStopped(s)) return; // STOP: no new work starts, work in progress is frozen, queue keeps growing
 
     // Effective time per Shipment-equivalent token at this station
     let mult = 1;
@@ -2093,11 +2100,11 @@ function toggleAutoSync(checked) {
 function toggleStationOn(id) {
   const s = state.stations.find(x => x.id === id);
   if (!s) return;
-  s.manualOn = (s.manualOn === "ใช้งาน") ? "ปิดไว้" : "ใช้งาน";
+  s.manualOn = (s.manualOn === "ใช้งาน") ? "ปิดไว้" : (s.manualOn === "ปิดไว้" ? "หยุด" : "ใช้งาน");
   resetSim();
   renderAll();
   saveLocalState(true);
-  toast(s.id + ": " + (s.manualOn === "ใช้งาน" ? "เปิดใช้งานแล้ว" : "ปิดสถานี (Bypass อัตโนมัติ)"));
+  toast(s.id + ": " + (s.manualOn === "ใช้งาน" ? "ON เปิดใช้งานปกติ" : (s.manualOn === "หยุด" ? "STOP หยุดทำงาน งานจะกองหน้าสถานีนี้" : "BYPASS ข้ามสถานีนี้")));
 }
 
 function addNewStation() {
@@ -2201,7 +2208,8 @@ function openStationDrawer(id) {
       <div class="fld"><label>เปิด/ปิด (Bypass)</label>
         <select id="ed-on">
           <option value="ใช้งาน" ${s.manualOn==="ใช้งาน"?"selected":""}>ใช้งาน (ON)</option>
-          <option value="ปิดไว้" ${s.manualOn==="ปิดไว้"?"selected":""}>ปิดไว้ (OFF / Bypass)</option>
+          <option value="ปิดไว้" ${s.manualOn==="ปิดไว้"?"selected":""}>ปิดไว้ (BYPASS ข้ามสถานี)</option>
+          <option value="หยุด" ${s.manualOn==="หยุด"?"selected":""}>หยุด (STOP งานกองหน้าสถานีนี้)</option>
         </select>
       </div>
     </div>
@@ -2678,8 +2686,9 @@ function liveBnCard(w) {
   return sCard(w.over ? "bad" : (w.ratio >= 0.7 ? "warn" : "ok"), "คอขวดตอนนี้", esc(stOp(w.id)) + " (คิว " + Math.round(w.q) + (w.wip ? "/" + w.wip : "") + ")");
 }
 function preCards(unitTxt) {
+  const stops = state.stations.filter(isStationStopped).map(s => s.id);
   const bn = analytics.bottleneckId ? analytics.bottleneckId + " · Utilization " + (analytics.maxUtil * 100).toFixed(0) + "%" : "-";
-  return sCard(analytics.maxUtil > 1 ? "warn" : "ok", "สถานะ", analytics.maxUtil > 1 ? "พร้อมเริ่ม — คาดว่างานจะกองที่ " + analytics.bottleneckId + " (Utilization " + (analytics.maxUtil * 100).toFixed(0) + "%)" : "พร้อมเริ่ม — ทุกสถานีทำทัน งานน่าจะไหลคล่อง")
+  return sCard(stops.length ? "bad" : (analytics.maxUtil > 1 ? "warn" : "ok"), "สถานะ", stops.length ? "พร้อมเริ่ม — " + stops.join(", ") + " หยุดทำงาน (STOP) งานจะกองหน้าสถานีนี้" : analytics.maxUtil > 1 ? "พร้อมเริ่ม — คาดว่างานจะกองที่ " + analytics.bottleneckId + " (Utilization " + (analytics.maxUtil * 100).toFixed(0) + "%)" : "พร้อมเริ่ม — ทุกสถานีทำทัน งานน่าจะไหลคล่อง")
     + sCard("", "สถานีที่หนักสุด (คอขวด)", esc(bn))
     + sCard("", "เส้นตาย", fmtMin(Number(state.params.cutoffMinutes) || 960))
     + sCard("", "งานที่จะปล่อย", unitTxt);
@@ -2720,6 +2729,7 @@ function canvasCards() {
   if (done) {
     const fin = sim.makespanMin || sim.simMin, ok = allDone && fin <= cut;
     let pk = null, pr = 0; Object.keys(sim.peak).forEach(id => { if (sim.peak[id] > pr) { pr = sim.peak[id]; pk = id; } });
+    const stoppedId = (state.stations.find(isStationStopped) || {}).id; if (stoppedId) pk = stoppedId;
     const left = sim.cutSnap || 0;
     return sCard(ok ? "ok" : "bad", "ผลลัพธ์ (เส้นตาย " + fmtMin(cut) + ")", allDone ? (ok ? "ทัน" : "ไม่ทัน") + " — เสร็จ " + fmtMin(fin) : "ไม่ทัน — ยังไม่เสร็จเมื่อถึง " + fmtMin(fin) + " (ค้าง " + inLine + unit + ")")
       + sCard(left > 0 ? "warn" : "ok", "ที่เส้นตาย", left > 0 ? left + unit + " ยังค้างในสายตอน " + fmtMin(cut) : "ครบทุกงานก่อน " + fmtMin(cut))
@@ -2778,6 +2788,7 @@ function lbTopology() {
 function lbCap(s) {           // physical DO per minute this station can pass
   const a = analytics.stations[s.id];
   if (!a || !a.active) return 0;
+  if (isStationStopped(s)) return 0;
   const n = lb.nOv[s.id] != null ? lb.nOv[s.id] : a.n;
   if (!(a.durMin > 0) || !(a.n > 0)) return Infinity;
   return (analytics.bWave / a.durMin) * a.fshare * (n / a.n);
@@ -2819,7 +2830,7 @@ function lbSimulate(total, mode) {
   const doneAll = finished >= total - 1e-6;
   // bottleneck = station needing the most time for what is released
   let bn = null, bnTime = -1;
-  T.order.forEach(id => { const need = cap[id] > 0 && cap[id] !== Infinity ? inTot[id] / cap[id] : 0; if (need > bnTime) { bnTime = need; bn = id; } });
+  T.order.forEach(id => { const need = cap[id] === 0 ? Infinity : (cap[id] !== Infinity ? inTot[id] / cap[id] : 0); if (need > bnTime) { bnTime = need; bn = id; } });
   return { snaps, cap, peak, doneAll, finishMin: lb.t0 + snaps.length - 1, total, bn, atCutoff, cutoff };
 }
 
@@ -2851,7 +2862,8 @@ function lbRender() {
     const boxes = ids.map(id => {
       const s = byId[id], a = analytics.stations[id];
       const qv = snap.q[id], wip = Number(s.wip) || 0;
-      const cls = (wip > 0 && qv > wip) ? "crit" : ((wip > 0 && qv >= wip * 0.7) ? "warn" : "ok");
+      const stopped = isStationStopped(s);
+      const cls = (stopped || (wip > 0 && qv > wip)) ? "crit" : ((wip > 0 && qv >= wip * 0.7) ? "warn" : "ok");
       const sqCol = cls === "crit" ? "#d21244" : (cls === "warn" ? "#f59e0b" : "#16a34a");
       const nSq = Math.min(48, Math.ceil(qv / unit - 1e-9));
       const sqs = Array.from({ length: nSq }, () => `<span class="sq" style="background:${sqCol};"></span>`).join("");
@@ -2863,7 +2875,7 @@ function lbRender() {
       return `<div class="lb-st ${cls} ${id === R.bn ? "bn" : ""}">
         <div class="lb-pile"><div class="stack">${sqs}</div><div class="cnt">คิว ${Math.round(qv)}${wip > 0 ? " / " + wip : ""}</div></div>
         <div class="lb-box">
-          <div class="lb-id"><span>${esc(id)}</span>${id === R.bn ? '<span class="lb-tag">คอขวด</span>' : ""}</div>
+          <div class="lb-id"><span>${esc(id)}</span>${stopped ? '<span class="lb-tag">หยุด</span>' : (id === R.bn ? '<span class="lb-tag">คอขวด</span>' : "")}</div>
           <div class="lb-desc" title="${esc(s.desc)}">${esc(desc)}</div>
           <div class="lb-who" title="${esc(s.accountable)} · ${esc(s.operator)}">ผู้ทำ: ${esc(s.operator || s.accountable || "-")}</div>
           <div class="lb-ppl"><span>จำนวนคน/เครื่อง${edited ? " *" : ""}</span><span><button onclick="lbNudge('${id}',-1)">−</button> <b>${n}</b> <button onclick="lbNudge('${id}',1)">+</button></span></div>
