@@ -9,6 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <title>Outbound Flow & Mini Plant Sim Studio</title>
 <style>
+  /* Pretendard for English + digits only (Thai stays Kanit; unicode-range avoids Safari Thai fallback issue) */
+  @font-face{font-family:'PretendardLat';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
+  @font-face{font-family:'PretendardLat';font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
+  @font-face{font-family:'PretendardLat';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
+  @font-face{font-family:'PretendardLat';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
+  @font-face{font-family:'PretendardLat';font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
   :root {
     --bg: #f5f6f8;
     --surface: #ffffff;
@@ -30,7 +36,7 @@
     --green-bg: #dcfce7;
     --shadow: 0 4px 12px rgba(42,50,57, 0.08);
     --radius: 10px;
-    --font: 'Kanit', sans-serif;
+    --font: 'PretendardLat', 'Kanit', sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -489,7 +495,7 @@
   .toc-link:hover { background: #f5f6f8; color: var(--primary); }
   .formula-box {
     background: #f5f6f8; border-left: 4px solid var(--primary); padding: 10px 14px;
-    border-radius: 0 8px 8px 0; margin: 8px 0; font-family: 'Kanit', sans-serif;
+    border-radius: 0 8px 8px 0; margin: 8px 0; font-family: var(--font);
     font-size: 12.5px; color: #2a3239;
   }
   .manual-sec h2 { margin: 0 0 8px 0; font-size: 16px; color: var(--primary); border-bottom: 2px solid #e4e5e6; padding-bottom: 6px; }
