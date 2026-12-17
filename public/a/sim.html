@@ -67,6 +67,8 @@
   .sync-pill.connected { color: #86efac; border-color: #16a34a; }
   .sync-pill.syncing .sync-dot { background: #f59e0b; animation: pulse 1s infinite; }
   .sync-pill.error .sync-dot { background: #d21244; }
+  .sync-pill.error { border-color: #d21244; color: #fda4af; }
+  #sync-status-text { display: inline-block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
   .nav-tabs { display: flex; gap: 4px; background: #2a3239; padding: 3px; border-radius: 8px; }
@@ -823,6 +825,7 @@
       <h3>เชื่อมต่อ Google Sheets (2-Way Sync) และสำรองข้อมูล</h3>
       <button class="btn btn-sm" onclick="closeSyncModal()">ปิด</button>
     </div>
+    <div id="sync-last-error" style="display:none; margin:8px 0; padding:8px 12px; border-radius:8px; background:#fbeaee; border:1px solid #d21244; color:#d21244; font-size:12.5px; font-weight:600; word-break:break-word;"></div>
     <div class="drawer-body">
       <div class="fld">
         <label>Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
@@ -2511,16 +2514,35 @@ function addBranchRow() {
 /* ============================================================================
  * 8. GOOGLE SHEETS 2-WAY SYNC (GET Pull + CORS-Safe text/plain POST Push!)
  * ============================================================================ */
-function setSyncBadge(cls, text) {
+let syncLastError = null; // { text, detail, at } - stays until the next successful sync
+function setSyncBadge(cls, text, detail) {
   const pill = document.getElementById("sync-status-btn");
   pill.className = "sync-pill " + cls;
-  document.getElementById("sync-status-text").textContent = text;
+  const txt = document.getElementById("sync-status-text");
+  if (cls === "error") {
+    const d = String(detail || "").trim();
+    syncLastError = { text, detail: d, at: new Date().toLocaleTimeString("en-GB") };
+    txt.textContent = d ? text + " — " + d : text;
+    pill.title = text + (d ? ": " + d : "") + " (กดเพื่อดูรายละเอียด)";
+  } else {
+    if (cls === "connected") syncLastError = null;
+    txt.textContent = text;
+    pill.title = "คลิกเพื่อตั้งค่าการเชื่อม Google Sheets";
+  }
+  renderSyncError();
+}
+function renderSyncError() {
+  const box = document.getElementById("sync-last-error"); if (!box) return;
+  if (!syncLastError) { box.style.display = "none"; box.textContent = ""; return; }
+  box.style.display = "block";
+  box.textContent = "ล่าสุด (" + syncLastError.at + "): " + syncLastError.text + (syncLastError.detail ? " — " + syncLastError.detail : "");
 }
 
 function openSyncModal() {
   document.getElementById("inp-gas-url").value = syncCfg.url || "";
   document.getElementById("inp-gas-token").value = syncCfg.token || "";
   document.getElementById("sync-modal").classList.add("open");
+  renderSyncError();
 }
 function closeSyncModal() {
   document.getElementById("sync-modal").classList.remove("open");
@@ -2586,7 +2608,7 @@ async function pullFromSheet() {
     setSyncBadge("connected", "ซิงก์ล่าสุด " + (json.syncedAt || "").split(" ")[1]);
     toast("ดึงข้อมูลจาก Google Sheets สำเร็จ (" + state.stations.length + " สถานี)");
   } catch (err) {
-    setSyncBadge("error", "ดึงข้อมูลไม่สำเร็จ");
+    setSyncBadge("error", "ดึงข้อมูลไม่สำเร็จ", err.message);
     toast("ดึงข้อมูลไม่สำเร็จ: " + err.message);
   }
 }
@@ -2611,7 +2633,7 @@ async function pushToSheet(isSilent = false) {
     setSyncBadge("connected", "บันทึกล่าสุด " + (json.syncedAt || "").split(" ")[1]);
     if (!isSilent) toast("บันทึกขึ้น Google Sheets สำเร็จ (สูตรทั้งหมดปลอดภัย)");
   } catch (err) {
-    setSyncBadge("error", "บันทึกลง Sheet ล้มเหลว");
+    setSyncBadge("error", "บันทึกลง Sheet ล้มเหลว", err.message);
     toast("บันทึกไม่สำเร็จ: " + err.message);
   }
 }
