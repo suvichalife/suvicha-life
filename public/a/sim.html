@@ -1706,9 +1706,18 @@ function hydrateAsmeDefaults(stList) {
   });
 }
 
+/* ชั่วโมงปล่อยเวฟ = จำนวนเวฟที่เปิดใช้ × นาทีต่อเวฟ ÷ 60 (ผูกกับแผนเวฟ ไม่ใช่ค่าแยก) */
+function releaseHours() {
+  const iv = Math.max(5, Number(state.simConfig && state.simConfig.waveIntervalMin) || Number(state.params.waveMin) || 60);
+  const n = (state.waves || []).filter(w => Number(w.quota) > 0).length;
+  const hrs = n > 0 ? Math.round(n * iv / 60 * 100) / 100 : (Number(state.params.shiftHours) || 8);
+  state.params.shiftHours = hrs;
+  return hrs;
+}
+
 function calcAsmeSummary(useBaselineAsIs = false, nOverrideMap = null) {
   const p = state.params;
-  const mWave = (Number(p.dailyDO) || 500) / Math.max(1, Number(p.shiftHours) || 8);
+  const mWave = (Number(p.dailyDO) || 500) / Math.max(1, releaseHours());
   const activeCheck = s => {
     if (!s || !s.desc) return false;
     if (!useBaselineAsIs) return isStationActive(s);
@@ -2009,7 +2018,7 @@ function calcStationTe(s) {
 
 function recomputeAnalytics() {
   const p = state.params;
-  const mWave = (Number(p.dailyDO) || 500) / Math.max(1, Number(p.shiftHours) || 8);
+  const mWave = (Number(p.dailyDO) || 500) / Math.max(1, releaseHours());
   let cumY = 1;
   let activeCount = 0;
 
@@ -3454,11 +3463,11 @@ function openParamsDrawer() {
   document.getElementById("drawer-body").innerHTML = `
     <div class="fld-row2">
       <div class="fld"><label>ยอดออเดอร์เฉลี่ย (DO/วัน)</label><input type="number" id="gp-do" value="${p.dailyDO}"></div>
-      <div class="fld"><label>ชั่วโมงปล่อยเวฟ (ชม./วัน)</label><input type="number" id="gp-hrs" value="${p.shiftHours}"></div>
+      <div class="fld"><label>ชั่วโมงปล่อยเวฟ (ชม./วัน)</label><input type="number" step="0.5" min="0.25" id="gp-hrs" value="${releaseHours()}" oninput="gpLink('hrs')" title="= จำนวนเวฟ × นาทีต่อเวฟ ÷ 60 (แก้ช่องไหนก็ได้ ช่องอื่นปรับตาม)"></div>
     </div>
     <div class="fld-row2">
-      <div class="fld"><label>ขนาดเวฟ (นาที/เวฟ)</label><input type="number" id="gp-wmin" value="${Number(state.simConfig.waveIntervalMin) || p.waveMin}"></div>
-      <div class="fld"><label>จำนวนเวฟ (1–24)</label><input type="number" id="gp-wcnt" min="1" max="24" value="${state.waves.length || state.simConfig.waveCount || 5}"></div>
+      <div class="fld"><label>ขนาดเวฟ (นาที/เวฟ)</label><input type="number" id="gp-wmin" oninput="gpLink('int')" value="${Number(state.simConfig.waveIntervalMin) || p.waveMin}"></div>
+      <div class="fld"><label>จำนวนเวฟ (1–24)</label><input type="number" id="gp-wcnt" min="1" max="24" oninput="gpLink('cnt')" value="${state.waves.filter(w => Number(w.quota) > 0).length || state.waves.length || state.simConfig.waveCount || 5}"></div>
       <div class="fld"><label>Capacity Cushion (%)</label><input type="number" id="gp-cush" value="${Math.round((p.cushion||0.2)*100)}"></div>
     </div>
     <div class="fld-row3">
@@ -3489,11 +3498,17 @@ function openParamsDrawer() {
   openDrawer();
 }
 
+function gpLink(src) {
+  const g = id => document.getElementById(id);
+  const iv = Math.max(5, Number(g("gp-wmin").value) || 60);
+  if (src === "hrs") g("gp-wcnt").value = Math.max(1, Math.min(24, Math.round((Number(g("gp-hrs").value) || 0) * 60 / iv)));
+  else g("gp-hrs").value = Math.round((Number(g("gp-wcnt").value) || 1) * iv / 60 * 100) / 100;
+}
+
 function saveParamsDrawer() {
   const p = state.params;
-  const oldDO = Number(p.dailyDO) || 500, oldInt = Number(state.simConfig.waveIntervalMin) || Number(p.waveMin) || 60, oldCnt = state.waves.length;
+  const oldDO = Number(p.dailyDO) || 500, oldInt = Number(state.simConfig.waveIntervalMin) || Number(p.waveMin) || 60, oldCnt = state.waves.filter(w => Number(w.quota) > 0).length || state.waves.length;
   p.dailyDO = Number(document.getElementById("gp-do").value) || 500;
-  p.shiftHours = Number(document.getElementById("gp-hrs").value) || 8;
   p.waveMin = Number(document.getElementById("gp-wmin").value) || 60;
   p.cushion = (Number(document.getElementById("gp-cush").value) || 20) / 100;
   const st = (document.getElementById("gp-start").value || "07:00").split(":");
