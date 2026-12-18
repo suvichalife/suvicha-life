@@ -720,10 +720,10 @@
       <button class="seg-btn" id="btn-rel-push" onclick="setReleaseMode('push')">Push (ปล่อยทีเดียว)</button>
     </div>
     <label>เส้นตาย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)"></label>
+    <label title="เวลาเริ่มจำลองและปล่อยเวฟแรก (ซิงก์กับชีต 8_Sim_Config)">เริ่มปล่อย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="lb-start" value="07:00" onchange="setStartFromBar(this.value)"></label>
     <span class="sb-sep only-line"></span>
     <label class="only-line">ปล่อยงานเข้า <input type="number" id="lb-total" min="1" step="10" value="500"> DO</label>
     <button class="btn btn-light only-line" onclick="lbUsePlan()" title="เป้าปล่อยเผื่อ Yield × ชั่วโมงทำงาน = ยอดที่ต้องปล่อยเพื่อให้ได้ยอดสำเร็จตามแผน">ใช้เป้าตามแผน</button>
-    <label class="only-line">เริ่มปล่อย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="lb-start" value="07:00"></label>
     <label class="only-line">ปล่อยนาน <input type="number" id="lb-hours" min="1" max="24" step="1" value="8"> ชม.</label>
     <button class="btn btn-light only-line" id="btn-asme-line" onclick="toggleAsmeMode()" title="เปิด/ปิดแถบวิเคราะห์ ASME & VA">โหมด ASME & VA</button>
     <button class="btn btn-light only-line" onclick="lbClearWhatIf()">คืนค่าจำนวนคนเดิม</button>
@@ -999,7 +999,7 @@
  * ============================================================================ */
 const STORAGE_KEY = "dc_outbound_studio_v7_sheets";
 const SYNC_CFG_KEY = "dc_outbound_sheets_cfg_v1";
-const DEFAULT_DATA = {"scenario": "ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)", "params": {"dailyDO": 500, "shiftHours": 8, "waveMin": 60, "cushion": 0.2, "cutoffMinutes": 960, "tileRatio": 0.6, "doPerShip": 25, "palPerDo": 1.2, "palPerShip": 10, "dcShare": 0.35, "mrCycleMin": 5, "mrPalPerTrip": 1, "dbrBuffers": [10, 15, 10, 15, 10, 10]}, "stations": [{"id": "ST-01", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "ระบบต้นน้ำ", "desc": "ระบบ RP Run คำนวณยอดเติมสต็อก Min-Max จาก 18 สาขา และส่งเข้าสู่กองคำสั่ง CS/Planning", "flowType": "Info Flow", "accountable": "ฝ่าย Planning / IT", "operator": "ระบบ SAP (RP Run)", "uom": "รอบเวฟ", "n": 1, "tm": 10, "to": 5, "tp": 15, "yield": 0.995, "wip": 0, "flowShare": 1, "note": "เกินเวลาตัดรอบรัน RP | เช็กเวลาปิดยอด RP Run (?)", "posXV": 380, "posYV": 70, "posXH": 80, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}, {"id": "ST-02A", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "[กิ่ง Auto — Non-Tile] RPA Bot ตัดออเดอร์สร้าง DO และ TO อัตโนมัติ (00:00/01:00–เช้า)", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "RPA Bot (อัตโนมัติ)", "uom": "DO", "n": 1, "tm": 0.5, "to": 0.3, "tp": 1, "yield": 0.995, "wip": 50, "flowShare": 0.4, "note": "Bot ค้าง/ไม่รัน | ยืนยันขอบเขตคลังที่ Bot ตัดและยอด DO/วัน (?)", "posXV": 190, "posYV": 335, "posXH": 450, "posYH": 120, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}, {"id": "ST-02B", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "[กิ่ง Manual — Tile] ตัดออเดอร์สร้าง DO และ TO เองใน SAP รายเวฟ (เริ่ม 07:00 น.)", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "ทีมแอดมิน Planning", "uom": "DO", "n": 2, "tm": 2, "to": 1.5, "tp": 3, "yield": 0.985, "wip": 30, "flowShare": 0.6, "note": "ปล่อยเวฟ 1 ช้ากว่า 08:00 น. | เก็บยอดจริง DO/ชม. จากพี่อ้อย", "posXV": 570, "posYV": 335, "posXH": 450, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}, {"id": "ST-03", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "พิมพ์เอกสาร 'ใบสรุปใบเบิก' (ตัวแทน DO) ส่งต่อให้ทีมจัดเที่ยว [จุดต้องยืนยันผู้พิมพ์]", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "ทีมแอดมิน Planning", "uom": "Shipment", "n": 1, "tm": 3, "to": 2, "tp": 5, "yield": 0.99, "wip": 10, "flowShare": 1, "note": "กระดาษค้างรอพิมพ์ >10 นาที | เจ้านายให้เช็กว่าใครพิมพ์ (?)", "posXV": 380, "posYV": 600, "posXH": 820, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NVA"}, {"id": "ST-04", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "จัดเที่ยว / ข้อมูล", "desc": "คำนวณรถ สร้างเลข Shipment (VT01N) และคีย์ส่งหน้าจอสีดำ (เที่ยว/ขนส่ง/ช่องวาง) เข้าคลัง", "flowType": "Info Flow", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "ทีมจัดเที่ยว / ข้อมูลจัดส่ง", "uom": "Shipment", "n": 2, "tm": 8, "to": 5, "tp": 14, "yield": 0.985, "wip": 10, "flowShare": 1, "note": "ปล่อยหน้าจอช้ากว่าเวฟ | ยืนยันหลัก 1 Shipment : 1 ช่องวาง", "posXV": 380, "posYV": 865, "posXH": 1190, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}, {"id": "ST-05", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] โฟล์กลิฟต์/Reach Truck รับงานหน้าจอ หยิบพาเลทลง Station พิมพ์สติกเกอร์ (1 หรือ 2 ใบ)", "flowType": "Product + Info", "accountable": "พี่ปอนด์ (คลังสินค้า)", "operator": "คนขับ Reach Truck / โฟล์กลิฟต์", "uom": "พาเลท", "n": 4, "tm": 5, "to": 3, "tp": 8, "yield": 0.985, "wip": 12, "flowShare": 1, "note": "ตักเกิน 6 นาที/พาเลท | เช็กจำนวนรถจริงและพาเลท/ชม. กับพี่ปอนด์", "posXV": 190, "posYV": 1130, "posXH": 1560, "posYH": 120, "asme": "O (ปฏิบัติงาน)", "va": "VA"}, {"id": "ST-06", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] คัดแยกจ่าย–ทอน (กรณีไม่เต็มพาเลท) นำเศษเก็บคืนช่องเดิมและกด Confirm Keep", "flowType": "Product + Info", "accountable": "พี่ไทสัน (หัวหน้า DC1)", "operator": "พนักงานคัดแยก (เมียนมา)", "uom": "พาเลท", "n": 3, "tm": 3.5, "to": 2, "tp": 6, "yield": 0.98, "wip": 10, "flowShare": 1, "note": "เศษทอนค้างไม่ Confirm Keep | เช็กสัดส่วนงานตัดเศษ (%)", "posXV": 190, "posYV": 1395, "posXH": 1930, "posYH": 120, "asme": "O (ปฏิบัติงาน)", "va": "VA"}, {"id": "ST-07", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] เช็กเกอร์ตรวจนับเทียบ DO และกด 'สร้าง SU (ปั้นพาเลท)' ยิงสัญญาณเรียก Milk Run", "flowType": "Product + Info", "accountable": "พี่ไทสัน (หัวหน้า DC1)", "operator": "เช็กเกอร์ขาจ่ายคลัง", "uom": "พาเลท", "n": 3, "tm": 3, "to": 2, "tp": 5, "yield": 0.985, "wip": 10, "flowShare": 1, "note": "ของรอเช็กเกิน WIP | ยืนยันตรรกะสร้าง SU เรียก Milk Run ทุกคลัง", "posXV": 190, "posYV": 1660, "posXH": 2300, "posYH": 120, "asme": "I (ตรวจสอบ)", "va": "NNVA"}, {"id": "ST-05P", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสายกระดาษ", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง Fitting (Miniload)", "desc": "[สายกระดาษ — ไม่มี DC Smart] ข้อมูลคลังพิมพ์ใบเบิก (TO) + ใบสรุป (DO) ให้ Picker เดินหยิบจัดลงจุดพัก", "flowType": "Product + Info", "accountable": "พี่บอล (หัวหน้า Fitting)", "operator": "พนักงานเดินหยิบ (Picker)", "uom": "พาเลท", "n": 4, "tm": 7, "to": 4, "tp": 12, "yield": 0.975, "wip": 15, "flowShare": 1, "note": "ใบจัดค้างรอหัวหน้าเรียงคิว | ใช้แทน ST-05..07 สำหรับ Fitting/DC6/DC10", "posXV": 570, "posYV": 1130, "posXH": 1560, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "VA"}, {"id": "ST-06P", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสายกระดาษ", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง Fitting (Miniload)", "desc": "[สายกระดาษ — ไม่มี DC Smart] เช็กเกอร์ตรวจเทียบใบสรุป แพ็ก/ติดป้าย และแจ้ง Data กด Confirm TO ใน SAP มือ", "flowType": "Product + Info", "accountable": "พี่บอล (หัวหน้า Fitting)", "operator": "เช็กเกอร์ขาจ่ายคลัง", "uom": "พาเลท", "n": 3, "tm": 5.5, "to": 3.5, "tp": 9, "yield": 0.975, "wip": 12, "flowShare": 1, "note": "รอ Data คีย์ Confirm TO / รอเลข Shipment หลังแพ็กเสร็จ", "posXV": 570, "posYV": 1395, "posXH": 1930, "posYH": 420, "asme": "I (ตรวจสอบ)", "va": "NNVA"}, {"id": "ST-08", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "3-Milk Run", "dept": "ทีม Milk Run", "desc": "ทีม Milk Run (ย้ายอย่างเดียวไม่ตรวจ) ตักพาเลทวางช่อง DC2 และสแกนยืนยัน 2 จุด (SU + Location)", "flowType": "Product Flow", "accountable": "พี่อานนท์ / พี่ตอง (Milk Run)", "operator": "คนขับโฟล์กลิฟต์ Milk Run", "uom": "พาเลท", "n": 4, "tm": 5, "to": 3.5, "tp": 7.5, "yield": 0.98, "wip": 8, "flowShare": 1, "note": "ยิงสแกน 2 จุดไม่ครบ 100% | เช็กเวลาวิ่งไป–กลับและจำนวนรถจริง", "posXV": 380, "posYV": 1925, "posXH": 2670, "posYH": 270, "asme": "T (เคลื่อนย้าย)", "va": "NNVA"}, {"id": "ST-09", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "4-DC2 Consolidate", "dept": "DC2 — Consolidate", "desc": "เช็กเกอร์คอนโซลตรวจของครบตาม Shipment (คุมไม่ให้ล้นเส้นแดง >12 พาเลท) และแจ้งข้อมูลจัดส่ง", "flowType": "Product + Info", "accountable": "พี่วัฒน์ (Consolidate)", "operator": "เช็กเกอร์คอนโซล + ทีมรวม DC2", "uom": "Shipment", "n": 2, "tm": 25, "to": 15, "tp": 40, "yield": 0.975, "wip": 12, "flowShare": 1, "note": "ล้นเส้นแดง >12 พาเลท | แยกบทบาท Consolidate กับ Shipping ให้ชัด", "posXV": 380, "posYV": 2190, "posXH": 3040, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "VA"}, {"id": "ST-10", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "5-DC2 Shipping", "dept": "DC2 — Shipping", "desc": "ข้อมูลจัดส่ง Confirm และเรียกรถเข้าจอด -> คนขับถือ 'ใบ Trip' มาแลกชุดเอกสารจัดเที่ยว (Inspect)", "flowType": "Info Flow", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "ทีมจัดเที่ยว / ข้อมูลจัดส่ง", "uom": "Shipment", "n": 2, "tm": 8, "to": 5, "tp": 14, "yield": 0.99, "wip": 8, "flowShare": 1, "note": "รถรอแลกใบ Trip >15 นาที | เก็บเวลารอคิวช่องจอดจริง (?)", "posXV": 380, "posYV": 2455, "posXH": 3410, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}, {"id": "ST-11", "manualOn": "ใช้งาน", "scenTag": "เฉพาะทางเลือก As-Is", "dbrGroup": "5-DC2 Shipping", "dept": "DC2 — Shipping", "desc": "[จุดซ้ำซ้อน As-Is] คนรถตรวจของและปั้นพาเลทซ้ำรอบที่ 2 ที่ช่องจอด (ปิดอัตโนมัติในทางเลือก To-Be)", "flowType": "Product Flow", "accountable": "พี่เซฟ (DC2 Outbound)", "operator": "คนขับรถขนส่ง (CRT/รถร่วม)", "uom": "Shipment", "n": 2, "tm": 40, "to": 25, "tp": 65, "yield": 0.975, "wip": 6, "flowShare": 1, "note": "ปั้นซ้ำซ้อนเกิน 45 นาที/Shipment | เป้าหมาย To-Be: เหลือเจ้าเดียว!", "posXV": 380, "posYV": 2720, "posXH": 3780, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NVA"}, {"id": "ST-12", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "6-โหลดและส่งออก", "dept": "DC2 — Shipping", "desc": "เรียกโฟล์กลิฟต์ตักพาเลทขึ้นรถ ชั่งน้ำหนักตาชั่ง (<=25T/50T) และถ่ายรูปเข้า gistic กด Confirm รับ", "flowType": "Product + Info", "accountable": "พี่เซฟ (DC2 Outbound)", "operator": "คนขับโฟล์กลิฟต์ DC2", "uom": "Shipment", "n": 2, "tm": 22, "to": 15, "tp": 35, "yield": 0.99, "wip": 6, "flowShare": 1, "note": "รอโฟล์กลิฟต์ >10 นาที / น้ำหนักเกิน | เก็บเวลารอโฟล์กลิฟต์จริง", "posXV": 380, "posYV": 2985, "posXH": 4150, "posYH": 270, "asme": "T (เคลื่อนย้าย)", "va": "VA"}, {"id": "ST-13", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "6-โหลดและส่งออก", "dept": "ขนส่ง & สาขา", "desc": "ส่งถึงสาขา -> สาขาเซ็นรับ (เก็บใบสรุป+Q-Doc / คืนใบนำส่ง) -> ข้อมูลจัดส่งกด Shipment END", "flowType": "Product + Info", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "เจ้าหน้าที่รับสินค้าสาขา", "uom": "Shipment", "n": 1, "tm": 5, "to": 3, "tp": 9, "yield": 0.995, "wip": 10, "flowShare": 1, "note": "ไม่กด Shipment END (วางบิลไม่ได้) | gistic เชื่อม API ปิดออโต้ได้", "posXV": 380, "posYV": 3250, "posXH": 4520, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}], "branches": [{"no": 1, "name": "สาขาสุราษฎร์ธานี (ตัวอย่างสายไกล)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 32, "actual": 28}, {"no": 2, "name": "สาขาเชียงใหม่ / ภาคเหนือ (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 30, "actual": 24}, {"no": 3, "name": "สาขาอุดรธานี / อีสาน (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 28, "actual": 22}, {"no": 4, "name": "สาขาโคราช / สายไกล 4 (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 30, "actual": 26}, {"no": 5, "name": "สาขารังสิต (ตัวอย่างเจ้านาย)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 35, "actual": 35}, {"no": 6, "name": "สาขาพัทยา / ตะวันออก (?)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 30, "actual": 32}, {"no": 7, "name": "สาขาหัวหิน / ตะวันตก (?)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 25, "actual": 22}, {"no": 8, "name": "สาขาบางนา (Hub หลัก)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 35, "actual": 38}, {"no": 9, "name": "สาขาพุทธมณฑล (DCB)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 32, "actual": 30}, {"no": 10, "name": "สาขารัชดาภิเษก (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 28, "actual": 28}, {"no": 11, "name": "สาขาเกษตร-นวมินทร์ (Fitting พิเศษ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 25, "actual": 25}, {"no": 12, "name": "สาขาพระราม 2 (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 28, "actual": 30}, {"no": 13, "name": "สาขาธนบุรี / ราชพฤกษ์ (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 24}, {"no": 14, "name": "สาขาหลักที่ 14 (รอระบุชื่อ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 22}, {"no": 15, "name": "สาขาหลักที่ 15 (รอระบุชื่อ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 25}, {"no": 16, "name": "สาขาย่อย/อื่นๆ ที่ 1 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 23, "actual": 20}, {"no": 17, "name": "สาขาย่อย/อื่นๆ ที่ 2 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 22, "actual": 22}, {"no": 18, "name": "สาขาย่อย/อื่นๆ ที่ 3 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 22, "actual": 20}], "waves": [{"name": "Wave 1", "window": "07:00 - 08:00", "quota": 120}, {"name": "Wave 2", "window": "08:00 - 09:00", "quota": 120}, {"name": "Wave 3", "window": "09:00 - 10:00", "quota": 110}, {"name": "Wave 4", "window": "10:00 - 11:00", "quota": 80}, {"name": "Wave 5", "window": "11:00 - 12:00", "quota": 70}, {"name": "Wave 6", "window": "13:00 - 14:00", "quota": 0}], "edges": [{"id": "E-01", "from": "ST-01", "to": "ST-02A", "splitPct": 0.4, "type": "info", "label": "Non-Tile 40%"}, {"id": "E-02", "from": "ST-01", "to": "ST-02B", "splitPct": 0.6, "type": "info", "label": "Tile 60%"}, {"id": "E-03", "from": "ST-02A", "to": "ST-03", "splitPct": 1, "type": "info", "label": "DO + TO (Auto)"}, {"id": "E-04", "from": "ST-02B", "to": "ST-03", "splitPct": 1, "type": "info", "label": "DO + TO (Manual)"}, {"id": "E-05", "from": "ST-03", "to": "ST-04", "splitPct": 1, "type": "info", "label": "ใบสรุปใบเบิก"}, {"id": "E-06", "from": "ST-04", "to": "ST-05", "splitPct": 1, "type": "info", "label": "หน้าจอ DC Smart"}, {"id": "E-07", "from": "ST-05", "to": "ST-06", "splitPct": 1, "type": "product", "label": "พาเลทลง Station"}, {"id": "E-08", "from": "ST-06", "to": "ST-07", "splitPct": 1, "type": "product", "label": "จ่าย–ทอนเสร็จ"}, {"id": "E-09", "from": "ST-07", "to": "ST-08", "splitPct": 1, "type": "kanban", "label": "Move Kanban (SU)"}, {"id": "E-10", "from": "ST-04", "to": "ST-05P", "splitPct": 1, "type": "info", "label": "ใบเบิกกระดาษ TO/DO"}, {"id": "E-11", "from": "ST-05P", "to": "ST-06P", "splitPct": 1, "type": "product", "label": "หยิบลงจุดพัก"}, {"id": "E-12", "from": "ST-06P", "to": "ST-08", "splitPct": 1, "type": "kanban", "label": "Confirm TO -> ย้าย"}, {"id": "E-13", "from": "ST-08", "to": "ST-09", "splitPct": 1, "type": "product", "label": "สแกน 2 จุดเข้า DC2"}, {"id": "E-14", "from": "ST-09", "to": "ST-10", "splitPct": 1, "type": "info", "label": "แจ้งครบ -> เรียกรถ"}, {"id": "E-15", "from": "ST-10", "to": "ST-11", "splitPct": 1, "type": "product", "label": "แลกใบ Trip -> ปั้นซ้ำ"}, {"id": "E-16", "from": "ST-11", "to": "ST-12", "splitPct": 1, "type": "product", "label": "พร้อมโหลดขึ้นรถ"}, {"id": "E-17", "from": "ST-12", "to": "ST-13", "splitPct": 1, "type": "product", "label": "ชั่งน้ำหนัก + gistic"}], "simConfig": {"orientation": "vertical", "releaseMode": "wave", "useWipLimit": true, "simSpeed": 20, "showRope": true, "showBufferStack": true, "lastSyncedAt": "-", "asmeMode": false}};
+const DEFAULT_DATA = {"scenario": "ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)", "params": {"dailyDO": 500, "shiftHours": 8, "waveMin": 60, "cushion": 0.2, "cutoffMinutes": 960, "tileRatio": 0.6, "doPerShip": 25, "palPerDo": 1.2, "palPerShip": 10, "dcShare": 0.35, "mrCycleMin": 5, "mrPalPerTrip": 1, "dbrBuffers": [10, 15, 10, 15, 10, 10]}, "stations": [{"id": "ST-01", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "ระบบต้นน้ำ", "desc": "ระบบ RP Run คำนวณยอดเติมสต็อก Min-Max จาก 18 สาขา และส่งเข้าสู่กองคำสั่ง CS/Planning", "flowType": "Info Flow", "accountable": "ฝ่าย Planning / IT", "operator": "ระบบ SAP (RP Run)", "uom": "รอบเวฟ", "n": 1, "tm": 10, "to": 5, "tp": 15, "yield": 0.995, "wip": 0, "flowShare": 1, "note": "เกินเวลาตัดรอบรัน RP | เช็กเวลาปิดยอด RP Run (?)", "posXV": 380, "posYV": 70, "posXH": 80, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}, {"id": "ST-02A", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "[กิ่ง Auto — Non-Tile] RPA Bot ตัดออเดอร์สร้าง DO และ TO อัตโนมัติ (00:00/01:00–เช้า)", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "RPA Bot (อัตโนมัติ)", "uom": "DO", "n": 1, "tm": 0.5, "to": 0.3, "tp": 1, "yield": 0.995, "wip": 50, "flowShare": 0.4, "note": "Bot ค้าง/ไม่รัน | ยืนยันขอบเขตคลังที่ Bot ตัดและยอด DO/วัน (?)", "posXV": 190, "posYV": 335, "posXH": 450, "posYH": 120, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}, {"id": "ST-02B", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "[กิ่ง Manual — Tile] ตัดออเดอร์สร้าง DO และ TO เองใน SAP รายเวฟ (เริ่ม 07:00 น.)", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "ทีมแอดมิน Planning", "uom": "DO", "n": 2, "tm": 2, "to": 1.5, "tp": 3, "yield": 0.985, "wip": 30, "flowShare": 0.6, "note": "ปล่อยเวฟ 1 ช้ากว่า 08:00 น. | เก็บยอดจริง DO/ชม. จากพี่อ้อย", "posXV": 570, "posYV": 335, "posXH": 450, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}, {"id": "ST-03", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "พิมพ์เอกสาร 'ใบสรุปใบเบิก' (ตัวแทน DO) ส่งต่อให้ทีมจัดเที่ยว [จุดต้องยืนยันผู้พิมพ์]", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "ทีมแอดมิน Planning", "uom": "Shipment", "n": 1, "tm": 3, "to": 2, "tp": 5, "yield": 0.99, "wip": 10, "flowShare": 1, "note": "กระดาษค้างรอพิมพ์ >10 นาที | เจ้านายให้เช็กว่าใครพิมพ์ (?)", "posXV": 380, "posYV": 600, "posXH": 820, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NVA"}, {"id": "ST-04", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "จัดเที่ยว / ข้อมูล", "desc": "คำนวณรถ สร้างเลข Shipment (VT01N) และคีย์ส่งหน้าจอสีดำ (เที่ยว/ขนส่ง/ช่องวาง) เข้าคลัง", "flowType": "Info Flow", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "ทีมจัดเที่ยว / ข้อมูลจัดส่ง", "uom": "Shipment", "n": 2, "tm": 8, "to": 5, "tp": 14, "yield": 0.985, "wip": 10, "flowShare": 1, "note": "ปล่อยหน้าจอช้ากว่าเวฟ | ยืนยันหลัก 1 Shipment : 1 ช่องวาง", "posXV": 380, "posYV": 865, "posXH": 1190, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}, {"id": "ST-05", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] โฟล์กลิฟต์/Reach Truck รับงานหน้าจอ หยิบพาเลทลง Station พิมพ์สติกเกอร์ (1 หรือ 2 ใบ)", "flowType": "Product + Info", "accountable": "พี่ปอนด์ (คลังสินค้า)", "operator": "คนขับ Reach Truck / โฟล์กลิฟต์", "uom": "พาเลท", "n": 4, "tm": 5, "to": 3, "tp": 8, "yield": 0.985, "wip": 12, "flowShare": 1, "note": "ตักเกิน 6 นาที/พาเลท | เช็กจำนวนรถจริงและพาเลท/ชม. กับพี่ปอนด์", "posXV": 190, "posYV": 1130, "posXH": 1560, "posYH": 120, "asme": "O (ปฏิบัติงาน)", "va": "VA"}, {"id": "ST-06", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] คัดแยกจ่าย–ทอน (กรณีไม่เต็มพาเลท) นำเศษเก็บคืนช่องเดิมและกด Confirm Keep", "flowType": "Product + Info", "accountable": "พี่ไทสัน (หัวหน้า DC1)", "operator": "พนักงานคัดแยก (เมียนมา)", "uom": "พาเลท", "n": 3, "tm": 3.5, "to": 2, "tp": 6, "yield": 0.98, "wip": 10, "flowShare": 1, "note": "เศษทอนค้างไม่ Confirm Keep | เช็กสัดส่วนงานตัดเศษ (%)", "posXV": 190, "posYV": 1395, "posXH": 1930, "posYH": 120, "asme": "O (ปฏิบัติงาน)", "va": "VA"}, {"id": "ST-07", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] เช็กเกอร์ตรวจนับเทียบ DO และกด 'สร้าง SU (ปั้นพาเลท)' ยิงสัญญาณเรียก Milk Run", "flowType": "Product + Info", "accountable": "พี่ไทสัน (หัวหน้า DC1)", "operator": "เช็กเกอร์ขาจ่ายคลัง", "uom": "พาเลท", "n": 3, "tm": 3, "to": 2, "tp": 5, "yield": 0.985, "wip": 10, "flowShare": 1, "note": "ของรอเช็กเกิน WIP | ยืนยันตรรกะสร้าง SU เรียก Milk Run ทุกคลัง", "posXV": 190, "posYV": 1660, "posXH": 2300, "posYH": 120, "asme": "I (ตรวจสอบ)", "va": "NNVA"}, {"id": "ST-05P", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสายกระดาษ", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง Fitting (Miniload)", "desc": "[สายกระดาษ — ไม่มี DC Smart] ข้อมูลคลังพิมพ์ใบเบิก (TO) + ใบสรุป (DO) ให้ Picker เดินหยิบจัดลงจุดพัก", "flowType": "Product + Info", "accountable": "พี่บอล (หัวหน้า Fitting)", "operator": "พนักงานเดินหยิบ (Picker)", "uom": "พาเลท", "n": 4, "tm": 7, "to": 4, "tp": 12, "yield": 0.975, "wip": 15, "flowShare": 1, "note": "ใบจัดค้างรอหัวหน้าเรียงคิว | ใช้แทน ST-05..07 สำหรับ Fitting/DC6/DC10", "posXV": 570, "posYV": 1130, "posXH": 1560, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "VA"}, {"id": "ST-06P", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสายกระดาษ", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง Fitting (Miniload)", "desc": "[สายกระดาษ — ไม่มี DC Smart] เช็กเกอร์ตรวจเทียบใบสรุป แพ็ก/ติดป้าย และแจ้ง Data กด Confirm TO ใน SAP มือ", "flowType": "Product + Info", "accountable": "พี่บอล (หัวหน้า Fitting)", "operator": "เช็กเกอร์ขาจ่ายคลัง", "uom": "พาเลท", "n": 3, "tm": 5.5, "to": 3.5, "tp": 9, "yield": 0.975, "wip": 12, "flowShare": 1, "note": "รอ Data คีย์ Confirm TO / รอเลข Shipment หลังแพ็กเสร็จ", "posXV": 570, "posYV": 1395, "posXH": 1930, "posYH": 420, "asme": "I (ตรวจสอบ)", "va": "NNVA"}, {"id": "ST-08", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "3-Milk Run", "dept": "ทีม Milk Run", "desc": "ทีม Milk Run (ย้ายอย่างเดียวไม่ตรวจ) ตักพาเลทวางช่อง DC2 และสแกนยืนยัน 2 จุด (SU + Location)", "flowType": "Product Flow", "accountable": "พี่อานนท์ / พี่ตอง (Milk Run)", "operator": "คนขับโฟล์กลิฟต์ Milk Run", "uom": "พาเลท", "n": 4, "tm": 5, "to": 3.5, "tp": 7.5, "yield": 0.98, "wip": 8, "flowShare": 1, "note": "ยิงสแกน 2 จุดไม่ครบ 100% | เช็กเวลาวิ่งไป–กลับและจำนวนรถจริง", "posXV": 380, "posYV": 1925, "posXH": 2670, "posYH": 270, "asme": "T (เคลื่อนย้าย)", "va": "NNVA"}, {"id": "ST-09", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "4-DC2 Consolidate", "dept": "DC2 — Consolidate", "desc": "เช็กเกอร์คอนโซลตรวจของครบตาม Shipment (คุมไม่ให้ล้นเส้นแดง >12 พาเลท) และแจ้งข้อมูลจัดส่ง", "flowType": "Product + Info", "accountable": "พี่วัฒน์ (Consolidate)", "operator": "เช็กเกอร์คอนโซล + ทีมรวม DC2", "uom": "Shipment", "n": 2, "tm": 25, "to": 15, "tp": 40, "yield": 0.975, "wip": 12, "flowShare": 1, "note": "ล้นเส้นแดง >12 พาเลท | แยกบทบาท Consolidate กับ Shipping ให้ชัด", "posXV": 380, "posYV": 2190, "posXH": 3040, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "VA"}, {"id": "ST-10", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "5-DC2 Shipping", "dept": "DC2 — Shipping", "desc": "ข้อมูลจัดส่ง Confirm และเรียกรถเข้าจอด -> คนขับถือ 'ใบ Trip' มาแลกชุดเอกสารจัดเที่ยว (Inspect)", "flowType": "Info Flow", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "ทีมจัดเที่ยว / ข้อมูลจัดส่ง", "uom": "Shipment", "n": 2, "tm": 8, "to": 5, "tp": 14, "yield": 0.99, "wip": 8, "flowShare": 1, "note": "รถรอแลกใบ Trip >15 นาที | เก็บเวลารอคิวช่องจอดจริง (?)", "posXV": 380, "posYV": 2455, "posXH": 3410, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}, {"id": "ST-11", "manualOn": "ใช้งาน", "scenTag": "เฉพาะทางเลือก As-Is", "dbrGroup": "5-DC2 Shipping", "dept": "DC2 — Shipping", "desc": "[จุดซ้ำซ้อน As-Is] คนรถตรวจของและปั้นพาเลทซ้ำรอบที่ 2 ที่ช่องจอด (ปิดอัตโนมัติในทางเลือก To-Be)", "flowType": "Product Flow", "accountable": "พี่เซฟ (DC2 Outbound)", "operator": "คนขับรถขนส่ง (CRT/รถร่วม)", "uom": "Shipment", "n": 2, "tm": 40, "to": 25, "tp": 65, "yield": 0.975, "wip": 6, "flowShare": 1, "note": "ปั้นซ้ำซ้อนเกิน 45 นาที/Shipment | เป้าหมาย To-Be: เหลือเจ้าเดียว!", "posXV": 380, "posYV": 2720, "posXH": 3780, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NVA"}, {"id": "ST-12", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "6-โหลดและส่งออก", "dept": "DC2 — Shipping", "desc": "เรียกโฟล์กลิฟต์ตักพาเลทขึ้นรถ ชั่งน้ำหนักตาชั่ง (<=25T/50T) และถ่ายรูปเข้า gistic กด Confirm รับ", "flowType": "Product + Info", "accountable": "พี่เซฟ (DC2 Outbound)", "operator": "คนขับโฟล์กลิฟต์ DC2", "uom": "Shipment", "n": 2, "tm": 22, "to": 15, "tp": 35, "yield": 0.99, "wip": 6, "flowShare": 1, "note": "รอโฟล์กลิฟต์ >10 นาที / น้ำหนักเกิน | เก็บเวลารอโฟล์กลิฟต์จริง", "posXV": 380, "posYV": 2985, "posXH": 4150, "posYH": 270, "asme": "T (เคลื่อนย้าย)", "va": "VA"}, {"id": "ST-13", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "6-โหลดและส่งออก", "dept": "ขนส่ง & สาขา", "desc": "ส่งถึงสาขา -> สาขาเซ็นรับ (เก็บใบสรุป+Q-Doc / คืนใบนำส่ง) -> ข้อมูลจัดส่งกด Shipment END", "flowType": "Product + Info", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "เจ้าหน้าที่รับสินค้าสาขา", "uom": "Shipment", "n": 1, "tm": 5, "to": 3, "tp": 9, "yield": 0.995, "wip": 10, "flowShare": 1, "note": "ไม่กด Shipment END (วางบิลไม่ได้) | gistic เชื่อม API ปิดออโต้ได้", "posXV": 380, "posYV": 3250, "posXH": 4520, "posYH": 270, "asme": "O (ปฏิบัติงาน)", "va": "NNVA"}], "branches": [{"no": 1, "name": "สาขาสุราษฎร์ธานี (ตัวอย่างสายไกล)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 32, "actual": 28}, {"no": 2, "name": "สาขาเชียงใหม่ / ภาคเหนือ (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 30, "actual": 24}, {"no": 3, "name": "สาขาอุดรธานี / อีสาน (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 28, "actual": 22}, {"no": 4, "name": "สาขาโคราช / สายไกล 4 (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 30, "actual": 26}, {"no": 5, "name": "สาขารังสิต (ตัวอย่างเจ้านาย)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 35, "actual": 35}, {"no": 6, "name": "สาขาพัทยา / ตะวันออก (?)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 30, "actual": 32}, {"no": 7, "name": "สาขาหัวหิน / ตะวันตก (?)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 25, "actual": 22}, {"no": 8, "name": "สาขาบางนา (Hub หลัก)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 35, "actual": 38}, {"no": 9, "name": "สาขาพุทธมณฑล (DCB)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 32, "actual": 30}, {"no": 10, "name": "สาขารัชดาภิเษก (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 28, "actual": 28}, {"no": 11, "name": "สาขาเกษตร-นวมินทร์ (Fitting พิเศษ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 25, "actual": 25}, {"no": 12, "name": "สาขาพระราม 2 (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 28, "actual": 30}, {"no": 13, "name": "สาขาธนบุรี / ราชพฤกษ์ (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 24}, {"no": 14, "name": "สาขาหลักที่ 14 (รอระบุชื่อ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 22}, {"no": 15, "name": "สาขาหลักที่ 15 (รอระบุชื่อ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 25}, {"no": 16, "name": "สาขาย่อย/อื่นๆ ที่ 1 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 23, "actual": 20}, {"no": 17, "name": "สาขาย่อย/อื่นๆ ที่ 2 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 22, "actual": 22}, {"no": 18, "name": "สาขาย่อย/อื่นๆ ที่ 3 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 22, "actual": 20}], "waves": [{"name": "Wave 1", "window": "07:00 - 08:00", "quota": 120}, {"name": "Wave 2", "window": "08:00 - 09:00", "quota": 120}, {"name": "Wave 3", "window": "09:00 - 10:00", "quota": 110}, {"name": "Wave 4", "window": "10:00 - 11:00", "quota": 80}, {"name": "Wave 5", "window": "11:00 - 12:00", "quota": 70}, {"name": "Wave 6", "window": "13:00 - 14:00", "quota": 0}], "edges": [{"id": "E-01", "from": "ST-01", "to": "ST-02A", "splitPct": 0.4, "type": "info", "label": "Non-Tile 40%"}, {"id": "E-02", "from": "ST-01", "to": "ST-02B", "splitPct": 0.6, "type": "info", "label": "Tile 60%"}, {"id": "E-03", "from": "ST-02A", "to": "ST-03", "splitPct": 1, "type": "info", "label": "DO + TO (Auto)"}, {"id": "E-04", "from": "ST-02B", "to": "ST-03", "splitPct": 1, "type": "info", "label": "DO + TO (Manual)"}, {"id": "E-05", "from": "ST-03", "to": "ST-04", "splitPct": 1, "type": "info", "label": "ใบสรุปใบเบิก"}, {"id": "E-06", "from": "ST-04", "to": "ST-05", "splitPct": 1, "type": "info", "label": "หน้าจอ DC Smart"}, {"id": "E-07", "from": "ST-05", "to": "ST-06", "splitPct": 1, "type": "product", "label": "พาเลทลง Station"}, {"id": "E-08", "from": "ST-06", "to": "ST-07", "splitPct": 1, "type": "product", "label": "จ่าย–ทอนเสร็จ"}, {"id": "E-09", "from": "ST-07", "to": "ST-08", "splitPct": 1, "type": "kanban", "label": "Move Kanban (SU)"}, {"id": "E-10", "from": "ST-04", "to": "ST-05P", "splitPct": 1, "type": "info", "label": "ใบเบิกกระดาษ TO/DO"}, {"id": "E-11", "from": "ST-05P", "to": "ST-06P", "splitPct": 1, "type": "product", "label": "หยิบลงจุดพัก"}, {"id": "E-12", "from": "ST-06P", "to": "ST-08", "splitPct": 1, "type": "kanban", "label": "Confirm TO -> ย้าย"}, {"id": "E-13", "from": "ST-08", "to": "ST-09", "splitPct": 1, "type": "product", "label": "สแกน 2 จุดเข้า DC2"}, {"id": "E-14", "from": "ST-09", "to": "ST-10", "splitPct": 1, "type": "info", "label": "แจ้งครบ -> เรียกรถ"}, {"id": "E-15", "from": "ST-10", "to": "ST-11", "splitPct": 1, "type": "product", "label": "แลกใบ Trip -> ปั้นซ้ำ"}, {"id": "E-16", "from": "ST-11", "to": "ST-12", "splitPct": 1, "type": "product", "label": "พร้อมโหลดขึ้นรถ"}, {"id": "E-17", "from": "ST-12", "to": "ST-13", "splitPct": 1, "type": "product", "label": "ชั่งน้ำหนัก + gistic"}], "simConfig": {"orientation": "vertical", "releaseMode": "wave", "useWipLimit": true, "simSpeed": 20, "showRope": true, "showBufferStack": true, "lastSyncedAt": "-", "asmeMode": false, "startMinutes": "07:00"}};
 
 const DBR_STAGES = [
   "1-Planning", "2-คลังต้นทาง", "3-Milk Run",
@@ -1044,6 +1044,57 @@ let sim = {
 };
 
 function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+function parseStartMinutesVal(raw, fallback = 420) {
+  if (raw === null || raw === undefined || raw === "") return fallback;
+  if (typeof raw === "number" && !isNaN(raw)) {
+    if (raw >= 0 && raw < 1) return Math.round(raw * 1440) % 1440;
+    return Math.max(0, Math.min(1439, Math.round(raw)));
+  }
+  const s = String(raw).trim();
+  // รองรับ "09:00", "9:00", "09:00:00" และ "09.00" (กรณีพิมพ์จุดแบบไทย)
+  const m = /^(\d{1,2})[:.](\d{2})(?::\d{2})?(?:\s*น\.?)?$/.exec(s);
+  if (m) {
+    const hh = Math.min(23, Number(m[1]) || 0);
+    const mm = Math.min(59, Number(m[2]) || 0);
+    return hh * 60 + mm;
+  }
+  // กรณีหลุดมาเป็น Date / ISO string จาก Google Sheets (ใช้ค่า HH:MM ตามเวลาท้องถิ่น/Asia-Bangkok)
+  if (/[T ]\d{2}:\d{2}/.test(s) || /^\w{3}\s+\w{3}\s+\d{1,2}\s+\d{4}/.test(s)) {
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      return d.getHours() * 60 + d.getMinutes();
+    }
+  }
+  const n = Number(s);
+  if (!isNaN(n)) {
+    if (n >= 0 && n < 1) return Math.round(n * 1440) % 1440;
+    return Math.max(0, Math.min(1439, Math.round(n)));
+  }
+  return fallback;
+}
+function getStartMinutes() {
+  return parseStartMinutesVal(state && state.simConfig ? state.simConfig.startMinutes : 420, 420);
+}
+function getWaveReleaseTimes(waveList) {
+  const startMin = getStartMinutes();
+  const waveStep = Math.max(10, Number(state.params.waveMin) || 60);
+  // คงช่องว่างพักเที่ยง 1 ชม. ก่อน Wave 6 (offset เดิม: 0, +1, +2, +3, +4, +6 รอบเวฟ -> 07, 08, 09, 10, 11, 13)
+  const slotMults = [0, 1, 2, 3, 4, 6];
+  return waveList.map((_, idx) => {
+    const mult = slotMults[idx] !== undefined ? slotMults[idx] : (idx + 1);
+    return startMin + mult * waveStep;
+  });
+}
+function setStartFromBar(v) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(v || ""); if (!m) return;
+  const hh = Number(m[1]), mm = Number(m[2]);
+  if (hh > 23 || mm > 59) return;
+  if (!state.simConfig) state.simConfig = {};
+  state.simConfig.startMinutes = String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+  lbStop(); resetSim(); renderAll(); saveLocalState(true);
+  if (activeTab() === "line") lbRecompute(false);
+}
+
 
 const ASME_OPTIONS = [
   "O (ปฏิบัติงาน)",
@@ -1342,6 +1393,7 @@ function loadLocalState() {
         hydrateAsmeDefaults(parsed.stations);
         if (!parsed.simConfig) parsed.simConfig = {};
         if (parsed.simConfig.asmeMode === undefined) parsed.simConfig.asmeMode = false;
+        parsed.simConfig.startMinutes = fmtMin(parseStartMinutesVal(parsed.simConfig.startMinutes, 420));
         parsed._needsRelayout = (parsed.stations.length !== beforeLen);
         return parsed;
       }
@@ -2171,7 +2223,7 @@ function initNodeStats() {
 function resetSim() {
   sim.running = false;
   if (sim.rafId) cancelAnimationFrame(sim.rafId);
-  sim.simMin = 420; // 07:00
+  sim.simMin = getStartMinutes();
   sim.cutSnap = null; sim.peak = {};
   sim.lastRafTs = null;
   sim.tokens = [];
@@ -2185,7 +2237,7 @@ function resetSim() {
   sim.topOverflow = 0;
   initNodeStats();
   updatePlayButton();
-  document.getElementById("sim-clock").textContent = "07:00";
+  document.getElementById("sim-clock").textContent = fmtMin(sim.simMin);
   updateAndonTracker();
   renderNodes();
   renderEdgesSVG();
@@ -2240,9 +2292,13 @@ function setCutoffFromBar(v) {
   if (activeTab() === "line") lbRecompute(false);
 }
 function syncBarInputs() {
-  const el = document.getElementById("sb-cut"); if (!el || document.activeElement === el) return;
-  const c = Number(state.params.cutoffMinutes) || 960;
-  el.value = String(Math.floor(c / 60)).padStart(2, "0") + ":" + String(c % 60).padStart(2, "0");
+  const elCut = document.getElementById("sb-cut");
+  if (elCut && document.activeElement !== elCut) {
+    const c = Number(state.params.cutoffMinutes) || 960;
+    elCut.value = fmtMin(c);
+  }
+  const elStart = document.getElementById("lb-start");
+  if (elStart && document.activeElement !== elStart) elStart.value = fmtMin(getStartMinutes());
 }
 
 function buildActiveAdjacency() {
@@ -2292,8 +2348,9 @@ function simLoop(ts) {
   const activeWaves = state.waves.filter(w => Number(w.quota) > 0);
   const waveList = activeWaves.length ? activeWaves : [{ name: "Wave 1", quota: 120 }, { name: "Wave 2", quota: 120 }, { name: "Wave 3", quota: 110 }, { name: "Wave 4", quota: 80 }, { name: "Wave 5", quota: 70 }];
 
+  const startMin = getStartMinutes();
   if (state.simConfig.releaseMode === "push") {
-    if (!sim.releasedWaves["push_all"] && sim.simMin >= 420) {
+    if (!sim.releasedWaves["push_all"] && sim.simMin >= startMin) {
       sim.releasedWaves["push_all"] = true;
       waveList.forEach((w, idx) => {
         const cnt = Math.max(2, Math.round((Number(w.quota) || 60) / doPerShip));
@@ -2302,9 +2359,9 @@ function simLoop(ts) {
     }
   } else {
     // Hourly Wave Release: 07:00, 08:00, 09:00, 10:00, 11:00, 13:00
-    const startMins = [420, 480, 540, 600, 660, 780];
+    const startMins = getWaveReleaseTimes(waveList);
     waveList.forEach((w, idx) => {
-      const tRel = startMins[idx] !== undefined ? startMins[idx] : 420 + idx * 60;
+      const tRel = startMins[idx];
       if (!sim.releasedWaves["w" + idx] && sim.simMin >= tRel) {
         sim.releasedWaves["w" + idx] = true;
         const cnt = Math.max(2, Math.round((Number(w.quota) || 60) / doPerShip));
@@ -2423,7 +2480,7 @@ function simLoop(ts) {
   const allRel = state.simConfig.releaseMode === "push"
     ? !!sim.releasedWaves["push_all"]
     : waveList.every((_, i) => !!sim.releasedWaves["w" + i]);
-  if ((allRel && sim.totalCompleted >= sim.totalReleased && sim.totalReleased > 0) || sim.simMin >= 1320) {
+  if ((allRel && sim.totalCompleted >= sim.totalReleased && sim.totalReleased > 0) || sim.simMin >= startMin + 900) {
     sim.running = false;
     updatePlayButton();
     const cut = Number(state.params.cutoffMinutes) || 960;
@@ -2835,7 +2892,8 @@ function openParamsDrawer() {
       <div class="fld"><label>ขนาดเวฟ (นาที/เวฟ)</label><input type="number" id="gp-wmin" value="${p.waveMin}"></div>
       <div class="fld"><label>Capacity Cushion (%)</label><input type="number" id="gp-cush" value="${Math.round((p.cushion||0.2)*100)}"></div>
     </div>
-    <div class="fld-row2">
+    <div class="fld-row3">
+      <div class="fld"><label>เวลาเริ่มปล่อย (HH:MM)</label><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="gp-start" value="${fmtMin(getStartMinutes())}"></div>
       <div class="fld"><label>เส้นตายปล่อยรถ (HH:MM)</label><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="gp-cut" value="${cutStr}"></div>
       <div class="fld"><label>DO ต่อ 1 Shipment</label><input type="number" step="0.5" id="gp-doship" value="${p.doPerShip}"></div>
     </div>
@@ -2868,8 +2926,11 @@ function saveParamsDrawer() {
   p.shiftHours = Number(document.getElementById("gp-hrs").value) || 8;
   p.waveMin = Number(document.getElementById("gp-wmin").value) || 60;
   p.cushion = (Number(document.getElementById("gp-cush").value) || 20) / 100;
+  const st = (document.getElementById("gp-start").value || "07:00").split(":");
+  if (!state.simConfig) state.simConfig = {};
+  state.simConfig.startMinutes = fmtMin(parseStartMinutesVal((parseInt(st[0],10) || 0)*60 + (parseInt(st[1],10) || 0), 420));
   const ct = (document.getElementById("gp-cut").value || "16:00").split(":");
-  p.cutoffMinutes = parseInt(ct[0],10)*60 + parseInt(ct[1],10);
+  p.cutoffMinutes = (parseInt(ct[0],10) || 0)*60 + (parseInt(ct[1],10) || 0);
   p.doPerShip = Number(document.getElementById("gp-doship").value) || 25;
   p.palPerDo = Number(document.getElementById("gp-paldo").value) || 1.2;
   p.dcShare = (Number(document.getElementById("gp-dcsh").value) || 35) / 100;
@@ -3061,7 +3122,10 @@ async function pullFromSheet() {
     }
     if (Array.isArray(d.waves) && d.waves.length) state.waves = d.waves;
     if (Array.isArray(d.edges) && d.edges.length) state.edges = d.edges;
-    if (d.simConfig) state.simConfig = { ...state.simConfig, ...d.simConfig };
+    if (d.simConfig) {
+      state.simConfig = { ...state.simConfig, ...d.simConfig };
+      state.simConfig.startMinutes = fmtMin(parseStartMinutesVal(state.simConfig.startMinutes, 420));
+    }
 
     syncUiControlsFromState();
     resetSim();
@@ -3097,6 +3161,8 @@ async function pushToSheet(isSilent = false) {
     if (payloadOut.params) {
       payloadOut.params.cutoffFrac = (Number(payloadOut.params.cutoffMinutes) || 960) / 1440;
     }
+    if (!payloadOut.simConfig) payloadOut.simConfig = {};
+    payloadOut.simConfig.startMinutes = fmtMin(getStartMinutes());
     if (Array.isArray(payloadOut.branches)) {
       payloadOut.branches.forEach(b => { b.dtfFrac = (Number(b.dtfMinutes) || 480) / 1440; });
     }
@@ -3227,7 +3293,7 @@ function canvasCards() {
   const inLine = sim.totalReleased - sim.totalCompleted;
   if (sim.cutSnap == null && sim.simMin >= cut) sim.cutSnap = inLine;
   const allDone = sim.totalCompleted >= sim.totalReleased;
-  const done = !sim.running && sim.totalReleased > 0 && (allDone || sim.simMin >= 1320);
+  const done = !sim.running && sim.totalReleased > 0 && (allDone || sim.simMin >= getStartMinutes() + 900);
   const unit = " Shipment";
   if (done) {
     const fin = sim.makespanMin || sim.simMin, ok = allDone && fin <= cut;
@@ -3259,7 +3325,7 @@ function updateStatusCards() {
 const lb = { topo: null, res: null, idx: 0, playing: false, timer: null, nOv: {}, t0: 420, hours: 8, cut: 960, speed: 20, view: { x: 0, y: 0, s: 1 } };
 function lbParseTime(v, def) { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : def; }
 function lbReadParams() {
-  lb.t0 = lbParseTime(document.getElementById("lb-start").value, 420);
+  lb.t0 = lbParseTime(document.getElementById("lb-start").value, getStartMinutes());
   lb.hours = Math.max(1, Number(document.getElementById("lb-hours").value) || 8);
   lb.cut = Number(state.params.cutoffMinutes) || 960;
 }
@@ -3473,7 +3539,7 @@ function lbTogglePlay() {
 }
 function lbInit() {
   lbUsePlan(true);
-  ["lb-total", "lb-start", "lb-hours"].forEach(id => document.getElementById(id).addEventListener("change", () => { lbStop(); lbRecompute(false); }));
+  ["lb-total", "lb-hours"].forEach(id => document.getElementById(id).addEventListener("change", () => { lbStop(); lbRecompute(false); }));
   document.getElementById("lb-slider").addEventListener("input", e => { lbStop(); lb.idx = Number(e.target.value); lbRender(); });
 }
 
@@ -3555,6 +3621,7 @@ function syncUiControlsFromState() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+  sim.simMin = getStartMinutes();
   initNodeStats();
   initViewportEvents();
   syncUiControlsFromState();
