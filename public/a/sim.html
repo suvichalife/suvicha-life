@@ -391,6 +391,7 @@
     background-color: #eef0f2; background-image: radial-gradient(#cfd3d6 1px, transparent 1px); background-size: 20px 20px; }
   .lb-view.panning { cursor: grabbing; }
   .lb-line { position: absolute; top: 0; left: 0; transform-origin: 0 0; display: flex; align-items: center; gap: 0; width: max-content; padding: 16px 20px 24px; }
+  .t-dash { font-size: 16px; font-weight: 700; color: var(--text-muted); margin: 0 -6px; }
   .t24 { width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
   .lb-ctrl input.t24, .lb-ctrl input[type=time] { padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 7px; font-family: var(--font); font-size: 13px; font-weight: 600; background: #fff; }
   .lb-col { display: flex; flex-direction: column; justify-content: center; gap: 22px; }
@@ -719,8 +720,9 @@
       <button class="seg-btn active" id="btn-rel-wave" onclick="setReleaseMode('wave')">Wave / Pull (ทุกชั่วโมง)</button>
       <button class="seg-btn" id="btn-rel-push" onclick="setReleaseMode('push')">Push (ปล่อยทีเดียว)</button>
     </div>
-    <label>เส้นตาย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)"></label>
     <label title="เวลาเริ่มจำลองและปล่อยเวฟแรก (ซิงก์กับชีต 8_Sim_Config)">เริ่มปล่อย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="lb-start" value="07:00" onchange="setStartFromBar(this.value)"></label>
+    <span class="t-dash" aria-hidden="true">–</span>
+    <label>เส้นตาย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)"></label>
     <span class="sb-sep only-line"></span>
     <label class="only-line">ปล่อยงานเข้า <input type="number" id="lb-total" min="1" step="10" value="500"> DO</label>
     <button class="btn btn-light only-line" onclick="lbUsePlan()" title="เป้าปล่อยเผื่อ Yield × ชั่วโมงทำงาน = ยอดที่ต้องปล่อยเพื่อให้ได้ยอดสำเร็จตามแผน">ใช้เป้าตามแผน</button>
@@ -795,18 +797,7 @@
           <span class="lg-item"><span class="lg-sq" style="background:#f59e0b;"></span>เหลือง = คิว ≥ 70% ของ WIP</span>
           <span class="lg-item"><span class="lg-sq" style="background:#d21244;"></span>แดง = เกิน WIP Limit (เส้นแดง)</span>
         </div>
-        <div class="lg-row asme-only-block"><b class="lg-h">สัญลักษณ์ ASME</b>
-          <span class="lg-item"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#2a3239" stroke-width="2.5"/></svg> O ปฏิบัติงาน</span>
-          <span class="lg-item"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><rect x="4" y="4" width="16" height="16" fill="none" stroke="#2563eb" stroke-width="2.5"/></svg> I ตรวจสอบ</span>
-          <span class="lg-item"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><path d="M3 9 H13 V5 L21 12 L13 19 V15 H3 Z" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/></svg> T เคลื่อนย้าย</span>
-          <span class="lg-item"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><path d="M5 4 H12 A8 8 0 0 1 12 20 H5 Z" fill="none" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/></svg> D รอคอย (Buffer)</span>
-          <span class="lg-item"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><polygon points="3,5 21,5 12,20" fill="none" stroke="#6a6f74" stroke-width="2.5" stroke-linejoin="round"/></svg> S จัดเก็บ</span>
-        </div>
-        <div class="lg-row asme-only-block"><b class="lg-h">คุณค่า (VA)</b>
-          <span class="lg-item"><span class="va-pill VA">VA</span> สร้างคุณค่า (เขียว)</span>
-          <span class="lg-item"><span class="va-pill NNVA">NNVA</span> จำเป็นตามระบบ (เหลือง)</span>
-          <span class="lg-item"><span class="va-pill NVA">NVA</span> Waste เป้าตัดทิ้ง (แดง)</span>
-        </div>
+        <div class="asme-slot"></div>
       </div>
 
       <!-- Floating Zoom Pad -->
@@ -851,6 +842,21 @@
     <div class="lb-note" id="lb-note"></div>
     <div class="lb-view" id="lb-view">
       <div class="lb-line" id="lb-line"></div>
+      <div class="legend-pad" id="lb-legend-pad">
+        <button class="lg-toggle" onclick="toggleLbLegend()" title="ย่อ/ขยายคำอธิบายสี"><span class="car"><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path d="M0 0 L10 0 L5 7 Z" fill="#2a3239"/></svg></span><span id="lb-lg-toggle-txt">คำอธิบายสี/สัญลักษณ์ (ซ่อน)</span></button>
+        <div class="lg-row"><b class="lg-h">กรอบสถานี</b>
+          <span class="lg-item"><span class="lg-sq" style="background:#22c55e;"></span>เขียว = ปกติ</span>
+          <span class="lg-item"><span class="lg-sq" style="background:#f59e0b;"></span>เหลือง = คิว ≥ 70% ของ WIP</span>
+          <span class="lg-item"><span class="lg-sq" style="background:#d21244;"></span>แดง = เกิน WIP Limit หรือสถานีหยุด</span>
+          <span class="lg-item"><span class="lg-sq" style="background:#fff; border:2px solid #d21244; box-shadow:0 0 0 3px rgba(210,18,68,0.22);"></span>เงาแดง + ป้าย "คอขวด" = จุดที่คุมความเร็วทั้งสาย</span>
+        </div>
+        <div class="lg-row"><b class="lg-h">กองงานหน้าสถานี</b>
+          <span class="lg-item"><span class="lg-sq" style="background:#16a34a;"></span>ก้อนสีตามสถานะกรอบ (1 ก้อน = <span id="lb-unit-txt">-</span> DO)</span>
+          <span class="lg-item"><span class="lg-line" style="background:#2a3239; height:6px; width:26px;"></span>แถบล่างกล่อง = % เวลาที่สถานีทำงานอยู่ (Utilization)</span>
+          <span class="lg-item"><svg width="22" height="12" viewBox="0 0 30 18" aria-hidden="true"><line x1="2" y1="9" x2="22" y2="9" stroke="#8a9992" stroke-width="3"/><path d="M20 3 L28 9 L20 15 Z" fill="#8a9992"/></svg>ทิศทางที่งานไหลไปสถานีถัดไป</span>
+        </div>
+        <div class="asme-slot"></div>
+      </div>
       <div class="zoom-pad">
         <button onclick="lbZoomBy(1.18)" title="ซูมเข้า">+</button>
         <div class="zoom-pct" id="lb-zoom-pct">100%</div>
@@ -1131,7 +1137,9 @@ function parseVaCode(raw) {
   if (u.startsWith("VA"))   return "VA";
   return "";
 }
-function asmeSvg(code, size = 14, color = "currentColor") {
+const ASME_COLORS = { O: "#ef6421", I: "#e90872", T: "#ea0000", D: "#163c87", S: "#079646" };
+function asmeSvg(code, size = 14, color) {
+  color = ASME_COLORS[code] || color || "#6a6f74";
   if (code === "O") return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="${color}" stroke-width="2.5"/></svg>`;
   if (code === "I") return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" fill="none" stroke="${color}" stroke-width="2.5"/></svg>`;
   if (code === "T") return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 H13 V5 L21 12 L13 19 V15 H3 Z" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
@@ -1266,11 +1274,11 @@ function renderAsmeRibbonAndPanel() {
     rib.innerHTML = `
       <div class="asme-grp">
         <span class="asme-title-tag">ASME & Waste</span>
-        <span class="asme-stat-chip">${asmeSvg("O", 12, "#2a3239")} <b>${cur.asmeCnt.O}</b> (${cur.asmeMin.O.toFixed(0)}น.)</span>
-        <span class="asme-stat-chip">${asmeSvg("I", 12, "#2563eb")} <b>${cur.asmeCnt.I}</b> (${cur.asmeMin.I.toFixed(0)}น.)</span>
-        <span class="asme-stat-chip">${asmeSvg("T", 12, "#0f766e")} <b>${cur.asmeCnt.T}</b> (${cur.asmeMin.T.toFixed(0)}น.)</span>
-        <span class="asme-stat-chip">${asmeSvg("D", 12, "#b45309")} รอ/Buf <b>${cur.asmeMin.D.toFixed(0)}น.</b></span>
-        ${cur.asmeCnt.S > 0 ? `<span class="asme-stat-chip">${asmeSvg("S", 12, "#6a6f74")} <b>${cur.asmeCnt.S}</b></span>` : ""}
+        <span class="asme-stat-chip">${asmeSvg("O", 12)} <b>${cur.asmeCnt.O}</b> (${cur.asmeMin.O.toFixed(0)}น.)</span>
+        <span class="asme-stat-chip">${asmeSvg("I", 12)} <b>${cur.asmeCnt.I}</b> (${cur.asmeMin.I.toFixed(0)}น.)</span>
+        <span class="asme-stat-chip">${asmeSvg("T", 12)} <b>${cur.asmeCnt.T}</b> (${cur.asmeMin.T.toFixed(0)}น.)</span>
+        <span class="asme-stat-chip">${asmeSvg("D", 12)} รอ/Buf <b>${cur.asmeMin.D.toFixed(0)}น.</b></span>
+        ${cur.asmeCnt.S > 0 ? `<span class="asme-stat-chip">${asmeSvg("S", 12)} <b>${cur.asmeCnt.S}</b></span>` : ""}
       </div>
       <div class="asme-bar-wrap" title="สัดส่วนเวลาต่อเวฟ (รวม Buffer): VA เขียว / NNVA เหลือง / NVA แดง / Delay รอคอย เทา">
         <span style="font-size:11px;font-weight:800;color:#15803d;white-space:nowrap;">VA ${cur.vaPct.toFixed(1)}%</span>
@@ -1314,18 +1322,18 @@ function renderAsmeRibbonAndPanel() {
             <span style="color:#555b61;">รวม ${lbCur.totalLeadMin.toFixed(1)} น./เวฟ</span>
           </div>
           <div class="asme-stack-bar">
-            <div class="asme-stack-seg" style="width:${pO.toFixed(1)}%;background:#2a3239;" title="O ปฏิบัติงาน ${pO.toFixed(1)}%"></div>
-            <div class="asme-stack-seg" style="width:${pI.toFixed(1)}%;background:#2563eb;" title="I ตรวจสอบ ${pI.toFixed(1)}%"></div>
-            <div class="asme-stack-seg" style="width:${pT.toFixed(1)}%;background:#0f766e;" title="T เคลื่อนย้าย ${pT.toFixed(1)}%"></div>
-            <div class="asme-stack-seg" style="width:${pD.toFixed(1)}%;background:#f59e0b;" title="D รอคอย/Buffer ${pD.toFixed(1)}%"></div>
-            <div class="asme-stack-seg" style="width:${pS.toFixed(1)}%;background:#94a3b8;" title="S จัดเก็บ ${pS.toFixed(1)}%"></div>
+            <div class="asme-stack-seg" style="width:${pO.toFixed(1)}%;background:${ASME_COLORS.O};" title="O ปฏิบัติงาน ${pO.toFixed(1)}%"></div>
+            <div class="asme-stack-seg" style="width:${pI.toFixed(1)}%;background:${ASME_COLORS.I};" title="I ตรวจสอบ ${pI.toFixed(1)}%"></div>
+            <div class="asme-stack-seg" style="width:${pT.toFixed(1)}%;background:${ASME_COLORS.T};" title="T เคลื่อนย้าย ${pT.toFixed(1)}%"></div>
+            <div class="asme-stack-seg" style="width:${pD.toFixed(1)}%;background:${ASME_COLORS.D};" title="D รอคอย/Buffer ${pD.toFixed(1)}%"></div>
+            <div class="asme-stack-seg" style="width:${pS.toFixed(1)}%;background:${ASME_COLORS.S};" title="S จัดเก็บ ${pS.toFixed(1)}%"></div>
           </div>
           <div class="lb-asme-chips">
-            <span class="asme-stat-chip">${asmeSvg("O", 11, "#2a3239")} ปฏิบัติ <b>${lbCur.asmeCnt.O}</b> (${lbCur.asmeMin.O.toFixed(0)}น. · ${pO.toFixed(0)}%)</span>
-            <span class="asme-stat-chip">${asmeSvg("I", 11, "#2563eb")} ตรวจ <b>${lbCur.asmeCnt.I}</b> (${lbCur.asmeMin.I.toFixed(0)}น. · ${pI.toFixed(0)}%)</span>
-            <span class="asme-stat-chip">${asmeSvg("T", 11, "#0f766e")} ย้าย <b>${lbCur.asmeCnt.T}</b> (${lbCur.asmeMin.T.toFixed(0)}น. · ${pT.toFixed(0)}%)</span>
-            <span class="asme-stat-chip">${asmeSvg("D", 11, "#b45309")} รอ/Buf (${lbCur.asmeMin.D.toFixed(0)}น. · ${pD.toFixed(0)}%)</span>
-            ${lbCur.asmeCnt.S > 0 ? `<span class="asme-stat-chip">${asmeSvg("S", 11, "#6a6f74")} เก็บ <b>${lbCur.asmeCnt.S}</b> (${lbCur.asmeMin.S.toFixed(0)}น.)</span>` : ""}
+            <span class="asme-stat-chip">${asmeSvg("O", 11)} ปฏิบัติ <b>${lbCur.asmeCnt.O}</b> (${lbCur.asmeMin.O.toFixed(0)}น. · ${pO.toFixed(0)}%)</span>
+            <span class="asme-stat-chip">${asmeSvg("I", 11)} ตรวจ <b>${lbCur.asmeCnt.I}</b> (${lbCur.asmeMin.I.toFixed(0)}น. · ${pI.toFixed(0)}%)</span>
+            <span class="asme-stat-chip">${asmeSvg("T", 11)} ย้าย <b>${lbCur.asmeCnt.T}</b> (${lbCur.asmeMin.T.toFixed(0)}น. · ${pT.toFixed(0)}%)</span>
+            <span class="asme-stat-chip">${asmeSvg("D", 11)} รอ/Buf (${lbCur.asmeMin.D.toFixed(0)}น. · ${pD.toFixed(0)}%)</span>
+            ${lbCur.asmeCnt.S > 0 ? `<span class="asme-stat-chip">${asmeSvg("S", 11)} เก็บ <b>${lbCur.asmeCnt.S}</b> (${lbCur.asmeMin.S.toFixed(0)}น.)</span>` : ""}
           </div>
         </div>
 
@@ -1818,7 +1826,7 @@ function renderNodes() {
         </div>
       </div>
       <div class="asme-row">
-        <span class="asme-sym-pill" title="ASME (Col Y): ${esc(s.asme || "ยังไม่ระบุ")}">${asmeSvg(asmeCode, 13, asmeCode==="I"?"#2563eb":(asmeCode==="T"?"#0f766e":(asmeCode==="D"?"#b45309":"#2a3239")))}<span>${esc(asmeCode ? (asmeCode + " · " + asmeShortName(asmeCode)) : "ยังไม่ระบุ ASME")}</span></span>
+        <span class="asme-sym-pill" title="ASME (Col Y): ${esc(s.asme || "ยังไม่ระบุ")}">${asmeSvg(asmeCode, 13)}<span>${esc(asmeCode ? (asmeCode + " · " + asmeShortName(asmeCode)) : "ยังไม่ระบุ ASME")}</span></span>
         <span class="va-pill ${vaCode || "NONE"}" title="ระดับคุณค่า (Col Z): ${esc(s.va || "ยังไม่ระบุ")}">${esc(vaCode === "NVA" ? "NVA (Waste)" : (vaCode || "ยังไม่ระบุ VA"))}</span>
       </div>
       <div class="node-body">
@@ -3427,6 +3435,7 @@ function lbRender() {
     (T.loose.length ? " · ไม่แสดง (ยังไม่เชื่อมเส้น): " + T.loose.map(s => s.id).join(", ") : "");
   const maxQ = Math.max(1, ...T.order.filter(id => !T.sources.includes(id)).map(id => R.peak[id]), 1);
   const unit = Math.max(1, Math.ceil(maxQ / 24));
+  const ut = document.getElementById("lb-unit-txt"); if (ut) ut.textContent = unit;
   const byId = {}; state.stations.forEach(s => byId[s.id] = s);
   const colHtml = T.cols.map((ids, ci) => {
     const boxes = ids.map(id => {
@@ -3449,7 +3458,7 @@ function lbRender() {
         <div class="lb-box">
           <div class="lb-id"><span>${esc(id)}</span>${stopped ? '<span class="lb-tag">หยุด</span>' : (id === R.bn ? '<span class="lb-tag">คอขวด</span>' : "")}</div>
           <div class="lb-st-asme">
-            <span class="asme-sym-pill" style="font-size:9.5px;padding:1px 5px;">${asmeSvg(lbAsme, 11, lbAsme==="I"?"#2563eb":(lbAsme==="T"?"#0f766e":"#2a3239"))}<span>${esc(lbAsme ? (lbAsme + " " + asmeShortName(lbAsme)) : "-")}</span></span>
+            <span class="asme-sym-pill" style="font-size:9.5px;padding:1px 5px;">${asmeSvg(lbAsme, 11)}<span>${esc(lbAsme ? (lbAsme + " " + asmeShortName(lbAsme)) : "-")}</span></span>
             <span class="va-pill ${lbVa || "NONE"}" style="font-size:9.5px;padding:0 5px;">${esc(lbVa || "-")}</span>
           </div>
           <div class="lb-desc" title="${esc(s.desc)}">${esc(desc)}</div>
@@ -3561,6 +3570,22 @@ document.addEventListener("DOMContentLoaded", () => {
   applyCompact(pref === null ? window.innerHeight < 1000 : pref === "1");
 });
 
+function asmeLegendHtml() {
+  const L = [["O","O ปฏิบัติงาน"],["I","I ตรวจสอบ"],["T","T เคลื่อนย้าย"],["D","D รอคอย (Buffer)"],["S","S จัดเก็บ"]];
+  return '<div class="lg-row asme-only-block"><b class="lg-h">สัญลักษณ์ ASME</b>' + L.map(x => '<span class="lg-item">' + asmeSvg(x[0], 13) + ' ' + x[1] + '</span>').join("") + '</div>'
+    + '<div class="lg-row asme-only-block"><b class="lg-h">คุณค่า (VA)</b><span class="lg-item"><span class="va-pill VA">VA</span> สร้างคุณค่า (เขียว)</span><span class="lg-item"><span class="va-pill NNVA">NNVA</span> จำเป็นตามระบบ (เหลือง)</span><span class="lg-item"><span class="va-pill NVA">NVA</span> Waste เป้าตัดทิ้ง (แดง)</span></div>';
+}
+function toggleLbLegend(force) {
+  const el = document.getElementById("lb-legend-pad");
+  const c = typeof force === "boolean" ? force : !el.classList.contains("collapsed");
+  el.classList.toggle("collapsed", c);
+  document.getElementById("lb-lg-toggle-txt").textContent = c ? "คำอธิบายสี/สัญลักษณ์ (แสดง)" : "คำอธิบายสี/สัญลักษณ์ (ซ่อน)";
+  try { localStorage.setItem("lbLegendCollapsed", c ? "1" : "0"); } catch (e) {}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".asme-slot").forEach(el => { el.style.display = "contents"; el.innerHTML = asmeLegendHtml(); });
+  try { if (localStorage.getItem("lbLegendCollapsed") === "1") toggleLbLegend(true); } catch (e) {}
+});
 function toggleLegend(force) {
   const el = document.getElementById("legend-pad");
   const c = typeof force === "boolean" ? force : !el.classList.contains("collapsed");
