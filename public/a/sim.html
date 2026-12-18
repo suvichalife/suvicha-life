@@ -818,7 +818,8 @@
     <span class="t-dash" aria-hidden="true">–</span>
     <label>เส้นตาย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)"></label>
     <span class="sb-sep only-line"></span>
-    <label class="only-line"><span title="ตามแผนอัตโนมัติ = เป้า DO/วัน ÷ Yield สะสม (แก้เป้าที่พารามิเตอร์กลางหรือแท็บแผนเวฟ) · พิมพ์ตัวเลขเองเพื่อทดลองได้ ค่าจะกลับไปตามแผนเมื่อเป้า/เวฟ/สถานี/ทางเลือกเปลี่ยน">ปล่อยงานเข้า <input type="number" id="lb-total" value="500"> DO</span></label>
+    <label class="only-line"><span title="ตามแผนอัตโนมัติ = เป้า DO/วัน ÷ Yield สะสม (แก้เป้าที่พารามิเตอร์กลางหรือแท็บแผนเวฟ) · พิมพ์เองเพื่อทดลองได้ (เช่น 500 = ไม่มีของเสีย) ค่าทดลองจะไม่อัปเดตตามอะไรจนกว่าจะกด กลับค่าตามแผน">ปล่อยงานเข้า <input type="number" id="lb-total" value="500"> DO</span></label>
+    <button class="btn btn-light only-line" id="btn-lb-plan" style="display:none" onclick="lbBackToPlan()" title="ตอนนี้เป็นค่าทดลอง (ไม่ผูกกับเป้า/เวฟ/Yield) กดเพื่อกลับไปใช้ยอดตามแผน = เป้า DO ÷ Yield สะสม">กลับค่าตามแผน</button>
     <button class="btn btn-light only-line wave-badge-btn" id="lb-wave-badge" onclick="switchTab('waves')" title="คลิกเพื่อปรับจำนวนเวฟ ความถี่ และโควตาในแท็บแผนเวฟ">แผน: 5 เวฟ (07:00–12:00)</button>
     <button class="btn btn-light only-line" id="btn-asme-line" onclick="toggleAsmeMode()" title="เปิด/ปิดแถบวิเคราะห์ ASME & VA">โหมด ASME & VA</button>
     <button class="btn btn-light only-line" onclick="lbClearWhatIf()">คืนค่าจำนวนคนเดิม</button>
@@ -4258,11 +4259,25 @@ function lbPlanGross() {
   const schedTot = (lb.sched || getActiveWaveSchedule()).reduce((s, w) => s + w.quota, 0) || (Number(state.params.dailyDO) || 500);
   return analytics.cumYield > 0 ? Math.round(schedTot / analytics.cumYield) : Math.round(schedTot);
 }
+function lbMarkManual(on) {
+  lb.manualTotal = !!on;
+  const el = document.getElementById("lb-total"), btn = document.getElementById("btn-lb-plan");
+  if (el) { el.style.background = on ? "#fff7e6" : ""; el.style.borderColor = on ? "#f59e0b" : ""; }
+  if (btn) btn.style.display = on ? "" : "none";
+}
+function lbBackToPlan() {
+  lbMarkManual(false);
+  lb.lastGross = undefined;
+  lbUsePlan(false);
+}
 function lbSyncTotalToPlan() {
+  if (lb.manualTotal) return;
   const g = lbPlanGross();
   if (g !== lb.lastGross) { document.getElementById("lb-total").value = g; lb.lastGross = g; }
 }
 function lbUsePlan(silent) {
+  if (silent && lb.manualTotal) { recomputeAnalytics(); lbReadParams(); return; }
+  lbMarkManual(false);
   recomputeAnalytics();
   lbReadParams();
   const schedTot = (lb.sched || getActiveWaveSchedule()).reduce((s, w) => s + w.quota, 0) || (Number(state.params.dailyDO) || 500);
@@ -4288,7 +4303,7 @@ function lbTogglePlay() {
 }
 function lbInit() {
   lbUsePlan(true);
-  document.getElementById("lb-total").addEventListener("change", () => { lbStop(); recomputeAnalytics(); lbReadParams(); lb.lastGross = lbPlanGross(); lbRecompute(false); });
+  document.getElementById("lb-total").addEventListener("change", () => { lbStop(); recomputeAnalytics(); lbReadParams(); const typed = Math.max(1, Number(document.getElementById("lb-total").value) || 1); lbMarkManual(typed !== lbPlanGross()); lb.lastGross = lbPlanGross(); lbRecompute(false); });
   document.getElementById("lb-slider").addEventListener("input", e => { lbStop(); lb.idx = Number(e.target.value); lbRender(); });
 }
 
