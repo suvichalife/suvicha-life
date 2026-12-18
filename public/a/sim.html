@@ -818,8 +818,7 @@
     <span class="t-dash" aria-hidden="true">–</span>
     <label>เส้นตาย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)"></label>
     <span class="sb-sep only-line"></span>
-    <label class="only-line">ปล่อยงานเข้า <input type="number" id="lb-total" min="1" step="10" value="500"> DO</label>
-    <button class="btn btn-light only-line" onclick="lbUsePlan()" title="เป้าปล่อยเผื่อ Yield × ชั่วโมงทำงาน = ยอดที่ต้องปล่อยเพื่อให้ได้ยอดสำเร็จตามแผน">ใช้เป้าตามแผน</button>
+    <label class="only-line"><span title="คำนวณอัตโนมัติจากเป้า DO/วัน ÷ Yield สะสม (แก้เป้าได้ที่พารามิเตอร์กลางหรือแท็บแผนเวฟ)">ปล่อยงานเข้า <input type="number" id="lb-total" value="500" readonly tabindex="-1" style="background:#f5f6f8;cursor:default"> DO</span></label>
     <button class="btn btn-light only-line wave-badge-btn" id="lb-wave-badge" onclick="switchTab('waves')" title="คลิกเพื่อปรับจำนวนเวฟ ความถี่ และโควตาในแท็บแผนเวฟ">แผน: 5 เวฟ (07:00–12:00)</button>
     <button class="btn btn-light only-line" id="btn-asme-line" onclick="toggleAsmeMode()" title="เปิด/ปิดแถบวิเคราะห์ ASME & VA">โหมด ASME & VA</button>
     <button class="btn btn-light only-line" onclick="lbClearWhatIf()">คืนค่าจำนวนคนเดิม</button>
@@ -911,11 +910,6 @@
       <div class="panel-card">
         <div class="panel-title">
           <span>ตั้งค่าและทดสอบรอบปล่อยเวฟ (Wave Generator — รองรับเวฟถี่ 1–24 เวฟ · เชื่อมตรงหน้า Canvas และ Line Balance)</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-light btn-sm" onclick="switchTab('line')" title="ไปทดสอบจำลองสายพานด้วยแผนเวฟนี้">จำลองสายพาน (Line Balance)</button>
-            <button class="btn btn-light btn-sm" onclick="switchTab('canvas')" title="ไปดูการไหลบนผัง Canvas ด้วยแผนเวฟนี้">จำลองผัง (Canvas)</button>
-            <button class="btn btn-teal btn-sm" onclick="pushToSheet()">บันทึกแผนเวฟขึ้น Sheet</button>
-          </div>
         </div>
 
         <div class="wg-grid">
@@ -935,6 +929,10 @@
                 <button class="wg-pill" data-int="120" onclick="wgSetInterval(120)">120 น.</button>
               </div>
               <input type="number" id="wg-int" min="5" max="240" step="5" value="60" title="กำหนดนาทีต่อเวฟเองได้" onchange="wgSetInterval(this.value)"> น.
+            </div>
+
+            <div class="wg-fld" title="เป้ายอดสำเร็จต่อวัน (ค่าเดียวกับพารามิเตอร์กลาง) เปลี่ยนแล้วโควตาแต่ละเวฟปรับตาม">เป้า DO/วัน
+              <input type="number" id="wg-do" min="1" step="10" value="500" onchange="wgSetDailyDO(this.value)">
             </div>
 
             <div class="wg-fld">จำนวนเวฟ
@@ -982,7 +980,6 @@
           <span>ตารางแผนปล่อยเวฟ <span id="wave-count-label" style="color:#555b61; font-weight:600;"></span> (ซิงก์กับชีต 9_Wave_Schedule สูงสุด 24 เวฟ + สรุป 6 เวฟแรกในชีต 3)</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-light btn-sm" onclick="addWaveRow()">+ เพิ่มเวฟ</button>
-            <button class="btn btn-teal btn-sm" onclick="pushToSheet()">บันทึกแผนเวฟขึ้น Sheet</button>
           </div>
         </div>
         <div style="overflow-x:auto;">
@@ -1381,7 +1378,19 @@ function clampOrphanBranches() {
   return moved;
 }
 
-function regenerateWaves(preserveQuotas = false) {
+function fitQuotasToDaily(waves, total) {
+  total = Math.max(1, Math.round(Number(total) || 0));
+  const sum = waves.reduce((s, w) => s + (Number(w.quota) || 0), 0);
+  if (!waves.length) return;
+  if (sum <= 0) { const b = Math.floor(total / waves.length); waves.forEach((w, i) => w.quota = b + (i < total - b * waves.length ? 1 : 0)); return; }
+  let acc = 0;
+  waves.forEach(w => { w.quota = Math.max(0, Math.round((Number(w.quota) || 0) * total / sum)); acc += w.quota; });
+  const diff = total - acc;
+  const k = waves.findIndex(w => w.quota > 0);
+  if (k >= 0) waves[k].quota = Math.max(0, waves[k].quota + diff);
+}
+
+function regenerateWaves(preserveQuotas = false, fitDaily = false) {
   ensureWaveConfigDefaults(state.simConfig, state.waves);
   const cfg = state.simConfig;
   const startMin = getStartMinutes();
@@ -1399,6 +1408,7 @@ function regenerateWaves(preserveQuotas = false) {
     window: sl.window,
     quota: quotas[i]
   }));
+  if (fitDaily && cfg.quotaMode === "manual") fitQuotasToDaily(state.waves, state.params.dailyDO);
   const moved = clampOrphanBranches();
   lbStop();
   resetSim();
@@ -1505,7 +1515,14 @@ function wgSetCount(cnt) {
   const v = Math.max(1, Math.min(24, Math.round(Number(cnt) || 5)));
   ensureWaveConfigDefaults(state.simConfig, state.waves);
   state.simConfig.waveCount = v;
-  regenerateWaves(false);
+  regenerateWaves(false, true);
+}
+function wgSetDailyDO(val) {
+  const v = Math.max(1, Math.min(99999, Math.round(Number(val) || 0)));
+  if (!v) return;
+  state.params.dailyDO = v;
+  ensureWaveConfigDefaults(state.simConfig, state.waves);
+  regenerateWaves(false, true);
 }
 function wgNudgeCount(delta) {
   ensureWaveConfigDefaults(state.simConfig, state.waves);
@@ -3391,9 +3408,9 @@ function openEdgeDrawer(edgeId) {
     <div class="fld-row2">
       <div class="fld"><label>ประเภทท่อ</label>
         <select id="ee-type">
-          <option value="info" ${e.type==="info"?"selected":""}>Info Flow (น้ำเงิน)</option>
-          <option value="product" ${e.type==="product"?"selected":""}>Product Flow (เขียวอมฟ้า)</option>
-          <option value="kanban" ${e.type==="kanban"?"selected":""}>Move Kanban (เขียวมรกต)</option>
+          <option value="info" ${e.type==="info"?"selected":""}>Info Flow</option>
+          <option value="product" ${e.type==="product"?"selected":""}>Product Flow</option>
+          <option value="kanban" ${e.type==="kanban"?"selected":""}>Move Kanban</option>
         </select>
       </div>
       <div class="fld"><label>สัดส่วนแยกไหล (% Split)</label><input type="number" min="1" max="100" id="ee-split" value="${Math.round((e.splitPct ?? 1)*100)}"></div>
@@ -3439,7 +3456,8 @@ function openParamsDrawer() {
       <div class="fld"><label>ชั่วโมงปล่อยเวฟ (ชม./วัน)</label><input type="number" id="gp-hrs" value="${p.shiftHours}"></div>
     </div>
     <div class="fld-row2">
-      <div class="fld"><label>ขนาดเวฟ (นาที/เวฟ)</label><input type="number" id="gp-wmin" value="${p.waveMin}"></div>
+      <div class="fld"><label>ขนาดเวฟ (นาที/เวฟ)</label><input type="number" id="gp-wmin" value="${Number(state.simConfig.waveIntervalMin) || p.waveMin}"></div>
+      <div class="fld"><label>จำนวนเวฟ (1–24)</label><input type="number" id="gp-wcnt" min="1" max="24" value="${state.waves.length || state.simConfig.waveCount || 5}"></div>
       <div class="fld"><label>Capacity Cushion (%)</label><input type="number" id="gp-cush" value="${Math.round((p.cushion||0.2)*100)}"></div>
     </div>
     <div class="fld-row3">
@@ -3472,6 +3490,7 @@ function openParamsDrawer() {
 
 function saveParamsDrawer() {
   const p = state.params;
+  const oldDO = Number(p.dailyDO) || 500, oldInt = Number(state.simConfig.waveIntervalMin) || Number(p.waveMin) || 60, oldCnt = state.waves.length;
   p.dailyDO = Number(document.getElementById("gp-do").value) || 500;
   p.shiftHours = Number(document.getElementById("gp-hrs").value) || 8;
   p.waveMin = Number(document.getElementById("gp-wmin").value) || 60;
@@ -3488,8 +3507,18 @@ function saveParamsDrawer() {
   p.mrPalPerTrip = Number(document.getElementById("gp-mrp").value) || 1;
   p.dbrBuffers = DBR_STAGES.map((_, i) => Number(document.getElementById("gp-buf-" + i).value) || 0);
 
+  const newInt = Math.max(5, Math.min(240, Math.round(p.waveMin)));
+  const newCnt = Math.max(1, Math.min(24, Math.round(Number(document.getElementById("gp-wcnt").value) || oldCnt)));
   closeDrawer();
-  regenerateWaves(true);
+  if (newInt !== oldInt || newCnt !== oldCnt) {
+    state.simConfig.waveIntervalMin = newInt;
+    state.simConfig.waveCount = newCnt;
+    regenerateWaves(false, true);
+  } else if (p.dailyDO !== oldDO) {
+    regenerateWaves(false, true);
+  } else {
+    regenerateWaves(true);
+  }
   toast("อัปเดตพารามิเตอร์กลางและเวลาเวฟเรียบร้อย");
 }
 
@@ -3512,6 +3541,7 @@ function renderWaveGeneratorControls() {
   setVal("wg-start", fmtMin(getStartMinutes()));
   setVal("wg-int", cfg.waveIntervalMin);
   setVal("wg-cnt", state.waves.length || cfg.waveCount);
+  setVal("wg-do", Number(state.params.dailyDO) || 500);
   setVal("wg-bstart", cfg.breakStart);
   setVal("wg-bend", cfg.breakEnd);
   const brkEl = document.getElementById("wg-brk");
@@ -3812,7 +3842,7 @@ async function pullFromSheet() {
       renderAll();
       fitToView();
     }
-    if (activeTab() === "line") { lbStop(); lbRecompute(false); }
+    if (activeTab() === "line") { lbUsePlan(true); lbStop(); lbRecompute(false); }
     const rawTs = String(json.syncedAt || json.updatedAt || json.timestamp || "").trim();
     const timePart = rawTs.includes(" ") ? rawTs.split(" ")[1] : rawTs;
     sheetPulled = true;
@@ -4128,7 +4158,7 @@ function lbRender() {
   document.getElementById("lb-slider").value = lb.idx;
   updateStatusCards();
   renderAsmeRibbonAndPanel();
-  document.getElementById("lb-note").innerHTML = "แผนปล่อยปัจจุบัน: <b>" + (state.simConfig.releaseMode === "push" ? "Push (ปล่อยทีเดียวตอน " + fmtMin(lb.t0) + ")" : esc(getWavePlanSummaryText())) + "</b> · ปล่อยงานเข้า = จำนวน DO ที่ปล่อยเข้าสายต้นน้ำ (ปุ่ม 'ใช้เป้าตามแผน' = ยอดที่ต้องปล่อยเผื่อของเสีย เพื่อให้ได้ " + (Number(state.params.dailyDO) || 500) + " DO สำเร็จ) · วิธีอ่าน: กองสี่เหลี่ยมเหนือกล่อง = งานที่รออยู่หน้าสถานี (เขียว = ปกติ, เหลือง = คิว ≥ 70% ของ WIP, แดง = เกิน WIP Limit) · แถบใต้กล่อง = สถานีนี้ทำงานเต็มกำลังแค่ไหนในนาทีนั้น · กด + / − ที่กล่องเพื่อลองเพิ่มลดคน (ทดลองเฉพาะหน้านี้ ไม่แก้ข้อมูลจริง)" +
+  document.getElementById("lb-note").innerHTML = "แผนปล่อยปัจจุบัน: <b>" + (state.simConfig.releaseMode === "push" ? "Push (ปล่อยทีเดียวตอน " + fmtMin(lb.t0) + ")" : esc(getWavePlanSummaryText())) + "</b> · ปล่อยงานเข้า = จำนวน DO ที่ปล่อยเข้าสายต้นน้ำ (ช่อง 'ปล่อยงานเข้า' = ยอดที่ต้องปล่อยเผื่อของเสีย เพื่อให้ได้ " + (Number(state.params.dailyDO) || 500) + " DO สำเร็จ) · วิธีอ่าน: กองสี่เหลี่ยมเหนือกล่อง = งานที่รออยู่หน้าสถานี (เขียว = ปกติ, เหลือง = คิว ≥ 70% ของ WIP, แดง = เกิน WIP Limit) · แถบใต้กล่อง = สถานีนี้ทำงานเต็มกำลังแค่ไหนในนาทีนั้น · กด + / − ที่กล่องเพื่อลองเพิ่มลดคน (ทดลองเฉพาะหน้านี้ ไม่แก้ข้อมูลจริง)" +
     (T.loose.length ? " · ไม่แสดง (ยังไม่เชื่อมเส้น): " + T.loose.map(s => s.id).join(", ") : "");
   const maxQ = Math.max(1, ...T.order.filter(id => !T.sources.includes(id)).map(id => R.peak[id]), 1);
   const unit = Math.max(1, Math.ceil(maxQ / 24));
@@ -4300,7 +4330,7 @@ function switchTab(tab) {
   document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === "view-" + tab));
   if (tab === "canvas") { clampView(); applyViewTransform(); }
   if (tab === "waves") renderWavesTab();
-  if (tab === "line") { if (!lb.inited) { lbInit(); lb.inited = true; } syncBarInputs(); lbStop(); lbRecompute(false); lbFit(); }
+  if (tab === "line") { if (!lb.inited) { lbInit(); lb.inited = true; } lbUsePlan(true); syncBarInputs(); lbStop(); lbRecompute(false); lbFit(); }
   if (tab !== "line") lbStop();
   if (tab !== "canvas" && sim.running) toggleSim();
   if (tab === "canvas") document.getElementById("sim-clock").textContent = fmtMin(sim.simMin);
