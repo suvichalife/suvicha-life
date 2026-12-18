@@ -818,7 +818,7 @@
     <span class="t-dash" aria-hidden="true">–</span>
     <label>เส้นตาย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)"></label>
     <span class="sb-sep only-line"></span>
-    <label class="only-line"><span title="คำนวณอัตโนมัติจากเป้า DO/วัน ÷ Yield สะสม (แก้เป้าได้ที่พารามิเตอร์กลางหรือแท็บแผนเวฟ)">ปล่อยงานเข้า <input type="number" id="lb-total" value="500" readonly tabindex="-1" style="background:#f5f6f8;cursor:default"> DO</span></label>
+    <label class="only-line"><span title="ตามแผนอัตโนมัติ = เป้า DO/วัน ÷ Yield สะสม (แก้เป้าที่พารามิเตอร์กลางหรือแท็บแผนเวฟ) · พิมพ์ตัวเลขเองเพื่อทดลองได้ ค่าจะกลับไปตามแผนเมื่อเป้า/เวฟ/สถานี/ทางเลือกเปลี่ยน">ปล่อยงานเข้า <input type="number" id="lb-total" value="500"> DO</span></label>
     <button class="btn btn-light only-line wave-badge-btn" id="lb-wave-badge" onclick="switchTab('waves')" title="คลิกเพื่อปรับจำนวนเวฟ ความถี่ และโควตาในแท็บแผนเวฟ">แผน: 5 เวฟ (07:00–12:00)</button>
     <button class="btn btn-light only-line" id="btn-asme-line" onclick="toggleAsmeMode()" title="เปิด/ปิดแถบวิเคราะห์ ASME & VA">โหมด ASME & VA</button>
     <button class="btn btn-light only-line" onclick="lbClearWhatIf()">คืนค่าจำนวนคนเดิม</button>
@@ -4141,6 +4141,7 @@ function lbSimulate(total, mode) {
 function lbRecompute(keepIdx) {
   recomputeAnalytics();
   lbReadParams();
+  lbSyncTotalToPlan();
   lb.topo = lbTopology();
   const total = Math.max(1, Number(document.getElementById("lb-total").value) || 1);
   lb.res = lbSimulate(total, state.simConfig.releaseMode === "push" ? "once" : "hourly");
@@ -4252,12 +4253,22 @@ function lbNudge(id, d) {
   lb.nOv[id] = Math.max(1, cur + d);
   lbRecompute(true);
 }
+/* ยอดปล่อยเข้า = โควตารวมของแผนเวฟ ÷ Yield สะสม — ตามแผนอัตโนมัติ; ถ้าผู้ใช้พิมพ์ทดลองเอง จะค้างค่านั้นไว้จนกว่าแผน/Yield เปลี่ยน */
+function lbPlanGross() {
+  const schedTot = (lb.sched || getActiveWaveSchedule()).reduce((s, w) => s + w.quota, 0) || (Number(state.params.dailyDO) || 500);
+  return analytics.cumYield > 0 ? Math.round(schedTot / analytics.cumYield) : Math.round(schedTot);
+}
+function lbSyncTotalToPlan() {
+  const g = lbPlanGross();
+  if (g !== lb.lastGross) { document.getElementById("lb-total").value = g; lb.lastGross = g; }
+}
 function lbUsePlan(silent) {
   recomputeAnalytics();
   lbReadParams();
   const schedTot = (lb.sched || getActiveWaveSchedule()).reduce((s, w) => s + w.quota, 0) || (Number(state.params.dailyDO) || 500);
   const grossDO = analytics.cumYield > 0 ? Math.round(schedTot / analytics.cumYield) : Math.round(schedTot);
   document.getElementById("lb-total").value = grossDO;
+  lb.lastGross = grossDO;
   syncBarInputs();
   if (!silent) { lbStop(); lbRecompute(false); }
 }
@@ -4277,7 +4288,7 @@ function lbTogglePlay() {
 }
 function lbInit() {
   lbUsePlan(true);
-  document.getElementById("lb-total").addEventListener("change", () => { lbStop(); lbRecompute(false); });
+  document.getElementById("lb-total").addEventListener("change", () => { lbStop(); recomputeAnalytics(); lbReadParams(); lb.lastGross = lbPlanGross(); lbRecompute(false); });
   document.getElementById("lb-slider").addEventListener("input", e => { lbStop(); lb.idx = Number(e.target.value); lbRender(); });
 }
 
