@@ -997,6 +997,27 @@
   </div>
 </div>
 
+<div id="guard-modal" class="modal-wrap" onclick="if(event.target===this) closePullGuard()">
+  <div class="modal-box" style="width:480px;">
+    <div class="drawer-hdr"><h3>ยังไม่ได้ดึงข้อมูลจาก Google Sheet</h3></div>
+    <div class="drawer-body">
+      <div style="font-size:13px; line-height:1.6; font-weight:600;">
+        ข้อมูลในหน้านี้อาจเป็นค่าตั้งต้นหรือค่าเก่า ถ้าบันทึกขึ้น Sheet ตอนนี้ ค่าที่คุณกรอกไว้ใน Sheet (เช่น เวลา Tm / To / Tp) จะถูกเขียนทับ
+      </div>
+      <button class="btn btn-primary" onclick="guardPullFirst()">ดึงข้อมูลจาก Sheet ก่อน (แนะนำ)</button>
+      <div style="font-size:11.5px; color:#555b61;">หลังดึงเสร็จ ตรวจข้อมูลแล้วกดบันทึกอีกครั้ง ค่าที่แก้ในหน้านี้ที่ยังไม่ได้บันทึกจะถูกแทนที่ด้วยของ Sheet (เก็บสำรองไว้ในเครื่องให้ 1 ชุด)</div>
+      <div style="border-top:1px solid #e4e5e6; padding-top:10px;">
+        <label style="display:flex; gap:8px; align-items:flex-start; font-size:12px; font-weight:600; color:#555b61; cursor:pointer;">
+          <input type="checkbox" id="guard-ack" onchange="document.getElementById('guard-force').disabled = !this.checked" style="margin-top:3px;">
+          <span>ฉันเข้าใจว่าข้อมูลใน Sheet จะถูกเขียนทับด้วยข้อมูลหน้านี้ (เช่น เริ่มชีตเปล่าใหม่)</span>
+        </label>
+        <button class="btn btn-danger" id="guard-force" onclick="guardForceOverwrite()" disabled style="margin-top:8px;">เขียนทับ Sheet ด้วยข้อมูลหน้านี้</button>
+      </div>
+      <button class="btn btn-light" onclick="closePullGuard()">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -1019,6 +1040,8 @@ let canvasMode = "move"; // 'move' | 'connect'
 let connectSourceId = null;
 let selectedNodeId = null;
 let autoSyncEnabled = false;
+// กันเขียนทับ Sheet: บันทึกขึ้น Sheet ได้ก็ต่อเมื่อหน้านี้ "ดึงข้อมูลจาก Sheet สำเร็จ" แล้วในรอบนี้ (ไม่เก็บข้ามการเปิดหน้า)
+let sheetPulled = false;
 let autoSyncTimer = null;
 
 // Viewport Transform & Bounds
@@ -2596,7 +2619,10 @@ function toggleAutoSync(checked) {
     autoSyncEnabled = false;
     openSyncModal();
   } else if (checked) {
-    toast("เปิด Auto-Sync แล้ว: ทุกการแก้ไขจะบันทึกขึ้น Google Sheets อัตโนมัติ");
+    if (!sheetPulled) {
+      toast("เปิด Auto-Sync แล้ว แต่จะเริ่มบันทึกหลังดึงข้อมูลจาก Sheet สำเร็จ — กำลังดึงให้ก่อน");
+      pullFromSheet();
+    } else toast("เปิด Auto-Sync แล้ว: ทุกการแก้ไขจะบันทึกขึ้น Google Sheets อัตโนมัติ");
   }
 }
 
@@ -3075,13 +3101,21 @@ function readSyncInputs() {
   saveSyncCfg();
 }
 
+function openPullGuard() {
+  document.getElementById("guard-ack").checked = false;
+  document.getElementById("guard-force").disabled = true;
+  document.getElementById("guard-modal").classList.add("open");
+}
+function closePullGuard() { document.getElementById("guard-modal").classList.remove("open"); }
+function guardPullFirst() { closePullGuard(); pullFromSheet(); }
+function guardForceOverwrite() { closePullGuard(); pushToSheet(false, true); }
 function saveSyncConfigAndPull() {
-  readSyncInputs();
+  const prevUrl = syncCfg.url; readSyncInputs(); if (syncCfg.url !== prevUrl) sheetPulled = false;
   closeSyncModal();
   pullFromSheet();
 }
 function saveSyncConfigAndPush() {
-  readSyncInputs();
+  const prevUrl = syncCfg.url; readSyncInputs(); if (syncCfg.url !== prevUrl) sheetPulled = false;
   closeSyncModal();
   pushToSheet(false);
 }
@@ -3102,6 +3136,7 @@ async function pullFromSheet() {
       throw new Error(json.message || json.error || "รูปแบบข้อมูลตอบกลับไม่ถูกต้อง");
     }
     const d = json.data;
+    try { localStorage.setItem("dc_outbound_prepull_backup", JSON.stringify({ at: new Date().toISOString(), state })); } catch (_) {}
     if (d.scenario) state.scenario = d.scenario;
     if (d.params) {
       const np = { ...state.params, ...d.params };
@@ -3149,6 +3184,7 @@ async function pullFromSheet() {
     if (activeTab() === "line") { lbStop(); lbRecompute(false); }
     const rawTs = String(json.syncedAt || json.updatedAt || json.timestamp || "").trim();
     const timePart = rawTs.includes(" ") ? rawTs.split(" ")[1] : rawTs;
+    sheetPulled = true;
     setSyncBadge("connected", "ซิงก์ล่าสุด " + (timePart || "สำเร็จ"));
     toast("ดึงข้อมูลจาก Google Sheets สำเร็จ (" + state.stations.length + " สถานี)");
   } catch (err) {
@@ -3157,9 +3193,15 @@ async function pullFromSheet() {
   }
 }
 
-async function pushToSheet(isSilent = false) {
+async function pushToSheet(isSilent = false, force = false) {
   if (!syncCfg.url) {
     if (!isSilent) { toast("กรุณากรอกลิงก์ Google Apps Script Web App URL ก่อน"); openSyncModal(); }
+    return;
+  }
+  if (!sheetPulled && !force) {
+    // ยังไม่เคยดึงข้อมูลจาก Sheet ในรอบนี้ -> ห้ามเขียนทับ (ข้อมูลในหน้านี้อาจเป็นค่าตั้งต้นหรือค่าเก่า)
+    if (isSilent) setSyncBadge("error", "ล็อกการบันทึก: ยังไม่ได้ดึงข้อมูลจาก Sheet", "กดปุ่ม 'ดึงจาก Sheet' ก่อน");
+    else openPullGuard();
     return;
   }
   setSyncBadge("syncing", "กำลังบันทึกลง Sheet...");
@@ -3183,6 +3225,7 @@ async function pushToSheet(isSilent = false) {
     if (json.status !== "ok") throw new Error(json.message || json.error || "บันทึกไม่สำเร็จ");
     const rawTs = String(json.syncedAt || json.updatedAt || json.timestamp || "").trim();
     const timePart = rawTs.includes(" ") ? rawTs.split(" ")[1] : rawTs;
+    sheetPulled = true;
     state.simConfig.lastSyncedAt = rawTs || "-";
     saveLocalState(false);
     setSyncBadge("connected", "บันทึกล่าสุด " + (timePart || "สำเร็จ"));
@@ -3211,6 +3254,7 @@ function importJsonFile(ev) {
       const obj = JSON.parse(rd.result);
       if (!obj.stations || !obj.params) throw new Error("โครงสร้างไฟล์ไม่ถูกต้อง");
       state = obj;
+      sheetPulled = false;
       syncUiControlsFromState();
       saveLocalState(false);
       resetSim();
@@ -3224,6 +3268,7 @@ function importJsonFile(ev) {
 }
 function resetToDefault() {
   state = deepClone(DEFAULT_DATA);
+  sheetPulled = false;
   syncUiControlsFromState();
   saveLocalState(false);
   resetSim();
@@ -3650,7 +3695,7 @@ window.addEventListener("DOMContentLoaded", () => {
   initNodeStats();
   initViewportEvents();
   syncUiControlsFromState();
-  if (syncCfg.url) setSyncBadge("connected", "เชื่อม Sheet พร้อมใช้งาน");
+  if (syncCfg.url) setSyncBadge("syncing", "กำลังดึงข้อมูลจาก Sheet...");
   if (state._needsRelayout || state.layoutVer !== 3) {
     delete state._needsRelayout;
     state.layoutVer = 3;
@@ -3659,6 +3704,8 @@ window.addEventListener("DOMContentLoaded", () => {
     renderAll();
     setTimeout(fitToView, 60);
   }
+  // เปิดหน้ามาแล้วดึงข้อมูลจาก Sheet ก่อนเสมอ (ถ้าตั้งลิงก์ไว้) เพื่อให้ข้อมูลเริ่มต้นเป็นของ Sheet ไม่ใช่ค่าที่ฝังในไฟล์
+  if (syncCfg.url) setTimeout(() => pullFromSheet(), 150);
 });
 </script>
 </body>
