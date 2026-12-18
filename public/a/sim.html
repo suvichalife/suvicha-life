@@ -1015,7 +1015,7 @@
           <span class="lg-item"><span class="lg-sq" style="background:#fff; border:2px solid #d21244; box-shadow:0 0 0 3px rgba(210,18,68,0.22);"></span>เงาแดง + ป้าย "คอขวด" = จุดที่คุมความเร็วทั้งสาย</span>
         </div>
         <div class="lg-row"><b class="lg-h">กองงานหน้าสถานี</b>
-          <span class="lg-item"><span class="lg-sq" style="background:#16a34a;"></span>ก้อนสีตามสถานะกรอบ (1 ก้อน = <span id="lb-unit-txt">-</span> DO)</span>
+          <span class="lg-item"><span class="lg-sq" style="background:#16a34a;"></span>ก้อนสีตามสถานะกรอบ (1 ก้อน = <span id="lb-unit-txt">-</span> Shipment)</span>
           <span class="lg-item"><span class="lg-line" style="background:#2a3239; height:6px; width:26px;"></span>แถบล่างกล่อง = % เวลาที่สถานีทำงานอยู่ (Utilization)</span>
           <span class="lg-item"><svg width="22" height="12" viewBox="0 0 30 18" aria-hidden="true"><line x1="2" y1="9" x2="22" y2="9" stroke="#8a9992" stroke-width="3"/><path d="M20 3 L28 9 L20 15 Z" fill="#8a9992"/></svg>ทิศทางที่งานไหลไปสถานีถัดไป</span>
         </div>
@@ -1232,6 +1232,10 @@ let sim = {
   totalReleased: 0,
   totalCompleted: 0,
   totalDefects: 0,
+  totalReleasedDO: 0,
+  goodDO: 0,
+  scrapDO: 0,
+  rng: null,
   makespanMin: null,
   nodeStats: {}, // id -> {queue:[], busy:[], done:0, defects:0, busyMin:0, inCount:0, outCount:0}
   topCongestedId: null,
@@ -1467,20 +1471,42 @@ function getWavePlanSummaryText() {
   return `${sched.length} เวฟ (${sched[0].start}–${sched[sched.length - 1].end} · ${Math.round(tot)} DO)`;
 }
 
-function computeCanvasWaveTokens(sched, doPerShip) {
-  const totalDO = sched.reduce((s, w) => s + w.quota, 0) || 1;
+/* ยอดปล่อยจริง (gross) = เป้า (net) ÷ Yield สะสมตามเส้นทางจริงของงาน — ใช้ชุดเดียวกันทั้ง Canvas, Line Balance และแท็บเวฟ */
+const SIM_STEP = 0.25; // นาทีจำลองต่อ 1 ก้าว — Canvas และ Line Balance ใช้ก้าวเดียวกัน ผลจึงตรงกันและไม่ขึ้นกับความเร็วเล่น
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function calcPathYield() {
+  const act = state.stations.filter(isStationActive);
+  if (!act.length) return analytics.cumYield > 0 ? analytics.cumYield : 1;
+  const adj = buildActiveAdjacency(), T = lbTopology(), flow = {};
+  flow[act[0].id] = 1; let good = 0;
+  T.order.forEach(id => {
+    const f = flow[id] || 0; if (!f) return;
+    const m = analytics.stations[id], out = f * ((m && m.y) || 1), outs = adj[id] || [];
+    if (!outs.length) { good += out; return; }
+    const tw = outs.reduce((s, e) => s + (Number(e.splitPct) || 1), 0) || 1;
+    outs.forEach(e => { flow[e.to] = (flow[e.to] || 0) + out * ((Number(e.splitPct) || 1) / tw); });
+  });
+  return good > 0 ? good : (analytics.cumYield > 0 ? analytics.cumYield : 1);
+}
+function planNetTotal() { return getActiveWaveSchedule().reduce((s, w) => s + w.quota, 0) || (Number(state.params.dailyDO) || 500); }
+function planGrossTotal() { return Math.round(planNetTotal() / calcPathYield()); }
+function computeCanvasWaveTokens(sched, doPerShip, overrideTotal) {
+  const netTot = sched.reduce((s, w) => s + w.quota, 0) || 1;
+  const gf = overrideTotal > 0 ? overrideTotal / netTot : 1 / calcPathYield();
+  const totalDO = netTot * gf;
   const targetTotal = Math.max(sched.length, Math.round(totalDO / Math.max(1, doPerShip)));
   const counts = sched.map(() => 1);
   let rem = targetTotal - sched.length;
   if (rem > 0) {
-    const exact = sched.map(w => (w.quota / totalDO) * rem);
+    const exact = sched.map(w => (w.quota / netTot) * rem);
     const floors = exact.map(x => Math.floor(x));
     let left = rem - floors.reduce((a, b) => a + b, 0);
     const order = exact.map((x, i) => ({ i, frac: x - floors[i] })).sort((a, b) => b.frac - a.frac);
     for (let k = 0; k < left; k++) floors[order[k].i]++;
     for (let i = 0; i < sched.length; i++) counts[i] += floors[i];
   }
-  return { counts, totalTokens: targetTotal, totalDO, doPerToken: totalDO / targetTotal };
+  const qtyByWave = sched.map((w, i) => (w.quota * gf) / counts[i]);
+  return { counts, totalTokens: targetTotal, totalDO, doPerToken: totalDO / targetTotal, qtyByWave };
 }
 
 function setStartFromBar(v) {
@@ -2800,6 +2826,9 @@ function resetSim() {
   sim.totalReleased = 0;
   sim.totalCompleted = 0;
   sim.totalDefects = 0;
+  sim.totalReleasedDO = 0; sim.goodDO = 0; sim.scrapDO = 0;
+  sim.rng = mulberry32(20260101);
+  sim.accMin = 0;
   sim.makespanMin = null;
   sim.topCongestedId = null;
   sim.topOverflow = 0;
@@ -2896,34 +2925,43 @@ function spawnWaveOrders(waveIdx, countTokens) {
       remMin: 0,
       fromId: null,
       toId: null,
-      prog: 0
+      prog: 0,
+      qty: (sim.waveTokenPlan && sim.waveTokenPlan.qtyByWave && sim.waveTokenPlan.qtyByWave[waveIdx]) || sim.doPerToken || 25
     };
     sim.tokens.push(tk);
     if (!sim.nodeStats[startNode.id]) sim.nodeStats[startNode.id] = { queue: [], busy: [], done: 0, defects: 0 };
     sim.nodeStats[startNode.id].queue.push(tk);
+    sim.nodeStats[startNode.id].inQty = (sim.nodeStats[startNode.id].inQty || 0) + tk.qty;
     sim.totalReleased++;
+    sim.totalReleasedDO += tk.qty;
   }
 }
 
-function simLoop(ts) {
-  if (!sim.running) return;
-  const dtSec = Math.min(0.1, (ts - (sim.lastRafTs || ts)) / 1000);
-  sim.lastRafTs = ts;
-
-  const speed = Number(state.simConfig.simSpeed) || 20; // sim minutes per real second
-  const dtMin = dtSec * speed;
-  sim.simMin += dtMin;
-
-  // 1. Release orders directly from the unified Wave Schedule (Tab 3: Waves / 9_Wave_Schedule)
+function simEnv(totalOverride) {
   const doPerShip = Math.max(5, Number(state.params.doPerShip) || 25);
   const waveList = getActiveWaveSchedule();
   if (!sim.waveTokenPlan) {
-    sim.waveTokenPlan = computeCanvasWaveTokens(waveList, doPerShip);
+    sim.waveTokenPlan = computeCanvasWaveTokens(waveList, doPerShip, totalOverride);
     sim.doPerToken = sim.waveTokenPlan.doPerToken;
   }
-  const tokenPlan = sim.waveTokenPlan;
-  const startMin = waveList.length ? waveList[0].startMin : getStartMinutes();
+  const nodeMap = {};
+  state.stations.forEach(s => nodeMap[s.id] = s);
+  return {
+    doPerShip, waveList, tokenPlan: sim.waveTokenPlan,
+    startMin: waveList.length ? waveList[0].startMin : getStartMinutes(),
+    adj: buildActiveAdjacency(), useWip: state.simConfig.useWipLimit, nodeMap
+  };
+}
+function simAllReleased(env) {
+  return state.simConfig.releaseMode === "push" ? !!sim.releasedWaves["push_all"] : env.waveList.every((_, i) => !!sim.releasedWaves["w" + i]);
+}
 
+/* One logic step (no DOM) — shared by the live Canvas and the Line Balance replay so both show the same numbers */
+function simStep(dtMin, env) {
+  const { doPerShip, waveList, tokenPlan, startMin, adj, useWip, nodeMap } = env;
+  sim.simMin += dtMin;
+
+  // 1. Release orders directly from the unified Wave Schedule (Tab 3: Waves / 9_Wave_Schedule)
   if (state.simConfig.releaseMode === "push") {
     if (!sim.releasedWaves["push_all"] && sim.simMin >= startMin) {
       sim.releasedWaves["push_all"] = true;
@@ -2941,11 +2979,6 @@ function simLoop(ts) {
     });
   }
 
-  const adj = buildActiveAdjacency();
-  const useWip = state.simConfig.useWipLimit;
-  const nodeMap = {};
-  state.stations.forEach(s => nodeMap[s.id] = s);
-
   // 2. Advance transit tokens along pipelines
   sim.tokens.forEach(tk => {
     if (tk.state === "transit") {
@@ -2956,6 +2989,7 @@ function simLoop(ts) {
         tk.prog = 0;
         if (!sim.nodeStats[tk.nodeId]) sim.nodeStats[tk.nodeId] = { queue: [], busy: [], done: 0, defects: 0 };
         sim.nodeStats[tk.nodeId].queue.push(tk);
+        sim.nodeStats[tk.nodeId].inQty = (sim.nodeStats[tk.nodeId].inQty || 0) + (tk.qty || 0);
       }
     }
   });
@@ -2967,20 +3001,22 @@ function simLoop(ts) {
     const ns = sim.nodeStats[s.id] || (sim.nodeStats[s.id] = { queue: [], busy: [], done: 0, defects: 0 });
     if (isStationStopped(s)) return; // STOP: no new work starts, work in progress is frozen, queue keeps growing
 
-    // Effective processing time per token scaled accurately for 1..24 waves
-    const dpt = sim.doPerToken || doPerShip;
-    let mult = dpt / doPerShip; // Shipment
-    if (s.uom === "DO") mult = dpt;
-    else if (s.uom === "พาเลท") mult = dpt * (Number(state.params.dcShare) || 0.35) * (Number(state.params.palPerDo) || 1.2);
-    else if (s.uom === "รอบเวฟ") mult = waveList.length / Math.max(1, tokenPlan.totalTokens);
-    const tokenProcMin = Math.max(1.2, m.te * mult * (1 + (Number(state.params.cushion) || 0.2)));
+    // Effective processing time per token (scaled by the token's actual DO quantity)
+    const procFor = tk => {
+      const dpt = tk.qty || sim.doPerToken || doPerShip;
+      let mult = dpt / doPerShip; // Shipment
+      if (s.uom === "DO") mult = dpt;
+      else if (s.uom === "พาเลท") mult = dpt * (Number(state.params.dcShare) || 0.35) * (Number(state.params.palPerDo) || 1.2);
+      else if (s.uom === "รอบเวฟ") mult = waveList.length / Math.max(1, tokenPlan.totalTokens);
+      return Math.max(1.2, m.te * mult * (1 + (Number(state.params.cushion) || 0.2)));
+    };
 
     // Start queued tokens into available parallel servers
     const capN = Math.max(1, m.n);
     while (ns.busy.length < capN && ns.queue.length > 0) {
       const tk = ns.queue.shift();
       tk.state = "proc";
-      tk.remMin = tokenProcMin;
+      tk.remMin = procFor(tk);
       ns.busy.push(tk);
     }
 
@@ -2991,7 +3027,10 @@ function simLoop(ts) {
       if (tk.remMin <= 0) {
         const outs = adj[s.id] || [];
         if (outs.length === 0) {
-          // Terminal station completed!
+          // Terminal station completed! (yield loss leaves as scrap; the rest is good output)
+          const lossT = tk.qty * (1 - (m.y || 1));
+          tk.qty -= lossT; sim.scrapDO += lossT; sim.totalDefects += lossT; ns.defects += lossT;
+          sim.goodDO += tk.qty; ns.doneQty = (ns.doneQty || 0) + tk.qty;
           tk.state = "done";
           ns.done++;
           sim.totalCompleted++;
@@ -3003,7 +3042,7 @@ function simLoop(ts) {
           let targetEdge = outs[0];
           if (outs.length > 1) {
             const totalW = outs.reduce((acc, ed) => acc + (Number(ed.splitPct) || 1), 0);
-            let r = Math.random() * totalW;
+            let r = (sim.rng ? sim.rng() : Math.random()) * totalW;
             for (const ed of outs) {
               r -= (Number(ed.splitPct) || 1);
               if (r <= 0) { targetEdge = ed; break; }
@@ -3018,19 +3057,15 @@ function simLoop(ts) {
             tk.remMin = 0;
             stillBusy.push(tk);
           } else {
-            // Check Yield loss (small rework delay)
-            if (Math.random() > (m.y || 1)) {
-              ns.defects++;
-              sim.totalDefects++;
-              tk.remMin = tokenProcMin * 0.6;
-              stillBusy.push(tk);
-            } else {
-              ns.done++;
-              tk.state = "transit";
-              tk.fromId = s.id;
-              tk.toId = targetEdge.to;
-              tk.prog = 0;
-            }
+            // Yield loss: the defective share is scrapped here, the rest moves on
+            const lossN = tk.qty * (1 - (m.y || 1));
+            tk.qty -= lossN; sim.scrapDO += lossN; sim.totalDefects += lossN; ns.defects += lossN;
+            ns.done++;
+            ns.doneQty = (ns.doneQty || 0) + tk.qty;
+            tk.state = "transit";
+            tk.fromId = s.id;
+            tk.toId = targetEdge.to;
+            tk.prog = 0;
           }
         }
       } else {
@@ -3039,6 +3074,19 @@ function simLoop(ts) {
     });
     ns.busy = stillBusy;
   });
+
+}
+
+function simLoop(ts) {
+  if (!sim.running) return;
+  const dtSec = Math.min(0.1, (ts - (sim.lastRafTs || ts)) / 1000);
+  sim.lastRafTs = ts;
+
+  const speed = Number(state.simConfig.simSpeed) || 20; // sim minutes per real second
+  const env = simEnv();
+  sim.accMin = (sim.accMin || 0) + dtSec * speed;
+  while (sim.accMin >= SIM_STEP - 1e-9) { simStep(SIM_STEP, env); sim.accMin -= SIM_STEP; } // fixed-size steps: result does not depend on playback speed
+  const waveList = env.waveList, startMin = env.startMin;
 
   // 4. Update Live UI
   document.getElementById("sim-clock").textContent = fmtMin(sim.simMin);
@@ -3638,6 +3686,7 @@ function renderWaveTimeline() {
       <div class="wg-kpi-group">
         <span class="wg-kpi">เปิดปล่อยจริง <b>${sched.length} เวฟ</b> (ช่วงละ ${cfg.waveIntervalMin} น.)</span>
         <span class="wg-kpi ${qCls}">โควตารวม <b>${totalQuota} DO</b> / เป้าวัน ${dailyDO} DO</span>
+        <span class="wg-kpi" title="เป้ายอดสำเร็จ ÷ Yield สะสมตามเส้นทางจริง = ยอดที่ต้องปล่อยเข้าสาย (ใช้ชุดเดียวกันทั้ง Canvas และสายพาน)">ปล่อยจริง <b>${planGrossTotal()} DO</b> (เผื่อของเสีย)</span>
         <span class="wg-kpi">ยอดจริง 18 สาขา <b>${totalBranchAct} DO</b></span>
         <span class="wg-kpi">เฉลี่ย <b>${(totalQuota / Math.max(1, sched.length)).toFixed(1)} DO/เวฟ</b></span>
       </div>
@@ -4008,14 +4057,14 @@ function lbCards() {
     let verdict, vcls;
     if (R.doneAll && R.finishMin <= cutoffMin) { verdict = "ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "ok"; }
     else if (R.doneAll) { verdict = "ไม่ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "bad"; }
-    else { verdict = "ไม่เสร็จภายใน 24 ชม."; vcls = "bad"; }
+    else { verdict = "ไม่ทัน — ยังไม่เสร็จเมื่อถึง " + fmtMin(R.capMin); vcls = "bad"; }
     const left = R.atCutoff ? Math.round(R.total - R.atCutoff.finished) : 0;
     const late = left > 0 ? left + " DO ยังค้างในสายตอน " + fmtMin(cutoffMin) : "ครบทุก DO ก่อน " + fmtMin(cutoffMin);
     return sCard(vcls, "ผลลัพธ์ (เส้นตาย " + fmtMin(cutoffMin) + ")", verdict) + sCard(left > 0 ? "warn" : "ok", "ที่เส้นตาย", late)
-      + sCard("bad", "คอขวดของสายนี้", esc(stOp(R.bn))) + sCard("", "ผ่านสายแล้ว (เสร็จสิ้น)", Math.round(snap.finished) + " / " + R.total + " DO");
+      + sCard("bad", "คอขวดของสายนี้", esc(stOp(R.bn))) + sCard("", "ผ่านสายแล้ว (เสร็จสิ้น)", Math.round(snap.finished) + " / " + R.total + " DO · ของดี " + Math.round(R.good));
   }
   const w = worstQueue(id => snap.q[id] || 0);
-  const inLine = Object.values(snap.q).reduce((a, b) => a + b, 0);
+  const inLine = snap.inLine;
   const rem = cutoffMin - clock;
   const dl = rem >= 0 ? sCard("ok", "เส้นตาย " + fmtMin(cutoffMin), "เหลืออีก " + Math.floor(rem / 60) + ":" + String(rem % 60).padStart(2, "0") + " ชม.")
     : sCard("bad", "เส้นตาย " + fmtMin(cutoffMin), "เลยมา " + Math.floor(-rem / 60) + ":" + String((-rem) % 60).padStart(2, "0") + " ชม. ยังค้าง " + Math.round(R.total - snap.finished) + " DO");
@@ -4024,7 +4073,7 @@ function lbCards() {
 function canvasCards() {
   const cut = Number(state.params.cutoffMinutes) || 960;
   const qOf = id => (sim.nodeStats[id] && sim.nodeStats[id].queue) ? sim.nodeStats[id].queue.length : 0;
-  if (sim.totalReleased === 0 && !sim.running) return preCards(getWavePlanSummaryText());
+  if (sim.totalReleased === 0 && !sim.running) return preCards(getWavePlanSummaryText() + " · ปล่อยจริง " + planGrossTotal() + " DO");
   const w = worstQueue(qOf);
   sim.peak = sim.peak || {};
   state.stations.forEach(s => { const q = qOf(s.id), wip = Number(s.wip) || 0, r = wip > 0 ? q / wip : q / 10; if (q > 0 && r > (sim.peak[s.id] || 0)) sim.peak[s.id] = r; });
@@ -4043,7 +4092,7 @@ function canvasCards() {
     return sCard(ok ? "ok" : "bad", "ผลลัพธ์ (เส้นตาย " + fmtMin(cut) + ")", allDone ? (ok ? "ทัน" : "ไม่ทัน") + " — เสร็จ " + fmtMin(fin) : "ไม่ทัน — ยังไม่เสร็จเมื่อถึง " + fmtMin(fin) + " (ค้าง " + inLine + unit + ")")
       + sCard(left > 0 ? "warn" : "ok", "ที่เส้นตาย", left > 0 ? left + unit + " ยังค้างในสายตอน " + fmtMin(cut) : "ครบทุกงานก่อน " + fmtMin(cut))
       + sCard("bad", "คอขวดของสายนี้", esc(stOp(pk || analytics.bottleneckId)))
-      + sCard("", "ผ่านสายแล้ว (เสร็จสิ้น)", sim.totalCompleted + " / " + sim.totalReleased + unit);
+      + sCard("", "ผ่านสายแล้ว (เสร็จสิ้น)", sim.totalCompleted + " / " + sim.totalReleased + unit + " · ของดี " + Math.round(sim.goodDO) + " DO");
   }
   const rem = cut - sim.simMin;
   const dl = rem >= 0 ? sCard("ok", "เส้นตาย " + fmtMin(cut), "เหลืออีก " + Math.floor(rem / 60) + ":" + String(Math.floor(rem % 60)).padStart(2, "0") + " ชม.")
@@ -4100,58 +4149,58 @@ function lbCap(s) {           // physical DO per minute this station can pass
   if (isStationStopped(s)) return 0;
   const n = lb.nOv[s.id] != null ? lb.nOv[s.id] : a.n;
   if (!(a.durMin > 0) || !(a.n > 0)) return Infinity;
-  return (analytics.bWave / a.durMin) * a.fshare * (n / a.n);
+  return (analytics.bWave / a.durMin) * a.fshare * (n / a.n) / (1 + (Number(state.params.cushion) || 0.2)); // เผื่อ Cushion เท่ากับที่ Canvas ใช้
 }
 
+/* Line Balance = replay of the SAME engine as the Canvas (simStep) run headless at 1-minute steps, so both tabs give identical numbers.
+   total = DO released (plan gross by default; a typed experiment value scales every wave). Queue values are Shipment tokens (same unit as the Canvas WIP limit). */
 function lbSimulate(total, mode) {
   const T = lb.topo, snaps = [];
-  const cap = {}, q = {}, done = {}, inTot = {}, peak = {};
-  T.order.forEach(id => {
-    cap[id] = lbCap(state.stations.find(s => s.id === id));
-    q[id] = 0; done[id] = 0; inTot[id] = 0; peak[id] = 0;
-  });
-  const sched = lb.sched || getActiveWaveSchedule();
-  const schedTot = sched.reduce((s, w) => s + w.quota, 0) || 1;
-  const relByMin = {};
-  let lastRelT = 0;
-  if (mode === "once") {
-    relByMin[0] = total;
-  } else {
-    sched.forEach(w => {
-      const rt = Math.max(0, Math.round(w.startMin - lb.t0));
-      relByMin[rt] = (relByMin[rt] || 0) + total * (w.quota / schedTot);
-      if (rt > lastRelT) lastRelT = rt;
-    });
+  const keys = ["simMin", "running", "rafId", "doPerToken", "waveTokenPlan", "cutSnap", "peak", "lastRafTs", "tokens", "nextTokenId", "releasedWaves", "totalReleased", "totalCompleted", "totalDefects", "makespanMin", "nodeStats", "rng", "totalReleasedDO", "goodDO", "scrapDO", "topCongestedId", "topOverflow"];
+  const bak = {}; keys.forEach(k => bak[k] = sim[k]);
+  const cap = {}; T.order.forEach(id => cap[id] = lbCap(state.stations.find(s => s.id === id)));
+  const nBak = {};
+  Object.keys(lb.nOv).forEach(id => { const m = analytics.stations[id]; if (m) { nBak[id] = m.n; m.n = lb.nOv[id]; } });
+  const peak = {}; T.order.forEach(id => peak[id] = 0);
+  let atCutoff = null, doneAll = false, finishAt = null, capMin = lb.t0 + 900, released = 0, good = 0, scrap = 0, inTot = {};
+  try {
+    sim.running = false; sim.rafId = null; sim.doPerToken = null; sim.waveTokenPlan = null; sim.cutSnap = null; sim.peak = {}; sim.lastRafTs = null;
+    sim.tokens = []; sim.nextTokenId = 1; sim.releasedWaves = {};
+    sim.totalReleased = 0; sim.totalCompleted = 0; sim.totalDefects = 0; sim.makespanMin = null;
+    sim.totalReleasedDO = 0; sim.goodDO = 0; sim.scrapDO = 0; sim.rng = mulberry32(20260101);
+    initNodeStats();
+    sim.simMin = lb.t0; sim.accMin = 0;
+    const env = simEnv(total);
+    const wl = env.waveList, lastStart = wl.length ? wl[wl.length - 1].startMin : env.startMin;
+    capMin = Math.max(env.startMin + 900, lastStart + 600); // เพดานเวลาเดียวกับ Canvas
+    const cutoff = lb.cut - lb.t0, maxSteps = Math.max(1, (capMin - lb.t0) / SIM_STEP), perMin = Math.round(1 / SIM_STEP);
+    for (let t = 0; t <= maxSteps; t++) {
+      simStep(SIM_STEP, env);
+      const fin = simAllReleased(env) && sim.totalReleased > 0 && sim.totalCompleted >= sim.totalReleased;
+      if (t % perMin !== perMin - 1 && !fin) continue;
+      const snap = { q: {}, done: {}, busy: {} };
+      T.order.forEach(id => {
+        const ns = sim.nodeStats[id] || { queue: [], busy: [] }, m = analytics.stations[id];
+        snap.q[id] = ns.queue.length;
+        snap.done[id] = ns.doneQty || 0;
+        snap.busy[id] = ns.busy.length / Math.max(1, (m && m.n) || 1);
+        if (snap.q[id] > peak[id]) peak[id] = snap.q[id];
+      });
+      snap.finished = sim.goodDO + sim.scrapDO;
+      snap.inLine = Math.max(0, sim.totalReleasedDO - snap.finished);
+      snaps.push(snap);
+      if (snaps.length - 1 === cutoff) atCutoff = { finished: snap.finished, q: { ...snap.q } };
+      if (fin) { doneAll = true; finishAt = sim.makespanMin != null ? sim.makespanMin : sim.simMin; break; }
+    }
+    released = sim.totalReleasedDO; good = sim.goodDO; scrap = sim.scrapDO;
+    T.order.forEach(id => { inTot[id] = (sim.nodeStats[id] && sim.nodeStats[id].inQty) || 0; });
+  } finally {
+    keys.forEach(k => { sim[k] = bak[k]; });
+    Object.keys(nBak).forEach(id => { analytics.stations[id].n = nBak[id]; });
   }
-  const maxSteps = Math.max(1440, lastRelT + 720);
-  let finished = 0, t = 0;
-  const cutoff = lb.cut - lb.t0;
-  let atCutoff = null;
-  while (t <= maxSteps) {
-    const rel = relByMin[t] || 0;
-    if (rel > 0) T.sources.forEach(id => { q[id] += rel / T.sources.length; inTot[id] += rel / T.sources.length; });
-    const inflow = {}; T.order.forEach(id => inflow[id] = 0);
-    const busy = {};
-    T.order.forEach(id => {
-      const take = Math.min(q[id], cap[id]);
-      q[id] -= take; done[id] += take;
-      busy[id] = cap[id] === Infinity ? (take > 0 ? 1 : 0) : (cap[id] > 0 ? take / cap[id] : 0);
-      if (!T.outs[id].length) finished += take;
-      T.outs[id].forEach(o => { inflow[o.to] += take * o.w; });
-    });
-    T.order.forEach(id => { q[id] += inflow[id]; inTot[id] += inflow[id]; if (q[id] > peak[id]) peak[id] = q[id]; });
-    const snap = { q: {}, done: {}, busy };
-    T.order.forEach(id => { snap.q[id] = q[id]; snap.done[id] = done[id]; });
-    snap.finished = finished; snaps.push(snap);
-    if (t === cutoff) atCutoff = { finished, q: { ...snap.q } };
-    if (t >= lastRelT && finished >= total - 1e-6) break;
-    t++;
-  }
-  const doneAll = finished >= total - 1e-6;
-  // bottleneck = station needing the most time for what is released
   let bn = null, bnTime = -1;
   T.order.forEach(id => { const need = cap[id] === 0 ? Infinity : (cap[id] !== Infinity ? inTot[id] / cap[id] : 0); if (need > bnTime) { bnTime = need; bn = id; } });
-  return { snaps, cap, peak, doneAll, finishMin: lb.t0 + snaps.length - 1, total, bn, atCutoff, cutoff };
+  return { snaps, cap, peak, doneAll, capMin, finishMin: finishAt != null ? finishAt : lb.t0 + snaps.length - 1, total: Math.round(released), good, scrap, bn, atCutoff, cutoff: lb.cut - lb.t0 };
 }
 
 function lbRecompute(keepIdx) {
@@ -4270,10 +4319,7 @@ function lbNudge(id, d) {
   lbRecompute(true);
 }
 /* ยอดปล่อยเข้า = โควตารวมของแผนเวฟ ÷ Yield สะสม — ตามแผนอัตโนมัติ; ถ้าผู้ใช้พิมพ์ทดลองเอง จะค้างค่านั้นไว้จนกว่าแผน/Yield เปลี่ยน */
-function lbPlanGross() {
-  const schedTot = (lb.sched || getActiveWaveSchedule()).reduce((s, w) => s + w.quota, 0) || (Number(state.params.dailyDO) || 500);
-  return analytics.cumYield > 0 ? Math.round(schedTot / analytics.cumYield) : Math.round(schedTot);
-}
+function lbPlanGross() { return planGrossTotal(); }
 function lbMarkManual(on) {
   lb.manualTotal = !!on;
   const el = document.getElementById("lb-total"), btn = document.getElementById("btn-lb-plan");
@@ -4295,8 +4341,7 @@ function lbUsePlan(silent) {
   lbMarkManual(false);
   recomputeAnalytics();
   lbReadParams();
-  const schedTot = (lb.sched || getActiveWaveSchedule()).reduce((s, w) => s + w.quota, 0) || (Number(state.params.dailyDO) || 500);
-  const grossDO = analytics.cumYield > 0 ? Math.round(schedTot / analytics.cumYield) : Math.round(schedTot);
+  const grossDO = planGrossTotal();
   document.getElementById("lb-total").value = grossDO;
   lb.lastGross = grossDO;
   syncBarInputs();
