@@ -361,7 +361,7 @@
   }
   .lg-toggle { align-self: flex-start; border: 0; background: transparent; font-family: var(--font); font-size: 11.5px; font-weight: 800; color: var(--text); cursor: pointer; padding: 2px 0; display: inline-flex; align-items: center; gap: 6px; touch-action: manipulation; }
   .lg-toggle .car { display: inline-block; transition: transform .15s; font-size: 10px; }
-  .legend-pad.collapsed .lg-row { display: none; }
+  .legend-pad.collapsed .lg-row, #app.asme-on .legend-pad.collapsed .asme-only-block { display: none; }
   .legend-pad.collapsed .car { transform: rotate(180deg); }
   .legend-pad.collapsed { padding: 4px 10px; }
   .lg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -609,6 +609,26 @@
   #app.asme-on .lb-st.va-NNVA .lb-box { border-left: 5px solid #f59e0b; }
   #app.asme-on .lb-st.va-NVA .lb-box  { border-left: 5px solid #d21244; background: #fffafb; }
 
+  /* ===== Compact top area (iPad / short screens) ===== */
+  #app.compact .topbar { padding: 4px 10px; gap: 6px; flex-wrap: nowrap; }
+  #app.compact .brand-title { display: none; }
+  #app.compact .toolbar-actions { flex-wrap: nowrap; }
+  #app.compact .toolbar-actions .btn { font-size: 0; gap: 0; padding: 6px 8px; }
+  #app.compact .kpibar { display: none; }
+  #app.compact .lb-ctrl { padding: 5px 10px; gap: 6px 12px; }
+  #app.compact .lb-ctrl .only-canvas { display: none; }
+  #app.compact .lb-sum { padding: 5px 10px; gap: 6px; flex-wrap: nowrap; }
+  #app.compact .lb-card { flex: 1 1 0; min-width: 0; padding: 4px 9px; border-radius: 8px; box-shadow: none; }
+  #app.compact .lb-card .k { font-size: 10px; }
+  #app.compact .lb-card .v { font-size: 12.5px; line-height: 1.2; margin-top: 1px; }
+  #app.compact .canvas-controls { padding: 4px 10px; }
+  #app.compact .lb-asme-panel { padding: 5px 10px 6px; }
+  #app.compact .lb-asme-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #app.compact .lb-asme-box { padding: 5px 8px; }
+  #app.compact .lb-asme-box:nth-child(-n+2) .lb-asme-chips { display: none; }
+  #app.compact .asme-ribbon { padding: 4px 10px; }
+  #app.compact .lb-note { display: none; }
+  #app.compact .lb-ctrl input[type=range] { width: 130px; }
 </style>
 </head>
 <body>
@@ -631,6 +651,7 @@
     </nav>
 
     <div class="toolbar-actions">
+      <button class="btn" id="btn-compact" onclick="toggleCompact()" title="ย่อ/ขยายแถบด้านบน เพื่อเพิ่มพื้นที่แผนผัง"><svg id="compact-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg><span id="compact-txt">&nbsp;ย่อแถบบน</span></button>
       <button class="btn" onclick="pullFromSheet()" title="ดึงข้อมูลล่าสุดจาก Google Sheets">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         ดึงจาก Sheet
@@ -703,7 +724,7 @@
     <button class="btn btn-light only-line" onclick="lbUsePlan()" title="เป้าปล่อยเผื่อ Yield × ชั่วโมงทำงาน = ยอดที่ต้องปล่อยเพื่อให้ได้ยอดสำเร็จตามแผน">ใช้เป้าตามแผน</button>
     <label class="only-line">เริ่มปล่อย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="lb-start" value="07:00"></label>
     <label class="only-line">ปล่อยนาน <input type="number" id="lb-hours" min="1" max="24" step="1" value="8"> ชม.</label>
-    <button class="btn btn-light only-line" id="btn-asme-line" onclick="toggleAsmeMode()" title="เปิด/ปิดแถบวิเคราะห์ ASME & VA">โหมด ASME & Waste</button>
+    <button class="btn btn-light only-line" id="btn-asme-line" onclick="toggleAsmeMode()" title="เปิด/ปิดแถบวิเคราะห์ ASME & VA">โหมด ASME & VA</button>
     <button class="btn btn-light only-line" onclick="lbClearWhatIf()">คืนค่าจำนวนคนเดิม</button>
     <input type="range" id="lb-slider" class="only-line" min="0" max="0" value="0">
     <span class="sb-sep only-canvas"></span>
@@ -729,15 +750,15 @@
           <button class="seg-btn active" id="btn-orient-v" onclick="setOrientation('vertical')">แนวตั้ง</button>
           <button class="seg-btn" id="btn-orient-h" onclick="setOrientation('horizontal')">แนวนอน</button>
         </div>
+        <button class="btn btn-light btn-sm" id="btn-asme-canvas" onclick="toggleAsmeMode()" title="เปิด/ปิดสัญลักษณ์ ASME และสีคุณค่า VA/NNVA/NVA บนแผนผัง">โหมด ASME & VA</button>
 
-        <div class="seg-group" title="โหมดการทำงานบนผืนผ้าใบ">
-          <button class="seg-btn active" id="btn-mode-move" onclick="setCanvasMode('move')">ย้าย/แก้ไข</button>
-          <button class="seg-btn" id="btn-mode-connect" onclick="setCanvasMode('connect')">ลากเชื่อมเส้น</button>
-        </div>
       </div>
 
       <div class="ctrl-group">
-        <button class="btn btn-light btn-sm" id="btn-asme-canvas" onclick="toggleAsmeMode()" title="เปิด/ปิดสัญลักษณ์ ASME (O I T D S) และสีคุณค่า VA/NNVA/NVA">โหมด ASME & Waste</button>
+        <div class="seg-group" title="โหมดการทำงานบนผืนผ้าใบ">
+            <button class="seg-btn active" id="btn-mode-move" onclick="setCanvasMode('move')">ย้าย/แก้ไข</button>
+            <button class="seg-btn" id="btn-mode-connect" onclick="setCanvasMode('connect')">ลากเชื่อมเส้น</button>
+          </div>
         <button class="btn btn-light btn-sm" onclick="addNewStation()">+ เพิ่มสถานี</button>
         <button class="btn btn-light btn-sm" onclick="openParamsDrawer()">พารามิเตอร์กลาง</button>
         <button class="btn btn-light btn-sm" onclick="autoLayout(true)">จัดแถวอัตโนมัติ</button>
@@ -1294,7 +1315,7 @@ function toggleAsmeMode() {
   renderAll();
   if (activeTab() === "line") lbRender();
   saveLocalState(true);
-  toast(state.simConfig.asmeMode ? "เปิดโหมด ASME & Waste แล้ว" : "ปิดโหมด ASME & Waste (มุมมองปกติ)");
+  toast(state.simConfig.asmeMode ? "เปิดโหมด ASME & VA แล้ว" : "ปิดโหมด ASME & VA (มุมมองปกติ)");
 }
 
 function cleanBlankStations(stList) {
@@ -3454,6 +3475,24 @@ function lbInit() {
   ["lb-total", "lb-start", "lb-hours"].forEach(id => document.getElementById(id).addEventListener("change", () => { lbStop(); lbRecompute(false); }));
   document.getElementById("lb-slider").addEventListener("input", e => { lbStop(); lb.idx = Number(e.target.value); lbRender(); });
 }
+
+function applyCompact(c) {
+  document.getElementById("app").classList.toggle("compact", c);
+  const ico = document.getElementById("compact-ico");
+  if (ico) ico.innerHTML = c ? '<polyline points="6 9 12 15 18 9"/>' : '<polyline points="6 15 12 9 18 15"/>';
+  const t = document.getElementById("compact-txt"); if (t) t.innerHTML = c ? "&nbsp;ขยายแถบบน" : "&nbsp;ย่อแถบบน";
+  const b = document.getElementById("btn-compact"); if (b) b.title = c ? "ขยายแถบด้านบน (KPI และตัวเลือกทั้งหมด)" : "ย่อแถบด้านบน เพื่อเพิ่มพื้นที่แผนผัง";
+  window.dispatchEvent(new Event("resize"));
+}
+function toggleCompact() {
+  const c = !document.getElementById("app").classList.contains("compact");
+  applyCompact(c);
+  try { localStorage.setItem("simCompact", c ? "1" : "0"); } catch (e) {}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  let pref = null; try { pref = localStorage.getItem("simCompact"); } catch (e) {}
+  applyCompact(pref === null ? window.innerHeight < 1000 : pref === "1");
+});
 
 function toggleLegend(force) {
   const el = document.getElementById("legend-pad");
