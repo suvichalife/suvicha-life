@@ -1164,7 +1164,9 @@
   #app.dark .cv-lb-pile .cnt { background: #1C1C24; border-color: rgba(255,255,255,0.14); color: #F5F5F7; }
   #app.dark .cv-lb-pile.warn .cnt { background: #36250B; border-color: rgba(255,149,0,0.5); color: #FFB340; }
   #app.dark .cv-lb-pile.crit .cnt { background: var(--bt-red); border-color: var(--bt-red); color: #FFFFFF; }
-  #app.dark .cv-lb-whatif { background: #1F1F27; border-color: rgba(255,255,255,0.08); }
+  #app.dark .cv-lb-whatif { background: #1F1F27; border-color: rgba(255,255,255,0.08); color: #F5F5F7; }
+  #app.dark .cv-lb-whatif span, #app.dark .cv-lb-whatif b { color: #F5F5F7; }
+  #app.dark .cv-lb-whatif .edited-star { color: var(--bt-pink); }
   #app.dark .cv-lb-whatif button { background: #2A2A35; border-color: rgba(255,255,255,0.12); color: #FFFFFF; }
   #app.dark .cv-lb-whatif button:hover { background: #F5F5F7; color: #111114; }
   #app.dark .asme-ribbon { background: rgba(20, 20, 26, 0.92); }
@@ -1864,7 +1866,7 @@
           <span>ตั้งค่าและทดสอบรอบปล่อยเวฟ (Wave Generator 1–24 เวฟ)</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-light btn-sm" onclick="openCanvasWithLb(true)">จำลองผัง (โหมด Line Balance)</button>
-            <button class="btn btn-light btn-sm" onclick="switchTab('canvas')">กลับหน้าผัง</button>
+            <button class="btn btn-light btn-sm" onclick="switchTab('view3d')">จำลอง 3D</button>
             <button class="btn btn-teal btn-sm" onclick="pushToSheet()">บันทึกแผนเวฟขึ้น Sheet</button>
           </div>
         </div>
