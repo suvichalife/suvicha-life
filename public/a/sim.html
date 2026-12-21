@@ -1328,12 +1328,12 @@
           <label class="pop-item"><span>แสดงถาดกองงาน</span><input type="checkbox" class="apple-chk" id="chk-buf" checked onchange="toggleSimOption('showBufferStack', this.checked)"></label>
           <label class="pop-item"><span>แสดงเส้น DBR Rope</span><input type="checkbox" class="apple-chk" id="chk-rope" checked onchange="toggleSimOption('showRope', this.checked)"></label>
           <div class="pop-sep"></div>
-          <div class="pop-item" style="cursor:default; gap:6px; flex-wrap:wrap;" title="โหมดธีม Auto: เปลี่ยนเป็นมืดตามเวลาในจำลอง (ปุ่ม Light/Dark/Auto มุมขวาบน)">
-            <span>ธีม Auto มืดตั้งแต่</span>
+          <div class="pop-item" style="cursor:default; gap:6px; flex-wrap:wrap;" title="โหมดธีม Auto: สว่างในช่วงเวลาที่ตั้ง นอกช่วงเป็นมืด ตามเวลาในจำลอง (ปุ่ม Light/Dark/Auto มุมขวาบน)">
+            <span>ธีม Auto สว่างตั้งแต่</span>
             <span style="display:inline-flex; align-items:center; gap:5px;">
-              <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="auto-dark-from" value="18:00" style="width:54px; padding:3px 4px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-2); color:var(--text); font-weight:700;" onchange="setAutoThemeTime('from', this.value)">
+              <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="auto-light-from" value="07:00" style="width:54px; padding:3px 4px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-2); color:var(--text); font-weight:700;" onchange="setAutoThemeTime('lightFrom', this.value)">
               <span>ถึง</span>
-              <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="auto-dark-to" value="07:00" style="width:54px; padding:3px 4px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-2); color:var(--text); font-weight:700;" onchange="setAutoThemeTime('to', this.value)">
+              <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="auto-light-to" value="18:00" style="width:54px; padding:3px 4px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-2); color:var(--text); font-weight:700;" onchange="setAutoThemeTime('lightTo', this.value)">
             </span>
           </div>
           <div class="pop-sep"></div>
@@ -1740,7 +1740,7 @@ function updateThemeButton() {
   const AUTO = '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>';
   if (ico) ico.innerHTML = themeMode === "dark" ? MOON : (themeMode === "auto" ? AUTO : SUN);
   if (txt) txt.textContent = themeMode === "dark" ? "Dark" : (themeMode === "auto" ? "Auto" : "Light");
-  if (btn) btn.title = "ธีม: " + (themeMode === "auto" ? "อัตโนมัติตามเวลาจำลอง (มืด " + fmtMin(autoDark.from) + "–" + fmtMin(autoDark.to) + ")" : (themeMode === "dark" ? "มืด" : "สว่าง")) + " — กดเพื่อสลับ สว่าง > มืด > อัตโนมัติ";
+  if (btn) btn.title = "ธีม: " + (themeMode === "auto" ? "อัตโนมัติตามเวลาจำลอง (สว่าง " + fmtMin(autoDark.to) + "–" + fmtMin(autoDark.from) + " นอกนั้นมืด)" : (themeMode === "dark" ? "มืด" : "สว่าง")) + " — กดเพื่อสลับ สว่าง > มืด > อัตโนมัติ";
 }
 function applyTheme(dark, silent = false) {
   const app = document.getElementById("app");
@@ -1760,26 +1760,28 @@ function setThemeMode(mode, silent = false) {
 function toggleTheme() {
   const next = themeMode === "light" ? "dark" : (themeMode === "dark" ? "auto" : "light");
   setThemeMode(next, false);
-  toast(next === "dark" ? "เปิดโหมดมืด (Obsidian Dark Mode)" : (next === "light" ? "เปิดโหมดสว่าง (Apple Light Mode)" : "โหมดอัตโนมัติ: มืดตั้งแต่ " + fmtMin(autoDark.from) + " ถึง " + fmtMin(autoDark.to) + " ตามเวลาในจำลอง"));
+  toast(next === "dark" ? "เปิดโหมดมืด (Obsidian Dark Mode)" : (next === "light" ? "เปิดโหมดสว่าง (Apple Light Mode)" : "โหมดอัตโนมัติ: สว่าง " + fmtMin(autoDark.to) + "–" + fmtMin(autoDark.from) + " นอกนั้นมืด ตามเวลาในจำลอง"));
 }
 function setAutoThemeTime(which, val) {
+  // which: "lightFrom" (เริ่มสว่าง = autoDark.to) | "lightTo" (สิ้นสุดสว่าง = autoDark.from)
+  const key = which === "lightFrom" ? "to" : "from";
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(val || "").trim());
-  const el = document.getElementById(which === "from" ? "auto-dark-from" : "auto-dark-to");
-  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) { if (el) el.value = fmtMin(autoDark[which]); return; }
-  autoDark[which] = Number(m[1]) * 60 + Number(m[2]);
+  const el = document.getElementById(which === "lightFrom" ? "auto-light-from" : "auto-light-to");
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) { if (el) el.value = fmtMin(autoDark[key]); return; }
+  autoDark[key] = Number(m[1]) * 60 + Number(m[2]);
   try { localStorage.setItem("simAutoDark", JSON.stringify(autoDark)); } catch (_) {}
   updateThemeButton();
   autoThemeTick();
-  toast("ธีมอัตโนมัติ: มืดตั้งแต่ " + fmtMin(autoDark.from) + " ถึง " + fmtMin(autoDark.to));
+  toast("ธีมอัตโนมัติ: สว่างตั้งแต่ " + fmtMin(autoDark.to) + " ถึง " + fmtMin(autoDark.from) + " นอกนั้นมืด");
 }
 document.addEventListener("DOMContentLoaded", () => {
   try {
     const ad = JSON.parse(localStorage.getItem("simAutoDark") || "null");
     if (ad && Number.isFinite(ad.from) && Number.isFinite(ad.to)) autoDark = { from: ad.from, to: ad.to };
   } catch (_) {}
-  const ef = document.getElementById("auto-dark-from"), et = document.getElementById("auto-dark-to");
-  if (ef) ef.value = fmtMin(autoDark.from);
-  if (et) et.value = fmtMin(autoDark.to);
+  const ef = document.getElementById("auto-light-from"), et = document.getElementById("auto-light-to");
+  if (ef) ef.value = fmtMin(autoDark.to);
+  if (et) et.value = fmtMin(autoDark.from);
   try {
     const saved = localStorage.getItem("simTheme");
     if (saved === "dark" || saved === "auto") setThemeMode(saved, true);
