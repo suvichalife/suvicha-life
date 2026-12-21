@@ -1119,6 +1119,7 @@
   #app.dark .pop-menu { background: rgba(24, 24, 30, 0.96); border-color: rgba(255,255,255,0.12); }
   #app.dark .pop-item:hover { background: rgba(255,255,255,0.07); }
   #app.dark .apple-chk { background: #3A3A46; }
+  #app.dark .apple-chk:checked { background: var(--apple-green); }
   #app.dark .chk-pill { background: #18181E; border-color: rgba(255,255,255,0.10); color: #D4D4DC; }
 
   /* Canvas & Nodes in Dark Mode */
@@ -1235,9 +1236,9 @@
     </nav>
 
     <div class="toolbar-actions">
-      <button class="btn" id="btn-theme" onclick="toggleTheme()" title="สลับโหมดสว่าง / โหมดมืด (Light / Dark Mode)">
+      <button class="btn" id="btn-theme" onclick="toggleTheme()" title="ธีม: สว่าง > มืด > อัตโนมัติตามเวลาจำลอง">
         <svg id="theme-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <span id="theme-txt">Dark</span>
+        <span id="theme-txt">Light</span>
       </button>
       <button class="btn" id="btn-compact" onclick="toggleCompact()" title="ย่อ/ขยายแถบด้านบน เพื่อเพิ่มพื้นที่แผนผัง">
         <svg id="compact-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg>
@@ -1326,6 +1327,15 @@
           <label class="pop-item"><span>คุม WIP Limit</span><input type="checkbox" class="apple-chk" id="chk-wip" checked onchange="toggleSimOption('useWipLimit', this.checked)"></label>
           <label class="pop-item"><span>แสดงถาดกองงาน</span><input type="checkbox" class="apple-chk" id="chk-buf" checked onchange="toggleSimOption('showBufferStack', this.checked)"></label>
           <label class="pop-item"><span>แสดงเส้น DBR Rope</span><input type="checkbox" class="apple-chk" id="chk-rope" checked onchange="toggleSimOption('showRope', this.checked)"></label>
+          <div class="pop-sep"></div>
+          <div class="pop-item" style="cursor:default; gap:6px; flex-wrap:wrap;" title="โหมดธีม Auto: เปลี่ยนเป็นมืดตามเวลาในจำลอง (ปุ่ม Light/Dark/Auto มุมขวาบน)">
+            <span>ธีม Auto มืดตั้งแต่</span>
+            <span style="display:inline-flex; align-items:center; gap:5px;">
+              <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="auto-dark-from" value="18:00" style="width:54px; padding:3px 4px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-2); color:var(--text); font-weight:700;" onchange="setAutoThemeTime('from', this.value)">
+              <span>ถึง</span>
+              <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="auto-dark-to" value="07:00" style="width:54px; padding:3px 4px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-2); color:var(--text); font-weight:700;" onchange="setAutoThemeTime('to', this.value)">
+            </span>
+          </div>
           <div class="pop-sep"></div>
           <label class="pop-item"><span>Auto-Sync Google Sheet</span><input type="checkbox" class="apple-chk" id="chk-autosync" onchange="toggleAutoSync(this.checked)"></label>
           <div class="pop-sep"></div>
@@ -1709,33 +1719,74 @@ function isDarkTheme() {
   const app = document.getElementById("app");
   return !!(app && app.classList.contains("dark"));
 }
+/* ธีม 3 โหมด: Light / Dark / Auto — Auto สลับตามเวลา "ในจำลอง" (เช่น มืดตั้งแต่ 18:00 ถึง 07:00) และกำหนดช่วงเวลาเองได้ */
+let themeMode = "light";
+let autoDark = { from: 18 * 60, to: 7 * 60 };
+function themeIsDarkAt(min) {
+  const m = ((Math.round(min) % 1440) + 1440) % 1440, f = autoDark.from, t = autoDark.to;
+  if (f === t) return false;
+  return f < t ? (m >= f && m < t) : (m >= f || m < t);
+}
+function themeClockMin() { return (typeof lb !== "undefined" && lb.scrubbing && lb.res) ? (lb.t0 + lb.idx) : sim.simMin; }
+function autoThemeTick() {
+  if (themeMode !== "auto") return;
+  const d = themeIsDarkAt(themeClockMin());
+  if (d !== isDarkTheme()) applyTheme(d, false);
+}
+function updateThemeButton() {
+  const ico = document.getElementById("theme-ico"), txt = document.getElementById("theme-txt"), btn = document.getElementById("btn-theme");
+  const SUN = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  const MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  const AUTO = '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>';
+  if (ico) ico.innerHTML = themeMode === "dark" ? MOON : (themeMode === "auto" ? AUTO : SUN);
+  if (txt) txt.textContent = themeMode === "dark" ? "Dark" : (themeMode === "auto" ? "Auto" : "Light");
+  if (btn) btn.title = "ธีม: " + (themeMode === "auto" ? "อัตโนมัติตามเวลาจำลอง (มืด " + fmtMin(autoDark.from) + "–" + fmtMin(autoDark.to) + ")" : (themeMode === "dark" ? "มืด" : "สว่าง")) + " — กดเพื่อสลับ สว่าง > มืด > อัตโนมัติ";
+}
 function applyTheme(dark, silent = false) {
   const app = document.getElementById("app");
   if (app) app.classList.toggle("dark", !!dark);
-  const ico = document.getElementById("theme-ico");
-  const txt = document.getElementById("theme-txt");
-  if (ico) {
-    ico.innerHTML = dark
-      ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
-      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  }
-  if (txt) txt.textContent = dark ? "Light" : "Dark";
+  updateThemeButton();
   if (!silent) {
     renderEdgesSVG();
     updateStatusCards();
   }
 }
+function setThemeMode(mode, silent = false) {
+  themeMode = mode;
+  try { localStorage.setItem("simTheme", mode); } catch (_) {}
+  if (mode === "auto") applyTheme(themeIsDarkAt(themeClockMin()), silent);
+  else applyTheme(mode === "dark", silent);
+}
 function toggleTheme() {
-  const next = !isDarkTheme();
-  applyTheme(next, false);
-  try { localStorage.setItem("simTheme", next ? "dark" : "light"); } catch (_) {}
-  toast(next ? "เปิดโหมดมืด (Obsidian Dark Mode)" : "เปิดโหมดสว่าง (Apple Light Mode)");
+  const next = themeMode === "light" ? "dark" : (themeMode === "dark" ? "auto" : "light");
+  setThemeMode(next, false);
+  toast(next === "dark" ? "เปิดโหมดมืด (Obsidian Dark Mode)" : (next === "light" ? "เปิดโหมดสว่าง (Apple Light Mode)" : "โหมดอัตโนมัติ: มืดตั้งแต่ " + fmtMin(autoDark.from) + " ถึง " + fmtMin(autoDark.to) + " ตามเวลาในจำลอง"));
+}
+function setAutoThemeTime(which, val) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(val || "").trim());
+  const el = document.getElementById(which === "from" ? "auto-dark-from" : "auto-dark-to");
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) { if (el) el.value = fmtMin(autoDark[which]); return; }
+  autoDark[which] = Number(m[1]) * 60 + Number(m[2]);
+  try { localStorage.setItem("simAutoDark", JSON.stringify(autoDark)); } catch (_) {}
+  updateThemeButton();
+  autoThemeTick();
+  toast("ธีมอัตโนมัติ: มืดตั้งแต่ " + fmtMin(autoDark.from) + " ถึง " + fmtMin(autoDark.to));
 }
 document.addEventListener("DOMContentLoaded", () => {
   try {
-    const savedTheme = localStorage.getItem("simTheme");
-    if (savedTheme === "dark") applyTheme(true, true);
+    const ad = JSON.parse(localStorage.getItem("simAutoDark") || "null");
+    if (ad && Number.isFinite(ad.from) && Number.isFinite(ad.to)) autoDark = { from: ad.from, to: ad.to };
   } catch (_) {}
+  const ef = document.getElementById("auto-dark-from"), et = document.getElementById("auto-dark-to");
+  if (ef) ef.value = fmtMin(autoDark.from);
+  if (et) et.value = fmtMin(autoDark.to);
+  try {
+    const saved = localStorage.getItem("simTheme");
+    if (saved === "dark" || saved === "auto") setThemeMode(saved, true);
+    else updateThemeButton();
+  } catch (_) { updateThemeButton(); }
+  const clk = document.getElementById("sim-clock");
+  if (clk && window.MutationObserver) new MutationObserver(() => autoThemeTick()).observe(clk, { childList: true, characterData: true, subtree: true });
 });
 
 function toggleOptsPopover(ev) {
