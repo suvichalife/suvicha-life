@@ -866,19 +866,21 @@
   #app.compact .pill-bars { height: 30px; }
   #app.compact .pill-bars i { width: 7px; }
   #app.compact .control-ribbon { padding: 5px 12px; }
-  /* iPad / short screens: keep KPI cards and controls on ONE swipeable row each so the 3D / canvas gets the space */
-  #app.compact .bento-strip {
-    display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
-    scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  /* iPad / touch / narrow screens only (desktop keeps the original layout): KPI cards and controls on ONE swipeable row each */
+  @media (pointer: coarse), (max-width: 1180px) {
+    #app.compact .bento-strip {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+    }
+    #app.compact .bento-strip::-webkit-scrollbar { display: none; }
+    #app.compact .bento-strip > .bento-card { flex: 0 0 auto; min-width: 210px; }
+    #app.compact .control-ribbon {
+      flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; justify-content: flex-start;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+    }
+    #app.compact .control-ribbon::-webkit-scrollbar { display: none; }
+    #app.compact .control-ribbon > *, #app.compact .ribbon-grp { flex-shrink: 0; flex-wrap: nowrap; }
   }
-  #app.compact .bento-strip::-webkit-scrollbar { display: none; }
-  #app.compact .bento-strip > .bento-card { flex: 0 0 auto; min-width: 210px; }
-  #app.compact .control-ribbon {
-    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; justify-content: flex-start;
-    scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
-  }
-  #app.compact .control-ribbon::-webkit-scrollbar { display: none; }
-  #app.compact .control-ribbon > *, #app.compact .ribbon-grp { flex-shrink: 0; flex-wrap: nowrap; }
   #app.compact .asme-ribbon { padding: 5px 12px; }
 
   /* =====================================================================
@@ -2307,7 +2309,19 @@ document.addEventListener("DOMContentLoaded", () => {
 function toggleOptsPopover(ev) {
   if (ev) ev.stopPropagation();
   const m = document.getElementById("opts-popover");
-  if (m) m.classList.toggle("open");
+  if (!m) return;
+  const open = !m.classList.contains("open");
+  if (open) {
+    const btn = document.getElementById("btn-opts-pop");
+    if (btn) {
+      const r = btn.getBoundingClientRect(), w = 240;
+      m.style.position = "fixed";
+      m.style.top = Math.round(r.bottom + 8) + "px";
+      m.style.right = "auto";
+      m.style.left = Math.max(8, Math.min(Math.round(r.left), window.innerWidth - w - 8)) + "px";
+    }
+  }
+  m.classList.toggle("open", open);
 }
 function closeOptsPopover() {
   const m = document.getElementById("opts-popover");
