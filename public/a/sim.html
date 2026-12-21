@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<title>Outbound Flow & Mini Plant Sim Studio</title>
+<title>Outbound Flow & Mini Plant Sim Studio · v9 3D Pro</title>
 <style>
   /* Typography: Pretendard (Latin/Digits) + Kanit (Thai) — crisp Apple geometric feel */
   @font-face{font-family:'PretendardLat';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
@@ -1208,6 +1208,327 @@
   #app.dark .manual-sec h4 { color: #7EB2FF; }
   #app.dark #toast { background: rgba(245, 245, 247, 0.94); color: #111114; }
 
+
+  /* =====================================================================
+   * 11. 3D DIGITAL TWIN PRO v9 (#view-view3d) + SHARED DOCK VISIBILITY
+   *     WareTrack Light Studio / Obsidian Industrial Dark + Ghosting + Minimap + Slim Inspector
+   * ===================================================================== */
+  .only-3d { display: none !important; }
+  #app[data-tab="view3d"] .only-3d { display: inline-flex !important; }
+  #app[data-tab="view3d"] .only-2d { display: none !important; }
+  #app[data-tab="view3d"] .dock-slider-wrap { display: inline-flex !important; }
+  #app[data-tab="waves"] #dynamic-dock, #app[data-tab="manual"] #dynamic-dock { display: none !important; }
+  #app #dynamic-dock { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 42; }
+
+  #v3d-wrap {
+    position: relative; flex: 1; width: 100%; height: 100%; overflow: hidden;
+    background: #E7ECF3; touch-action: none; user-select: none;
+  }
+  #app.dark #v3d-wrap { background: #0C0E12; }
+  #v3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #v3d-canvas:active { cursor: grabbing; }
+  #v3d-canvas.placing { cursor: crosshair; }
+
+  #v3d-nogl {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: rgba(12, 14, 18, 0.88); color: #fff; z-index: 30; padding: 24px; text-align: center;
+  }
+  #v3d-nogl[hidden] { display: none; }
+  .v3d-nogl-card {
+    background: var(--surface); color: var(--text); padding: 24px 28px;
+    border-radius: 20px; border: 1px solid var(--border); box-shadow: var(--shadow-lg); max-width: 440px;
+  }
+
+  /* Leader-Line Floating Pins (WareTrack / Factory Management System style!) */
+  #v3d-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+  .v3d-pin {
+    position: absolute; left: 0; top: 0;
+    transform: translate(-50%, -100%);
+    display: inline-flex; flex-direction: column; align-items: center;
+    will-change: transform; pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+  .v3d-pin .p-pill {
+    padding: 2.5px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    background: rgba(255, 255, 255, 0.90); color: #14171D;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 4.5px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-variant-numeric: tabular-nums;
+  }
+  .v3d-pin .p-pill i { width: 6px; height: 6px; border-radius: 99px; display: inline-block; flex-shrink: 0; }
+  .v3d-pin .p-stem { width: 1.5px; height: 14px; background: rgba(15, 23, 42, 0.35); }
+  .v3d-pin .p-dot  { width: 6px; height: 6px; border-radius: 99px; background: #14171D; border: 1.5px solid #fff; margin-top: -2px; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+
+  .v3d-pin.is-zone .p-pill {
+    background: rgba(17, 19, 24, 0.62); color: rgba(255, 255, 255, 0.95);
+    border-color: rgba(255, 255, 255, 0.22); font-size: 10px; font-weight: 700; letter-spacing: 0.2px;
+  }
+  .v3d-pin.is-zone .p-stem { height: 10px; background: rgba(255,255,255,0.4); }
+  .v3d-pin.is-zone .p-dot  { display: none; }
+
+  .v3d-pin.crit .p-pill { background: #D21244; color: #fff; border-color: #FF8AA8; box-shadow: 0 0 14px rgba(210,18,68,0.58); }
+  .v3d-pin.crit .p-stem { background: #D21244; }
+  .v3d-pin.crit .p-dot  { background: #FF3B5C; }
+  .v3d-pin.warn .p-pill { background: #FF9500; color: #111; border-color: #FFD07B; }
+  .v3d-pin.warn .p-stem { background: #FF9500; }
+  .v3d-pin.warn .p-dot  { background: #FF9500; }
+  .v3d-pin.sel  .p-pill { border: 2px solid #E90872; transform: scale(1.08); box-shadow: 0 0 16px rgba(233,8,114,0.45); }
+  .v3d-pin.ghosted { opacity: 0.16; }
+
+  /* Floating Truck Loading Progress Tag */
+  .v3d-pin.is-truck .p-pill {
+    flex-direction: column; align-items: stretch; gap: 2.5px;
+    padding: 3.5px 7px; border-radius: 9px; font-size: 9.5px; font-weight: 700;
+    background: rgba(255, 255, 255, 0.94); border-color: rgba(22, 60, 135, 0.28);
+  }
+  .v3d-pin.is-truck .t-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .v3d-pin.is-truck .t-bar { height: 4px; width: 64px; background: rgba(15,23,42,0.12); border-radius: 99px; overflow: hidden; }
+  .v3d-pin.is-truck .t-bar > b { display: block; height: 100%; background: #079646; border-radius: 99px; transition: width 0.2s linear; }
+  .v3d-pin.is-truck.weighing .t-bar > b { background: #2563eb; }
+  .v3d-pin.is-truck .p-stem { height: 8px; background: rgba(22,60,135,0.45); }
+  .v3d-pin.is-truck .p-dot  { display: none; }
+
+  /* Floating Forklift Tiny Tag */
+  .v3d-pin.is-fork .p-pill {
+    padding: 1.5px 6px; font-size: 9.5px; font-weight: 800;
+    background: rgba(239, 100, 33, 0.92); color: #fff; border-color: rgba(255,255,255,0.5);
+  }
+  .v3d-pin.is-fork .p-stem { height: 7px; background: rgba(239,100,33,0.65); }
+  .v3d-pin.is-fork .p-dot  { display: none; }
+
+  #app.dark .v3d-pin:not(.crit):not(.warn):not(.is-zone):not(.is-fork) .p-pill {
+    background: rgba(18, 20, 26, 0.88); color: #F5F5F7; border-color: rgba(255,255,255,0.18);
+  }
+  #app.dark .v3d-pin:not(.crit):not(.warn):not(.is-zone):not(.is-fork) .p-stem { background: rgba(255,255,255,0.45); }
+  #app.dark .v3d-pin.is-truck .t-bar { background: rgba(255,255,255,0.16); }
+
+  /* Top-Left Zone Presets & Camera Toolbar (scrollable pill bar for iPad!) */
+  .v3d-topbar-left {
+    position: absolute; top: 12px; left: 14px; z-index: 14;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    max-width: calc(100% - 310px);
+  }
+  @media (max-width: 980px) { .v3d-topbar-left { max-width: calc(100% - 64px); } }
+  .v3d-pill-bar {
+    display: inline-flex; gap: 2px; padding: 3px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(15, 23, 42, 0.10); box-shadow: var(--shadow);
+    max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  }
+  .v3d-pill-bar::-webkit-scrollbar { display: none; }
+  #app.dark .v3d-pill-bar {
+    background: rgba(18, 20, 26, 0.82); border-color: rgba(255, 255, 255, 0.14);
+  }
+  .v3d-pbtn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 9.5px; border-radius: 9px; font-family: var(--font);
+    font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: all 0.18s var(--spring);
+  }
+  .v3d-pbtn:hover:not(.active) { color: var(--text); background: rgba(128,128,140,0.12); }
+  .v3d-pbtn.active { background: var(--obsidian); color: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+  #app.dark .v3d-pbtn.active { background: #F5F5F7; color: #111114; }
+  .v3d-pbtn.ghost-on { background: rgba(22, 60, 135, 0.14); color: #163C87; }
+  #app.dark .v3d-pbtn.ghost-on { background: rgba(96, 165, 250, 0.22); color: #93C5FD; }
+
+  /* Follow Camera Lock Banner */
+  .v3d-follow-pill {
+    position: absolute; top: 60px; left: 50%; transform: translateX(-50%); z-index: 16;
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+    border-radius: 999px; background: rgba(17, 19, 24, 0.88); color: #fff;
+    font-size: 11.5px; font-weight: 700; box-shadow: var(--shadow-island);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.16);
+  }
+  .v3d-follow-pill[hidden] { display: none; }
+  .v3d-follow-pill .f-dot { width: 8px; height: 8px; border-radius: 99px; background: #34C759; box-shadow: 0 0 8px #34C759; animation: pulse 1.2s infinite; }
+  .v3d-follow-pill button {
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12);
+    color: #fff; border-radius: 99px; padding: 2px 9px; font-size: 10.5px; font-weight: 700;
+    cursor: pointer; font-family: var(--font);
+  }
+  .v3d-follow-pill button:hover { background: #fff; color: #111; }
+
+  /* Live Interactive Minimap Radar (Bottom-Left above dock, image_06d3a7.jpg style!) */
+  .v3d-minimap {
+    position: absolute; left: 14px; bottom: 76px; z-index: 15;
+    width: 230px; border-radius: 16px; overflow: hidden;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(15, 23, 42, 0.12); box-shadow: var(--shadow-lg);
+    transition: width 0.22s var(--spring), opacity 0.2s;
+  }
+  #app.dark .v3d-minimap {
+    background: rgba(14, 16, 21, 0.88); border-color: rgba(255, 255, 255, 0.14);
+  }
+  .v3d-mm-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 10px; font-size: 10px; font-weight: 800; color: var(--text-muted);
+    border-bottom: 1px solid var(--border); cursor: pointer;
+  }
+  .v3d-mm-hdr span { display: inline-flex; align-items: center; gap: 5px; }
+  .v3d-mm-hdr i { width: 6px; height: 6px; border-radius: 99px; background: #079646; display: inline-block; }
+  .v3d-mm-hdr button {
+    border: none; background: transparent; color: var(--text-muted); font-size: 11px;
+    font-weight: 800; cursor: pointer; padding: 0 3px; font-family: var(--font);
+  }
+  #v3d-mm-canvas { display: block; width: 230px; height: 142px; cursor: crosshair; touch-action: none; }
+  .v3d-minimap.collapsed { width: 122px; }
+  .v3d-minimap.collapsed #v3d-mm-canvas { display: none; }
+  .v3d-minimap.collapsed .v3d-mm-hdr { border-bottom: none; }
+  @media (max-width: 720px) { .v3d-minimap { width: 178px; } #v3d-mm-canvas { width: 178px; height: 110px; } }
+
+  /* Subtle Compact Legend Bar (bottom-center-right above dock) */
+  .v3d-legend {
+    position: absolute; left: 256px; bottom: 76px; z-index: 10;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 5px 10px; border-radius: 12px; font-size: 10px; font-weight: 700;
+    background: rgba(255, 255, 255, 0.78); color: var(--text-muted);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(15, 23, 42, 0.08); box-shadow: var(--shadow);
+    pointer-events: none;
+  }
+  @media (max-width: 1120px) { .v3d-legend { display: none; } }
+  #app.dark .v3d-legend { background: rgba(18, 20, 26, 0.78); border-color: rgba(255,255,255,0.12); color: #A1A1AA; }
+  .v3d-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .v3d-legend i { width: 7px; height: 7px; border-radius: 2.5px; display: inline-block; }
+
+  /* Slim Right-Side Monochrome Glass Inspector Panel (image_5d79d9 + image_12fe6b style!) */
+  .v3d-insp {
+    position: absolute; top: 12px; right: 14px; bottom: 76px; width: 276px; z-index: 16;
+    display: flex; flex-direction: column; overflow: hidden; border-radius: 18px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(15, 23, 42, 0.11); box-shadow: var(--shadow-lg);
+    transition: transform 0.24s var(--spring), opacity 0.2s;
+  }
+  #app.dark .v3d-insp {
+    background: rgba(16, 17, 22, 0.90); border-color: rgba(255, 255, 255, 0.12);
+  }
+  .v3d-insp.collapsed { transform: translateX(calc(100% + 22px)); opacity: 0; pointer-events: none; }
+
+  .v3d-insp-toggle {
+    position: absolute; top: 12px; right: 14px; z-index: 17;
+    display: none; align-items: center; gap: 5px;
+    border: 1px solid rgba(15,23,42,0.12); background: rgba(255,255,255,0.88); color: var(--text);
+    padding: 7px 12px; border-radius: 12px; font-family: var(--font); font-size: 11.5px; font-weight: 800;
+    cursor: pointer; box-shadow: var(--shadow); backdrop-filter: blur(16px);
+  }
+  #app.dark .v3d-insp-toggle { background: rgba(18,20,26,0.88); border-color: rgba(255,255,255,0.15); color: #F5F5F7; }
+  .v3d-insp-toggle.show { display: inline-flex; }
+
+  .v3d-insp-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 10px 12px 8px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .v3d-insp-tabs {
+    display: inline-flex; gap: 2px; background: rgba(120,120,128,0.12);
+    padding: 2px; border-radius: 9px; flex: 1;
+  }
+  .v3d-insp-tabs button {
+    flex: 1; border: none; background: transparent; color: var(--text-muted);
+    padding: 4.5px 6px; border-radius: 7px; font-family: var(--font);
+    font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .v3d-insp-tabs button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+  #app.dark .v3d-insp-tabs button.active { background: #2A2D37; color: #fff; }
+  .v3d-insp-x {
+    width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text-muted); cursor: pointer; font-size: 13px; font-weight: 800;
+  }
+  .v3d-insp-x:hover { background: var(--obsidian); color: #fff; }
+  #app.dark .v3d-insp-x:hover { background: #F5F5F7; color: #111; }
+
+  .v3d-insp-body {
+    flex: 1; overflow-y: auto; padding: 10px 12px 14px;
+    display: flex; flex-direction: column; gap: 9px; -webkit-overflow-scrolling: touch;
+  }
+  .v3d-isec-lbl {
+    font-size: 10px; font-weight: 800; color: var(--text-light); letter-spacing: 0.3px;
+    text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;
+  }
+  .v3d-ilist { display: flex; flex-direction: column; gap: 5px; }
+  .v3d-irow {
+    display: flex; align-items: center; justify-content: space-between; gap: 7px;
+    padding: 7px 9px; border-radius: 11px; background: var(--surface-2);
+    border: 1px solid var(--border); cursor: pointer; text-align: left; width: 100%;
+    font-family: var(--font); color: var(--text); transition: all 0.14s ease;
+  }
+  .v3d-irow:hover { border-color: var(--bt-blue); transform: translateX(-1px); }
+  .v3d-irow.crit { border-color: rgba(210,18,68,0.5); background: var(--red-bg); }
+  .v3d-irow.warn { border-color: rgba(255,149,0,0.45); background: var(--apple-amber-bg); }
+  .v3d-irow .ir-l { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .v3d-irow .ir-t { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3d-irow .ir-s { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3d-irow .ir-b {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+    background: var(--surface); border: 1px solid var(--border); white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .v3d-irow.crit .ir-b { background: #D21244; color: #fff; border-color: #D21244; }
+  .v3d-irow.warn .ir-b { background: #FF9500; color: #111; border-color: #FF9500; }
+  .v3d-ir-bar { width: 100%; height: 4px; border-radius: 99px; background: rgba(120,120,128,0.16); overflow: hidden; margin-top: 3px; }
+  .v3d-ir-bar > i { display: block; height: 100%; background: #079646; border-radius: 99px; }
+
+  .v3d-sc-hdr { display: flex; align-items: center; gap: 7px; }
+  .v3d-sc-title { font-size: 12.5px; font-weight: 800; flex: 1; min-width: 0; line-height: 1.3; }
+  .v3d-sc-desc { font-size: 11px; color: var(--text-muted); line-height: 1.45; }
+  .v3d-sc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; text-align: center; }
+  .v3d-sc-stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px; }
+  .v3d-sc-stat small { display: block; font-size: 9px; color: var(--text-light); font-weight: 700; }
+  .v3d-sc-stat b { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .v3d-sc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+  .v3d-sc-n { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+  .v3d-sc-n button {
+    width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--text); font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .v3d-sc-n button:hover { background: var(--obsidian); color: #fff; }
+  #app.dark .v3d-sc-n button:hover { background: #F5F5F7; color: #111; }
+  .v3d-sc-acts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .v3d-sc-acts .btn { padding: 6px 8px; font-size: 11px; justify-content: center; }
+
+  .v3d-kv-list { display: flex; flex-direction: column; gap: 4px; }
+  .v3d-kv {
+    display: flex; justify-content: space-between; gap: 6px; font-size: 11px;
+    padding: 4.5px 2px; border-bottom: 1px solid var(--border);
+  }
+  .v3d-kv span { color: var(--text-muted); }
+  .v3d-kv b { color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Game-like 3D Build Palette */
+  .v3d-build-bar {
+    position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 20;
+    padding: 9px 12px; border-radius: 18px;
+    background: rgba(15, 17, 22, 0.92); color: #fff;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: var(--shadow-island); border: 1px solid rgba(255,255,255,0.14);
+    display: flex; flex-direction: column; align-items: center; gap: 7px; max-width: calc(100% - 28px);
+  }
+  .v3d-build-bar[hidden] { display: none; }
+  .v3d-bb-title { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,0.85); }
+  .v3d-bb-items { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .v3d-bitem {
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08);
+    color: #fff; padding: 6px 11px; border-radius: 11px; font-family: var(--font);
+    font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.16s var(--spring);
+  }
+  .v3d-bitem i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .v3d-bitem:hover { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
+  .v3d-bitem.active { background: #fff; color: #111114; border-color: #fff; }
+  .v3d-bitem.cancel { background: rgba(210,18,68,0.28); border-color: rgba(255,107,147,0.45); color: #FFD0DC; }
+
+  .v3d-mode-banner {
+    position: absolute; top: 60px; left: 50%; transform: translateX(-50%); z-index: 18;
+    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: #E90872; color: #fff; box-shadow: 0 8px 24px rgba(233,8,114,0.45);
+    pointer-events: none; white-space: nowrap;
+  }
+  .v3d-mode-banner[hidden] { display: none; }
+
 </style>
 </head>
 <body>
@@ -1231,6 +1552,7 @@
 
     <nav class="nav-tabs">
       <button class="nav-tab active" data-tab="canvas" onclick="switchTab('canvas')">แผนผังจำลอง</button>
+      <button class="nav-tab" data-tab="view3d" onclick="switchTab('view3d')">มุมมอง 3D</button>
       <button class="nav-tab" data-tab="waves" onclick="switchTab('waves')">แผนเวฟ 18 สาขา</button>
       <button class="nav-tab" data-tab="manual" onclick="switchTab('manual')">คู่มือ PPC</button>
     </nav>
@@ -1308,12 +1630,12 @@
     </div>
 
     <div class="ribbon-grp">
-      <div class="seg-group" title="สลับทิศทางแผนผัง">
+      <div class="seg-group only-2d" title="สลับทิศทางแผนผัง">
         <button class="seg-btn" id="btn-orient-v" onclick="setOrientation('vertical')">แนวตั้ง</button>
         <button class="seg-btn active" id="btn-orient-h" onclick="setOrientation('horizontal')">แนวนอน</button>
       </div>
-      <button class="btn btn-light btn-sm" id="btn-lb-canvas" onclick="toggleLbMode()" title="เปิด/ปิดโหมด Line Balance: กองสี่เหลี่ยมงาน ปรับคน +/− และแถบเลื่อนเวลา">Line Balance</button>
-      <button class="btn btn-light btn-sm" id="btn-asme-canvas" onclick="toggleAsmeMode()" title="เปิด/ปิดสัญลักษณ์ ASME และสีคุณค่า VA/NNVA/NVA">ASME & VA</button>
+      <button class="btn btn-light btn-sm only-2d" id="btn-lb-canvas" onclick="toggleLbMode()" title="เปิด/ปิดโหมด Line Balance: กองสี่เหลี่ยมงาน ปรับคน +/− และแถบเลื่อนเวลา">Line Balance</button>
+      <button class="btn btn-light btn-sm only-2d" id="btn-asme-canvas" onclick="toggleAsmeMode()" title="เปิด/ปิดสัญลักษณ์ ASME และสีคุณค่า VA/NNVA/NVA">ASME & VA</button>
       <button class="btn btn-light btn-sm" id="btn-reroll" style="display:none" onclick="reRollStochastic()">สุ่มรอบใหม่</button>
 
       <!-- Clean Apple Popover for Display & Simulation Options -->
@@ -1379,33 +1701,6 @@
         <div class="asme-slot"></div>
       </div>
 
-      <!-- FLOATING DYNAMIC ISLAND SIMULATION DOCK (Bottom-Center — image_8b1fa8 + video_2!) -->
-      <div class="dynamic-dock" id="dynamic-dock">
-        <button id="btn-play" class="dock-play-btn" onclick="simPlay()"></button>
-        <button class="dock-icon-btn" onclick="simReset()" title="รีเซ็ตเวลาจำลอง">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-        </button>
-        <span class="dock-clock" id="sim-clock">07:00</span>
-        <div class="dock-seg" title="ความเร็วการจำลอง">
-          <button class="seg-btn" data-spd="5" onclick="setSimSpeed(5)">5x</button>
-          <button class="seg-btn active" data-spd="20" onclick="setSimSpeed(20)">20x</button>
-          <button class="seg-btn" data-spd="40" onclick="setSimSpeed(40)">40x</button>
-          <button class="seg-btn" data-spd="60" onclick="setSimSpeed(60)">60x</button>
-          <button class="seg-btn" data-spd="180" onclick="setSimSpeed(180)">180x</button>
-        </div>
-        <div class="dock-slider-wrap">
-          <span class="dock-sep"></span>
-          <input type="range" id="lb-slider" min="0" max="0" value="0" title="ลากเลื่อนดูสถานะกองงานในแต่ละนาทีตลอดทั้งวัน">
-        </div>
-        <span class="dock-sep"></span>
-        <div class="dock-seg" title="เครื่องมือบนแผนผัง">
-          <button class="seg-btn active" id="btn-mode-move" onclick="setCanvasMode('move')">ย้าย</button>
-          <button class="seg-btn" id="btn-mode-connect" onclick="setCanvasMode('connect')">เชื่อมเส้น</button>
-        </div>
-        <button class="dock-icon-btn" onclick="addNewStation()" title="เพิ่มสถานีใหม่">+ สถานี</button>
-        <button class="dock-icon-btn" onclick="openParamsDrawer()" title="ตั้งค่าพารามิเตอร์กลาง & ตารางแปลงหน่วย">พารามิเตอร์</button>
-      </div>
-
       <!-- FLOATING ZOOM PILL (Bottom-Right) -->
       <div class="zoom-pad">
         <button onclick="zoomBy(0.84)" title="ซูมออก">−</button>
@@ -1414,6 +1709,102 @@
         <button onclick="fitToView()" title="พอดีหน้าจอ" style="font-size:10.5px;">FIT</button>
       </div>
   </main>
+
+  <!-- TAB 1.5: INTERACTIVE 3D DIGITAL TWIN PRO v9 (Lighting + Click-to-Zoom + Ghosting + Minimap + T28-T48 Lanes + Docked Trucks) -->
+  <section id="view-view3d" class="view-pane">
+    <div id="v3d-wrap">
+      <canvas id="v3d-canvas"></canvas>
+      <div id="v3d-pins"></div>
+      <div id="v3d-nogl" hidden>
+        <div class="v3d-nogl-card">
+          <div style="font-size:18px;font-weight:800;margin-bottom:6px;">ไม่สามารถเปิดภาพ 3 มิติได้</div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.6;">เบราว์เซอร์นี้อาจไม่รองรับ WebGL หรือไม่สามารถโหลด Three.js จากอินเทอร์เน็ตได้<br>ยังใช้งานแท็บแผนผังจำลอง 2D และแผนเวฟได้ตามปกติครับ</div>
+        </div>
+      </div>
+
+      <!-- Top-Left: Click-to-Zoom Zone Presets + Angle + Visual Toggles -->
+      <div class="v3d-topbar-left">
+        <div class="v3d-pill-bar" title="กดเพื่อบินกล้องซูมเข้าโซนนั้น (หมุน 360° ได้อิสระตลอดเวลา)">
+          <button class="v3d-pbtn active" data-v3d-focus="all" onclick="v3dFocusZone('all')">ทั้ง 2 ฝั่ง</button>
+          <button class="v3d-pbtn" data-v3d-focus="dc2" onclick="v3dFocusZone('dc2')">DC2</button>
+          <button class="v3d-pbtn" data-v3d-focus="consol" onclick="v3dFocusZone('consol')">T28–T48</button>
+          <button class="v3d-pbtn" data-v3d-focus="dock" onclick="v3dFocusZone('dock')">Dock 36–1</button>
+          <button class="v3d-pbtn" data-v3d-focus="pickup" onclick="v3dFocusZone('pickup')">Pick Up</button>
+          <button class="v3d-pbtn" data-v3d-focus="cs" onclick="v3dFocusZone('cs')">CS Plan</button>
+          <button class="v3d-pbtn" data-v3d-focus="dc1" onclick="v3dFocusZone('dc1')">DC1</button>
+          <button class="v3d-pbtn" data-v3d-focus="fitting" onclick="v3dFocusZone('fitting')">Fitting</button>
+          <button class="v3d-pbtn" data-v3d-focus="scale" onclick="v3dFocusZone('scale')">ตาชั่ง</button>
+        </div>
+        <div class="v3d-pill-bar">
+          <button class="v3d-pbtn active" id="v3d-btn-iso" onclick="v3dSetTopView(false)">3D</button>
+          <button class="v3d-pbtn" id="v3d-btn-top" onclick="v3dSetTopView(true)">Top</button>
+          <button class="v3d-pbtn ghost-on" id="v3d-btn-ghost" onclick="v3dToggleGhost()" title="หรี่โซนอื่นลงเมื่อซูมเข้าหรือเลือกสถานี">Ghosting</button>
+          <button class="v3d-pbtn" id="v3d-btn-roof" onclick="v3dToggleRoof()" title="แสดง/ซ่อนโครงหลังคา">หลังคา</button>
+          <button class="v3d-pbtn active" id="v3d-btn-lbl" onclick="v3dCycleLabels()" title="สลับป้ายหัวหมุด: น้อย / เต็ม / ซ่อน">ป้าย: น้อย</button>
+          <button class="v3d-pbtn active" id="v3d-btn-pipes" onclick="v3dTogglePipes()" title="แสดง/ซ่อนเส้นเชื่อมไหล">เส้นไหล</button>
+          <button class="v3d-pbtn" onclick="v3dResetCamera()" title="รีเซ็ตมุมกล้อง">⌖</button>
+        </div>
+      </div>
+
+      <!-- Follow Vehicle Lock Banner -->
+      <div class="v3d-follow-pill" id="v3d-follow-pill" hidden>
+        <span class="f-dot"></span>
+        <span id="v3d-follow-txt">กำลังตามติดรถ</span>
+        <button onclick="v3dStopFollow()">ปล่อยกล้อง</button>
+      </div>
+
+      <!-- Interactive Live Minimap Radar (Bottom-Left) -->
+      <div class="v3d-minimap" id="v3d-minimap">
+        <div class="v3d-mm-hdr" onclick="v3dToggleMinimap()">
+          <span><i></i>เรดาร์ผังรวม</span>
+          <button id="v3d-mm-btn" type="button" title="ย่อ/ขยายแผนที่ย่อ">−</button>
+        </div>
+        <canvas id="v3d-mm-canvas" width="230" height="142" title="คลิกหรือลากเพื่อบินกล้อง 3D ไปตำแหน่งนั้น"></canvas>
+      </div>
+
+      <!-- Subtle Minimal Color Legend -->
+      <div class="v3d-legend">
+        <span><i style="background:#16a34a"></i>ปกติ</span>
+        <span><i style="background:#f59e0b"></i>≥70% WIP</span>
+        <span><i style="background:#d21244"></i>ล้น/คอขวด</span>
+        <span><i style="background:#ef6421"></i>Forklift Milk Run</span>
+        <span><i style="background:#2563eb"></i>Info Flow</span>
+      </div>
+
+      <!-- Slim Right-Side Collapsible Inspector Toggle -->
+      <button class="v3d-insp-toggle" id="v3d-insp-toggle" onclick="v3dToggleInspector(true)">
+        <span>☰ แผงข้อมูล</span>
+      </button>
+
+      <!-- Slim Right-Side Glass Inspector Panel -->
+      <aside class="v3d-insp" id="v3d-insp">
+        <div class="v3d-insp-hdr">
+          <div class="v3d-insp-tabs">
+            <button class="active" id="v3d-itab-overview" onclick="v3dSetInspTab('overview')">โซน / ช่องจอด</button>
+            <button id="v3d-itab-detail" onclick="v3dSetInspTab('detail')">รายละเอียด</button>
+          </div>
+          <button class="v3d-insp-x" onclick="v3dToggleInspector(false)" title="ซ่อนแผงด้านขวา">×</button>
+        </div>
+        <div class="v3d-insp-body" id="v3d-insp-body"></div>
+      </aside>
+
+      <!-- Game-like 3D Station Placement Palette -->
+      <div class="v3d-build-bar" id="v3d-build-bar" hidden>
+        <div class="v3d-bb-title" id="v3d-bb-title">เลือกประเภท แล้วจิ้มวางบนพื้น 3D</div>
+        <div class="v3d-bb-items">
+          <button class="v3d-bitem" data-kind="order" onclick="v3dSelectBuildKind('order')"><i style="background:#2563eb"></i>สั่ง/ออฟฟิศ</button>
+          <button class="v3d-bitem" data-kind="sort" onclick="v3dSelectBuildKind('sort')"><i style="background:#ef6421"></i>จัด/คัดแยก</button>
+          <button class="v3d-bitem" data-kind="buffer" onclick="v3dSelectBuildKind('buffer')"><i style="background:#e90872"></i>พัก/คอนโซล</button>
+          <button class="v3d-bitem" data-kind="dock" onclick="v3dSelectBuildKind('dock')"><i style="background:#d21244"></i>โหลด/รถรับ</button>
+          <button class="v3d-bitem" data-kind="move" onclick="v3dSelectBuildKind('move')"><i style="background:#079646"></i>ย้าย/Forklift</button>
+          <button class="v3d-bitem cancel" onclick="v3dCancelMode()">ยกเลิก</button>
+        </div>
+      </div>
+
+      <!-- Subtle Mode Banner -->
+      <div class="v3d-mode-banner" id="v3d-mode-banner" hidden></div>
+    </div>
+  </section>
 
   <!-- TAB 2: WAVE GENERATOR (1-24 WAVES) & 18 BRANCHES PLAN -->
   <section id="view-waves" class="view-pane">
@@ -1574,6 +1965,33 @@
       </div>
     </div>
   </section>
+<!-- SHARED FLOATING DYNAMIC ISLAND SIMULATION DOCK (Canvas 2D + View 3D) -->
+<div class="dynamic-dock" id="dynamic-dock">
+  <button id="btn-play" class="dock-play-btn" onclick="simPlay()"></button>
+  <button class="dock-icon-btn" onclick="simReset()" title="รีเซ็ตเวลาจำลอง">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+  </button>
+  <span class="dock-clock" id="sim-clock">07:00</span>
+  <div class="dock-seg" title="ความเร็วการจำลอง">
+    <button class="seg-btn" data-spd="5" onclick="setSimSpeed(5)">5x</button>
+    <button class="seg-btn active" data-spd="20" onclick="setSimSpeed(20)">20x</button>
+    <button class="seg-btn" data-spd="40" onclick="setSimSpeed(40)">40x</button>
+    <button class="seg-btn" data-spd="60" onclick="setSimSpeed(60)">60x</button>
+    <button class="seg-btn" data-spd="180" onclick="setSimSpeed(180)">180x</button>
+  </div>
+  <div class="dock-slider-wrap">
+    <span class="dock-sep"></span>
+    <input type="range" id="lb-slider" min="0" max="0" value="0" title="ลากเลื่อนดูสถานะกองงานและรถวิ่งในแต่ละนาที">
+  </div>
+  <span class="dock-sep"></span>
+  <div class="dock-seg only-2d" title="เครื่องมือบนแผนผัง 2D">
+    <button class="seg-btn active" id="btn-mode-move" onclick="setCanvasMode('move')">ย้าย</button>
+    <button class="seg-btn" id="btn-mode-connect" onclick="setCanvasMode('connect')">เชื่อมเส้น</button>
+  </div>
+  <button class="dock-icon-btn only-2d" onclick="addNewStation()" title="เพิ่มสถานีใหม่">+ สถานี</button>
+  <button class="dock-icon-btn only-3d" id="btn-v3d-build" onclick="v3dToggleBuildPalette()" title="จิ้มพื้นเพื่อวางสถานีใหม่ในฉาก 3 มิติ">+ วางใน 3D</button>
+  <button class="dock-icon-btn" onclick="openParamsDrawer()" title="ตั้งค่าพารามิเตอร์กลาง & ตารางแปลงหน่วย">พารามิเตอร์</button>
+</div>
 </div>
 
 <!-- SLIDE-OVER FLOATING APPLE INSPECTOR DRAWER -->
@@ -1645,6 +2063,7 @@
 
 <div id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* ============================================================================
  * 1. STATE & DEFAULT DATA (Synced 100% with v3.xlsx)
@@ -1693,7 +2112,7 @@ let sim = {
   lastRafTs: null,
   rafId: null,
   tokens: [], // {id, waveIdx, nodeId, state:'queue'|'proc'|'transit', remMin, edgeId, prog, fromId, toId}
-  transit: [], // ก้อนงานที่กำลังเดินทางระหว่างสถานี (ต้องมีค่าเริ่มต้น ไม่งั้นกดเล่นครั้งแรกหลังเปิดหน้าจะพัง)
+  transit: [],
   avgWaveDO: null,
   cutSnap: null,
   peak: {},
@@ -1719,7 +2138,6 @@ function isDarkTheme() {
   const app = document.getElementById("app");
   return !!(app && app.classList.contains("dark"));
 }
-/* ธีม 3 โหมด: Light / Dark / Auto — Auto สลับตามเวลา "ในจำลอง" (เช่น มืดตั้งแต่ 18:00 ถึง 07:00) และกำหนดช่วงเวลาเองได้ */
 let themeMode = "light";
 let autoDark = { from: 18 * 60, to: 7 * 60 };
 function themeIsDarkAt(min) {
@@ -1746,6 +2164,7 @@ function applyTheme(dark, silent = false) {
   const app = document.getElementById("app");
   if (app) app.classList.toggle("dark", !!dark);
   updateThemeButton();
+  if (typeof sync3DTheme === "function") sync3DTheme(!!dark);
   if (!silent) {
     renderEdgesSVG();
     updateStatusCards();
@@ -1763,7 +2182,6 @@ function toggleTheme() {
   toast(next === "dark" ? "เปิดโหมดมืด (Obsidian Dark Mode)" : (next === "light" ? "เปิดโหมดสว่าง (Apple Light Mode)" : "โหมดอัตโนมัติ: สว่าง " + fmtMin(autoDark.to) + "–" + fmtMin(autoDark.from) + " นอกนั้นมืด ตามเวลาในจำลอง"));
 }
 function setAutoThemeTime(which, val) {
-  // which: "lightFrom" (เริ่มสว่าง = autoDark.to) | "lightTo" (สิ้นสุดสว่าง = autoDark.from)
   const key = which === "lightFrom" ? "to" : "from";
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(val || "").trim());
   const el = document.getElementById(which === "lightFrom" ? "auto-light-from" : "auto-light-to");
@@ -3080,6 +3498,7 @@ function renderAll() {
   applyViewTransform();
   updateKPIBar();
   renderWavesTab();
+  if (typeof v3dSyncStations === "function" && v3d.inited) v3dSyncStations();
 }
 
 function renderNodes() {
@@ -3493,6 +3912,7 @@ function zoomBy(factor, cx, cy) {
 }
 
 function focusNode(nodeId) {
+  if (activeTab() === "view3d" && typeof v3dFocusStation === "function") { v3dFocusStation(nodeId); return; }
   const s = state.stations.find(x => x.id === nodeId);
   if (!s) return;
   const vp = document.getElementById("viewport");
@@ -3718,6 +4138,7 @@ function resetSim() {
   renderEdgesSVG();
   renderTokensSVG();
   updateKPIBar();
+  if (typeof v3dOnSimTick === "function" && v3d.inited && activeTab() === "view3d") v3dOnSimTick();
 }
 
 
@@ -4083,6 +4504,7 @@ function simLoop(ts) {
   renderEdgesSVG();
   renderTokensSVG();
   updateKPIBar();
+  if (typeof v3dOnSimTick === "function" && v3d.inited && activeTab() === "view3d") v3dOnSimTick();
 
   const lastWaveStart = env.waveList.length ? env.waveList[env.waveList.length - 1].startMin : env.startMin;
   const maxSimCap = getSimCapMin(env.startMin, lastWaveStart);
@@ -4431,6 +4853,7 @@ function saveStationDrawer(oldId) {
       if (e.to === oldId) e.to = newId;
     });
     s.id = newId;
+    if (typeof v3dPosMap !== "undefined" && v3dPosMap[oldId]) { v3dPosMap[newId] = v3dPosMap[oldId]; delete v3dPosMap[oldId]; v3dSaveLayout(); }
   }
   s.manualOn = document.getElementById("ed-on").value;
   s.scenTag = document.getElementById("ed-stag").value;
@@ -4468,6 +4891,8 @@ function deleteStation(id) {
   state.stations = state.stations.filter(s => s.id !== id);
   state.edges = state.edges.filter(e => e.from !== id && e.to !== id);
   delete lb.nOv[id];
+  if (typeof v3d !== "undefined" && v3d.selId === id) { v3d.selId = null; v3dRenderSelCard(); }
+  if (typeof v3dPosMap !== "undefined") { delete v3dPosMap[id]; v3dSaveLayout(); }
   closeDrawer();
   resetAndRefreshSim(true);
   toast("ลบสถานี " + id + " แล้ว");
@@ -5359,7 +5784,7 @@ function getBentoData() {
 
 function updateStatusCards() {
   const el = document.getElementById("status-cards"); if (!el) return;
-  if (activeTab() === "canvas") el.innerHTML = buildBentoCardsHTML(getBentoData());
+  if (activeTab() === "canvas" || activeTab() === "view3d") el.innerHTML = buildBentoCardsHTML(getBentoData());
 }
 
 /* ============================================================================
@@ -5515,6 +5940,7 @@ function lbRender() {
   renderAsmeRibbonAndPanel();
   renderNodes();
   renderEdgesSVG();
+  if (typeof v3dOnSimTick === "function" && v3d.inited && activeTab() === "view3d") v3dOnSimTick();
 }
 
 function lbNudge(id, d) {
@@ -5632,6 +6058,7 @@ function applyCompact(c) {
   const t = document.getElementById("compact-txt"); if (t) t.innerHTML = c ? "ขยายแถบบน" : "ย่อแถบบน";
   const b = document.getElementById("btn-compact"); if (b) b.title = c ? "ขยายแถบด้านบน (KPI และตัวเลือกทั้งหมด)" : "ย่อแถบด้านบน เพื่อเพิ่มพื้นที่แผนผัง";
   window.dispatchEvent(new Event("resize"));
+  if (typeof v3dResize === "function" && v3d.inited) v3dResize();
 }
 function toggleCompact() {
   const c = !document.getElementById("app").classList.contains("compact");
@@ -5670,8 +6097,13 @@ function switchTab(tab) {
     clampView(); applyViewTransform();
     document.getElementById("sim-clock").textContent = fmtSimTime(lb.scrubbing ? (lb.t0 + lb.idx) : sim.simMin);
   }
+  if (tab === "view3d") {
+    ensureTimelineReady(true);
+    document.getElementById("sim-clock").textContent = fmtSimTime(lb.scrubbing ? (lb.t0 + lb.idx) : sim.simMin);
+    if (typeof v3dOnEnter === "function") v3dOnEnter();
+  }
   if (tab === "waves") renderWavesTab();
-  if (tab !== "canvas") { lbStop(); if (sim.running) toggleSim(); }
+  if (tab !== "canvas" && tab !== "view3d") { lbStop(); if (sim.running) toggleSim(); }
   updatePlayButton(); updateStatusCards();
 }
 function scrollManual(id) {
@@ -5711,6 +6143,2400 @@ function syncUiControlsFromState() {
   renderAsmeRibbonAndPanel();
   updatePlayButton(); syncBarInputs();
 }
+
+
+/* ============================================================================
+ * 12. INTERACTIVE 3D DIGITAL TWIN PRO v9 — DC1 + DC2 + Fitting + Pick Up (Three.js r128)
+ *     - Real 3D Shading (Hemisphere + Key/Fill DirectionalLight + MeshLambertMaterial) + Contact Shadows
+ *     - Click-to-Zoom Zone Presets with smooth cinematic arc transition (NEVER stops simulation!)
+ *     - Selective Focus / Ghosting (dims unrelated buildings/racks/stations for instant clarity)
+ *     - Live Interactive 2D Minimap Radar (shows FOV reticle, stations, forklifts, trucks; click to jump!)
+ *     - Physical Pallet Queues filling real yellow-striped T28–T48 lanes & spilling past RED WIP line
+ *     - Realistic Docked Trucks (B33, B24, B16, B7): approach -> back in -> load with progress bar -> weigh -> exit!
+ *     - Click-to-Follow Vehicles (Milk Run Forklifts + Delivery Trucks) + Leader-Line Pins
+ *     - Slim Collapsible Right Inspector Panel + Game-like +วางใน 3D Builder
+ *     - Distinct Light Studio (WareTrack/sustainergy) & Dark Obsidian Industrial (Factory/Local Models)
+ * ============================================================================ */
+const V3D_LAYOUT_KEY = "dc_outbound_3d_layout_v1";
+const MAX_STACK_BOXES = 1800;
+
+const V3D_DEFAULT_POS = {
+  "ST-01":  { x: -42.0, z: -12.0, kind: "order",  zone: "cs" },
+  "ST-02A": { x: -37.0, z: -12.0, kind: "order",  zone: "cs" },
+  "ST-02B": { x: -39.5, z: -14.2, kind: "order",  zone: "cs" },
+  "ST-03":  { x: -44.2, z:  -9.6, kind: "order",  zone: "cs" },
+  "ST-04":  { x: -47.0, z:  20.6, kind: "order",  zone: "dc1" },
+  "ST-05":  { x: -20.0, z:  24.2, kind: "sort",   zone: "dc1" },
+  "ST-06":  { x: -27.5, z:  20.5, kind: "sort",   zone: "dc1" },
+  "ST-07":  { x: -13.0, z:  20.5, kind: "sort",   zone: "dc1" },
+  "ST-05P": { x: -65.5, z:  25.5, kind: "sort",   zone: "fitting" },
+  "ST-06P": { x: -58.5, z:  20.5, kind: "sort",   zone: "fitting" },
+  "ST-08":  { x: -21.0, z:   3.2, kind: "move",   zone: "road" },
+  "ST-09":  { x:  -3.0, z: -19.2, kind: "buffer", zone: "consol" },
+  "ST-10":  { x: -34.2, z:  -6.4, kind: "order",  zone: "cs" },
+  "ST-11":  { x:  13.5, z: -11.5, kind: "buffer", zone: "dock" },
+  "ST-12":  { x:  27.5, z:  -4.2, kind: "dock",   zone: "dock" },
+  "ST-13":  { x:  72.0, z:   1.5, kind: "dock",   zone: "scale" }
+};
+
+const V3D_KIND_META = {
+  order:  { label: "สั่ง/ออฟฟิศ", color: 0x2563eb, hex: "#2563eb", dbr: "1-Planning",        flowType: "Info Flow",      uom: "Shipment", tm: 4,  wip: 10, n: 1 },
+  sort:   { label: "จัด/คัดแยก",  color: 0xef6421, hex: "#ef6421", dbr: "2-คลังต้นทาง",       flowType: "Product + Info", uom: "พาเลท",   tm: 4,  wip: 12, n: 2 },
+  buffer: { label: "พัก/คอนโซล",  color: 0xe90872, hex: "#e90872", dbr: "4-DC2 Consolidate", flowType: "Product + Info", uom: "Shipment", tm: 15, wip: 12, n: 2 },
+  dock:   { label: "โหลด/รถรับ",  color: 0xd21244, hex: "#d21244", dbr: "6-โหลดและส่งออก",    flowType: "Product + Info", uom: "Shipment", tm: 18, wip: 6,  n: 2 },
+  move:   { label: "ย้าย/Forklift",color: 0x079646, hex: "#079646", dbr: "3-Milk Run",        flowType: "Product Flow",   uom: "พาเลท",   tm: 5,  wip: 8,  n: 2 }
+};
+
+const V3D_CAM_PRESETS = {
+  all:     { tx:  2,   tz:  1,    r: 112, az: -0.32, el: 0.62, label: "ทั้ง 2 ฝั่ง" },
+  dc2:     { tx:  10,  tz: -22,   r:  76, az: -0.18, el: 0.56, label: "DC2 Outbound" },
+  consol:  { tx:  -3,  tz: -19,   r:  42, az: -0.06, el: 0.54, label: "Consolidate T28–T48" },
+  dock:    { tx:  12,  tz:  -9,   r:  56, az: -0.14, el: 0.44, label: "Dock 36–1" },
+  pickup:  { tx:  10,  tz: -34,   r:  58, az:  0.12, el: 0.50, label: "Pick Up P80–P1" },
+  cs:      { tx: -39,  tz: -10,   r:  32, az: -0.36, el: 0.44, label: "CS Planning / ST-10" },
+  dc1:     { tx: -23,  tz:  25,   r:  62, az:  0.22, el: 0.56, label: "DC1" },
+  fitting: { tx: -62,  tz:  25,   r:  44, az:  0.28, el: 0.54, label: "Fitting" },
+  scale:   { tx:  46,  tz:   6,   r:  50, az: -0.30, el: 0.44, label: "ตาชั่ง & ป้อมยาม" }
+};
+
+/* Active Dock Bay slots where trucks REALLY reverse in and load! */
+const V3D_DOCK_BAYS = [
+  { id: "B33", label: "ช่อง 33", x: -21.0, z: -3.2 },
+  { id: "B24", label: "ช่อง 24", x:   6.5, z: -3.2 },
+  { id: "B16", label: "ช่อง 16", x:  24.5, z: -3.2 },
+  { id: "B07", label: "ช่อง 7",  x:  44.5, z: -3.2 }
+];
+
+let v3dPosMap = (function() {
+  try { return JSON.parse(localStorage.getItem(V3D_LAYOUT_KEY) || "{}") || {}; } catch (_) { return {}; }
+})();
+function v3dSaveLayout() {
+  try { localStorage.setItem(V3D_LAYOUT_KEY, JSON.stringify(v3dPosMap)); } catch (_) {}
+}
+function v3dGetPos(s, fallbackIdx = 0) {
+  if (v3dPosMap[s.id] && Number.isFinite(v3dPosMap[s.id].x) && Number.isFinite(v3dPosMap[s.id].z)) {
+    const p = v3dPosMap[s.id];
+    return { x: p.x, z: p.z, kind: p.kind || v3dGuessKind(s), zone: p.zone || v3dZoneOfXZ(p.x, p.z) };
+  }
+  if (V3D_DEFAULT_POS[s.id]) return { ...V3D_DEFAULT_POS[s.id] };
+  const row = Math.floor(fallbackIdx / 4);
+  const col = fallbackIdx % 4;
+  const x = -16 + col * 10, z = -13 - row * 7;
+  return { x, z, kind: v3dGuessKind(s), zone: v3dZoneOfXZ(x, z) };
+}
+function v3dZoneOfXZ(x, z) {
+  if (z > 12) return x < -49 ? "fitting" : "dc1";
+  if (z > -2 && x > 15) return "scale";
+  if (z < -26) return "pickup";
+  if (x < -33) return "cs";
+  if (z < -13.5 && x >= -32 && x <= 25) return "consol";
+  if (z <= -2 && z >= -13.5) return "dock";
+  return "dc2";
+}
+function v3dGuessKind(s) {
+  const g = String(s.dbrGroup || "");
+  if (g.startsWith("1-")) return "order";
+  if (g.startsWith("2-")) return "sort";
+  if (g.startsWith("3-")) return "move";
+  if (g.startsWith("4-") || s.id === "ST-11") return "buffer";
+  return "dock";
+}
+
+const v3d = {
+  inited: false,
+  failed: false,
+  scene: null,
+  camera: null,
+  renderer: null,
+  canvas: null,
+  lights: {},
+  roofGroup: null,
+  zoneGroups: {},      // zone -> Group[] (for Selective Ghosting!)
+  zoneMats: {},        // zone -> [{ mat, baseOp, isFloor, baseLightHex, baseDarkHex }]
+  themeMats: {},
+  roofVisible: false,
+  labelMode: 1,        // 0=hidden, 1=short, 2=full
+  showPipes: true,
+  ghostEnabled: true,
+  focusZone: "all",
+  topView: false,
+  selId: null,         // selected station ID
+  followVehicle: null, // { type:'mr'|'truck', idx, label, obj }
+  inspOpen: true,
+  inspTab: "overview", // 'overview' | 'detail'
+  mmCollapsed: false,
+  mode: "inspect",     // 'inspect' | 'build' | 'move' | 'connect'
+  buildKind: null,
+  connectSrcId: null,
+  ghostMesh: null,
+  // Camera state with cinematic arc flight!
+  cam:  { tx: 2, ty: 0, tz: 1, r: 112, az: -0.32, el: 0.62 },
+  goal: { tx: 2, ty: 0, tz: 1, r: 112, az: -0.32, el: 0.62 },
+  camFlyBoost: 0,
+  // Dynamic objects
+  stationMeshes: {},
+  pipeGroup: null,
+  beamGroup: null,
+  flowPipeMeshes: [],  // [{ tex, mat, dstId, baseSpeed }]
+  beams: [],
+  boxInst: null,
+  palletInst: null,
+  wipLineMat: null,
+  wipAlert: false,
+  pickTargets: [],
+  vehiclePickTargets: [],
+  selRing: null,
+  // Animated fleet
+  milkRunForks: [],    // ST-08 Forklifts
+  dc1Forks: [],        // ST-05 Reach Trucks
+  dc2Forks: [],        // ST-12 Loading Forklifts
+  truckStates: [],     // Realistic Docked Truck state machines!
+  pickups: [],
+  weighGlow: null,
+  weighCount: 0,
+  shadowTex: null,
+  // Timing
+  rafId: null,
+  lastTs: 0,
+  animTime: 0,
+  inspTimer: 0,
+  pinEls: {},
+  zonePinEls: [],
+  truckPinEls: [],
+  forkPinEls: [],
+  raycaster: null,
+  floorPlane: null
+};
+
+/* ---------- Procedural Textures (Signs, Floor Labels, Contact Shadows, Flow Stripes) ---------- */
+function v3dSignTex(lines, bgHex, fgHex = "#ffffff", w = 256, h = 128, borderHex = null) {
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = bgHex; ctx.fillRect(0, 0, w, h);
+  if (borderHex) { ctx.strokeStyle = borderHex; ctx.lineWidth = 8; ctx.strokeRect(4, 4, w - 8, h - 8); }
+  ctx.fillStyle = fgHex; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const arr = Array.isArray(lines) ? lines : [lines];
+  if (arr.length === 1) {
+    ctx.font = `800 ${Math.round(h * 0.46)}px Kanit, Pretendard, sans-serif`;
+    ctx.fillText(arr[0], w / 2, h / 2 + 1);
+  } else {
+    ctx.font = `700 ${Math.round(h * 0.25)}px Kanit, Pretendard, sans-serif`;
+    ctx.fillText(arr[0], w / 2, h * 0.30);
+    ctx.font = `800 ${Math.round(h * 0.42)}px Kanit, Pretendard, sans-serif`;
+    ctx.fillText(arr[1], w / 2, h * 0.67);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function v3dFloorTextTex(text, fgHex = "rgba(15,23,42,0.42)", w = 512, h = 128, fontSize = 64) {
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = fgHex; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `800 ${fontSize}px Kanit, Pretendard, sans-serif`;
+  ctx.fillText(text, w / 2, h / 2);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function v3dContactShadowTex() {
+  const cv = document.createElement("canvas"); cv.width = 128; cv.height = 128;
+  const ctx = cv.getContext("2d");
+  const g = ctx.createRadialGradient(64, 64, 12, 64, 64, 62);
+  g.addColorStop(0, "rgba(0,0,0,0.48)");
+  g.addColorStop(0.55, "rgba(0,0,0,0.22)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(cv);
+}
+
+function v3dMakeFlowStripeTex(hexColor) {
+  const cv = document.createElement("canvas"); cv.width = 64; cv.height = 16;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = hexColor; ctx.globalAlpha = 0.25; ctx.fillRect(0, 0, 64, 16);
+  ctx.globalAlpha = 1.0; ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 4, 24, 8);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 1);
+  return tex;
+}
+
+function v3dAddShadow(parent, w, d, oy = 0.085, op = 0.65) {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, d),
+    new THREE.MeshBasicMaterial({ map: v3d.shadowTex, transparent: true, opacity: op, depthWrite: false })
+  );
+  m.rotation.x = -Math.PI / 2; m.position.y = oy;
+  parent.add(m);
+  return m;
+}
+
+function v3dRegZoneMat(zone, mat, baseOp, isFloor = false, lightHex = null, darkHex = null) {
+  if (!v3d.zoneMats[zone]) v3d.zoneMats[zone] = [];
+  v3d.zoneMats[zone].push({
+    mat, baseOp, isFloor,
+    lightHex: lightHex != null ? lightHex : mat.color.getHex(),
+    darkHex:  darkHex != null ? darkHex : mat.color.getHex()
+  });
+  return mat;
+}
+
+function v3dGlass(w, h, d, fillHex, fillOp, edgeHex, edgeOp, oy = 0, additive = false, zone = null) {
+  const g = new THREE.Group();
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const fm = new THREE.MeshLambertMaterial({
+    color: fillHex, transparent: true, opacity: fillOp, depthWrite: false,
+    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending
+  });
+  const m = new THREE.Mesh(geo, fm); m.position.y = oy; g.add(m);
+  const em = new THREE.LineBasicMaterial({
+    color: edgeHex, transparent: true, opacity: edgeOp, depthWrite: false
+  });
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), em); e.position.y = oy; g.add(e);
+  g.userData.fill = m; g.userData.edge = e;
+  if (zone) {
+    v3dRegZoneMat(zone, fm, fillOp, false, fillHex, fillHex);
+    v3dRegZoneMat(zone, em, edgeOp, false, edgeHex, edgeHex);
+  }
+  return g;
+}
+
+function v3dEdgesForBoxes(list) {
+  const P = [], q = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+  const E = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  list.forEach(b => E.forEach(p => {
+    const a = q[p[0]], c = q[p[1]];
+    P.push(b[0]+a[0]*b[3]/2, b[1]+a[1]*b[4]/2, b[2]+a[2]*b[5]/2,
+           b[0]+c[0]*b[3]/2, b[1]+c[1]*b[4]/2, b[2]+c[2]*b[5]/2);
+  }));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+  return g;
+}
+
+/* ---------- 3D Vehicles (MeshLambertMaterial + Contact Shadows + Click Hitbox!) ---------- */
+function v3dMakeForklift(accentHex = 0xef6421, withSafetyGlow = true, vehMeta = null) {
+  const f = new THREE.Group();
+  v3dAddShadow(f, 2.5, 3.8, 0.09, 0.72);
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.96, 2.02), new THREE.MeshLambertMaterial({ color: accentHex }));
+  body.position.set(0, 0.74, -0.35); f.add(body);
+  // Dark counterweight stripe
+  const cw = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.36, 0.5), new THREE.MeshLambertMaterial({ color: 0x1e2026 }));
+  cw.position.set(0, 0.56, -1.2); f.add(cw);
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.32, 2.2), new THREE.MeshLambertMaterial({ color: 0x262930 }));
+  chassis.position.set(0, 0.34, -0.3); f.add(chassis);
+  // Seat & Driver silhouette (adds lively scale!)
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 0.5), new THREE.MeshLambertMaterial({ color: 0x1a1c21 }));
+  seat.position.set(0, 1.32, -0.45); f.add(seat);
+  const vest = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.32), new THREE.MeshLambertMaterial({ color: 0xf97316 }));
+  vest.position.set(0, 1.56, -0.36); f.add(vest);
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+  helmet.position.set(0, 1.94, -0.36); f.add(helmet);
+  // Guard roof + 4 posts
+  const guardTop = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.08, 1.35), new THREE.MeshLambertMaterial({ color: 0x22252c }));
+  guardTop.position.set(0, 2.2, -0.4); f.add(guardTop);
+  const postGeo = new THREE.BoxGeometry(0.08, 1.2, 0.08);
+  const postMat = new THREE.MeshLambertMaterial({ color: 0x3b404a });
+  [[-0.58, -1.0], [0.58, -1.0], [-0.58, 0.2], [0.58, 0.2]].forEach(([px, pz]) => {
+    const p = new THREE.Mesh(postGeo, postMat); p.position.set(px, 1.62, pz); f.add(p);
+  });
+  // Amber flashing beacon
+  const beacon = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.16, 0.22, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffb300 })
+  );
+  beacon.position.set(0, 2.34, -0.4); f.add(beacon);
+  f.userData.beacon = beacon;
+  // Mast & forks
+  const mastMat = new THREE.MeshLambertMaterial({ color: 0x1c1e24 });
+  [-0.42, 0.42].forEach(mx => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.65, 0.15), mastMat);
+    m.position.set(mx, 1.38, 0.78); f.add(m);
+  });
+  const forkMat = new THREE.MeshLambertMaterial({ color: 0x9aa2b0 });
+  [-0.36, 0.36].forEach(fx => {
+    const fk = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 1.5), forkMat);
+    fk.position.set(fx, 0.22, 1.52); f.add(fk);
+  });
+  // Wheels
+  const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.24, 12); wheelGeo.rotateZ(Math.PI / 2);
+  const wheelMat = new THREE.MeshLambertMaterial({ color: 0x17181c });
+  [[-0.72, 0.32, 0.35], [0.72, 0.32, 0.35], [-0.66, 0.28, -1.05], [0.66, 0.28, -1.05]].forEach(([wx, wy, wz]) => {
+    const w = new THREE.Mesh(wheelGeo, wheelMat); w.position.set(wx, wy, wz); f.add(w);
+  });
+  // Carried pallet load
+  const load = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.16, 1.22), new THREE.MeshLambertMaterial({ color: 0xb0814c }));
+  base.position.y = 0.28; load.add(base);
+  const cargo = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.96, 1.08), new THREE.MeshLambertMaterial({ color: 0x16a34a }));
+  cargo.position.y = 0.84; load.add(cargo);
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(1.20, 0.08, 1.10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72 }));
+  strap.position.y = 1.05; load.add(strap);
+  load.position.set(0, 0.12, 1.52);
+  f.add(load);
+  f.userData.load = load;
+  f.userData.cargo = cargo;
+
+  if (withSafetyGlow) {
+    const glow = new THREE.Mesh(
+      new THREE.RingGeometry(1.18, 2.35, 24),
+      new THREE.MeshBasicMaterial({ color: 0xed0100, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
+    );
+    glow.rotation.x = -Math.PI / 2; glow.position.set(0, 0.10, -0.2);
+    f.add(glow);
+    f.userData.glow = glow;
+  }
+
+  if (vehMeta) {
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.8, 4.0), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.set(0, 1.8, 0.2);
+    hit.userData.vehicle = vehMeta;
+    f.add(hit);
+    v3d.vehiclePickTargets.push(hit);
+  }
+  return f;
+}
+
+function v3dMakeTruck(colorBody = 0xf4f6fa, vehMeta = null) {
+  const g = new THREE.Group();
+  v3dAddShadow(g, 4.4, 12.6, 0.09, 0.74);
+
+  const box = new THREE.Mesh(new THREE.BoxGeometry(2.65, 2.95, 8.2), new THREE.MeshLambertMaterial({ color: colorBody }));
+  box.position.set(0, 2.30, -1.6); g.add(box);
+  const boxTop = new THREE.Mesh(new THREE.BoxGeometry(2.66, 0.12, 8.22), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }));
+  boxTop.position.set(0, 3.80, -1.6); g.add(boxTop);
+  // Boonthavorn red branding stripe
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.70, 0.42, 7.95), new THREE.MeshLambertMaterial({ color: 0xd21244 }));
+  stripe.position.set(0, 2.02, -1.6); g.add(stripe);
+  // Rear loading doors frame
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(2.55, 2.75, 0.12), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+  doorFrame.position.set(0, 2.26, -5.72); g.add(doorFrame);
+  // Cab
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(2.45, 2.20, 2.45), new THREE.MeshLambertMaterial({ color: 0xf1f5f9 }));
+  cab.position.set(0, 1.85, 3.85); g.add(cab);
+  const wind = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.80, 0.08), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+  wind.position.set(0, 2.30, 5.08); g.add(wind);
+  const grille = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.55, 0.08), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+  grille.position.set(0, 1.25, 5.08); g.add(grille);
+  // Chassis
+  const ch = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.42, 10.6), new THREE.MeshLambertMaterial({ color: 0x1f2229 }));
+  ch.position.set(0, 0.72, -0.3); g.add(ch);
+  // Wheels
+  const wg = new THREE.CylinderGeometry(0.46, 0.46, 0.30, 12); wg.rotateZ(Math.PI / 2);
+  const wm = new THREE.MeshLambertMaterial({ color: 0x121317 });
+  [[-1.22, 0.46, 3.8], [1.22, 0.46, 3.8], [-1.22, 0.46, -2.8], [1.22, 0.46, -2.8], [-1.22, 0.46, -4.2], [1.22, 0.46, -4.2]].forEach(([x, y, z]) => {
+    const w = new THREE.Mesh(wg, wm); w.position.set(x, y, z); g.add(w);
+  });
+  // Headlight glow cones for Night/Dark mode
+  const hl = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.8, 5.2),
+    new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
+  );
+  hl.rotation.x = -Math.PI / 2; hl.position.set(0, 0.11, 7.6); hl.visible = false;
+  g.add(hl); g.userData.hl = hl;
+
+  // Tail cargo pallet peeking out while loading!
+  const tailLoad = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 1.2), new THREE.MeshLambertMaterial({ color: 0x16a34a }));
+  tailLoad.position.set(0, 1.4, -5.85); tailLoad.visible = false;
+  g.add(tailLoad); g.userData.tailLoad = tailLoad;
+
+  if (vehMeta) {
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(3.6, 4.4, 11.4), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.set(0, 2.2, -0.2);
+    hit.userData.vehicle = vehMeta;
+    g.add(hit);
+    v3d.vehiclePickTargets.push(hit);
+  }
+  return g;
+}
+
+function v3dMakePickup() {
+  const g = new THREE.Group();
+  v3dAddShadow(g, 2.8, 6.2, 0.09, 0.65);
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.66, 2.3), new THREE.MeshLambertMaterial({ color: 0xf1f5f9 }));
+  bed.position.set(0, 0.85, -1.0); g.add(bed);
+  const cargo = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.65, 1.6), new THREE.MeshLambertMaterial({ color: 0xc29b6c }));
+  cargo.position.set(0, 1.25, -1.05); g.add(cargo);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.84, 1.18, 1.7), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+  cab.position.set(0, 1.12, 0.95); g.add(cab);
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.68, 1.05), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+  hood.position.set(0, 0.84, 2.28); g.add(hood);
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.46, 0.06), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+  glass.position.set(0, 1.34, 1.81); g.add(glass);
+  const wg = new THREE.CylinderGeometry(0.32, 0.32, 0.24, 10); wg.rotateZ(Math.PI / 2);
+  const wm = new THREE.MeshLambertMaterial({ color: 0x151618 });
+  [[-0.92, 0.32, 1.85], [0.92, 0.32, 1.85], [-0.92, 0.32, -1.15], [0.92, 0.32, -1.15]].forEach(([x, y, z]) => {
+    const w = new THREE.Mesh(wg, wm); w.position.set(x, y, z); g.add(w);
+  });
+  return g;
+}
+
+function v3dMakeYellowStacker() {
+  const g = new THREE.Group();
+  v3dAddShadow(g, 1.8, 2.4, 0.09, 0.55);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.86, 1.25), new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
+  base.position.set(0, 0.45, -0.35); g.add(base);
+  const mast = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.78, 0.14), new THREE.MeshLambertMaterial({ color: 0x1f2229 }));
+  mast.position.set(0, 1.4, 0.32); g.add(mast);
+  const fk = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 1.1), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+  fk.position.set(0, 0.12, 0.88); g.add(fk);
+  return g;
+}
+
+function v3dInit() {
+  if (v3d.inited) return;
+  const wrap = document.getElementById("v3d-wrap");
+  const cv = document.getElementById("v3d-canvas");
+  if (!wrap || !cv) return;
+  if (typeof THREE === "undefined") {
+    document.getElementById("v3d-nogl").hidden = false;
+    v3d.failed = true;
+    return;
+  }
+  try {
+    v3d.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" });
+    v3d.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  } catch (e) {
+    document.getElementById("v3d-nogl").hidden = false;
+    v3d.failed = true;
+    return;
+  }
+  v3d.canvas = cv;
+  v3d.scene = new THREE.Scene();
+  v3d.camera = new THREE.PerspectiveCamera(40, 1.6, 0.5, 950);
+  v3d.raycaster = new THREE.Raycaster();
+  v3d.floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  v3d.shadowTex = v3dContactShadowTex();
+
+  v3dSetupLights();
+  v3dBuildComplex();
+  v3dBuildFleet();
+  v3dBuildGhostAndRing();
+  v3dBuildStaticZonePins();
+  v3dSyncStations();
+  v3dInitControls();
+  v3dInitMinimap();
+  sync3DTheme(isDarkTheme());
+  v3dResize();
+  if (window.innerWidth < 820) v3dToggleInspector(false);
+  v3dApplyGhosting();
+  v3dRenderInspector();
+
+  v3d.inited = true;
+  v3d.lastTs = performance.now();
+  v3dLoop(v3d.lastTs);
+  window.addEventListener("resize", () => { if (v3d.inited) v3dResize(); });
+  window.addEventListener("keydown", e => {
+    if (activeTab() !== "view3d") return;
+    if (e.key === "Escape") {
+      if (v3d.mode !== "inspect") v3dCancelMode();
+      else if (v3d.followVehicle) v3dStopFollow();
+      else if (v3d.selId) { v3d.selId = null; v3dApplyGhosting(); v3dRenderInspector(); v3dOnSimTick(); }
+    } else if (e.key === "1") v3dFocusZone("all");
+    else if (e.key === "2") v3dFocusZone("dc2");
+    else if (e.key === "3") v3dFocusZone("dc1");
+  });
+}
+
+function v3dSetupLights() {
+  const S = v3d.scene;
+  const amb = new THREE.AmbientLight(0xffffff, 0.52);
+  const hemi = new THREE.HemisphereLight(0xf0f7ff, 0x9aa4b2, 0.65);
+  const key = new THREE.DirectionalLight(0xfffaf0, 0.72);
+  key.position.set(-65, 110, 75);
+  const fill = new THREE.DirectionalLight(0xc7ddff, 0.36);
+  fill.position.set(85, 60, -70);
+  S.add(amb, hemi, key, fill);
+  v3d.lights = { amb, hemi, key, fill };
+}
+
+function v3dBuildComplex() {
+  const S = v3d.scene;
+
+  // Vast base ground + subtle architectural grid
+  const groundMat = new THREE.MeshLambertMaterial({ color: 0xdfe5ee });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(360, 280), groundMat);
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.06, 0); S.add(ground);
+  v3d.themeMats.ground = groundMat;
+
+  const gp = [];
+  for (let x = -150; x <= 150; x += 10) gp.push(x, -0.01, -110, x, -0.01, 110);
+  for (let z = -110; z <= 110; z += 10) gp.push(-150, -0.01, z, 150, -0.01, z);
+  const gridGeo = new THREE.BufferGeometry(); gridGeo.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3));
+  const gridMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.20 });
+  S.add(new THREE.LineSegments(gridGeo, gridMat));
+  v3d.themeMats.grid = gridMat;
+
+  // Main Road (East-West) + Highway (North-South at East end)
+  const roadMat = new THREE.MeshLambertMaterial({ color: 0xcbd3df });
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(186, 18.5), roadMat);
+  road.rotation.x = -Math.PI / 2; road.position.set(-2, 0.01, 1.0); S.add(road);
+  v3d.themeMats.road = roadMat;
+
+  const hwy = new THREE.Mesh(new THREE.PlaneGeometry(18, 180), roadMat);
+  hwy.rotation.x = -Math.PI / 2; hwy.position.set(95, 0.01, 0); S.add(hwy);
+
+  // Dashed lane divider
+  const lanePts = [];
+  for (let x = -80; x <= 84; x += 6) lanePts.push(x, 0.045, 1.0, x + 3.2, 0.045, 1.0);
+  const lGeo = new THREE.BufferGeometry(); lGeo.setAttribute("position", new THREE.Float32BufferAttribute(lanePts, 3));
+  S.add(new THREE.LineSegments(lGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 })));
+
+  // Painted floor signs (Out DC, Highway directions)
+  const addFloorLabel = (text, x, z, w, h, color, zone = null) => {
+    const op = zone ? 0.34 : 0.92;
+    const fm = new THREE.MeshBasicMaterial({ map: v3dFloorTextTex(text, color, 512, 112, 58), transparent: true, opacity: op, depthWrite: false });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), fm);
+    mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, 0.068, z);
+    S.add(mesh);
+    if (zone) v3dRegZoneMat(zone, fm, op, false);
+    return mesh;
+  };
+  addFloorLabel("Out DC →", 52, 3.8, 14, 3.1, "rgba(210,18,68,0.88)");
+  addFloorLabel("↑ ไปอยุธยา", 95, -28, 14, 3.1, "rgba(7,150,70,0.9)");
+  addFloorLabel("↓ ไปกรุงเทพ", 95, 28, 14, 3.1, "rgba(22,60,135,0.9)");
+
+  // ============ DC2 OUTBOUND FLOOR & WALLS (North, Z = -48..-8) ============
+  const floorMatDC2 = new THREE.MeshLambertMaterial({ color: 0xf7f9fc });
+  const fDC2 = new THREE.Mesh(new THREE.PlaneGeometry(118, 40), floorMatDC2);
+  fDC2.rotation.x = -Math.PI / 2; fDC2.position.set(12, 0.03, -28); S.add(fDC2);
+  v3d.themeMats.floorDC2 = floorMatDC2;
+  v3dRegZoneMat("dc2", floorMatDC2, 1.0, true, 0xf7f9fc, 0x171a22);
+
+  // Subtle floor zone labels painted on concrete (image_cdf467.jpg style!)
+  v3d.themeMats.floorLblDC2 = addFloorLabel("DC2 OUTBOUND", 14, -11.4, 24, 5.2, "#3b82f6", "dock").material;
+  v3d.themeMats.floorLblCons = addFloorLabel("CONSOLIDATE · T28–T48", -3, -25.0, 26, 5.0, "#f59e0b", "consol").material;
+  v3d.themeMats.floorLblPU = addFloorLabel("PICK UP · P80–P1", 8, -35.6, 24, 4.8, "#f43f5e", "pickup").material;
+
+  // Front dock edge curb (orange safety edge) + Dock parking slot markings (B33, B24, B16, B07)
+  const curbMat = new THREE.MeshLambertMaterial({ color: 0xef6421, transparent: true, opacity: 1 });
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(106, 0.28, 0.55), curbMat);
+  curb.position.set(15, 0.14, -8); S.add(curb);
+  v3dRegZoneMat("dock", curbMat, 1.0);
+
+  // Dock Bay Parking Rectangles on Main Road Apron (visual guide where trucks back in!)
+  V3D_DOCK_BAYS.forEach(bay => {
+    const bm = new THREE.MeshBasicMaterial({ color: 0x163c87, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false });
+    const bp = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 9.8), bm);
+    bp.rotation.x = -Math.PI / 2; bp.position.set(bay.x, 0.04, -3.1); S.add(bp);
+    const be = new THREE.LineBasicMaterial({ color: 0x163c87, transparent: true, opacity: 0.65 });
+    const bl = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(4.2, 9.8)), be);
+    bl.rotation.x = -Math.PI / 2; bl.position.set(bay.x, 0.05, -3.1); S.add(bl);
+    v3dRegZoneMat("dock", bm, 0.12);
+    v3dRegZoneMat("dock", be, 0.65);
+    // Tiny painted bay ID
+    const blbl = new THREE.MeshBasicMaterial({ map: v3dSignTex(bay.id, "#163c87", "#ffffff", 96, 48), transparent: true, opacity: 0.92, depthWrite: false });
+    const bsm = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), blbl);
+    bsm.rotation.x = -Math.PI / 2; bsm.position.set(bay.x, 0.055, -6.9); S.add(bsm);
+    v3dRegZoneMat("dock", blbl, 0.92);
+  });
+
+  // DC2 Perimeter Wireframe
+  const dc2WallMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.40 });
+  const dc2Box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(116, 10, 40)), dc2WallMat);
+  dc2Box.position.set(12, 5, -28); S.add(dc2Box);
+  v3d.themeMats.wallLine = dc2WallMat;
+  v3dRegZoneMat("dc2", dc2WallMat, 0.40);
+
+  // DC2 Front Dock Bays Signs (36 -> 1) + Doors D16, D15, D14, D13
+  const baySignDefs = [
+    { x: -31.5, lbl: ["ประตู", "16"], w: 3.4, h: 2.2, door: true },
+    { x: -24.5, lbl: ["ช่อง", "36-32"], w: 4.0, h: 1.5 },
+    { x: -12.5, lbl: ["ช่อง", "31-27"], w: 4.0, h: 1.5 },
+    { x:  -3.5, lbl: ["ประตู", "15"], w: 3.4, h: 2.2, door: true },
+    { x:   7.5, lbl: ["ช่อง", "26-20"], w: 4.0, h: 1.5 },
+    { x:  21.0, lbl: ["ช่อง", "19-13"], w: 4.0, h: 1.5 },
+    { x:  30.5, lbl: ["ประตู", "14"], w: 3.4, h: 2.2, door: true },
+    { x:  40.0, lbl: ["ช่อง", "12-7"], w: 4.0, h: 1.5 },
+    { x:  52.0, lbl: ["ช่อง", "6-1"],  w: 4.0, h: 1.5 },
+    { x:  60.5, lbl: ["ประตู", "13"], w: 3.4, h: 2.2, door: true }
+  ];
+  baySignDefs.forEach(bd => {
+    const smat = new THREE.MeshBasicMaterial({
+      map: v3dSignTex(bd.lbl, bd.door ? "#0f2d6b" : "#163c87", "#ffffff", 192, 110, bd.door ? "#60a5fa" : null),
+      side: THREE.DoubleSide, transparent: true, opacity: 1
+    });
+    const sp = new THREE.Mesh(new THREE.PlaneGeometry(bd.w, bd.h), smat);
+    sp.position.set(bd.x, bd.door ? 7.0 : 6.5, -7.85);
+    S.add(sp);
+    v3dRegZoneMat("dock", smat, 1.0);
+  });
+
+  // Steel structural columns along DC2 front + lintel fascia beam
+  const colMat = new THREE.MeshLambertMaterial({ color: 0x64748b, transparent: true, opacity: 1 });
+  const fascia = new THREE.Mesh(new THREE.BoxGeometry(100, 1.6, 0.45), colMat);
+  fascia.position.set(14, 7.6, -8.0); S.add(fascia);
+  for (let x = -34; x <= 62; x += 6) {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.46, 7.6, 0.46), colMat);
+    col.position.set(x, 3.8, -8.0); S.add(col);
+  }
+  v3dRegZoneMat("dock", colMat, 1.0);
+
+  // CS Planning 2-story glass office + ST-10 แลกใบ Trip counter window!
+  const csBase = new THREE.Group();
+  csBase.position.set(-40, 0, -11.5);
+  v3dAddShadow(csBase, 14.5, 9.8, 0.08, 0.55);
+  const csOff = v3dGlass(12, 7.2, 7.5, 0x2563eb, 0.22, 0x93c5fd, 0.90, 3.6, false, "cs");
+  csBase.add(csOff);
+  // Warm interior office floor slab (gives crisp 2-story depth!)
+  const csSlabMat = new THREE.MeshLambertMaterial({ color: 0xbfdbfe, transparent: true, opacity: 0.72 });
+  const csSlab = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.25, 7.1), csSlabMat);
+  csSlab.position.y = 3.6; csBase.add(csSlab);
+  v3dRegZoneMat("cs", csSlabMat, 0.72);
+  S.add(csBase);
+  const csSignMat = new THREE.MeshBasicMaterial({ map: v3dSignTex("CS Planning", "#163c87", "#ffffff", 256, 64), side: THREE.DoubleSide, transparent: true, opacity: 1 });
+  const csSign = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 2.0), csSignMat);
+  csSign.position.set(-40, 8.3, -7.7); S.add(csSign);
+  v3dRegZoneMat("cs", csSignMat, 1.0);
+  // Trip exchange glowing counter on lower floor near D16
+  const tripGlow = v3dGlass(3.4, 2.3, 0.65, 0xef6421, 0.58, 0xffd08a, 0.95, 1.2, false, "cs");
+  tripGlow.position.set(-34.2, 0, -7.6); S.add(tripGlow);
+
+  // Small 2-story office past Bay 1 (driver lounge / bench + red vending machine!)
+  const eastOffG = new THREE.Group(); eastOffG.position.set(66, 0, -10.8);
+  v3dAddShadow(eastOffG, 9.6, 8.2, 0.08, 0.48);
+  eastOffG.add(v3dGlass(7.5, 6.2, 6.0, 0x64748b, 0.22, 0xcbd5e1, 0.75, 3.1, false, "dock"));
+  S.add(eastOffG);
+  const vendMat = new THREE.MeshLambertMaterial({ color: 0xd21244, transparent: true, opacity: 1 });
+  const vend = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.0, 0.8), vendMat);
+  vend.position.set(62.2, 1.0, -9.2); S.add(vend);
+  v3dRegZoneMat("dock", vendMat, 1.0);
+
+  // Consolidate Zone: 11 Real Yellow-Striped Lanes T28–T48 + Black QR Posts + RED WIP LIMIT LINE!
+  const consFloorMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.08, depthWrite: false });
+  const consFloor = new THREE.Mesh(new THREE.PlaneGeometry(54, 10.6), consFloorMat);
+  consFloor.rotation.x = -Math.PI / 2; consFloor.position.set(-3, 0.05, -19.2); S.add(consFloor);
+  v3dRegZoneMat("consol", consFloorMat, 0.08);
+
+  const yPts = [];
+  for (let x = -29.4; x <= 23.4; x += 4.8) yPts.push(x, 0.062, -24.4, x, 0.062, -14.0);
+  const yGeo = new THREE.BufferGeometry(); yGeo.setAttribute("position", new THREE.Float32BufferAttribute(yPts, 3));
+  const yMat = new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.85 });
+  S.add(new THREE.LineSegments(yGeo, yMat));
+  v3dRegZoneMat("consol", yMat, 0.85);
+
+  // Long physical RED WIP LIMIT LINE at Z = -14.0 (pulses bright crimson when ST-09 exceeds WIP!)
+  const wipLineMat = new THREE.MeshBasicMaterial({ color: 0xed0100, transparent: true, opacity: 0.92 });
+  const wipLine = new THREE.Mesh(new THREE.BoxGeometry(56, 0.10, 0.34), wipLineMat);
+  wipLine.position.set(-3, 0.08, -14.0); S.add(wipLine);
+  v3d.wipLineMat = wipLineMat;
+  v3dRegZoneMat("consol", wipLineMat, 0.92);
+
+  // 11 Black QR Standposts T28 -> T48 (aligned cleanly at each yellow lane!)
+  const postPoleGeo = new THREE.BoxGeometry(0.11, 2.5, 0.11);
+  const postPoleMat = new THREE.MeshLambertMaterial({ color: 0x18181b, transparent: true, opacity: 1 });
+  v3dRegZoneMat("consol", postPoleMat, 1.0);
+  const tLabels = ["T28","T30","T32","T34","T36","T38","T40","T42","T44","T46","T48"];
+  tLabels.forEach((lbl, idx) => {
+    const px = -27.0 + idx * 4.8;
+    const pole = new THREE.Mesh(postPoleGeo, postPoleMat);
+    pole.position.set(px, 1.25, -14.6); S.add(pole);
+    const bmat = new THREE.MeshBasicMaterial({
+      map: v3dSignTex([lbl, "QR"], "#ffffff", "#111114", 96, 112, "#111114"),
+      side: THREE.DoubleSide, transparent: true, opacity: 1
+    });
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.18), bmat);
+    board.position.set(px, 2.65, -14.6); S.add(board);
+    v3dRegZoneMat("consol", bmat, 1.0);
+  });
+
+  // Interior blue high-bay racks (DC2 right side + divider)
+  const dc2Racks = [];
+  for (let i = 0; i < 3; i++) dc2Racks.push([46 + i * 4.4, 4.2, -16.0, 2.6, 8.4, 11.0]);
+  dc2Racks.push([28, 3.8, -23.0, 20.0, 7.6, 2.2]);
+
+  // Pick Up Zone (P80 at East -> P1 at West) + Double Red Driveway + DC3 Wall + 4 Yellow Stackers!
+  const puPts = [-36, 0.06, -26.0, 52, 0.06, -26.0, -36, 0.06, -31.0, 52, 0.06, -31.0];
+  const puGeo = new THREE.BufferGeometry(); puGeo.setAttribute("position", new THREE.Float32BufferAttribute(puPts, 3));
+  const puLineMat = new THREE.LineBasicMaterial({ color: 0xd21244, transparent: true, opacity: 0.88 });
+  S.add(new THREE.LineSegments(puGeo, puLineMat));
+  v3dRegZoneMat("pickup", puLineMat, 0.88);
+
+  const oPts = [];
+  for (let x = -32; x <= 48; x += 4.5) oPts.push(x, 0.06, -39.8, x, 0.06, -31.2);
+  const oGeo = new THREE.BufferGeometry(); oGeo.setAttribute("position", new THREE.Float32BufferAttribute(oPts, 3));
+  const oMat = new THREE.LineBasicMaterial({ color: 0xef6421, transparent: true, opacity: 0.72 });
+  S.add(new THREE.LineSegments(oGeo, oMat));
+  v3dRegZoneMat("pickup", oMat, 0.72);
+
+  ["P80","P78","P60","P40","P21","P7","P1"].forEach((lbl, idx) => {
+    const bx = 46 - idx * 12.6;
+    const smat = new THREE.MeshBasicMaterial({
+      map: v3dSignTex([lbl, "QR"], "#f8fafc", "#111114", 128, 108, "#334155"),
+      side: THREE.DoubleSide, transparent: true, opacity: 1
+    });
+    const sp = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.1), smat);
+    sp.position.set(bx, 6.2, -39.2); S.add(sp);
+    v3dRegZoneMat("pickup", smat, 1.0);
+  });
+
+  // DC3 wire-mesh high-bay wall behind Pick Up
+  const dc3Wall = v3dGlass(88, 10.5, 6.5, 0x334155, 0.24, 0x94a3b8, 0.55, 5.25, false, "pickup");
+  dc3Wall.position.set(8, 0, -44.2); S.add(dc3Wall);
+  const dc3SMat = new THREE.MeshBasicMaterial({
+    map: v3dSignTex("DC3", "#ffffff", "#d21244", 192, 72, "#d21244"),
+    side: THREE.DoubleSide, transparent: true, opacity: 1
+  });
+  const dc3Sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 2.2), dc3SMat);
+  dc3Sign.position.set(51.5, 5.8, -40.8); S.add(dc3Sign);
+  v3dRegZoneMat("pickup", dc3SMat, 1.0);
+
+  // 4 Yellow-Black Electric Stackers near P80 / DC3 corner
+  for (let i = 0; i < 4; i++) {
+    const st = v3dMakeYellowStacker();
+    st.position.set(49.5, 0.04, -33.2 - i * 1.65);
+    st.rotation.y = -Math.PI / 2;
+    S.add(st);
+  }
+
+  // ============ WEIGHBRIDGE & GUARDHOUSE ============
+  const wbGrp = new THREE.Group(); wbGrp.position.set(27.5, 0, 6.6);
+  v3dAddShadow(wbGrp, 22.0, 5.4, 0.06, 0.55);
+  const wbDeckMat = new THREE.MeshLambertMaterial({ color: 0x163c87, transparent: true, opacity: 1 });
+  const wbDeck = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.44, 4.0), wbDeckMat);
+  wbDeck.position.set(0, 0.22, 0); wbGrp.add(wbDeck);
+  const wbRampMat = new THREE.MeshLambertMaterial({ color: 0xd21244, transparent: true, opacity: 1 });
+  const wbRampL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.30, 4.0), wbRampMat);
+  wbRampL.position.set(-9.4, 0.14, 0); wbRampL.rotation.z = 0.12; wbGrp.add(wbRampL);
+  const wbRampR = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.30, 4.0), wbRampMat);
+  wbRampR.position.set(9.4, 0.14, 0); wbRampR.rotation.z = -0.12; wbGrp.add(wbRampR);
+  const wbGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(18.0, 5.4),
+    new THREE.MeshBasicMaterial({ color: 0x34c759, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })
+  );
+  wbGlow.rotation.x = -Math.PI / 2; wbGlow.position.set(0, 0.48, 0); wbGrp.add(wbGlow);
+  v3d.weighGlow = wbGlow;
+  S.add(wbGrp);
+  v3dRegZoneMat("scale", wbDeckMat, 1.0);
+  v3dRegZoneMat("scale", wbRampMat, 1.0);
+  const wbSMat = new THREE.MeshBasicMaterial({ map: v3dSignTex("ตาชั่งน้ำหนัก", "#163c87", "#ffffff", 256, 64), side: THREE.DoubleSide, transparent: true, opacity: 1 });
+  const wbSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.8), wbSMat);
+  wbSign.position.set(27.5, 2.3, 9.2); S.add(wbSign);
+  v3dRegZoneMat("scale", wbSMat, 1.0);
+
+  // Guardhouse (ป้อมยาม)
+  const gBase = new THREE.Group(); gBase.position.set(69.0, 0, 12.2);
+  v3dAddShadow(gBase, 6.8, 5.8, 0.08, 0.55);
+  gBase.add(v3dGlass(5.0, 3.6, 4.2, 0xd21244, 0.28, 0xfca5a5, 0.90, 1.8, false, "scale"));
+  S.add(gBase);
+  const gSMat = new THREE.MeshBasicMaterial({ map: v3dSignTex("ป้อมยาม", "#d21244", "#ffffff", 192, 60), side: THREE.DoubleSide, transparent: true, opacity: 1 });
+  const gSign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.4), gSMat);
+  gSign.position.set(69.0, 4.4, 12.2); S.add(gSign);
+  v3dRegZoneMat("scale", gSMat, 1.0);
+
+  // ============ DC1 & FITTING (South of Main Road, Z = +17..+44) ============
+  const floorMatDC1 = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+  const fDC1 = new THREE.Mesh(new THREE.PlaneGeometry(54, 29), floorMatDC1);
+  fDC1.rotation.x = -Math.PI / 2; fDC1.position.set(-20, 0.03, 30.5); S.add(fDC1);
+  v3d.themeMats.floorDC1 = floorMatDC1;
+  v3dRegZoneMat("dc1", floorMatDC1, 1.0, true, 0xf1f5f9, 0x161920);
+  v3d.themeMats.floorLblDC1 = addFloorLabel("DC1", -20, 21.8, 12, 3.6, "#22c55e", "dc1").material;
+
+  const dc1ApronMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+  const dc1Apron = new THREE.Mesh(new THREE.PlaneGeometry(56, 7.2), dc1ApronMat);
+  dc1Apron.rotation.x = -Math.PI / 2; dc1Apron.position.set(-20, 0.04, 13.6); S.add(dc1Apron);
+  v3dRegZoneMat("dc1", dc1ApronMat, 1.0, true, 0xe2e8f0, 0x1d2028);
+  [-18, -26].forEach(rx => {
+    const rMat = new THREE.MeshLambertMaterial({ color: 0x64748b, transparent: true, opacity: 1 });
+    const ramp = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 2.2), rMat);
+    ramp.position.set(rx, 0.07, 10.2); S.add(ramp);
+    v3dRegZoneMat("dc1", rMat, 1.0);
+  });
+
+  const dc1WallMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.42 });
+  const dc1Box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(52, 10, 27)), dc1WallMat);
+  dc1Box.position.set(-19, 5, 30.5); S.add(dc1Box);
+  v3dRegZoneMat("dc1", dc1WallMat, 0.42);
+  for (let d = 1; d <= 6; d++) {
+    const dx = 1 - (d - 1) * 7.8;
+    const dmat = new THREE.MeshBasicMaterial({ map: v3dSignTex(["ประตู", String(d)], "#163c87", "#ffffff", 128, 92, "#60a5fa"), side: THREE.DoubleSide, transparent: true, opacity: 1 });
+    const dsp = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.9), dmat);
+    dsp.position.set(dx, 6.6, 16.9); S.add(dsp);
+    v3dRegZoneMat("dc1", dmat, 1.0);
+  }
+
+  // ฝ่ายข้อมูลคลัง DC1 office
+  const d1OffG = new THREE.Group(); d1OffG.position.set(-47.5, 0, 20.6);
+  v3dAddShadow(d1OffG, 9.6, 9.2, 0.08, 0.50);
+  d1OffG.add(v3dGlass(7.6, 6.8, 7.2, 0x079646, 0.22, 0x86efac, 0.90, 3.4, false, "dc1"));
+  S.add(d1OffG);
+  const d1OffSMat = new THREE.MeshBasicMaterial({ map: v3dSignTex("ข้อมูลคลัง DC1", "#079646", "#ffffff", 256, 64), side: THREE.DoubleSide, transparent: true, opacity: 1 });
+  const d1OffSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.8), d1OffSMat);
+  d1OffSign.position.set(-47.5, 7.6, 17.0); S.add(d1OffSign);
+  v3dRegZoneMat("dc1", d1OffSMat, 1.0);
+
+  // DC1 Selective Racks (AD|AE through AZ|BA — 12 pairs, 5 levels high!)
+  const rackPairs = ["AD|AE","AF|AG","AH|AI","AJ|AK","AL|AM","AN|AO","AP|AQ","AR|AS","AT|AU","AV|AW","AX|AY","AZ|BA"];
+  const dc1RackBoxes = [];
+  const palletMatrices = [];
+  const dummy = new THREE.Object3D();
+  rackPairs.forEach((lbl, i) => {
+    const rx = 4 - i * 4.15;
+    dc1RackBoxes.push([rx, 4.4, 34.5, 2.2, 8.8, 14.5]);
+    const lbMat = new THREE.MeshBasicMaterial({ map: v3dSignTex(lbl, "#1e293b", "#f8fafc", 144, 60, "#94a3b8"), side: THREE.DoubleSide, transparent: true, opacity: 1 });
+    const lbMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.15), lbMat);
+    lbMesh.position.set(rx, 4.6, 27.1); S.add(lbMesh);
+    v3dRegZoneMat("dc1", lbMat, 1.0);
+    for (let lv = 0; lv < 5; lv++) {
+      for (let slot = 0; slot < 4; slot++) {
+        if ((i * 7 + lv * 3 + slot) % 5 === 0) continue;
+        dummy.position.set(rx, 0.9 + lv * 1.68, 29.0 + slot * 3.5);
+        dummy.rotation.set(0, 0, 0); dummy.scale.set(1.65, 1.05, 1.9); dummy.updateMatrix();
+        palletMatrices.push(dummy.matrix.clone());
+      }
+    }
+  });
+
+  // Render DC2 & DC1 racks separately so Selective Ghosting works independently!
+  const dc2RackFillMat = new THREE.MeshLambertMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.22, depthWrite: false });
+  const dc2RackEdgeMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.50 });
+  const dc2RackInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), dc2RackFillMat, dc2Racks.length);
+  dc2Racks.forEach((b, idx) => { dummy.position.set(b[0], b[1], b[2]); dummy.scale.set(b[3], b[4], b[5]); dummy.updateMatrix(); dc2RackInst.setMatrixAt(idx, dummy.matrix); });
+  S.add(dc2RackInst);
+  S.add(new THREE.LineSegments(v3dEdgesForBoxes(dc2Racks), dc2RackEdgeMat));
+  v3dRegZoneMat("dock", dc2RackFillMat, 0.22, false, 0x1d4ed8, 0x2563eb);
+  v3dRegZoneMat("dock", dc2RackEdgeMat, 0.50, false, 0x475569, 0x93c5fd);
+
+  const dc1RackFillMat = new THREE.MeshLambertMaterial({ color: 0x1e40af, transparent: true, opacity: 0.20, depthWrite: false });
+  const dc1RackEdgeMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.48 });
+  const dc1RackInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), dc1RackFillMat, dc1RackBoxes.length);
+  dc1RackBoxes.forEach((b, idx) => { dummy.position.set(b[0], b[1], b[2]); dummy.scale.set(b[3], b[4], b[5]); dummy.updateMatrix(); dc1RackInst.setMatrixAt(idx, dummy.matrix); });
+  S.add(dc1RackInst);
+  S.add(new THREE.LineSegments(v3dEdgesForBoxes(dc1RackBoxes), dc1RackEdgeMat));
+  v3dRegZoneMat("dc1", dc1RackFillMat, 0.20, false, 0x1e40af, 0x2563eb);
+  v3dRegZoneMat("dc1", dc1RackEdgeMat, 0.48, false, 0x475569, 0x93c5fd);
+
+  const stockMat = new THREE.MeshLambertMaterial({ color: 0xc89f6d, transparent: true, opacity: 0.88 });
+  const stockInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), stockMat, palletMatrices.length);
+  palletMatrices.forEach((m, i) => stockInst.setMatrixAt(i, m));
+  S.add(stockInst);
+  v3d.themeMats.stock = stockMat;
+  v3dRegZoneMat("dc1", stockMat, 0.88, false, 0xc89f6d, 0xb88954);
+
+  // DC1 orange sorting stripes & vertical slab A-frames
+  const d1Pts = [-40, 0.06, 17.5, -4, 0.06, 17.5, -40, 0.06, 25.5, -4, 0.06, 25.5, -21, 0.06, 17.5, -21, 0.06, 25.5];
+  const d1Geo = new THREE.BufferGeometry(); d1Geo.setAttribute("position", new THREE.Float32BufferAttribute(d1Pts, 3));
+  const d1LMat = new THREE.LineBasicMaterial({ color: 0xef6421, transparent: true, opacity: 0.78 });
+  S.add(new THREE.LineSegments(d1Geo, d1LMat));
+  v3dRegZoneMat("dc1", d1LMat, 0.78);
+  const afMat = new THREE.MeshLambertMaterial({ color: 0x475569, transparent: true, opacity: 1 });
+  for (let i = 0; i < 4; i++) {
+    const af = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.2, 3.6), afMat);
+    af.position.set(-34 - i * 1.9, 1.1, 22.8); S.add(af);
+  }
+  v3dRegZoneMat("dc1", afMat, 1.0);
+
+  // ============ FITTING WAREHOUSE (West of DC1, ST-05P / ST-06P Paper Flow) ============
+  const fitFloorMat = new THREE.MeshLambertMaterial({ color: 0xedf0f5 });
+  const fitFloor = new THREE.Mesh(new THREE.PlaneGeometry(24, 22), fitFloorMat);
+  fitFloor.rotation.x = -Math.PI / 2; fitFloor.position.set(-63, 0.02, 27); S.add(fitFloor);
+  v3d.themeMats.fitFloor = fitFloorMat;
+  v3dRegZoneMat("fitting", fitFloorMat, 1.0, true, 0xedf0f5, 0x1a1c22);
+  v3d.themeMats.floorLblFit = addFloorLabel("FITTING", -63, 27, 14, 3.4, "#94a3b8", "fitting").material;
+  const fitWall = v3dGlass(22, 8.2, 20, 0x64748b, 0.14, 0x94a3b8, 0.55, 4.1, false, "fitting");
+  fitWall.position.set(-63, 0, 27); S.add(fitWall);
+  const fitSMat = new THREE.MeshBasicMaterial({ map: v3dSignTex("Fitting (กระดาษ)", "#56595a", "#ffffff", 256, 64), side: THREE.DoubleSide, transparent: true, opacity: 1 });
+  const fitSign = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 2.0), fitSMat);
+  fitSign.position.set(-63, 8.9, 17); S.add(fitSign);
+  v3dRegZoneMat("fitting", fitSMat, 1.0);
+
+  // ============ SURROUNDING COMPLEX CONTEXT (Digital City Blocks for Future Whole-Soi Expansion!) ============
+  const ctxBlocks = [
+    [35,  4.0, 30, 36, 8, 24],   // WCC / Logistics Center
+    [-30, 4.5, 62, 52, 9, 22],   // CTL
+    [45,  4.0, 62, 42, 8, 20],   // East complex
+    [-25, 3.8, -68, 44, 7.6, 22] // BTF
+  ];
+  const ctxMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.16, depthWrite: false });
+  const ctxEdgeMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.25 });
+  ctxBlocks.forEach(b => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(b[3], b[4], b[5]), ctxMat);
+    m.position.set(b[0], b[1], b[2]); S.add(m);
+  });
+  S.add(new THREE.LineSegments(v3dEdgesForBoxes(ctxBlocks), ctxEdgeMat));
+  v3d.themeMats.ctxFill = ctxMat;
+  v3d.themeMats.ctxEdge = ctxEdgeMat;
+
+  // Decorative low-poly trees along West & East edges (gives bright WareTrack diorama polish!)
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x7c5338 });
+  const leafMat = new THREE.MeshLambertMaterial({ color: 0x22c55e, transparent: true, opacity: 0.85 });
+  [[-76, -12], [-76, -24], [78, -14], [78, 18], [76, 30], [76, -28]].forEach(([tx, tz]) => {
+    const tg = new THREE.Group(); tg.position.set(tx, 0, tz);
+    v3dAddShadow(tg, 4.2, 4.2, 0.06, 0.35);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 1.8, 6), trunkMat); trunk.position.y = 0.9; tg.add(trunk);
+    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.65, 0), leafMat); crown.position.y = 2.8; tg.add(crown);
+    S.add(tg);
+  });
+
+  // Toggleable Roof Canopy Truss Group
+  v3d.roofGroup = new THREE.Group();
+  const rSheet = new THREE.Mesh(
+    new THREE.BoxGeometry(114, 0.25, 62),
+    new THREE.MeshLambertMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.14, depthWrite: false })
+  );
+  rSheet.position.set(10, 9.8, -10); v3d.roofGroup.add(rSheet);
+  const rLines = [];
+  for (let x = -46; x <= 66; x += 12) rLines.push(x, 9.9, -41, x, 9.9, 21);
+  for (let z = -41; z <= 21; z += 10) rLines.push(-46, 9.9, z, 66, 9.9, z);
+  const rGeo = new THREE.BufferGeometry(); rGeo.setAttribute("position", new THREE.Float32BufferAttribute(rLines, 3));
+  v3d.roofGroup.add(new THREE.LineSegments(rGeo, new THREE.LineBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.45 })));
+  v3d.roofGroup.visible = v3d.roofVisible;
+  S.add(v3d.roofGroup);
+
+  // Dynamic Queue InstancedMeshes (real shaded cargo boxes + wooden pallet bases!)
+  const bGeo = new THREE.BoxGeometry(1.10, 0.72, 1.10);
+  const bMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  v3d.boxInst = new THREE.InstancedMesh(bGeo, bMat, MAX_STACK_BOXES);
+  v3d.boxInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  v3d.boxInst.setColorAt(0, new THREE.Color(0x22c55e));
+  v3d.boxInst.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  v3d.boxInst.count = 0;
+  S.add(v3d.boxInst);
+
+  const pGeo = new THREE.BoxGeometry(1.26, 0.14, 1.26);
+  const pMat = new THREE.MeshLambertMaterial({ color: 0x9c6e3b });
+  v3d.palletInst = new THREE.InstancedMesh(pGeo, pMat, 600);
+  v3d.palletInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  v3d.palletInst.count = 0;
+  S.add(v3d.palletInst);
+
+  v3d.pipeGroup = new THREE.Group(); S.add(v3d.pipeGroup);
+  v3d.beamGroup = new THREE.Group(); S.add(v3d.beamGroup);
+}
+
+function v3dMakeCurveLoop(pts) {
+  const cp = new THREE.CurvePath();
+  for (let i = 0; i < pts.length; i++) {
+    const a = new THREE.Vector3(pts[i][0], pts[i][1], pts[i][2]);
+    const b = new THREE.Vector3(pts[(i + 1) % pts.length][0], pts[(i + 1) % pts.length][1], pts[(i + 1) % pts.length][2]);
+    cp.add(new THREE.LineCurve3(a, b));
+  }
+  return cp;
+}
+
+function v3dBuildFleet() {
+  const S = v3d.scene;
+  v3d.vehiclePickTargets = [];
+
+  // Milk Run Forklifts (ST-08): DC1 จ่าย -> steel ramp -> main road -> D16 -> T-lanes -> back!
+  v3d.milkRunLoopSmart = v3dMakeCurveLoop([
+    [-16.0, 0.05, 20.5],
+    [-18.0, 0.05, 10.2],
+    [-18.0, 0.05,  3.2],
+    [-31.5, 0.05,  3.2],
+    [-31.5, 0.05, -12.0],
+    [ -8.0, 0.05, -12.0],
+    [ -8.0, 0.05, -15.5],
+    [-16.0, 0.05, -15.5],
+    [-31.5, 0.05, -12.0],
+    [-31.5, 0.05,  -2.0],
+    [-18.0, 0.05,  -2.0],
+    [-18.0, 0.05,  10.2]
+  ]);
+  v3d.milkRunLoopPaper = v3dMakeCurveLoop([
+    [-58.5, 0.05, 20.5],
+    [-58.5, 0.05,  3.5],
+    [-31.5, 0.05,  3.5],
+    [-31.5, 0.05, -12.0],
+    [ -5.0, 0.05, -12.0],
+    [ -5.0, 0.05, -15.5],
+    [-31.5, 0.05, -12.0],
+    [-31.5, 0.05,  -1.8],
+    [-58.5, 0.05,  -1.8]
+  ]);
+
+  // Animated floor loop ribbon for Milk Run
+  const mrTex = v3dMakeFlowStripeTex("#079646");
+  const mrTube = new THREE.Mesh(
+    new THREE.TubeGeometry(v3d.milkRunLoopSmart, 140, 0.17, 5, true),
+    new THREE.MeshBasicMaterial({ map: mrTex, transparent: true, opacity: 0.55, depthWrite: false })
+  );
+  mrTube.position.y = 0.05; S.add(mrTube);
+  v3d.mrFloorTex = mrTex;
+
+  const pinsWrap = document.getElementById("v3d-pins");
+  v3d.milkRunForks = []; v3d.forkPinEls = [];
+  for (let i = 0; i < 8; i++) {
+    const meta = { type: "mr", idx: i, id: "MR-" + (i + 1) };
+    const f = v3dMakeForklift(0xef6421, true, meta);
+    f.visible = false; S.add(f);
+    v3d.milkRunForks.push(f);
+    if (pinsWrap) {
+      const el = document.createElement("div");
+      el.className = "v3d-pin is-fork";
+      el.innerHTML = `<div class="p-pill">MR-${i + 1}</div><div class="p-stem"></div>`;
+      el.style.display = "none";
+      pinsWrap.appendChild(el);
+      v3d.forkPinEls.push(el);
+    }
+  }
+
+  // DC1 Reach Trucks inside aisles
+  v3d.dc1Loop = v3dMakeCurveLoop([
+    [-12, 0.05, 36], [-12, 0.05, 23], [-28, 0.05, 23], [-28, 0.05, 36]
+  ]);
+  for (let i = 0; i < 4; i++) {
+    const f = v3dMakeForklift(0x163c87, false, null);
+    f.visible = false; S.add(f); v3d.dc1Forks.push(f);
+  }
+
+  // DC2 Loading Forklifts shuttling pallets between Consolidate & Dock bays!
+  v3d.dc2BayLoops = V3D_DOCK_BAYS.map(bay => v3dMakeCurveLoop([
+    [bay.x, 0.05, -13.0], [bay.x, 0.05, -8.5], [bay.x + 2.2, 0.05, -8.5], [bay.x + 2.2, 0.05, -13.0]
+  ]));
+  for (let i = 0; i < 4; i++) {
+    const f = v3dMakeForklift(0xd21244, true, null);
+    f.visible = false; S.add(f); v3d.dc2Forks.push(f);
+  }
+
+  // 4 Delivery Trucks with REALISTIC DOCK BAY STATE MACHINE (approach -> back in -> load -> weigh -> exit!)
+  const initPhases = [
+    { state: "loading",     prog: 0.42 },
+    { state: "loading",     prog: 0.78 },
+    { state: "backing",     prog: 0.35 },
+    { state: "weighing",    prog: 0.45 }
+  ];
+  v3d.truckStates = []; v3d.truckPinEls = [];
+  V3D_DOCK_BAYS.forEach((bay, i) => {
+    const meta = { type: "truck", idx: i, id: "TRK-" + (i + 1), bay: bay.id };
+    const mesh = v3dMakeTruck(0xf8fafc, meta);
+    S.add(mesh);
+    const st = {
+      idx: i, id: "TRK-" + (i + 1), bay, mesh,
+      state: initPhases[i].state,
+      prog: initPhases[i].prog,
+      loadTotal: 6 + (i % 3) * 2
+    };
+    v3d.truckStates.push(st);
+    if (pinsWrap) {
+      const el = document.createElement("div");
+      el.className = "v3d-pin is-truck";
+      el.innerHTML = `<div class="p-pill"><div class="t-top"><b>${st.id}</b><span>${bay.id}</span></div><div class="t-bar"><b style="width:0%"></b></div></div><div class="p-stem"></div>`;
+      el.style.display = "none";
+      pinsWrap.appendChild(el);
+      v3d.truckPinEls.push(el);
+    }
+  });
+
+  // White Pickup Trucks inside P80–P1 double-red driveway
+  v3d.pickupLoop = v3dMakeCurveLoop([
+    [-30, 0.05, -28.5], [44, 0.05, -28.5], [44, 0.05, -27.2], [-30, 0.05, -27.2]
+  ]);
+  for (let i = 0; i < 3; i++) {
+    const p = v3dMakePickup(); S.add(p); v3d.pickups.push(p);
+  }
+}
+
+function v3dBuildGhostAndRing() {
+  const S = v3d.scene;
+  v3d.ghostMesh = v3dGlass(5.5, 2.2, 4.5, 0xe90872, 0.35, 0xffffff, 0.95, 1.1, false);
+  v3d.ghostMesh.visible = false;
+  S.add(v3d.ghostMesh);
+
+  v3d.selRing = new THREE.Mesh(
+    new THREE.RingGeometry(3.2, 3.9, 32),
+    new THREE.MeshBasicMaterial({ color: 0xe90872, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false })
+  );
+  v3d.selRing.rotation.x = -Math.PI / 2; v3d.selRing.position.y = 0.22; v3d.selRing.visible = false;
+  S.add(v3d.selRing);
+}
+
+function v3dBuildStaticZonePins() {
+  const container = document.getElementById("v3d-pins");
+  if (!container) return;
+  const defs = [
+    { text: "DC2 Outbound", zone: "dc2", x: 10,  y: 11.4, z: -20 },
+    { text: "DC1",          zone: "dc1", x: -20, y: 11.2, z:  31 },
+    { text: "Fitting",      zone: "fitting", x: -63, y: 10.2, z: 27 },
+    { text: "Pick Up P80–P1", zone: "pickup", x: 8, y: 7.9, z: -36 },
+    { text: "Consolidate T28–T48", zone: "consol", x: -3, y: 5.5, z: -20 },
+    { text: "ตาชั่ง",        zone: "scale", x: 27.5, y: 3.8, z: 6.6 },
+    { text: "ป้อมยาม",       zone: "scale", x: 69.0, y: 5.8, z: 12.2 }
+  ];
+  defs.forEach(d => {
+    const el = document.createElement("div");
+    el.className = "v3d-pin is-zone";
+    el.innerHTML = `<div class="p-pill">${d.text}</div><div class="p-stem"></div>`;
+    container.appendChild(el);
+    v3d.zonePinEls.push({ el, zone: d.zone, pos: new THREE.Vector3(d.x, d.y, d.z) });
+  });
+}
+
+function v3dClearGroup(grp) {
+  while (grp.children.length) {
+    const ch = grp.children.pop();
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) {
+      if (ch.material.map) ch.material.map.dispose();
+      if (ch.material.dispose) ch.material.dispose();
+    }
+  }
+}
+
+/* ---------- Selective Focus / Ghosting (image_1eb7c0.jpg Nova style!) ---------- */
+function v3dApplyGhosting() {
+  if (!v3d.inited) return;
+  const fz = v3d.focusZone;
+  const selSt = v3d.selId ? state.stations.find(s => s.id === v3d.selId) : null;
+  const activeGhost = v3d.ghostEnabled && (fz !== "all" || !!selSt);
+
+  // Determine which architectural zones stay bright!
+  let brightZones = new Set(["dc2", "dc1", "fitting", "consol", "dock", "pickup", "cs", "scale"]);
+  if (activeGhost) {
+    brightZones = new Set();
+    if (fz === "dc2") { ["dc2", "consol", "dock", "pickup", "cs"].forEach(z => brightZones.add(z)); }
+    else if (fz !== "all") {
+      brightZones.add(fz);
+      if (["consol", "dock", "pickup", "cs"].includes(fz)) brightZones.add("dc2");
+    }
+    if (selSt) {
+      const sp = v3dGetPos(selSt);
+      const sz = sp.zone || v3dZoneOfXZ(sp.x, sp.z);
+      brightZones.add(sz);
+      if (["consol", "dock", "pickup", "cs"].includes(sz)) brightZones.add("dc2");
+    }
+    if (!brightZones.size) brightZones.add("dc2");
+  }
+
+  const dark = isDarkTheme();
+  const mutedFloor = dark ? 0x121419 : 0xe3e7ee;
+
+  Object.keys(v3d.zoneMats).forEach(z => {
+    const lit = !activeGhost || brightZones.has(z);
+    v3d.zoneMats[z].forEach(rec => {
+      if (rec.isFloor) {
+        rec.mat.color.setHex(lit ? (dark ? rec.darkHex : rec.lightHex) : mutedFloor);
+      } else {
+        rec.mat.opacity = lit ? rec.baseOp : Math.min(rec.baseOp, 0.14);
+      }
+    });
+  });
+
+  // Also highlight connected upstream/downstream stations when a station is selected!
+  const relIds = new Set();
+  if (v3d.selId) {
+    relIds.add(v3d.selId);
+    state.edges.forEach(e => {
+      if (e.from === v3d.selId) relIds.add(e.to);
+      if (e.to === v3d.selId) relIds.add(e.from);
+    });
+  }
+  Object.keys(v3d.stationMeshes).forEach(id => {
+    const sm = v3d.stationMeshes[id];
+    const lit = !activeGhost || (v3d.selId ? relIds.has(id) : brightZones.has(sm.zone));
+    sm.ghosted = !lit;
+    const el = v3d.pinEls[id];
+    if (el) el.classList.toggle("ghosted", !lit);
+  });
+  v3d.zonePinEls.forEach(zp => {
+    const lit = !activeGhost || brightZones.has(zp.zone);
+    zp.el.classList.toggle("ghosted", !lit);
+  });
+}
+
+/* ---------- Sync 3D Station Pads, Props, Animated Flow Pipes & Info Beams ---------- */
+function v3dSyncStations() {
+  if (!v3d.scene) return;
+  const S = v3d.scene;
+  const pinsWrap = document.getElementById("v3d-pins");
+
+  Object.keys(v3d.stationMeshes).forEach(id => {
+    S.remove(v3d.stationMeshes[id].group);
+    if (v3d.pinEls[id]) { v3d.pinEls[id].remove(); delete v3d.pinEls[id]; }
+  });
+  v3d.stationMeshes = {};
+  v3d.pickTargets = [];
+
+  state.stations.forEach((s, idx) => {
+    const pos = v3dGetPos(s, idx);
+    const kind = pos.kind || v3dGuessKind(s);
+    const zone = pos.zone || v3dZoneOfXZ(pos.x, pos.z);
+    const km = V3D_KIND_META[kind] || V3D_KIND_META.sort;
+    const isAct = isStationActive(s);
+    const isStop = isStationStopped(s);
+
+    const g = new THREE.Group();
+    g.position.set(pos.x, 0, pos.z);
+
+    // ST-09 spans the real Consolidate area T28–T48!
+    const pw = (s.id === "ST-09") ? 53.0 : (s.id === "ST-11" ? 8.2 : 5.4);
+    const pd = (s.id === "ST-09") ? 10.6 : 4.8;
+    const padColor = !isAct ? 0x64748b : (isStop ? 0xd21244 : km.color);
+
+    const pad = new THREE.Mesh(
+      new THREE.PlaneGeometry(pw, pd),
+      new THREE.MeshBasicMaterial({ color: padColor, transparent: true, opacity: isAct ? (s.id === "ST-09" ? 0.09 : 0.22) : 0.05, side: THREE.DoubleSide, depthWrite: false })
+    );
+    pad.rotation.x = -Math.PI / 2; pad.position.y = 0.075;
+    pad.userData.stationId = s.id;
+    g.add(pad);
+
+    const border = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(pw, 0.28, pd)),
+      new THREE.LineBasicMaterial({ color: padColor, transparent: true, opacity: isAct ? 0.85 : 0.22 })
+    );
+    border.position.y = 0.14; g.add(border);
+
+    // Invisible click hitbox
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.6, 5.0, pd + 0.6), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.y = 2.5; hit.userData.stationId = s.id; g.add(hit);
+    v3d.pickTargets.push(hit);
+
+    // WIP Limit front bar (skip extra bar for ST-09 since real physical red floor line already spans T28-T48)
+    const wipMat = new THREE.MeshBasicMaterial({
+      color: 0xed0100, transparent: true, opacity: isAct && s.id !== "ST-09" && (Number(s.wip) || 0) > 0 ? 0.85 : 0.0
+    });
+    const wipBar = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.12, 0.18), wipMat);
+    wipBar.position.set(0, 0.18, pd / 2 - 0.08); g.add(wipBar);
+
+    if (kind === "order" && isAct) {
+      const prop = v3dGlass(1.5, 2.2, 1.5, 0x2563eb, 0.35, 0x93c5fd, 0.9, 1.1, false);
+      prop.position.set(-pw * 0.28, 0, -pd * 0.22); g.add(prop);
+    } else if (kind === "move" && isAct && s.id !== "ST-08") {
+      const prop = v3dMakeForklift(0x079646, false, null);
+      prop.scale.set(0.85, 0.85, 0.85); g.add(prop);
+    }
+
+    const bMat = new THREE.MeshBasicMaterial({ color: isStop ? 0xd21244 : 0x34c759, transparent: true, opacity: isAct ? 0.95 : 0.15 });
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), bMat);
+    beacon.position.set(0, s.id === "ST-09" ? 4.4 : 4.2, 0); g.add(beacon);
+
+    S.add(g);
+    v3d.stationMeshes[s.id] = { group: g, pad, border, wipBar, wipMat, beacon, bMat, pw, pd, kind, zone, pos, isAct, ghosted: false };
+
+    if (pinsWrap) {
+      const el = document.createElement("div");
+      el.className = "v3d-pin";
+      el.innerHTML = `<div class="p-pill"></div><div class="p-stem"></div><div class="p-dot"></div>`;
+      pinsWrap.appendChild(el);
+      v3d.pinEls[s.id] = el;
+    }
+  });
+
+  // Animated flow pipes & glowing info arcs
+  v3dClearGroup(v3d.pipeGroup);
+  v3dClearGroup(v3d.beamGroup);
+  v3d.flowPipeMeshes = [];
+  v3d.beams = [];
+  const eff = getEffectiveEdges().filter(e => e.visualState === "active" || e.visualState === "bypass");
+  eff.forEach(e => {
+    const a = v3d.stationMeshes[e.from], b = v3d.stationMeshes[e.to];
+    if (!a || !b) return;
+    const p1 = new THREE.Vector3(a.pos.x, 0.24, a.pos.z);
+    const p2 = new THREE.Vector3(b.pos.x, 0.24, b.pos.z);
+    if (e.type === "info") {
+      const mid = p1.clone().add(p2).multiplyScalar(0.5);
+      mid.y = Math.min(18, 5.5 + p1.distanceTo(p2) * 0.18);
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(p1.x, 2.4, p1.z), mid, new THREE.Vector3(p2.x, 2.4, p2.z));
+      const line = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(curve.getPoints(28)),
+        new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.42 })
+      );
+      v3d.beamGroup.add(line);
+      const ptsGeo = new THREE.BufferGeometry();
+      ptsGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3 * 3), 3));
+      const pts = new THREE.Points(ptsGeo, new THREE.PointsMaterial({ color: 0x60a5fa, size: 1.1, transparent: true, opacity: 0.96 }));
+      v3d.beamGroup.add(pts);
+      v3d.beams.push({ curve, pts });
+    } else {
+      const hexStr = e.type === "kanban" ? "#079646" : (e.visualState === "bypass" ? "#94a3b8" : "#475569");
+      const tex = v3dMakeFlowStripeTex(hexStr);
+      tex.repeat.set(Math.max(4, Math.round(p1.distanceTo(p2) / 4)), 1);
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: e.visualState === "bypass" ? 0.28 : 0.72, depthWrite: false });
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(p1, p2), 8, 0.18, 6, false), mat);
+      v3d.pipeGroup.add(tube);
+      v3d.flowPipeMeshes.push({ tex, mat, dstId: e.to, baseHex: hexStr });
+    }
+  });
+  v3d.pipeGroup.visible = v3d.showPipes;
+  v3d.beamGroup.visible = v3d.showPipes;
+
+  v3dApplyGhosting();
+  v3dOnSimTick();
+  v3dRenderInspector();
+}
+
+/* ---------- Physical Queue Rendering (incl. REAL Pallet Lanes T28–T48 for ST-09!) ---------- */
+const _v3dDummy = typeof THREE !== "undefined" ? new THREE.Object3D() : null;
+const _v3dColor = typeof THREE !== "undefined" ? new THREE.Color() : null;
+
+function v3dOnSimTick() {
+  if (!v3d.inited || !v3d.boxInst) return;
+  const scrubSnap = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
+  const bnId = (lb.res && lb.res.bn) ? lb.res.bn : analytics.bottleneckId;
+
+  let bi = 0, pi = 0;
+  v3d.wipAlert = false;
+
+  state.stations.forEach(s => {
+    const sm = v3d.stationMeshes[s.id];
+    if (!sm) return;
+    const isAct = isStationActive(s);
+    const isStop = isStationStopped(s);
+    const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [], busy: [] };
+    const qRaw = !isAct ? 0 : (scrubSnap
+      ? (scrubSnap.q[s.id] || 0)
+      : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((acc, j) => acc + (j.qty || 0), 0), sim.avgWaveDO || 100));
+    const qInt = Math.round(qRaw);
+    const wipLim = Number(s.wip) || 0;
+    const isOver = isAct && wipLim > 0 && qRaw > wipLim;
+    const isWarn = isAct && !isOver && wipLim > 0 && qRaw >= wipLim * 0.7;
+    if (s.id === "ST-09" && (isOver || isStop)) v3d.wipAlert = true;
+
+    let stHex = V3D_KIND_META[sm.kind].color;
+    if (!isAct) stHex = 0x64748b;
+    else if (isStop || isOver) stHex = 0xd21244;
+    else if (isWarn) stHex = 0xf59e0b;
+    else if (s.id === bnId && (analytics.maxUtil || 0) > 0.95) stHex = 0xef6421;
+
+    const opScale = sm.ghosted ? 0.25 : 1.0;
+    sm.pad.material.color.setHex(stHex);
+    sm.pad.material.opacity = (!isAct ? 0.04 : (s.id === "ST-09" ? (isOver ? 0.20 : 0.08) : (isStop || isOver ? 0.36 : 0.20))) * opScale;
+    sm.border.material.color.setHex(stHex);
+    sm.border.material.opacity = (isAct ? 0.85 : 0.20) * opScale;
+    sm.bMat.color.setHex(!isAct ? 0x64748b : (isStop || isOver ? 0xed0100 : (isWarn ? 0xf59e0b : 0x34c759)));
+    sm.bMat.opacity = (isAct ? 0.95 : 0.14) * opScale;
+
+    if (isAct && qRaw > 0.15) {
+      if (s.id === "ST-09") {
+        // SPECIAL REAL LAYOUT: Fill the 11 yellow-striped lanes T28–T48 from back wall (Z=-23.2) toward RED WIP line (Z=-14.0),
+        // spilling PAST the red line into the forklift driving aisle when over WIP Limit!
+        const visualCnt = Math.min(77, Math.max(1, Math.round(qRaw * 2.2)));
+        const lanes = 11, perLaneSafe = 5; // 11 lanes x 5 slots = 55 pallets inside yellow box before overflowing red line!
+        const wipSlots = Math.max(11, Math.min(55, wipLim > 0 ? Math.round(wipLim * 2.2) : 33));
+        for (let k = 0; k < visualCnt && bi < MAX_STACK_BOXES; k++) {
+          const lane = k % lanes;
+          const depthIdx = Math.floor(k / lanes);
+          const ox = -27.0 + lane * 4.8;
+          // Push out toward road (Z > -14.0) once depthIdx >= 5 (overflowing red line!)
+          const oz = -23.1 + depthIdx * 1.9;
+          const stackH = (k % 3 === 0) ? 2 : 1;
+          if (pi < 600) {
+            _v3dDummy.position.set(ox, 0.12, oz);
+            _v3dDummy.rotation.set(0, 0, 0); _v3dDummy.scale.set(1.55, 1.0, 1.35); _v3dDummy.updateMatrix();
+            v3d.palletInst.setMatrixAt(pi++, _v3dDummy.matrix);
+          }
+          const isSpill = (depthIdx >= perLaneSafe) || (k >= wipSlots);
+          const boxHex = isSpill ? 0xd21244 : (isWarn ? 0xf59e0b : 0x22c55e);
+          for (let lv = 0; lv < stackH && bi < MAX_STACK_BOXES; lv++) {
+            _v3dDummy.position.set(ox, 0.56 + lv * 0.74, oz);
+            _v3dDummy.rotation.set(0, 0, 0); _v3dDummy.scale.set(1.42, 1.0, 1.18); _v3dDummy.updateMatrix();
+            v3d.boxInst.setMatrixAt(bi, _v3dDummy.matrix);
+            v3d.boxInst.setColorAt(bi, _v3dColor.setHex(boxHex));
+            bi++;
+          }
+        }
+      } else {
+        // Regular station pads: neat wooden pallet base + stacked cargo cubes
+        const visualCnt = Math.min(48, Math.max(1, Math.round(qRaw)));
+        const cols = Math.max(2, Math.floor(sm.pw / 1.48));
+        const rows = Math.max(2, Math.floor(sm.pd / 1.48));
+        const perLayer = cols * rows;
+        const usedBases = Math.min(perLayer, visualCnt);
+        for (let b = 0; b < usedBases && pi < 600; b++) {
+          const c = b % cols, r = Math.floor(b / cols) % rows;
+          _v3dDummy.position.set(sm.pos.x + (c - (cols - 1) / 2) * 1.34, 0.12, sm.pos.z + (r - (rows - 1) / 2) * 1.34);
+          _v3dDummy.rotation.set(0, 0, 0); _v3dDummy.scale.set(1, 1, 1); _v3dDummy.updateMatrix();
+          v3d.palletInst.setMatrixAt(pi++, _v3dDummy.matrix);
+        }
+        for (let k = 0; k < visualCnt && bi < MAX_STACK_BOXES; k++) {
+          const layer = Math.floor(k / perLayer);
+          const rem = k % perLayer;
+          const c = rem % cols, r = Math.floor(rem / cols);
+          _v3dDummy.position.set(sm.pos.x + (c - (cols - 1) / 2) * 1.34, 0.54 + layer * 0.74, sm.pos.z + (r - (rows - 1) / 2) * 1.34);
+          _v3dDummy.rotation.set(0, 0, 0); _v3dDummy.scale.set(1, 1, 1); _v3dDummy.updateMatrix();
+          v3d.boxInst.setMatrixAt(bi, _v3dDummy.matrix);
+          const boxHex = (wipLim > 0 && k >= wipLim) ? 0xd21244 : (isWarn ? 0xf59e0b : 0x22c55e);
+          v3d.boxInst.setColorAt(bi, _v3dColor.setHex(boxHex));
+          bi++;
+        }
+      }
+    }
+
+    // Leader-line Pin HTML
+    const el = v3d.pinEls[s.id];
+    if (el) {
+      el.className = "v3d-pin" + (isStop || isOver ? " crit" : (isWarn ? " warn" : "")) + (v3d.selId === s.id ? " sel" : "") + (sm.ghosted ? " ghosted" : "");
+      const pill = el.querySelector(".p-pill");
+      if (pill) {
+        const dotHex = isStop || isOver ? "#ffffff" : (isWarn ? "#111114" : (isAct ? "#34c759" : "#94a3b8"));
+        if (v3d.labelMode === 2) {
+          const lblShort = (s.desc || "").replace(/^\[[^\]]*\]\s*/, "").slice(0, 16);
+          pill.innerHTML = `<i style="background:${dotHex}"></i>${esc(s.id)} ${esc(lblShort)} · ${qInt}`;
+        } else {
+          pill.innerHTML = `<i style="background:${dotHex}"></i>${esc(s.id)}${isStop ? " STOP" : (qInt > 0 ? " · " + qInt : "")}`;
+        }
+      }
+    }
+  });
+
+  v3d.boxInst.count = bi;
+  v3d.boxInst.instanceMatrix.needsUpdate = true;
+  if (v3d.boxInst.instanceColor) v3d.boxInst.instanceColor.needsUpdate = true;
+  v3d.palletInst.count = pi;
+  v3d.palletInst.instanceMatrix.needsUpdate = true;
+
+  if (v3d.inspTab === "detail" || v3d.selId) v3dRenderInspector();
+}
+
+function v3dPlaceVehicleOnCurve(obj, curve, uRaw, loadFlag = null) {
+  const u = ((uRaw % 1) + 1) % 1;
+  const pt = curve.getPointAt(u);
+  const tg = curve.getTangentAt(u);
+  obj.position.set(pt.x, pt.y, pt.z);
+  obj.rotation.y = Math.atan2(tg.x, tg.z);
+  if (loadFlag !== null && obj.userData.load) obj.userData.load.visible = loadFlag;
+}
+
+/* Smoothly animate Trucks through REAL Docked State Machine + Forklifts + Flow Pipes! */
+function v3dAnimateFleet(dt) {
+  const activeRun = sim.running || lb.playing;
+  const spdFactor = (Number(state.simConfig.simSpeed) || 20) / 20;
+  const moveMult = activeRun ? Math.min(3.5, Math.max(0.5, spdFactor * 0.9)) : 0.22;
+  if (!lb.scrubbing || activeRun) v3d.animTime += dt * moveMult;
+  else v3d.animTime = (lb.idx || 0) * 0.14;
+
+  const t = v3d.animTime;
+  const isPaper = state.scenario.includes("สายกระดาษ");
+  const darkNow = isDarkTheme();
+
+  // Animated floor flow pipes (slow down & turn amber/red when downstream nears/exceeds WIP limit!)
+  const pipeStep = dt * (activeRun ? 1.8 : 0.55);
+  const scrubP = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
+  if (v3d.mrFloorTex) v3d.mrFloorTex.offset.x -= pipeStep * 0.9;
+  v3d.flowPipeMeshes.forEach(fp => {
+    const dstSt = state.stations.find(x => x.id === fp.dstId);
+    let spdMult = 1.0, tint = 0xffffff;
+    if (dstSt && isStationActive(dstSt)) {
+      const nsD = sim.nodeStats[dstSt.id] || { inQty: 0, readyQ: [] };
+      const qD = scrubP ? (scrubP.q[dstSt.id] || 0) : doToUom(dstSt.uom, (nsD.inQty || 0) + (nsD.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
+      const wD = Number(dstSt.wip) || 0;
+      if (isStationStopped(dstSt) || (wD > 0 && qD > wD)) { spdMult = 0.22; tint = 0xff3b5c; }
+      else if (wD > 0 && qD >= wD * 0.7) { spdMult = 0.55; tint = 0xffaa00; }
+    }
+    fp.tex.offset.x -= pipeStep * 1.1 * spdMult;
+    fp.mat.color.setHex(tint);
+  });
+
+  // Pulse red WIP floor line at T28–T48 when ST-09 exceeds WIP!
+  if (v3d.wipLineMat) {
+    if (v3d.wipAlert) {
+      const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.01);
+      v3d.wipLineMat.opacity = pulse;
+      v3d.wipLineMat.color.setHex(pulse > 0.78 ? 0xff3b81 : 0xed0100);
+    } else {
+      v3d.wipLineMat.opacity = v3d.ghostEnabled && v3d.focusZone !== "all" && !["dc2","consol"].includes(v3d.focusZone) ? 0.14 : 0.92;
+      v3d.wipLineMat.color.setHex(0xed0100);
+    }
+  }
+
+  // Milk Run Forklifts (ST-08) — live count matches N!
+  const mrSt = state.stations.find(x => x.id === "ST-08");
+  const mrAct = mrSt && isStationActive(mrSt) && !isStationStopped(mrSt);
+  const mrN = mrSt ? Math.min(8, Math.max(1, (lb.nOv && lb.nOv["ST-08"] != null) ? lb.nOv["ST-08"] : (Number(mrSt.n) || 4))) : 4;
+  const mrLoop = isPaper ? v3d.milkRunLoopPaper : v3d.milkRunLoopSmart;
+  v3d.milkRunForks.forEach((f, i) => {
+    f.visible = i < mrN;
+    if (!f.visible) return;
+    const uMod = (((mrAct ? t * 0.08 : 0.18) + i / mrN) % 1 + 1) % 1;
+    const carrying = uMod < 0.56;
+    v3dPlaceVehicleOnCurve(f, mrLoop, uMod, carrying);
+    f.userData.carrying = carrying;
+    if (f.userData.beacon) f.userData.beacon.visible = (Math.floor(performance.now() / 240) + i) % 2 === 0;
+  });
+
+  // DC1 Reach Trucks (ST-05)
+  const st05 = state.stations.find(x => x.id === "ST-05");
+  const n05 = st05 && isStationActive(st05) && !isStationStopped(st05) ? Math.min(4, Math.max(1, (lb.nOv && lb.nOv["ST-05"] != null) ? lb.nOv["ST-05"] : (Number(st05.n) || 2))) : 0;
+  v3d.dc1Forks.forEach((f, i) => {
+    f.visible = i < n05;
+    if (!f.visible) return;
+    const u = ((t * 0.095 + i / Math.max(1, n05)) % 1 + 1) % 1;
+    v3dPlaceVehicleOnCurve(f, v3d.dc1Loop, u, u < 0.5);
+  });
+
+  // Delivery Box Trucks State Machine (Dock Bay -> Loading -> Weighbridge -> Guardhouse -> Exit!)
+  let anyWeighing = false;
+  const st12 = state.stations.find(x => x.id === "ST-12");
+  const st12Act = st12 && isStationActive(st12) && !isStationStopped(st12);
+  const dtSim = dt * (activeRun ? Math.min(2.6, Math.max(0.65, spdFactor * 0.65)) : 0.18);
+
+  v3d.truckStates.forEach((ts, idx) => {
+    const m = ts.mesh, bx = ts.bay.x;
+    const dur = ts.state === "loading" ? (st12Act ? 14.0 : 40.0) : (ts.state === "weighing" ? 4.5 : (ts.state === "backing" ? 5.0 : 7.5));
+    ts.prog += dtSim / dur;
+    if (ts.prog >= 1) {
+      ts.prog = 0;
+      if (ts.state === "approaching") ts.state = "backing";
+      else if (ts.state === "backing") ts.state = "loading";
+      else if (ts.state === "loading") ts.state = "weighing";
+      else if (ts.state === "weighing") ts.state = "exiting";
+      else ts.state = "approaching";
+    }
+    const p = ts.prog;
+    const k = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    let x = bx, z = -2.2, ry = 0;
+
+    if (ts.state === "approaching") {
+      // Drive East from West entrance along road lane toward bay entrance
+      x = -70 + (bx + 70) * k; z = 4.6; ry = Math.PI / 2;
+    } else if (ts.state === "backing") {
+      // Smoothly swing & reverse perpendicular into dock bay (tail at Z=-8 curb!)
+      x = bx + (1 - k) * 4.5;
+      z = 4.6 - 6.8 * k;
+      ry = Math.PI / 2 * (1 - k);
+    } else if (ts.state === "loading") {
+      // Parked flush at Dock bay! (tail faces DC2 North at Z=-8.0)
+      x = bx; z = -2.2; ry = 0;
+    } else if (ts.state === "weighing") {
+      // Pull out eastwards onto the blue Weighbridge deck (27.5, 6.6)
+      if (p < 0.35) {
+        const kk = p / 0.35;
+        x = bx + (18.5 - bx) * kk; z = -2.2 + 8.8 * kk; ry = Math.PI * 0.25 * (1 - kk) + Math.PI / 2 * kk;
+      } else {
+        const kk = (p - 0.35) / 0.65;
+        x = 18.5 + (36.5 - 18.5) * kk; z = 6.6; ry = Math.PI / 2;
+        anyWeighing = true;
+      }
+    } else {
+      // Exit east past Guardhouse (69, 6.6) onto Highway -> Out DC!
+      x = 36.5 + (89.0 - 36.5) * k; z = 6.6; ry = Math.PI / 2;
+    }
+    m.position.set(x, 0.05, z);
+    m.rotation.y = ry;
+    if (m.userData.hl) m.userData.hl.visible = darkNow;
+    if (m.userData.tailLoad) m.userData.tailLoad.visible = (ts.state === "loading" && Math.sin(t * 2.5 + idx) > 0);
+
+    // DC2 Loading Forklift shuttles ONLY when that bay's truck is actively loading!
+    const fk = v3d.dc2Forks[idx];
+    if (fk) {
+      fk.visible = (ts.state === "loading" && st12Act);
+      if (fk.visible) {
+        const fu = ((t * 0.24 + idx * 0.25) % 1 + 1) % 1;
+        v3dPlaceVehicleOnCurve(fk, v3d.dc2BayLoops[idx], fu, fu < 0.55);
+      }
+    }
+  });
+
+  if (v3d.weighGlow) {
+    v3d.weighGlow.material.color.setHex(anyWeighing ? 0x34c759 : 0x2563eb);
+    v3d.weighGlow.material.opacity = anyWeighing ? 0.62 : 0.10;
+  }
+
+  // Pick Up trucks cruising P80–P1 double-red lane
+  v3d.pickups.forEach((pk, i) => {
+    const u = ((t * 0.052 + i / v3d.pickups.length) % 1 + 1) % 1;
+    v3dPlaceVehicleOnCurve(pk, v3d.pickupLoop, u);
+  });
+
+  // Info Light Beam travelling particles
+  if (v3d.beamGroup && v3d.beamGroup.visible) {
+    v3d.beams.forEach((bm, bi) => {
+      const attr = bm.pts.geometry.attributes.position;
+      for (let j = 0; j < 3; j++) {
+        const u = ((performance.now() * 0.00038 + bi * 0.21 + j / 3) % 1 + 1) % 1;
+        const p = bm.curve.getPointAt(u);
+        attr.array[j * 3] = p.x; attr.array[j * 3 + 1] = p.y; attr.array[j * 3 + 2] = p.z;
+      }
+      attr.needsUpdate = true;
+    });
+  }
+
+  // Selection ring pulsing
+  if (v3d.selRing) {
+    const sm = v3d.selId ? v3d.stationMeshes[v3d.selId] : null;
+    v3d.selRing.visible = !!sm;
+    if (sm) {
+      v3d.selRing.position.set(sm.pos.x, 0.22, sm.pos.z);
+      const s = 1 + Math.sin(performance.now() * 0.006) * 0.08;
+      v3d.selRing.scale.set(s, s, 1);
+    }
+  }
+}
+
+/* ---------- Smooth 360° Orbit + Follow Camera + Cinematic Arc ---------- */
+function v3dUpdateCamera(dt) {
+  if (v3d.followVehicle) {
+    const fv = v3d.followVehicle;
+    const obj = fv.type === "mr" ? v3d.milkRunForks[fv.idx] : (v3d.truckStates[fv.idx] && v3d.truckStates[fv.idx].mesh);
+    if (obj && obj.visible) {
+      v3d.goal.tx = obj.position.x;
+      v3d.goal.tz = obj.position.z;
+      v3d.goal.r  = Math.min(v3d.goal.r, 32);
+    } else {
+      v3dStopFollow();
+    }
+  }
+
+  const k = 1 - Math.exp(-dt * (v3d.followVehicle ? 7.5 : 5.5));
+  const distMove = Math.hypot(v3d.goal.tx - v3d.cam.tx, v3d.goal.tz - v3d.cam.tz);
+  ["tx", "ty", "tz", "r", "az", "el"].forEach(p => {
+    v3d.cam[p] += (v3d.goal[p] - v3d.cam[p]) * k;
+  });
+
+  // Subtle upward cinematic arc while flying between distant zones
+  const arcLift = Math.min(18, distMove * 0.22);
+  const el = Math.max(0.08, Math.min(1.545, v3d.cam.el));
+  const az = v3d.cam.az; // UNCONSTRAINED 360°!
+  const r  = Math.max(14, Math.min(250, v3d.cam.r + arcLift));
+  v3d.camera.position.set(
+    v3d.cam.tx + r * Math.sin(az) * Math.cos(el),
+    v3d.cam.ty + r * Math.sin(el),
+    v3d.cam.tz + r * Math.cos(az) * Math.cos(el)
+  );
+  v3d.camera.lookAt(v3d.cam.tx, v3d.cam.ty, v3d.cam.tz);
+}
+
+const _projV = typeof THREE !== "undefined" ? new THREE.Vector3() : null;
+const _tmpV3 = typeof THREE !== "undefined" ? new THREE.Vector3() : null;
+function v3dUpdatePins() {
+  if (!v3d.canvas || !v3d.camera) return;
+  const w = v3d.canvas.clientWidth || 800, h = v3d.canvas.clientHeight || 500;
+  v3d.camera.updateMatrixWorld();
+
+  const place = (el, pos3) => {
+    _projV.copy(pos3).project(v3d.camera);
+    if (_projV.z > 1 || _projV.z < -1) { el.style.display = "none"; return false; }
+    el.style.display = "inline-flex";
+    el.style.transform = `translate(${((_projV.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-_projV.y * 0.5 + 0.5) * h).toFixed(1)}px) translate(-50%, -100%)`;
+    return true;
+  };
+
+  // Zone pins
+  v3d.zonePinEls.forEach(zp => {
+    if (v3d.labelMode === 0) { zp.el.style.display = "none"; return; }
+    place(zp.el, zp.pos);
+  });
+
+  // Station leader-line pins
+  Object.keys(v3d.pinEls).forEach(id => {
+    const el = v3d.pinEls[id], sm = v3d.stationMeshes[id];
+    if (!el || !sm || v3d.labelMode === 0 || (!sm.isAct && v3d.selId !== id)) {
+      if (el) el.style.display = "none"; return;
+    }
+    place(el, _tmpV3.set(sm.pos.x, 4.4, sm.pos.z));
+  });
+
+  // Truck loading progress badges
+  v3d.truckStates.forEach((ts, i) => {
+    const el = v3d.truckPinEls[i];
+    if (!el || v3d.labelMode === 0 || !["loading","weighing","backing"].includes(ts.state)) {
+      if (el) el.style.display = "none"; return;
+    }
+    el.classList.toggle("weighing", ts.state === "weighing");
+    const txtTop = el.querySelector(".t-top");
+    const bar = el.querySelector(".t-bar > b");
+    if (ts.state === "loading") {
+      const done = Math.min(ts.loadTotal, Math.floor(ts.prog * ts.loadTotal) + 1);
+      if (txtTop) txtTop.innerHTML = `<b>${ts.id}</b><span>${ts.bay.id} · ${done}/${ts.loadTotal}</span>`;
+      if (bar) bar.style.width = Math.round(ts.prog * 100) + "%";
+    } else if (ts.state === "weighing") {
+      if (txtTop) txtTop.innerHTML = `<b>${ts.id}</b><span>ตาชั่ง…</span>`;
+      if (bar) bar.style.width = Math.round(ts.prog * 100) + "%";
+    } else {
+      if (txtTop) txtTop.innerHTML = `<b>${ts.id}</b><span>เข้า ${ts.bay.id}</span>`;
+      if (bar) bar.style.width = Math.round(ts.prog * 100) + "%";
+    }
+    place(el, _tmpV3.set(ts.mesh.position.x, 4.6, ts.mesh.position.z));
+  });
+
+  // Forklift Milk Run tiny tags (shown in full label mode OR when followed!)
+  v3d.milkRunForks.forEach((f, i) => {
+    const el = v3d.forkPinEls[i];
+    const isFollowed = v3d.followVehicle && v3d.followVehicle.type === "mr" && v3d.followVehicle.idx === i;
+    if (!el || !f.visible || (!isFollowed && v3d.labelMode < 2)) {
+      if (el) el.style.display = "none"; return;
+    }
+    const pill = el.querySelector(".p-pill");
+    if (pill) pill.textContent = `MR-${i + 1}${f.userData.carrying ? " · ขน" : ""}`;
+    place(el, _tmpV3.set(f.position.x, 2.75, f.position.z));
+  });
+}
+
+/* ---------- Live Interactive 2D Minimap Radar (image_06d3a7.jpg style!) ---------- */
+function v3dInitMinimap() {
+  const cv = document.getElementById("v3d-mm-canvas");
+  if (!cv) return;
+  let dragging = false;
+  const worldX = -82, worldW = 192, worldZ = -80, worldD = 160;
+  const jumpAt = (cx, cy) => {
+    const r = cv.getBoundingClientRect();
+    const u = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+    const v = Math.max(0, Math.min(1, (cy - r.top) / r.height));
+    v3d.followVehicle = null;
+    document.getElementById("v3d-follow-pill").hidden = true;
+    v3d.goal.tx = worldX + u * worldW;
+    v3d.goal.tz = worldZ + v * worldD;
+  };
+  cv.addEventListener("pointerdown", e => { dragging = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} jumpAt(e.clientX, e.clientY); });
+  cv.addEventListener("pointermove", e => { if (dragging) jumpAt(e.clientX, e.clientY); });
+  cv.addEventListener("pointerup", () => { dragging = false; });
+  cv.addEventListener("pointercancel", () => { dragging = false; });
+}
+
+function v3dDrawMinimap() {
+  const cv = document.getElementById("v3d-mm-canvas");
+  if (!cv || v3d.mmCollapsed) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const dark = isDarkTheme();
+  const wx0 = -82, ww = 192, wz0 = -80, wd = 160;
+  const mx = x => ((x - wx0) / ww) * W;
+  const mz = z => ((z - wz0) / wd) * H;
+  const mw = w => (w / ww) * W;
+  const md = d => (d / wd) * H;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = dark ? "#0d0f14" : "#eef2f7";
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle radar grid
+  ctx.strokeStyle = dark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.06)";
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx < W; gx += 23) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+  for (let gz = 0; gz < H; gz += 23) { ctx.beginPath(); ctx.moveTo(0, gz); ctx.lineTo(W, gz); ctx.stroke(); }
+
+  // Roads
+  ctx.fillStyle = dark ? "#1f232c" : "#cbd5e1";
+  ctx.fillRect(mx(-95), mz(-8), mw(186), md(18.5));
+  ctx.fillRect(mx(86), mz(-80), mw(18), md(160));
+
+  // Context blocks
+  ctx.fillStyle = dark ? "rgba(255,255,255,0.08)" : "rgba(100,116,139,0.2)";
+  [[17, 18, 36, 24], [-56, 51, 52, 22], [24, 52, 42, 20], [-47, -79, 44, 22]].forEach(([x, z, w, d]) => {
+    ctx.fillRect(mx(x), mz(z), mw(w), md(d));
+  });
+
+  // Main Warehouses: DC2, DC1, Fitting, CS, Scale
+  const drawRect = (x, z, w, d, fill, stroke) => {
+    ctx.fillStyle = fill; ctx.fillRect(mx(x), mz(z), mw(w), md(d));
+    ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(mx(x), mz(z), mw(w), md(d));
+  };
+  drawRect(-47, -48, 118, 40, dark ? "rgba(37,99,235,0.18)" : "rgba(22,60,135,0.14)", dark ? "#60a5fa" : "#163c87");
+  drawRect(-30, -24.4, 54, 10.4, v3d.wipAlert ? "rgba(210,18,68,0.45)" : "rgba(245,158,11,0.22)", v3d.wipAlert ? "#ff3b5c" : "#f59e0b");
+  drawRect(-46, -15.2, 12, 7.5, "rgba(37,99,235,0.42)", "#60a5fa");
+  drawRect(-47, 16, 54, 29, dark ? "rgba(7,150,70,0.20)" : "rgba(7,150,70,0.16)", "#079646");
+  drawRect(-75, 16, 24, 22, dark ? "rgba(148,163,184,0.16)" : "rgba(100,116,139,0.20)", "#64748b");
+  drawRect(19, 4.6, 17, 4, "#163c87", "#60a5fa");
+
+  // Micro labels
+  ctx.font = "700 8.5px Kanit, sans-serif"; ctx.textAlign = "center";
+  ctx.fillStyle = dark ? "rgba(255,255,255,0.72)" : "rgba(15,23,42,0.72)";
+  ctx.fillText("DC2", mx(14), mz(-34));
+  ctx.fillText("T28-48", mx(-3), mz(-18.5));
+  ctx.fillText("DC1", mx(-20), mz(31));
+  ctx.fillText("Fit", mx(-63), mz(28));
+
+  // Moving Milk Run Forklifts (orange dots)
+  ctx.fillStyle = "#ef6421";
+  v3d.milkRunForks.forEach(f => {
+    if (!f.visible) return;
+    ctx.beginPath(); ctx.arc(mx(f.position.x), mz(f.position.z), 2.3, 0, Math.PI * 2); ctx.fill();
+  });
+  // Moving Trucks (blue-white mini rectangles)
+  ctx.fillStyle = dark ? "#f8fafc" : "#163c87";
+  v3d.truckStates.forEach(ts => {
+    ctx.fillRect(mx(ts.mesh.position.x) - 2.5, mz(ts.mesh.position.z) - 1.5, 5, 3);
+  });
+
+  // Live station health dots (red pulse when WIP overflow or STOP!)
+  const scrubSnap = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
+  const blink = Math.sin(performance.now() * 0.01) > 0;
+  state.stations.forEach(s => {
+    const sm = v3d.stationMeshes[s.id]; if (!sm || !sm.isAct) return;
+    const isStop = isStationStopped(s);
+    const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [] };
+    const qRaw = scrubSnap ? (scrubSnap.q[s.id] || 0) : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
+    const wipLim = Number(s.wip) || 0;
+    const isOver = wipLim > 0 && qRaw > wipLim;
+    const isWarn = !isOver && wipLim > 0 && qRaw >= wipLim * 0.7;
+    const col = (isStop || isOver) ? "#ff2d55" : (isWarn ? "#f59e0b" : "#34c759");
+    const rad = (isStop || isOver) ? (blink ? 4.2 : 2.8) : 2.4;
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(mx(sm.pos.x), mz(sm.pos.z), rad, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Camera Reticle & Facing Direction Arrow
+  const cx = mx(v3d.cam.tx), cz = mz(v3d.cam.tz);
+  const viewRad = Math.max(8, mw(v3d.cam.r * 0.65));
+  ctx.strokeStyle = dark ? "#38bdf8" : "#e90872"; ctx.lineWidth = 1.6;
+  ctx.strokeRect(cx - viewRad / 2, cz - viewRad * 0.34, viewRad, viewRad * 0.68);
+  const dx = -Math.sin(v3d.cam.az) * 9, dz = -Math.cos(v3d.cam.az) * 9;
+  ctx.beginPath(); ctx.moveTo(cx, cz); ctx.lineTo(cx + dx, cz + dz); ctx.stroke();
+  ctx.fillStyle = dark ? "#38bdf8" : "#e90872";
+  ctx.beginPath(); ctx.arc(cx, cz, 2.6, 0, Math.PI * 2); ctx.fill();
+}
+
+function v3dToggleMinimap() {
+  v3d.mmCollapsed = !v3d.mmCollapsed;
+  document.getElementById("v3d-minimap").classList.toggle("collapsed", v3d.mmCollapsed);
+  document.getElementById("v3d-mm-btn").textContent = v3d.mmCollapsed ? "+" : "−";
+}
+
+/* ---------- Main Render Loop ---------- */
+function v3dLoop(now) {
+  v3d.rafId = requestAnimationFrame(v3dLoop);
+  if (document.hidden || activeTab() !== "view3d" || !v3d.renderer) { v3d.lastTs = now; return; }
+  const dt = Math.min(0.08, (now - (v3d.lastTs || now)) / 1000);
+  v3d.lastTs = now;
+
+  v3dUpdateCamera(dt);
+  v3dAnimateFleet(dt);
+  v3d.renderer.render(v3d.scene, v3d.camera);
+  v3dUpdatePins();
+  v3dDrawMinimap();
+
+  // Refresh Inspector live dock/forklift progress 2x per second
+  v3d.inspTimer += dt;
+  if (v3d.inspTimer > 0.5 && v3d.inspOpen && v3d.inspTab === "overview") {
+    v3d.inspTimer = 0;
+    v3dRenderInspector();
+  }
+}
+
+function v3dResize() {
+  if (!v3d.renderer || !v3d.canvas) return;
+  const wrap = document.getElementById("v3d-wrap");
+  const w = wrap.clientWidth || 1000, h = wrap.clientHeight || 600;
+  v3d.renderer.setSize(w, h, false);
+  v3d.camera.aspect = w / h;
+  v3d.camera.updateProjectionMatrix();
+}
+
+/* ---------- Distinct Light Studio (WareTrack) vs Obsidian Industrial Dark Mode ---------- */
+function sync3DTheme(dark) {
+  if (!v3d.scene || !v3d.renderer) return;
+  const bg = dark ? 0x0c0e12 : 0xe7ecf3;
+  v3d.renderer.setClearColor(bg, 1);
+  v3d.scene.fog = new THREE.Fog(bg, 155, 390);
+  const L = v3d.lights;
+  if (L.amb)  { L.amb.color.setHex(dark ? 0x9ab0d4 : 0xffffff); L.amb.intensity = dark ? 0.34 : 0.55; }
+  if (L.hemi) { L.hemi.color.setHex(dark ? 0x4b6b9e : 0xf0f7ff); L.hemi.groundColor.setHex(dark ? 0x111318 : 0x9ea8b8); L.hemi.intensity = dark ? 0.55 : 0.68; }
+  if (L.key)  { L.key.color.setHex(dark ? 0xffdfb8 : 0xfffaf0); L.key.intensity = dark ? 0.60 : 0.78; }
+  if (L.fill) { L.fill.color.setHex(dark ? 0x60a5fa : 0xc7ddff); L.fill.intensity = dark ? 0.38 : 0.36; }
+
+  const tm = v3d.themeMats;
+  if (tm.ground) tm.ground.color.setHex(dark ? 0x111318 : 0xdfe5ee);
+  if (tm.grid)   { tm.grid.color.setHex(dark ? 0x475569 : 0x94a3b8); tm.grid.opacity = dark ? 0.16 : 0.22; }
+  if (tm.road)   tm.road.color.setHex(dark ? 0x1e212a : 0xcbd3df);
+  if (tm.ctxFill){ tm.ctxFill.color.setHex(dark ? 0x334155 : 0x94a3b8); tm.ctxFill.opacity = dark ? 0.16 : 0.16; }
+  if (tm.ctxEdge){ tm.ctxEdge.color.setHex(dark ? 0x64748b : 0x64748b); tm.ctxEdge.opacity = dark ? 0.24 : 0.25; }
+  const lblTargets = [
+    [tm.floorLblDC2,  dark ? 0.46 : 0.30],
+    [tm.floorLblCons, dark ? 0.58 : 0.40],
+    [tm.floorLblPU,   dark ? 0.48 : 0.32],
+    [tm.floorLblDC1,  dark ? 0.52 : 0.34],
+    [tm.floorLblFit,  dark ? 0.48 : 0.38]
+  ];
+  lblTargets.forEach(([mat, op]) => {
+    if (!mat) return;
+    Object.values(v3d.zoneMats).forEach(arr => arr.forEach(r => { if (r.mat === mat) r.baseOp = op; }));
+  });
+  v3dApplyGhosting();
+}
+
+function v3dOnEnter() {
+  if (!v3d.inited && !v3d.failed) v3dInit();
+  if (!v3d.inited) return;
+  v3dResize();
+  v3dSyncStations();
+  sync3DTheme(isDarkTheme());
+  v3dOnSimTick();
+}
+
+/* ---------- 360° Orbit, Pan, Zoom & Vehicle/Station Raycast ---------- */
+function v3dInitControls() {
+  const cv = v3d.canvas;
+  const ptrs = new Map();
+  let lastPinch = 0, lastMid = null, downPos = null, dragMoved = false, isPan = false;
+
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+  cv.addEventListener("pointerdown", e => {
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) {
+      downPos = { x: e.clientX, y: e.clientY };
+      dragMoved = false;
+      isPan = (e.button === 2 || e.button === 1 || e.shiftKey);
+    } else if (ptrs.size === 2) {
+      const a = Array.from(ptrs.values());
+      lastPinch = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+      lastMid = { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 };
+      dragMoved = true;
+    }
+  });
+
+  cv.addEventListener("pointermove", e => {
+    if ((v3d.mode === "build" && v3d.buildKind) || (v3d.mode === "move" && v3d.selId)) {
+      const pt = v3dRaycastFloor(e.clientX, e.clientY);
+      if (pt) { v3d.ghostMesh.visible = true; v3d.ghostMesh.position.set(Math.round(pt.x), 0, Math.round(pt.z)); }
+    }
+    const prev = ptrs.get(e.pointerId); if (!prev) return;
+    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    prev.x = e.clientX; prev.y = e.clientY;
+    if (downPos && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) dragMoved = true;
+
+    if (ptrs.size === 1) {
+      if (isPan) {
+        if (v3d.followVehicle) v3dStopFollow();
+        v3dPanBy(dx, dy);
+      } else {
+        // FULL 360° orbit — NEVER pauses simulation!
+        v3d.goal.az -= dx * 0.0065;
+        v3d.goal.el = Math.max(0.08, Math.min(1.545, v3d.goal.el + dy * 0.0055));
+        if (v3d.goal.el < 1.38 && v3d.topView) {
+          v3d.topView = false;
+          document.getElementById("v3d-btn-iso").classList.add("active");
+          document.getElementById("v3d-btn-top").classList.remove("active");
+        }
+      }
+    } else if (ptrs.size === 2) {
+      const a = Array.from(ptrs.values());
+      const dist = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+      const mid = { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 };
+      if (lastPinch > 0) v3d.goal.r = Math.max(14, Math.min(250, v3d.goal.r * (lastPinch / Math.max(10, dist))));
+      if (lastMid) { if (v3d.followVehicle) v3dStopFollow(); v3dPanBy(mid.x - lastMid.x, mid.y - lastMid.y); }
+      lastPinch = dist; lastMid = mid;
+    }
+  });
+
+  const end = e => {
+    const wasClick = (!dragMoved && ptrs.size === 1 && e.button !== 2);
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) { lastPinch = 0; lastMid = null; }
+    if (wasClick) v3dHandleFloorClick(e.clientX, e.clientY);
+  };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+  cv.addEventListener("wheel", e => {
+    e.preventDefault();
+    v3d.goal.r = Math.max(14, Math.min(250, v3d.goal.r * (1 + Math.sign(e.deltaY) * 0.09)));
+  }, { passive: false });
+}
+
+function v3dPanBy(dx, dy) {
+  const scale = v3d.cam.r * 0.0014;
+  const az = v3d.cam.az;
+  const rx = Math.cos(az), rz = -Math.sin(az);
+  const fx = -Math.sin(az), fz = -Math.cos(az);
+  v3d.goal.tx = Math.max(-105, Math.min(115, v3d.goal.tx - (dx * rx - dy * fx) * scale));
+  v3d.goal.tz = Math.max(-85, Math.min(85, v3d.goal.tz - (dx * rz - dy * fz) * scale));
+}
+
+function v3dRaycastFloor(cx, cy) {
+  const rect = v3d.canvas.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+  v3d.raycaster.setFromCamera(ndc, v3d.camera);
+  const out = new THREE.Vector3();
+  return v3d.raycaster.ray.intersectPlane(v3d.floorPlane, out) ? out : null;
+}
+
+function v3dRaycastStation(cx, cy) {
+  const rect = v3d.canvas.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+  v3d.raycaster.setFromCamera(ndc, v3d.camera);
+  const hits = v3d.raycaster.intersectObjects(v3d.pickTargets, false);
+  return hits.length ? hits[0].object.userData.stationId : null;
+}
+
+function v3dRaycastVehicle(cx, cy) {
+  const rect = v3d.canvas.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+  v3d.raycaster.setFromCamera(ndc, v3d.camera);
+  const hits = v3d.raycaster.intersectObjects(v3d.vehiclePickTargets, false);
+  for (let i = 0; i < hits.length; i++) {
+    let o = hits[i].object, vis = true;
+    while (o) { if (o.visible === false) { vis = false; break; } o = o.parent; }
+    if (vis && hits[i].object.userData.vehicle) return hits[i].object.userData.vehicle;
+  }
+  return null;
+}
+
+function v3dHandleFloorClick(cx, cy) {
+  if (v3d.mode === "build" && v3d.buildKind) {
+    const pt = v3dRaycastFloor(cx, cy); if (!pt) return;
+    v3dSpawnStationAt(v3d.buildKind, Math.round(pt.x), Math.round(pt.z));
+    v3dCancelMode(); return;
+  }
+  if (v3d.mode === "move" && v3d.selId) {
+    const pt = v3dRaycastFloor(cx, cy); if (!pt) return;
+    const s = state.stations.find(x => x.id === v3d.selId);
+    if (s) {
+      const x = Math.round(pt.x), z = Math.round(pt.z);
+      v3dPosMap[s.id] = { x, z, kind: (v3dPosMap[s.id] && v3dPosMap[s.id].kind) || v3dGuessKind(s), zone: v3dZoneOfXZ(x, z) };
+      v3dSaveLayout(); v3dSyncStations();
+      toast("ย้ายตำแหน่ง " + s.id + " แล้ว");
+    }
+    v3dCancelMode(); return;
+  }
+  if (v3d.mode === "connect" && v3d.connectSrcId) {
+    const targetId = v3dRaycastStation(cx, cy);
+    if (!targetId || targetId === v3d.connectSrcId) { toast("จิ้มสถานีปลายทางเพื่อเชื่อมเส้น (กด Esc ยกเลิก)"); return; }
+    if (!state.edges.some(ed => ed.from === v3d.connectSrcId && ed.to === targetId)) {
+      state.edges.push({
+        id: "E-" + String(state.edges.length + 1).padStart(2, "0") + "-" + Date.now().toString().slice(-2),
+        from: v3d.connectSrcId, to: targetId, splitPct: 1, type: "product", label: "เส้นเชื่อมจาก 3D"
+      });
+      resetAndRefreshSim(true);
+      toast("เชื่อมเส้น " + v3d.connectSrcId + " → " + targetId + " สำเร็จ!");
+    } else toast("มีเส้นเชื่อมคู่นี้อยู่แล้ว");
+    v3dCancelMode(); return;
+  }
+
+  // Click vehicle -> Follow Camera!
+  const veh = v3dRaycastVehicle(cx, cy);
+  if (veh) {
+    v3dFollow(veh.type, veh.idx);
+    return;
+  }
+  // Click station -> Select, Ghost others, Open Detail Inspector!
+  const hitId = v3dRaycastStation(cx, cy);
+  v3d.selId = hitId;
+  if (hitId) {
+    v3dStopFollow(true);
+    v3d.inspTab = "detail";
+    v3dToggleInspector(true);
+  }
+  v3dApplyGhosting();
+  v3dOnSimTick();
+  v3dRenderInspector();
+}
+
+/* ---------- Zone Click-to-Zoom, Ghosting & Vehicle Follow Controls ---------- */
+function v3dFocusZone(zone) {
+  v3dStopFollow(true);
+  v3d.focusZone = zone;
+  if (zone === "all") {
+    v3d.selId = null;
+  } else if (v3d.selId) {
+    const smSel = v3d.stationMeshes[v3d.selId];
+    const inZone = smSel && (smSel.zone === zone || (zone === "dc2" && ["dc2","consol","dock","pickup","cs"].includes(smSel.zone)));
+    if (!inZone) v3d.selId = null;
+  }
+  document.querySelectorAll("[data-v3d-focus]").forEach(b => b.classList.toggle("active", b.dataset.v3dFocus === zone));
+  const p = V3D_CAM_PRESETS[zone] || V3D_CAM_PRESETS.all;
+  v3d.goal.tx = p.tx; v3d.goal.tz = p.tz; v3d.goal.r = p.r; v3d.goal.az = p.az;
+  v3d.goal.el = v3d.topView ? 1.54 : p.el;
+  v3dApplyGhosting();
+  v3dOnSimTick();
+  v3dRenderInspector();
+}
+
+function v3dFollow(type, idx) {
+  const id = type === "mr" ? `MR-${idx + 1}` : `TRK-${idx + 1}`;
+  v3d.followVehicle = { type, idx, id };
+  v3d.selId = null;
+  const pill = document.getElementById("v3d-follow-pill");
+  const txt = document.getElementById("v3d-follow-txt");
+  if (pill && txt) {
+    pill.hidden = false;
+    txt.textContent = type === "mr" ? `ตามติด Forklift ${id} (Milk Run)` : `ตามติดรถบรรทุก ${id}`;
+  }
+  v3d.inspTab = "detail";
+  v3dToggleInspector(true);
+  v3dApplyGhosting();
+  v3dRenderInspector();
+}
+
+function v3dStopFollow(silent = false) {
+  v3d.followVehicle = null;
+  const pill = document.getElementById("v3d-follow-pill");
+  if (pill) pill.hidden = true;
+  if (!silent) v3dRenderInspector();
+}
+
+function v3dToggleGhost() {
+  v3d.ghostEnabled = !v3d.ghostEnabled;
+  const b = document.getElementById("v3d-btn-ghost");
+  if (b) b.classList.toggle("ghost-on", v3d.ghostEnabled);
+  v3dApplyGhosting();
+  v3dOnSimTick();
+}
+
+function v3dSetTopView(top) {
+  v3d.topView = !!top;
+  document.getElementById("v3d-btn-iso").classList.toggle("active", !top);
+  document.getElementById("v3d-btn-top").classList.toggle("active", top);
+  const p = V3D_CAM_PRESETS[v3d.focusZone] || V3D_CAM_PRESETS.all;
+  v3d.goal.el = top ? 1.54 : p.el;
+  if (top) v3d.goal.r = Math.max(v3d.goal.r, p.r * 1.15);
+}
+
+function v3dResetCamera() {
+  v3d.topView = false;
+  document.getElementById("v3d-btn-iso").classList.add("active");
+  document.getElementById("v3d-btn-top").classList.remove("active");
+  v3dStopFollow(true);
+  v3dFocusZone("all");
+}
+
+function v3dToggleRoof() {
+  v3d.roofVisible = !v3d.roofVisible;
+  if (v3d.roofGroup) v3d.roofGroup.visible = v3d.roofVisible;
+  document.getElementById("v3d-btn-roof").classList.toggle("active", v3d.roofVisible);
+}
+
+function v3dCycleLabels() {
+  v3d.labelMode = (v3d.labelMode + 1) % 3;
+  const btn = document.getElementById("v3d-btn-lbl");
+  btn.textContent = "ป้าย: " + ["ซ่อน", "น้อย", "เต็ม"][v3d.labelMode];
+  btn.classList.toggle("active", v3d.labelMode > 0);
+  v3dOnSimTick();
+}
+
+function v3dTogglePipes() {
+  v3d.showPipes = !v3d.showPipes;
+  if (v3d.pipeGroup) v3d.pipeGroup.visible = v3d.showPipes;
+  if (v3d.beamGroup) v3d.beamGroup.visible = v3d.showPipes;
+  document.getElementById("v3d-btn-pipes").classList.toggle("active", v3d.showPipes);
+}
+
+function v3dFocusStation(id) {
+  const sm = v3d.stationMeshes[id]; if (!sm) return;
+  v3dStopFollow(true);
+  v3d.selId = id;
+  v3d.goal.tx = sm.pos.x; v3d.goal.tz = sm.pos.z;
+  v3d.goal.r = id === "ST-09" ? 46 : 36;
+  v3d.inspTab = "detail";
+  v3dToggleInspector(true);
+  v3dApplyGhosting();
+  v3dOnSimTick();
+  v3dRenderInspector();
+}
+
+/* ---------- Slim Right-Side Inspector Panel ---------- */
+function v3dToggleInspector(open) {
+  v3d.inspOpen = typeof open === "boolean" ? open : !v3d.inspOpen;
+  const el = document.getElementById("v3d-insp");
+  const tg = document.getElementById("v3d-insp-toggle");
+  if (el) el.classList.toggle("collapsed", !v3d.inspOpen);
+  if (tg) tg.classList.toggle("show", !v3d.inspOpen);
+}
+function v3dSetInspTab(tab) {
+  v3d.inspTab = tab;
+  document.getElementById("v3d-itab-overview").classList.toggle("active", tab === "overview");
+  document.getElementById("v3d-itab-detail").classList.toggle("active", tab === "detail");
+  v3dRenderInspector();
+}
+function v3dRenderSelCard() { v3dRenderInspector(); } // compat alias for deleteStation hook
+
+function v3dRenderInspector() {
+  const body = document.getElementById("v3d-insp-body");
+  if (!body || !v3d.inited) return;
+  document.getElementById("v3d-itab-overview").classList.toggle("active", v3d.inspTab === "overview");
+  document.getElementById("v3d-itab-detail").classList.toggle("active", v3d.inspTab === "detail");
+
+  if (v3d.inspTab === "overview") {
+    // 1. Live Docks (B33, B24, B16, B07)
+    const stateLabel = { approaching: "กำลังเข้า", backing: "ถอยเข้าช่อง", loading: "กำลังโหลด", weighing: "ชั่งน้ำหนัก", exiting: "ออก DC" };
+    const docksHtml = v3d.truckStates.map((ts, i) => {
+      const pct = Math.round(ts.prog * 100);
+      return `<button class="v3d-irow" onclick="v3dFollow('truck',${i})">
+        <div class="ir-l">
+          <div class="ir-t">${ts.id} · ${ts.bay.label}</div>
+          <div class="ir-s">${stateLabel[ts.state] || ts.state}</div>
+          <div class="v3d-ir-bar"><i style="width:${pct}%;background:${ts.state==='weighing'?'#2563eb':'#079646'}"></i></div>
+        </div>
+        <span class="ir-b">${pct}%</span>
+      </button>`;
+    }).join("");
+
+    // 2. Top Congestion / Bottleneck Stations
+    const scrubSnap = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
+    const ranked = state.stations.filter(isStationActive).map(s => {
+      const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [] };
+      const qRaw = scrubSnap ? (scrubSnap.q[s.id] || 0) : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
+      const wip = Number(s.wip) || 0;
+      const util = (analytics.stations[s.id] && analytics.stations[s.id].util) || 0;
+      const isStop = isStationStopped(s);
+      const over = wip > 0 && qRaw > wip;
+      const warn = !over && wip > 0 && qRaw >= wip * 0.7;
+      const score = isStop ? 999 : (wip > 0 ? qRaw / wip : util);
+      return { s, qRaw, wip, util, isStop, over, warn, score };
+    }).sort((a, b) => b.score - a.score).slice(0, 5);
+
+    const bnHtml = ranked.map(it => {
+      const cls = it.isStop || it.over ? "crit" : (it.warn ? "warn" : "");
+      return `<button class="v3d-irow ${cls}" onclick="v3dFocusStation('${it.s.id}')">
+        <div class="ir-l">
+          <div class="ir-t">${esc(it.s.id)} ${it.isStop ? "· STOP" : (it.over ? "· ล้น WIP" : "")}</div>
+          <div class="ir-s">โหลด ${Math.round(it.util * 100)}% · ${esc(it.s.dept || "")}</div>
+        </div>
+        <span class="ir-b">${Math.round(it.qRaw)}${it.wip > 0 ? "/" + it.wip : ""}</span>
+      </button>`;
+    }).join("");
+
+    // 3. Active Milk Run Forklifts (click to follow!)
+    const mrVisible = v3d.milkRunForks.map((f, i) => ({ f, i })).filter(x => x.f.visible);
+    const mrHtml = mrVisible.map(x => `<button class="v3d-irow" onclick="v3dFollow('mr',${x.i})">
+      <div class="ir-l">
+        <div class="ir-t">MR-${x.i + 1} · Forklift</div>
+        <div class="ir-s">${x.f.userData.carrying ? "กำลังขนพาเลทเข้า DC2" : "ตีรถเปล่ากลับ DC1"}</div>
+      </div>
+      <span class="ir-b">ตาม</span>
+    </button>`).join("");
+
+    body.innerHTML = `
+      <div class="v3d-isec-lbl"><span>ช่องจอดโหลด DC2 (คลิกตามรถ)</span><span>${v3d.truckStates.filter(x=>x.state==='loading').length}/4 โหลด</span></div>
+      <div class="v3d-ilist">${docksHtml}</div>
+      <div class="v3d-isec-lbl" style="margin-top:4px;"><span>จุดเฝ้าระวังคิว / คอขวด</span><span>คลิกซูม</span></div>
+      <div class="v3d-ilist">${bnHtml}</div>
+      <div class="v3d-isec-lbl" style="margin-top:4px;"><span>Forklift Milk Run (ST-08)</span><span>${mrVisible.length} คัน</span></div>
+      <div class="v3d-ilist">${mrHtml || '<div class="v3d-sc-desc">ไม่มีรถวิ่ง</div>'}</div>
+    `;
+    return;
+  }
+
+  // Detail Tab: Vehicle telemetry OR Selected Station
+  if (v3d.followVehicle) {
+    const fv = v3d.followVehicle;
+    const isMr = fv.type === "mr";
+    const fObj = isMr ? v3d.milkRunForks[fv.idx] : null;
+    const ts = !isMr ? v3d.truckStates[fv.idx] : null;
+    const stText = isMr
+      ? (fObj && fObj.userData.carrying ? "กำลังขนพาเลทจากต้นทางเข้า DC2" : "ตีรถเปล่ากลับไปรับรอบใหม่")
+      : (ts ? { approaching: "กำลังวิ่งเข้าช่องจอด", backing: "กำลังถอยเข้า " + ts.bay.label, loading: "กำลังโหลดสินค้าที่ " + ts.bay.label, weighing: "กำลังชั่งน้ำหนักบนตาชั่ง", exiting: "ผ่านป้อมยามออก Out DC" }[ts.state] : "-");
+    body.innerHTML = `
+      <div class="v3d-sc-hdr">
+        <span class="st-id ${isMr ? 'grp-mr' : 'grp-ship'}">${fv.id}</span>
+        <span class="v3d-sc-title">${isMr ? "Forklift Milk Run" : "รถบรรทุกส่งออก"}</span>
+      </div>
+      <div class="v3d-sc-desc">${stText}</div>
+      <div class="v3d-kv-list">
+        <div class="v3d-kv"><span>ประเภท</span><b>${isMr ? "Forklift (ST-08)" : "6W/10W Box Truck"}</b></div>
+        <div class="v3d-kv"><span>สถานะงาน</span><b>${isMr ? (fObj && fObj.userData.carrying ? "มีพาเลท" : "ว่าง") : (ts ? Math.round(ts.prog * 100) + "%" : "-")}</b></div>
+        ${!isMr && ts ? `<div class="v3d-kv"><span>ช่องจอด</span><b>${ts.bay.label}</b></div>` : ""}
+      </div>
+      <button class="btn btn-primary btn-sm" style="width:100%;" onclick="v3dStopFollow()">ปล่อยกล้อง (กลับหมุนอิสระ)</button>
+    `;
+    return;
+  }
+
+  if (!v3d.selId) {
+    body.innerHTML = `<div class="v3d-sc-desc" style="padding:18px 6px;text-align:center;">
+      จิ้มที่ <b>สถานี</b> บนพื้น 3D<br>หรือจิ้ม <b>รถ Forklift / รถบรรทุก</b><br>เพื่อซูมเจาะลึกและปรับค่าสดๆ ครับ
+      <div style="margin-top:12px;"><button class="btn btn-light btn-sm" onclick="v3dSetInspTab('overview')">ดูรายการโซน / ช่องจอด</button></div>
+    </div>`;
+    return;
+  }
+
+  const s = state.stations.find(x => x.id === v3d.selId);
+  if (!s) { v3d.selId = null; v3dRenderInspector(); return; }
+  const m = analytics.stations[s.id] || { util: 0, n: s.n || 1, te: 0 };
+  const scrubSnap = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
+  const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [] };
+  const qRaw = scrubSnap ? (scrubSnap.q[s.id] || 0) : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
+  const wip = Number(s.wip) || 0;
+  const curN = (lb.nOv && lb.nOv[s.id] != null) ? lb.nOv[s.id] : (Number(s.n) || 1);
+  const swCls = s.manualOn === "ใช้งาน" ? "on" : (s.manualOn === "หยุด" ? "stop" : "off");
+  const swTxt = s.manualOn === "ใช้งาน" ? "ON" : (s.manualOn === "หยุด" ? "STOP" : "OFF");
+
+  body.innerHTML = `
+    <div class="v3d-sc-hdr">
+      <span class="st-id ${getDbrBadgeCls(s.dbrGroup)}">${esc(s.id)}</span>
+      <span class="v3d-sc-title">${esc(s.dept || s.dbrGroup)}</span>
+      <button class="sw-btn ${swCls}" onclick="toggleStationOn('${s.id}'); v3dOnSimTick(); v3dRenderInspector();">${swTxt}</button>
+    </div>
+    <div class="v3d-sc-desc">${esc(s.desc)}</div>
+    <div class="v3d-sc-stats">
+      <div class="v3d-sc-stat"><small>คิว (${esc(s.uom)})</small><b>${Math.round(qRaw)}${wip > 0 ? "/" + wip : ""}</b></div>
+      <div class="v3d-sc-stat"><small>te (นาที)</small><b>${m.te ? m.te.toFixed(1) : "-"}</b></div>
+      <div class="v3d-sc-stat"><small>โหลดงาน</small><b>${Math.round((m.util || 0) * 100)}%</b></div>
+    </div>
+    <div class="v3d-sc-row">
+      <span style="font-size:11px;font-weight:700;">ทดลองคน/รถ (N)</span>
+      <span class="v3d-sc-n">
+        <button onclick="lbNudge('${s.id}',-1); v3dOnSimTick(); v3dRenderInspector();">−</button>
+        <b>${curN}</b>
+        <button onclick="lbNudge('${s.id}',1); v3dOnSimTick(); v3dRenderInspector();">+</button>
+      </span>
+    </div>
+    <div class="v3d-kv-list">
+      <div class="v3d-kv"><span>ผู้ดูแล</span><b>${esc(s.accountable || "-")}</b></div>
+      <div class="v3d-kv"><span>ผู้ปฏิบัติ</span><b>${esc(s.operator || "-")}</b></div>
+      <div class="v3d-kv"><span>Yield</span><b>${s.yield ? (s.yield * 100).toFixed(1) + "%" : "100%"}</b></div>
+    </div>
+    <div class="v3d-sc-acts">
+      <button class="btn btn-light btn-sm" onclick="openStationDrawer('${s.id}')">แก้ไขละเอียด</button>
+      <button class="btn btn-light btn-sm" onclick="v3dStartMove('${s.id}')">ย้ายจุด</button>
+      <button class="btn btn-light btn-sm" onclick="v3dStartConnect('${s.id}')">เชื่อมเส้น</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteStation('${s.id}')">ลบสถานี</button>
+    </div>
+    <button class="btn btn-light btn-sm" style="width:100%;" onclick="v3d.selId=null; v3dApplyGhosting(); v3dOnSimTick(); v3dSetInspTab('overview');">ล้างการเลือก & เลิก Ghosting</button>
+  `;
+}
+
+/* ---------- Game-like Station Builder Actions ---------- */
+function v3dToggleBuildPalette() {
+  const bar = document.getElementById("v3d-build-bar");
+  if (bar.hidden) {
+    v3dCancelMode(); bar.hidden = false;
+    document.getElementById("btn-v3d-build").classList.add("active");
+  } else v3dCancelMode();
+}
+function v3dSelectBuildKind(kind) {
+  v3d.mode = "build"; v3d.buildKind = kind;
+  v3d.canvas.classList.add("placing");
+  document.querySelectorAll(".v3d-bitem[data-kind]").forEach(b => b.classList.toggle("active", b.dataset.kind === kind));
+  const km = V3D_KIND_META[kind];
+  v3d.ghostMesh.userData.fill.material.color.setHex(km.color);
+  document.getElementById("v3d-bb-title").textContent = `จิ้มพื้น 3D เพื่อวาง "${km.label}"`;
+  const ban = document.getElementById("v3d-mode-banner");
+  ban.hidden = false; ban.textContent = `โหมดวาง: ${km.label} — จิ้มบนพื้น (ลากเพื่อหมุนได้ตามปกติ)`;
+}
+function v3dStartMove(id) {
+  v3d.selId = id; v3d.mode = "move";
+  v3d.canvas.classList.add("placing");
+  const ban = document.getElementById("v3d-mode-banner");
+  ban.hidden = false; ban.textContent = `โหมดย้าย ${id} — จิ้มตำแหน่งใหม่บนพื้น 3D`;
+  v3d.ghostMesh.userData.fill.material.color.setHex(0xe90872);
+}
+function v3dStartConnect(id) {
+  v3d.selId = id; v3d.connectSrcId = id; v3d.mode = "connect";
+  const ban = document.getElementById("v3d-mode-banner");
+  ban.hidden = false; ban.textContent = `เชื่อมเส้นจาก ${id} — จิ้มสถานีปลายทาง`;
+}
+function v3dCancelMode() {
+  v3d.mode = "inspect"; v3d.buildKind = null; v3d.connectSrcId = null;
+  if (v3d.canvas) v3d.canvas.classList.remove("placing");
+  if (v3d.ghostMesh) v3d.ghostMesh.visible = false;
+  document.getElementById("v3d-build-bar").hidden = true;
+  document.getElementById("v3d-mode-banner").hidden = true;
+  document.getElementById("btn-v3d-build").classList.remove("active");
+  document.querySelectorAll(".v3d-bitem[data-kind]").forEach(b => b.classList.remove("active"));
+}
+function v3dSpawnStationAt(kind, x, z) {
+  if (state.stations.length >= 25) { toast("ครบจำนวนสูงสุด 25 สถานีที่รองรับในชีต Excel v3 แล้ว"); return; }
+  let idx = state.stations.length + 1;
+  let newId = "ST-" + String(idx).padStart(2, "0");
+  while (state.stations.some(s => s.id === newId)) { idx++; newId = "ST-" + String(idx).padStart(2, "0"); }
+  const km = V3D_KIND_META[kind] || V3D_KIND_META.sort;
+  const zone = v3dZoneOfXZ(x, z);
+  const zoneName = zone === "fitting" ? "Fitting" : (zone === "dc1" ? "DC1" : "DC2-Outbound");
+  state.stations.push({
+    id: newId, manualOn: "ใช้งาน", scenTag: "ทุกทางเลือก", dbrGroup: km.dbr,
+    dept: zoneName, desc: `${km.label} (${zoneName})`,
+    flowType: km.flowType, accountable: "-", operator: "-",
+    uom: km.uom, n: km.n, tm: km.tm, to: null, tp: null, yield: 0.99, wip: km.wip, flowShare: 1,
+    note: "สร้างจากมุมมอง 3D",
+    posXV: 380, posYV: 140 + state.stations.length * 140,
+    posXH: 80 + state.stations.length * 220, posYH: 420,
+    asme: kind === "move" ? "T (เคลื่อนย้าย)" : "O (ปฏิบัติงาน)", va: "NNVA",
+    transferQty: 1, transferUom: km.uom, systemGroup: zoneName
+  });
+  v3dPosMap[newId] = { x, z, kind, zone };
+  v3dSaveLayout();
+  v3d.selId = newId;
+  v3d.inspTab = "detail";
+  resetAndRefreshSim(true);
+  toast(`วางสถานี ${newId} (${km.label}) ใน 3D + แผนผัง 2D เรียบร้อย!`);
+}
+
 
 window.addEventListener("DOMContentLoaded", () => {
   hydrateStationTransferDefaults(state.stations);
