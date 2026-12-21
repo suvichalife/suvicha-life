@@ -1380,6 +1380,12 @@ function hydrateStationTransferDefaults(stList) {
   });
 }
 
+function getCushion() {
+  const raw = state && state.params ? state.params.cushion : 0.2;
+  if (raw === null || raw === undefined || raw === "" || isNaN(Number(raw))) return 0.2;
+  return Math.max(0, Number(raw));
+}
+
 function fitQuotasToDaily(waves, total) {
   total = Math.max(1, Math.round(Number(total) || 0));
   const sum = waves.reduce((s, w) => s + (Number(w.quota) || 0), 0);
@@ -1394,6 +1400,26 @@ function fitQuotasToDaily(waves, total) {
   const diff = total - acc;
   const k = waves.findIndex(w => w.quota > 0);
   if (k >= 0) waves[k].quota = Math.max(0, waves[k].quota + diff);
+}
+
+function syncDailyDOFromWaves() {
+  const sum = (state.waves || []).reduce((s, w) => s + Math.max(0, Number(w.quota) || 0), 0);
+  if (sum > 0) state.params.dailyDO = Math.round(sum);
+  if (typeof lb !== "undefined" && lb) {
+    lbMarkManual(false);
+    lb.lastGross = undefined;
+  }
+}
+
+function resetAndRefreshSim(save = true) {
+  if (typeof lb !== "undefined" && lb) {
+    lbStop();
+    lb.scrubbing = false;
+    lb.idx = 0;
+  }
+  resetSim();
+  renderAll();
+  if (save) saveLocalState(true);
 }
 
 function normalizeWaveList(waves, startFallback, intervalFallback) {
@@ -1487,6 +1513,9 @@ function regenerateWaves(preserveQuotas = false, fitDaily = false) {
   const bStart = parseStartMinutesVal(cfg.breakStart, 720);
   const bEnd   = parseStartMinutesVal(cfg.breakEnd, 780);
   const slots  = buildWaveSlots(startMin, count, cfg.waveIntervalMin, cfg.breakEnabled, bStart, bEnd);
+  if (fitDaily && cfg.quotaMode === "branches") {
+    cfg.quotaMode = "equal";
+  }
   const mode   = preserveQuotas ? "manual" : cfg.quotaMode;
   const quotas = computeWaveQuotas(slots, mode, state.waves);
 
@@ -1497,13 +1526,17 @@ function regenerateWaves(preserveQuotas = false, fitDaily = false) {
     window: sl.window,
     quota: quotas[i]
   }));
-  if (fitDaily && cfg.quotaMode === "manual") fitQuotasToDaily(state.waves, state.params.dailyDO);
+  if (fitDaily) {
+    fitQuotasToDaily(state.waves, state.params.dailyDO);
+  } else if (cfg.quotaMode === "branches") {
+    syncDailyDOFromWaves();
+  }
+  if (typeof lb !== "undefined" && lb) {
+    lbMarkManual(false);
+    lb.lastGross = undefined;
+  }
   const moved = clampOrphanBranches();
-  lbStop();
-  resetSim();
-  renderAll();
-  if (activeTab() === "line") { lbUsePlan(true); lbRecompute(false); }
-  saveLocalState(true);
+  resetAndRefreshSim(true);
   if (moved > 0) toast("ปรับแผนเป็น " + state.waves.length + " เวฟ (ย้าย " + moved + " สาขาที่เกินรอบมาเวฟสุดท้าย)");
 }
 
@@ -1740,7 +1773,7 @@ function wgFitUntil() {
   }
   fitCnt = Math.max(1, Math.min(24, fitCnt));
   state.simConfig.waveCount = fitCnt;
-  regenerateWaves(false);
+  regenerateWaves(false, true);
   toast("คำนวณได้ " + fitCnt + " เวฟ (ช่วงละ " + step + " นาที จบไม่เกิน " + fmtMin(untilMin) + ")");
 }
 
@@ -1770,9 +1803,9 @@ function autoAssignBranchesToWaves() {
     state.waves.forEach(w => {
       w.quota = state.branches.filter(b => b.wave === w.name).reduce((s, b) => s + (Number(b.actual) || 0), 0);
     });
+    syncDailyDOFromWaves();
   }
-  lbStop(); resetSim(); renderAll(); saveLocalState(true);
-  if (activeTab() === "line") { lbUsePlan(true); lbRecompute(false); }
+  resetAndRefreshSim(true);
   toast("เกลี่ย " + state.branches.length + " สาขาลง " + sched.length + " เวฟตามกฎ DDATE และอัปเดต DTF แล้ว");
 }
 
@@ -1797,7 +1830,7 @@ function addWaveRow() {
   state.waves.push({ name: nextName, start: sStr, end: eStr, window: sStr + " - " + eStr, quota: 0 });
   state.simConfig.waveCount = state.waves.length;
   state.simConfig.quotaMode = "manual";
-  lbStop(); resetSim(); renderAll(); saveLocalState(true);
+  resetAndRefreshSim(true);
 }
 
 function deleteWaveRow(idx) {
@@ -1806,7 +1839,8 @@ function deleteWaveRow(idx) {
   state.simConfig.waveCount = state.waves.length;
   state.simConfig.quotaMode = "manual";
   clampOrphanBranches();
-  lbStop(); resetSim(); renderAll(); saveLocalState(true);
+  syncDailyDOFromWaves();
+  resetAndRefreshSim(true);
 }
 
 function updateWaveRowTime(idx, field, val) {
@@ -1821,14 +1855,28 @@ function updateWaveRowTime(idx, field, val) {
   if (idx === 0 && field === "start") {
     state.simConfig.startMinutes = w.start;
   }
-  lbStop(); resetSim(); renderAll(); saveLocalState(true);
+  resetAndRefreshSim(true);
 }
 
 function updateWaveRowQuota(idx, val) {
   const w = state.waves[idx]; if (!w) return;
   w.quota = Math.max(0, Number(val) || 0);
   state.simConfig.quotaMode = "manual";
-  lbStop(); resetSim(); renderAll(); saveLocalState(true);
+  syncDailyDOFromWaves();
+  resetAndRefreshSim(true);
+}
+
+function onBranchDataChanged() {
+  if (state.simConfig && state.simConfig.quotaMode === "branches") {
+    state.waves.forEach(w => {
+      w.quota = state.branches.filter(b => b.wave === w.name).reduce((s, b) => s + (Number(b.actual) || 0), 0);
+    });
+    syncDailyDOFromWaves();
+    resetAndRefreshSim(true);
+  } else {
+    renderWavesTab();
+    saveLocalState(true);
+  }
 }
 
 const ASME_OPTIONS = [
@@ -1890,7 +1938,7 @@ function hydrateAsmeDefaults(stList) {
 
 function calcAsmeSummary(useBaselineAsIs = false, nOverrideMap = null) {
   const p = state.params;
-  const mWave = (Number(p.dailyDO) || 500) / Math.max(1, releaseHours());
+  const mWave = planNetTotal() / Math.max(1, releaseHours());
   const activeCheck = s => {
     if (!s || !s.desc) return false;
     if (!useBaselineAsIs) return isStationActive(s);
@@ -2048,7 +2096,6 @@ function openCanvasWithLb(enableLb) {
 function toggleAsmeMode() {
   state.simConfig.asmeMode = !state.simConfig.asmeMode;
   renderAll();
-  if (activeTab() === "line") lbRender();
   saveLocalState(true);
   toast(state.simConfig.asmeMode ? "เปิดโหมด ASME & VA แล้ว" : "ปิดโหมด ASME & VA (มุมมองปกติ)");
 }
@@ -2136,9 +2183,9 @@ function calcStationTe(s) {
   return !isNaN(tm) && tm > 0 ? tm : 0;
 }
 
-function recomputeAnalytics() {
+function recomputeAnalytics(silent = false) {
   const p = state.params;
-  const mWave = (Number(p.dailyDO) || 500) / Math.max(1, releaseHours());
+  const mWave = planNetTotal() / Math.max(1, releaseHours());
   let cumY = 1;
   let activeCount = 0;
 
@@ -2153,8 +2200,8 @@ function recomputeAnalytics() {
   const bWave = cumY > 0 ? mWave / cumY : mWave;
   const shipWave = (Number(p.doPerShip) || 25) > 0 ? bWave / Number(p.doPerShip) : 0;
   const palWave = bWave * (Number(p.dcShare) || 0.35) * (Number(p.palPerDo) || 1.2);
-  const waveMin = Number(p.waveMin) || 60;
-  const cushionFactor = 1 / (1 + (Number(p.cushion) || 0.2));
+  const waveMin = 60; // ฐาน 60 นาที/ชม. เพื่อให้ Effective Cap (หน่วย/ชม.) ตรงกับ Demand (หน่วย/ชม.) แม้ซอยเวฟถี่ 15/30 นาที
+  const cushionFactor = 1 / (1 + getCushion());
 
   const map = {};
   let maxUtil = 0, bnId = null;
@@ -2212,7 +2259,7 @@ function recomputeAnalytics() {
     activeCount, stations: map, cumYield: cumY, bWave, shipWave, palWave,
     bottleneckId: bnId, maxUtil, mrTotal, dbrTimes
   };
-  updateKPIBar();
+  if (!silent) updateKPIBar();
 }
 
 function fmtMin(m) {
@@ -2454,18 +2501,19 @@ function renderAll() {
   const btnClr = document.getElementById("btn-clear-whatif");
   if (btnClr) btnClr.style.display = (lbm || Object.keys(lb.nOv || {}).length > 0) ? "" : "none";
 
-  recomputeAnalytics();
   lbReadParams();
+  recomputeAnalytics(true);
   lbSyncTotalToPlan();
   syncBarInputs();
-  renderAsmeRibbonAndPanel();
   if (lbm) ensureTimelineReady(true);
+  renderAsmeRibbonAndPanel();
   computeWorldBounds();
   renderNodes();
   renderEdgesSVG();
   renderTokensSVG();
   clampView();
   applyViewTransform();
+  updateKPIBar();
   renderWavesTab();
 }
 
@@ -3108,8 +3156,7 @@ function simReset() {
 function setCutoffFromBar(v) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(v || ""); if (!m) return;
   state.params.cutoffMinutes = Number(m[1]) * 60 + Number(m[2]);
-  lbStop(); resetSim(); renderAll(); saveLocalState(true);
-  if (activeTab() === "line") lbRecompute(false);
+  resetAndRefreshSim(true);
 }
 function syncBarInputs() {
   const elCut = document.getElementById("sb-cut");
@@ -3194,7 +3241,7 @@ function buildSimEnv(totalOverride) {
   return {
     waveList, grossScale, grossTot, avgWaveDO, order, sources, adj, nodeMap, ancestors, meta,
     startMin: waveList.length ? waveList[0].startMin : getStartMinutes(),
-    cushion: Number(state.params.cushion) || 0.2,
+    cushion: getCushion(),
     useWip: state.simConfig.useWipLimit !== false,
     stochastic: !!(state.simConfig && state.simConfig.stochasticMode)
   };
@@ -3460,9 +3507,9 @@ function updateAndonTracker() {
  * ============================================================================ */
 function onScenarioChange(val) {
   state.scenario = val;
-  resetSim();
-  renderAll();
-  saveLocalState(true);
+  lbMarkManual(false);
+  lb.lastGross = undefined;
+  resetAndRefreshSim(true);
 }
 
 function setOrientation(orient) {
@@ -3495,20 +3542,13 @@ function setReleaseMode(mode) {
   state.simConfig.releaseMode = mode;
   document.getElementById("btn-rel-wave").classList.toggle("active", mode === "wave");
   document.getElementById("btn-rel-push").classList.toggle("active", mode === "push");
-  lbStop();
-  resetSim();
-  if (activeTab() === "line") lbRecompute(false);
-  saveLocalState(true);
+  resetAndRefreshSim(true);
 }
 
 function setTransferMode(mode) {
   if (!state.simConfig) state.simConfig = {};
   state.simConfig.transferMode = mode;
-  lbStop();
-  resetSim();
-  renderAll();
-  if (activeTab() === "line") lbRecompute(false);
-  saveLocalState(true);
+  resetAndRefreshSim(true);
   const labels = { station: "ตามที่ตั้งรายสถานี (Col AA:AB)", stream: "ทยอยส่งทีละหน่วยย่อย (Best Case)", batch: "รอครบทั้ง Shipment ทุกจุด (Worst Case)" };
   toast("วิธีส่งต่องาน: " + (labels[mode] || mode));
 }
@@ -3516,26 +3556,20 @@ function setTransferMode(mode) {
 function toggleStochastic(checked) {
   if (!state.simConfig) state.simConfig = {};
   state.simConfig.stochasticMode = !!checked;
-  lbStop();
-  resetSim();
-  renderAll();
-  if (activeTab() === "line") lbRecompute(false);
-  saveLocalState(true);
+  resetAndRefreshSim(true);
   toast(checked ? "เปิดโหมดสุ่มความผันผวนจริง (PERT to–tm–tp + Yield) — กด 'สุ่มรอบใหม่' เพื่อทดสอบหลายวัน" : "ปิดโหมดสุ่ม (ใช้ค่าเฉลี่ย PERT คงที่เพื่อเทียบแผน)");
 }
 
 function reRollStochastic() {
   simSeed = (simSeed + 7919) % 2147483647;
-  lbStop();
-  resetSim();
-  if (activeTab() === "line") lbRecompute(false);
+  resetAndRefreshSim(false);
   toast("สุ่มความผันผวนรอบใหม่แล้ว (รอบ #" + (simSeed % 997) + ")");
 }
 
 function toggleSimOption(key, checked) {
   state.simConfig[key] = checked;
-  renderAll();
-  saveLocalState(true);
+  if (key === "useWipLimit") resetAndRefreshSim(true);
+  else { renderAll(); saveLocalState(true); }
 }
 
 function toggleAutoSync(checked) {
@@ -3557,9 +3591,7 @@ function toggleStationOn(id) {
   const s = state.stations.find(x => x.id === id);
   if (!s) return;
   s.manualOn = (s.manualOn === "ใช้งาน") ? "ปิดไว้" : (s.manualOn === "ปิดไว้" ? "หยุด" : "ใช้งาน");
-  resetSim();
-  renderAll();
-  saveLocalState(true);
+  resetAndRefreshSim(true);
   toast(s.id + ": " + (s.manualOn === "ใช้งาน" ? "ON เปิดใช้งานปกติ" : (s.manualOn === "หยุด" ? "STOP หยุดทำงาน งานจะกองหน้าสถานีนี้" : "BYPASS ข้ามสถานีนี้")));
 }
 
@@ -3785,20 +3817,19 @@ function saveStationDrawer(oldId) {
   s.systemGroup = document.getElementById("ed-sysgrp").value.trim();
   s.note = document.getElementById("ed-note").value.trim();
 
+  delete lb.nOv[oldId];
+  delete lb.nOv[s.id];
   closeDrawer();
-  resetSim();
-  renderAll();
-  saveLocalState(true);
+  resetAndRefreshSim(true);
   toast("อัปเดตสถานี " + s.id + " เรียบร้อย");
 }
 
 function deleteStation(id) {
   state.stations = state.stations.filter(s => s.id !== id);
   state.edges = state.edges.filter(e => e.from !== id && e.to !== id);
+  delete lb.nOv[id];
   closeDrawer();
-  resetSim();
-  renderAll();
-  saveLocalState(true);
+  resetAndRefreshSim(true);
   toast("ลบสถานี " + id + " แล้ว");
 }
 
@@ -3840,16 +3871,14 @@ function saveEdgeDrawer(edgeId) {
   e.type = document.getElementById("ee-type").value;
   e.splitPct = Math.min(1, Math.max(0.01, (Number(document.getElementById("ee-split").value) || 100) / 100));
   closeDrawer();
-  renderAll();
-  saveLocalState(true);
+  resetAndRefreshSim(true);
   toast("อัปเดตเส้นเชื่อมเรียบร้อย");
 }
 
 function deleteEdge(edgeId) {
   state.edges = state.edges.filter(x => x.id !== edgeId);
   closeDrawer();
-  renderAll();
-  saveLocalState(true);
+  resetAndRefreshSim(true);
   toast("ลบเส้นเชื่อมแล้ว");
 }
 
@@ -3866,7 +3895,7 @@ function openParamsDrawer() {
     <div class="fld-row3">
       <div class="fld"><label>ขนาดเวฟ (นาที/เวฟ)</label><input type="number" id="gp-wmin" oninput="gpLink('int')" value="${Number(cfg.waveIntervalMin) || p.waveMin}"></div>
       <div class="fld"><label>จำนวนเวฟ (1–24)</label><input type="number" id="gp-wcnt" min="1" max="24" oninput="gpLink('cnt')" value="${state.waves.filter(w => Number(w.quota) > 0).length || state.waves.length || cfg.waveCount || 5}"></div>
-      <div class="fld"><label>Cushion (%)</label><input type="number" id="gp-cush" value="${Math.round((p.cushion||0.2)*100)}"></div>
+      <div class="fld"><label>Cushion (%)</label><input type="number" id="gp-cush" value="${Math.round(getCushion()*100)}"></div>
     </div>
     <div class="fld-row2">
       <div class="fld"><label>เวลาเริ่มปล่อย (HH:MM)</label><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="gp-start" value="${fmtMin(getStartMinutes())}"></div>
@@ -3911,13 +3940,22 @@ function gpLink(src) {
 function saveParamsDrawer() {
   const p = state.params;
   if (!state.simConfig) state.simConfig = {};
-  const oldDO = Number(p.dailyDO) || 500;
-  const oldInt = Number(state.simConfig.waveIntervalMin) || Number(p.waveMin) || 60;
-  const oldCnt = state.waves.filter(w => Number(w.quota) > 0).length || state.waves.length;
+  const oldDO  = Number(p.dailyDO) || 500;
+  const oldInt = Number(state.simConfig.waveIntervalMin) || 60;
+  const oldCnt = state.waves.filter(w => Number(w.quota) > 0).length || state.waves.length || 5;
+  const curWaveSum = state.waves.reduce((s, w) => s + Math.max(0, Number(w.quota) || 0), 0);
 
-  p.dailyDO = Number(document.getElementById("gp-do").value) || 500;
-  p.waveMin = Number(document.getElementById("gp-wmin").value) || 60;
-  p.cushion = (Number(document.getElementById("gp-cush").value) || 20) / 100;
+  const newDO = Math.max(1, Math.round(Number(document.getElementById("gp-do").value) || oldDO));
+  p.dailyDO = newDO;
+  const newInt = Math.max(5, Math.min(240, Math.round(Number(document.getElementById("gp-wmin").value) || oldInt)));
+  const newCnt = Math.max(1, Math.min(24, Math.round(Number(document.getElementById("gp-wcnt").value) || oldCnt)));
+  state.simConfig.waveIntervalMin = newInt;
+  state.simConfig.waveCount = newCnt;
+  p.waveMin = 60; // คงฐาน 60 น./ชม. ให้สูตร Sheet 2 ตรงเสมอ ส่วนความถี่เวฟเก็บที่ waveIntervalMin
+
+  const cushRaw = parseOptNum(document.getElementById("gp-cush").value);
+  p.cushion = (cushRaw !== null ? Math.max(0, cushRaw) : 20) / 100;
+
   const st = (document.getElementById("gp-start").value || "07:00").split(":");
   state.simConfig.startMinutes = fmtMin(parseStartMinutesVal((parseInt(st[0],10) || 0)*60 + (parseInt(st[1],10) || 0), 420));
   const ct = (document.getElementById("gp-cut").value || "16:00").split(":");
@@ -3929,21 +3967,23 @@ function saveParamsDrawer() {
   state.simConfig.itemPerTo = Math.max(0.1, Number(document.getElementById("gp-itemto").value) || 1);
   p.mrCycleMin = Number(document.getElementById("gp-mrc").value) || 5;
   p.mrPalPerTrip = Number(document.getElementById("gp-mrp").value) || 1;
-  p.dbrBuffers = DBR_STAGES.map((_, i) => Number(document.getElementById("gp-buf-" + i).value) || 0);
+  p.dbrBuffers = DBR_STAGES.map((_, i) => {
+    const bv = parseOptNum(document.getElementById("gp-buf-" + i).value);
+    return bv !== null ? Math.max(0, bv) : 0;
+  });
 
-  const newInt = Math.max(5, Math.min(240, Math.round(p.waveMin)));
-  const newCnt = Math.max(1, Math.min(24, Math.round(Number(document.getElementById("gp-wcnt").value) || oldCnt)));
+  // ปลดล็อกโหมดพิมพ์ทดลองในช่อง 'ปล่อยงานเข้า' เพื่อให้ตัวเลขอัปเดตตามพารามิเตอร์กลางทันที!
+  lbMarkManual(false);
+  lb.lastGross = undefined;
   closeDrawer();
-  if (newInt !== oldInt || newCnt !== oldCnt) {
-    state.simConfig.waveIntervalMin = newInt;
-    state.simConfig.waveCount = newCnt;
-    regenerateWaves(false, true);
-  } else if (p.dailyDO !== oldDO) {
+
+  const needRescale = (newDO !== oldDO) || (Math.abs(curWaveSum - newDO) > 1) || (newInt !== oldInt) || (newCnt !== oldCnt);
+  if (needRescale) {
     regenerateWaves(false, true);
   } else {
-    regenerateWaves(true);
+    regenerateWaves(true, false);
   }
-  toast("อัปเดตพารามิเตอร์กลางและตารางแปลงหน่วยเรียบร้อย");
+  toast("อัปเดตพารามิเตอร์กลางแล้ว (เป้า " + newDO + " DO -> ปล่อยงานเข้า " + planGrossTotal() + " DO)");
 }
 
 function openDrawer() {
@@ -4117,14 +4157,14 @@ function renderWavesTab() {
       <td>${idx + 1}</td>
       <td><input value="${esc(b.name)}" style="width:210px" onchange="state.branches[${idx}].name=this.value; saveLocalState(true);"></td>
       <td><input value="${esc(b.zone)}" style="width:155px" onchange="state.branches[${idx}].zone=this.value; saveLocalState(true);"></td>
-      <td><select onchange="state.branches[${idx}].wave=this.value; renderWavesTab(); saveLocalState(true);">
+      <td><select onchange="state.branches[${idx}].wave=this.value; onBranchDataChanged();">
         ${state.waves.map(w => `<option ${b.wave===w.name?"selected":""}>${esc(w.name)}</option>`).join("")}
       </select></td>
       <td><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" value="${fmtMin(b.dtfMinutes || 480)}" onchange="const p=this.value.split(':'); state.branches[${idx}].dtfMinutes=parseInt(p[0],10)*60+parseInt(p[1],10); saveLocalState(true);"></td>
       <td><input type="number" value="${b.fcst}" style="width:72px" onchange="state.branches[${idx}].fcst=Number(this.value)||0; renderWavesTab(); saveLocalState(true);"></td>
-      <td><input type="number" value="${b.actual}" style="width:72px" onchange="state.branches[${idx}].actual=Number(this.value)||0; renderWavesTab(); saveLocalState(true);"></td>
+      <td><input type="number" value="${b.actual}" style="width:72px" onchange="state.branches[${idx}].actual=Number(this.value)||0; onBranchDataChanged();"></td>
       <td style="font-weight:700; color:${diff>5?'#d21244':(diff<-5?'#555b61':'#2a3239')};">${diffStr}</td>
-      <td><button class="btn btn-danger btn-sm" onclick="state.branches.splice(${idx},1); renderWavesTab(); saveLocalState(true);">ลบ</button></td>
+      <td><button class="btn btn-danger btn-sm" onclick="state.branches.splice(${idx},1); onBranchDataChanged();">ลบ</button></td>
     </tr>`;
   });
   bHtml += "</tbody>";
@@ -4137,8 +4177,7 @@ function addBranchRow() {
     no: state.branches.length + 1, name: "สาขาใหม่", zone: "3 - กทม. / ปริมณฑล",
     wave: (state.waves.length ? state.waves[state.waves.length - 1].name : "Wave 1"), dtfMinutes: 720, fcst: 20, actual: 20
   });
-  renderWavesTab();
-  saveLocalState(true);
+  onBranchDataChanged();
 }
 
 /* ============================================================================
@@ -4259,10 +4298,23 @@ async function pullFromSheet() {
       state.scenarios = d.scenarios;
     }
     ensureWaveConfigDefaults(state.simConfig, state.waves);
+    // ถ้าหลังบ้านยังไม่ได้ส่งชีต 9_Wave_Schedule (v4/v5) ให้ปรับยอดรวมเวฟให้ตรงกับ dailyDO ที่ดึงมาจากชีต 2 เสมอ
+    const pulledWaveSum = state.waves.reduce((s, w) => s + Math.max(0, Number(w.quota) || 0), 0);
+    if (!backendWaveV4 && Math.abs(pulledWaveSum - (Number(state.params.dailyDO) || 500)) > 1) {
+      fitQuotasToDaily(state.waves, Number(state.params.dailyDO) || 500);
+    } else if (backendWaveV4 && pulledWaveSum > 0 && Math.abs(pulledWaveSum - (Number(state.params.dailyDO) || 500)) > 1) {
+      // ถ้ายอดรวมเวฟในชีต 9 ไม่ตรงกับ dailyDO ในชีต 2 ให้ยึด dailyDO จากชีต 2 แล้วเกลี่ยตามสัดส่วนเวฟ
+      fitQuotasToDaily(state.waves, Number(state.params.dailyDO) || 500);
+    }
 
+    lb.nOv = {};
+    lbMarkManual(false);
+    lb.lastGross = undefined;
+    lb.scrubbing = false;
+    lb.idx = 0;
+    lbStop();
     syncUiControlsFromState();
     resetSim();
-    // หากดึงมาแล้วมีช่องว่างสำรองติดมา หรือ ST-01 ถูกดันออกนอกแกนกลาง ให้จัดแถวอัตโนมัติทันที
     ensureHorizontalClearance();
     const st01 = state.stations.find(s => s.id === "ST-01");
     if (strippedGhosts || (st01 && Number(st01.posXV) < 0)) {
@@ -4272,7 +4324,6 @@ async function pullFromSheet() {
       renderAll();
       fitToView();
     }
-    if (activeTab() === "line") { lbUsePlan(true); lbStop(); lbRecompute(false); }
     const rawTs = String(json.syncedAt || json.updatedAt || json.timestamp || "").trim();
     const timePart = rawTs.includes(" ") ? rawTs.split(" ")[1] : rawTs;
     sheetPulled = true;
@@ -4355,6 +4406,7 @@ function importJsonFile(ev) {
       state.waves = normalizeWaveList(state.waves);
       ensureWaveConfigDefaults(state.simConfig, state.waves);
       sheetPulled = false;
+      lb.nOv = {}; lbMarkManual(false); lb.lastGross = undefined; lb.scrubbing = false; lb.idx = 0; lbStop();
       syncUiControlsFromState();
       saveLocalState(false);
       resetSim();
@@ -4369,6 +4421,7 @@ function importJsonFile(ev) {
 function resetToDefault() {
   state = deepClone(DEFAULT_DATA);
   sheetPulled = false;
+  lb.nOv = {}; lbMarkManual(false); lb.lastGross = undefined; lb.scrubbing = false; lb.idx = 0; lbStop();
   syncUiControlsFromState();
   saveLocalState(false);
   resetSim();
@@ -4515,7 +4568,7 @@ function lbCap(s) {
   const a = analytics.stations[s.id];
   if (!a || !a.active || isStationStopped(s)) return 0;
   if (!(a.durMin > 0) || !(a.n > 0)) return Infinity;
-  return (analytics.bWave / a.durMin) * a.fshare / (1 + (Number(state.params.cushion) || 0.2));
+  return (analytics.bWave / a.durMin) * a.fshare / (1 + getCushion());
 }
 
 function lbSimulate(total) {
@@ -4618,8 +4671,9 @@ function lbNudge(id, d) {
   const next = Math.max(1, cur + d);
   if (next === (Number(s.n) || 1)) delete lb.nOv[id];
   else lb.nOv[id] = next;
-  recomputeAnalytics();
-  ensureTimelineReady(true);
+  if (!lb.scrubbing && (sim.running || sim.totalReleasedDO > 0)) {
+    resetSim();
+  }
   renderAll();
   toast(id + ": ทดลองปรับคน/รถเป็น N=" + next + " (เฉพาะหน้านี้ ไม่ทับข้อมูลจริง)");
 }
@@ -4629,7 +4683,10 @@ function lbMarkManual(on) {
   lb.manualTotal = !!on;
   const el = document.getElementById("lb-total"), btn = document.getElementById("btn-lb-plan");
   if (el) { el.style.background = on ? "#fff7e6" : ""; el.style.borderColor = on ? "#f59e0b" : ""; }
-  if (btn) btn.style.display = on ? "" : "none";
+  if (btn) {
+    btn.style.display = on ? "" : "none";
+    if (on) btn.textContent = "กลับค่าตามแผน (" + lbPlanGross() + " DO)";
+  }
 }
 function lbBackToPlan() {
   lbMarkManual(false);
@@ -4690,9 +4747,12 @@ function lbInit() {
   if (elTot) {
     elTot.addEventListener("change", () => {
       lbStop();
+      lb.scrubbing = false;
+      lb.idx = 0;
       if (sim.running) toggleSim();
-      recomputeAnalytics(); lbReadParams();
-      const typed = Math.max(1, Number(elTot.value) || 1);
+      recomputeAnalytics(true); lbReadParams();
+      const typed = Math.max(1, Math.round(Number(elTot.value) || 1));
+      elTot.value = typed;
       lbMarkManual(typed !== lbPlanGross());
       lb.lastGross = lbPlanGross();
       resetSim();
