@@ -395,14 +395,16 @@
    * ===================================================================== */
   .dynamic-dock {
     position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
-    z-index: 32; display: flex; align-items: center; gap: 8px;
+    z-index: 38; display: flex; align-items: center; gap: 8px;
     padding: 7px 12px; border-radius: 20px;
-    background: rgba(17, 17, 20, 0.90);
+    background: rgba(17, 17, 20, 0.92);
     backdrop-filter: blur(22px) saturate(180%);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
     color: #FFFFFF; box-shadow: var(--shadow-island);
-    max-width: calc(100% - 140px); overflow: hidden;
+    max-width: calc(100% - 32px); overflow-x: auto; scrollbar-width: none;
+    pointer-events: auto; touch-action: manipulation; cursor: default;
   }
+  .dynamic-dock::-webkit-scrollbar { display: none; }
   /* Living Boonthavorn 5-Color Spectrum Wave along bottom edge when Simulating! (video_2.mp4) */
   .dynamic-dock::before {
     content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px;
@@ -1045,6 +1047,165 @@
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* =====================================================================
+   * 10. APPLE OBSIDIAN × BOONTHAVORN DARK MODE (#app.dark)
+   *     Inspired by image_3d8c72.jpg (F1 Telemetry) + image_704bed.jpg (Apple Watch)
+   * ===================================================================== */
+  #app.dark {
+    --bg: #0A0A0D;
+    --surface: #141418;
+    --surface-2: #1C1C22;
+    --surface-glass: rgba(18, 18, 23, 0.84);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --text: #F5F5F7;
+    --text-muted: #A1A1AA;
+    --text-light: #787882;
+    --apple-green-bg: rgba(52, 199, 89, 0.16);
+    --apple-red-bg: rgba(255, 59, 48, 0.16);
+    --apple-amber-bg: rgba(255, 149, 0, 0.16);
+    --red-bg: rgba(210, 18, 68, 0.20);
+    --green-bg: rgba(52, 199, 89, 0.16);
+    --amber: #FFB340;
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255,255,255,0.06) inset;
+    --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.08) inset;
+  }
+
+  #app.dark .brand-mark { background: #1C1C22; border: 1px solid rgba(255,255,255,0.12); }
+  #app.dark .nav-tabs, #app.dark .seg-group, #app.dark .wg-pills { background: rgba(255, 255, 255, 0.07); }
+  #app.dark .nav-tab.active, #app.dark .seg-btn.active {
+    background: #2C2C35; color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.08) inset;
+  }
+  #app.dark .btn { background: #18181E; color: #F5F5F7; border-color: rgba(255,255,255,0.10); }
+  #app.dark .btn:hover { background: #24242D; border-color: rgba(255,255,255,0.20); }
+  #app.dark .btn-primary { background: #F5F5F7; color: #111114; border-color: #F5F5F7; }
+  #app.dark .btn-primary:hover { background: #FFFFFF; color: #000000; }
+  #app.dark .btn-teal { background: #2659BE; border-color: #366CD6; color: #FFFFFF; }
+  #app.dark .btn-teal:hover { background: #3169D6; }
+  #app.dark .btn-light { background: #18181E; color: #F5F5F7; border-color: rgba(255,255,255,0.10); }
+  #app.dark .btn-light:hover { background: #24242D; }
+  #app.dark .btn-light.active { background: #F5F5F7; color: #111114; border-color: #F5F5F7; }
+  #app.dark .btn-danger { background: rgba(210,18,68,0.18); border-color: rgba(233,8,114,0.35); color: #FF6B93; }
+  #app.dark .btn-danger:hover { background: rgba(210,18,68,0.30); }
+  #app.dark .sel { background: #18181E; color: #F5F5F7; border-color: rgba(255,255,255,0.12); }
+
+  #app.dark .sync-pill { background: #18181E; color: #A1A1AA; border-color: rgba(255,255,255,0.10); }
+  #app.dark .sync-pill.connected { background: rgba(52,199,89,0.15); border-color: rgba(52,199,89,0.35); color: #5BE37F; }
+  #app.dark .sync-pill.error { background: rgba(255,59,48,0.16); border-color: rgba(255,59,48,0.4); color: #FF7A73; }
+
+  #app.dark .bento-card { background: #141419; border-color: rgba(255,255,255,0.08); }
+  #app.dark .bento-card.hero-dark { background: #1B1B22; border-color: rgba(255,255,255,0.12); }
+  #app.dark .bento-card.hero-dark::after { opacity: 0.78; }
+  #app.dark .ring-wrap svg circle:first-child { stroke: #2A2A34; }
+  #app.dark .pill-bars i { background: #282832; }
+  #app.dark .mg-val.blue { color: #6EA8FF; }
+  #app.dark .mg-val.green { color: #4ADE80; }
+  #app.dark .tag-pill.blue { background: rgba(91, 155, 255, 0.16); color: #7EB2FF; }
+  #app.dark .tag-pill.ok { color: #5BE37F; }
+  #app.dark .tag-pill.bad { color: #FF6B93; }
+
+  #app.dark .inline-input-pill { background: #18181E; border-color: rgba(255,255,255,0.10); color: #A1A1AA; }
+  #app.dark .inline-input-pill input { background: #23232C; color: #FFFFFF; }
+  #app.dark .inline-input-pill input:focus { background: rgba(91,155,255,0.18); color: #8ABEFF; }
+  #app.dark .wave-badge-btn {
+    background: rgba(91, 155, 255, 0.14) !important;
+    border-color: rgba(91, 155, 255, 0.30) !important;
+    color: #8ABEFF !important;
+  }
+  #app.dark .pop-menu { background: rgba(24, 24, 30, 0.96); border-color: rgba(255,255,255,0.12); }
+  #app.dark .pop-item:hover { background: rgba(255,255,255,0.07); }
+  #app.dark .apple-chk { background: #3A3A46; }
+  #app.dark .chk-pill { background: #18181E; border-color: rgba(255,255,255,0.10); color: #D4D4DC; }
+
+  /* Canvas & Nodes in Dark Mode */
+  #app.dark #viewport {
+    background-color: #0A0A0D;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  }
+  #app.dark #flow-frame {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.015);
+  }
+  #app.dark .node-card {
+    background: #16161C; border-color: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255,255,255,0.04) inset;
+  }
+  #app.dark .node-card:hover { border-color: rgba(110, 168, 255, 0.45); }
+  #app.dark .node-card.selected { border-color: #6EA8FF; box-shadow: 0 0 0 3.5px rgba(110,168,255,0.22), 0 12px 32px rgba(0,0,0,0.55); }
+  #app.dark .node-card.status-crit { border-color: rgba(233, 8, 114, 0.72); box-shadow: 0 0 0 3px rgba(233, 8, 114, 0.22), 0 10px 28px rgba(210,18,68,0.18); }
+  #app.dark .node-card.inactive { background: #111115; opacity: 0.42; }
+  #app.dark .node-hdr { background: #16161C; }
+  #app.dark .node-port { background: #16161C; border-color: #484856; }
+  #app.dark .node-inner-box { background: #1F1F27; border-color: rgba(255,255,255,0.05); }
+  #app.dark .node-people { border-top-color: rgba(255,255,255,0.07); }
+  #app.dark .spec-pill { background: #23232C; color: #C2C2CC; }
+  #app.dark .spec-pill.accent-transfer { background: rgba(91,155,255,0.16); color: #8ABEFF; }
+  #app.dark .dots-btn { background: #23232C; color: #A1A1AA; }
+  #app.dark .dots-btn:hover { background: #F5F5F7; color: #111114; }
+  #app.dark .sw-btn.off { background: #343440; color: #A1A1AA; }
+  #app.dark .lv-cell { background: #1F1F27; }
+  #app.dark .tick-bar i { background: #2A2A34; }
+  #app.dark .dbr-time-row span:first-child { color: #7EB2FF; }
+  #app.dark .st-id.grp-plan { background: rgba(91,155,255,0.18); color: #8ABEFF; }
+  #app.dark .st-id.grp-src  { background: rgba(239,100,33,0.20); color: #FF9A66; }
+  #app.dark .st-id.grp-mr   { background: rgba(233,8,114,0.22); color: #FF6BB0; }
+  #app.dark .st-id.grp-dc2  { background: rgba(52,199,89,0.18); color: #5BE37F; }
+  #app.dark .st-id.grp-ship { background: rgba(210,18,68,0.22); color: #FF6B93; }
+
+  #app.dark .buffer-tray { background: rgba(22, 22, 28, 0.94); border-color: rgba(255,255,255,0.12); }
+  #app.dark .buffer-tray.warn { background: rgba(45, 32, 12, 0.94); border-color: rgba(255,149,0,0.45); }
+  #app.dark .buffer-tray.crit { background: rgba(50, 14, 24, 0.94); border-color: rgba(233,8,114,0.55); }
+  #app.dark .cv-lb-pile .cnt { background: #1C1C24; border-color: rgba(255,255,255,0.14); color: #F5F5F7; }
+  #app.dark .cv-lb-pile.warn .cnt { background: #36250B; border-color: rgba(255,149,0,0.5); color: #FFB340; }
+  #app.dark .cv-lb-pile.crit .cnt { background: var(--bt-red); border-color: var(--bt-red); color: #FFFFFF; }
+  #app.dark .cv-lb-whatif { background: #1F1F27; border-color: rgba(255,255,255,0.08); }
+  #app.dark .cv-lb-whatif button { background: #2A2A35; border-color: rgba(255,255,255,0.12); color: #FFFFFF; }
+  #app.dark .cv-lb-whatif button:hover { background: #F5F5F7; color: #111114; }
+  #app.dark .asme-ribbon { background: rgba(20, 20, 26, 0.92); }
+  #app.dark .asme-title-tag { background: #2C2C36; }
+  #app.dark .asme-stack-bar { background: #2A2A34; }
+  #app.dark.asme-on .node-card.va-NVA:not(.inactive) { background: #1F141A; }
+
+  /* Floating Dock, Zoom, Legend in Dark Mode */
+  #app.dark .dynamic-dock {
+    background: rgba(26, 26, 33, 0.92);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+  }
+  #app.dark .zoom-pad, #app.dark .legend-pad {
+    background: rgba(22, 22, 28, 0.90); border-color: rgba(255,255,255,0.12);
+  }
+  #app.dark .zoom-pad button:hover { background: rgba(255,255,255,0.10); }
+
+  /* Drawer, Modals, Tables, Waves, Manual in Dark Mode */
+  #app.dark .drawer { background: rgba(20, 20, 26, 0.96); border-color: rgba(255,255,255,0.12); }
+  #app.dark .drawer-hdr { background: #18181F; color: #F5F5F7; }
+  #app.dark .drawer-foot { background: #141419; }
+  #app.dark .modal-box { background: #16161C; border-color: rgba(255,255,255,0.12); }
+  #app.dark .fld input, #app.dark .fld select, #app.dark .fld textarea {
+    background: #22222B; border-color: rgba(255,255,255,0.10); color: #F5F5F7;
+  }
+  #app.dark .fld input:focus, #app.dark .fld select:focus, #app.dark .fld textarea:focus {
+    background: #282834; border-color: #6EA8FF;
+  }
+  #app.dark .panel-card, #app.dark .toc-box, #app.dark .wg-tl-wrap {
+    background: #141419; border-color: rgba(255,255,255,0.08);
+  }
+  #app.dark .wg-row { background: #1B1B22; }
+  #app.dark .wg-fld input[type=number], #app.dark .wg-fld input.t24,
+  #app.dark .wg-stepper button, #app.dark table.data-tbl input, #app.dark table.data-tbl select {
+    background: #22222B; border-color: rgba(255,255,255,0.12); color: #F5F5F7;
+  }
+  #app.dark .wg-pill.active { background: #F5F5F7; color: #111114; }
+  #app.dark table.data-tbl th { background: #1E1E26; color: #F5F5F7; }
+  #app.dark table.data-tbl tr:nth-child(even) td { background: #191920; }
+  #app.dark .wg-tl-break { background: repeating-linear-gradient(45deg, #252530, #252530 6px, #1B1B22 6px, #1B1B22 12px); }
+  #app.dark .formula-box { background: #1C1C24; border-left-color: #6EA8FF; color: #F5F5F7; }
+  #app.dark .manual-sec h4 { color: #7EB2FF; }
+  #app.dark #toast { background: rgba(245, 245, 247, 0.94); color: #111114; }
+
 </style>
 </head>
 <body>
@@ -1073,6 +1234,10 @@
     </nav>
 
     <div class="toolbar-actions">
+      <button class="btn" id="btn-theme" onclick="toggleTheme()" title="สลับโหมดสว่าง / โหมดมืด (Light / Dark Mode)">
+        <svg id="theme-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="theme-txt">Dark</span>
+      </button>
       <button class="btn" id="btn-compact" onclick="toggleCompact()" title="ย่อ/ขยายแถบด้านบน เพื่อเพิ่มพื้นที่แผนผัง">
         <svg id="compact-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg>
         <span id="compact-txt">ย่อแถบบน</span>
@@ -1179,8 +1344,9 @@
         <div id="nodes-layer"></div>
         <svg id="tokens-layer"></svg>
       </div>
+    </div>
 
-      <!-- FLOATING LEGEND (Bottom-Left) -->
+      <!-- FLOATING LEGEND (Bottom-Left — sibling of #viewport so clicks NEVER get captured!) -->
       <div class="legend-pad collapsed" id="legend-pad">
         <button class="lg-toggle" onclick="toggleLegend()" title="ย่อ/ขยายคำอธิบายสี"><span class="car"><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path d="M0 0 L10 0 L5 7 Z" fill="currentColor"/></svg></span><span id="lg-toggle-txt">คำอธิบายสี/เส้น (แสดง)</span></button>
         <div class="lg-row"><b class="lg-h">ชนิดเส้น</b>
@@ -1235,7 +1401,6 @@
         <button onclick="zoomBy(1.18)" title="ซูมเข้า">+</button>
         <button onclick="fitToView()" title="พอดีหน้าจอ" style="font-size:10.5px;">FIT</button>
       </div>
-    </div>
   </main>
 
   <!-- TAB 2: WAVE GENERATOR (1-24 WAVES) & 18 BRANCHES PLAN -->
@@ -1532,6 +1697,40 @@ let sim = {
   topOverflow: 0
 };
 
+
+
+function isDarkTheme() {
+  const app = document.getElementById("app");
+  return !!(app && app.classList.contains("dark"));
+}
+function applyTheme(dark, silent = false) {
+  const app = document.getElementById("app");
+  if (app) app.classList.toggle("dark", !!dark);
+  const ico = document.getElementById("theme-ico");
+  const txt = document.getElementById("theme-txt");
+  if (ico) {
+    ico.innerHTML = dark
+      ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  }
+  if (txt) txt.textContent = dark ? "Light" : "Dark";
+  if (!silent) {
+    renderEdgesSVG();
+    updateStatusCards();
+  }
+}
+function toggleTheme() {
+  const next = !isDarkTheme();
+  applyTheme(next, false);
+  try { localStorage.setItem("simTheme", next ? "dark" : "light"); } catch (_) {}
+  toast(next ? "เปิดโหมดมืด (Obsidian Dark Mode)" : "เปิดโหมดสว่าง (Apple Light Mode)");
+}
+document.addEventListener("DOMContentLoaded", () => {
+  try {
+    const savedTheme = localStorage.getItem("simTheme");
+    if (savedTheme === "dark") applyTheme(true, true);
+  } catch (_) {}
+});
 
 function toggleOptsPopover(ev) {
   if (ev) ev.stopPropagation();
@@ -2976,16 +3175,31 @@ function renderEdgesSVG() {
   state.stations.forEach(s => nodeById[s.id] = s);
   const effEdges = getEffectiveEdges();
 
+  const dk = isDarkTheme();
+  const cInfo = dk ? "#6EA8FF" : "#163C87";
+  const cProd = dk ? "#E5E5EA" : "#1C1C21";
+  const cKanb = dk ? "#34C759" : "#079646";
+  const cByp  = dk ? "#63636A" : "#AEAEB2";
+  const cWarn = dk ? "#FF9F0A" : "#FF9500";
+  const cCrit = dk ? "#FF375F" : "#D21244";
+  const cDim  = dk ? "#2A2A34" : "#DCDCE3";
+  const cRope = dk ? "#FF2D8B" : "#E90872";
+  const cPillBg = dk ? "#1C1C24" : "#FFFFFF";
+  const cPillWarnBg = dk ? "#36250B" : "#FFFBEB";
+  const cPillCritBg = dk ? "#3B1020" : "#FBEAEE";
+  const cRopeBg = dk ? "#2E1020" : "#FFF0F7";
+  const cRopeTxt = dk ? "#FFB4D6" : "#20262B";
+
   let html = `
     <defs>
-      <marker id="arr-info" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#163C87"/></marker>
-      <marker id="arr-prod" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1C1C21"/></marker>
-      <marker id="arr-kanb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#079646"/></marker>
-      <marker id="arr-byp"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#AEAEB2"/></marker>
-      <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#FF9500"/></marker>
-      <marker id="arr-crit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D21244"/></marker>
-      <marker id="arr-dim"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D8D8DF"/></marker>
-      <marker id="arr-rope" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#E90872"/></marker>
+      <marker id="arr-info" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${cInfo}"/></marker>
+      <marker id="arr-prod" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${cProd}"/></marker>
+      <marker id="arr-kanb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${cKanb}"/></marker>
+      <marker id="arr-byp"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${cByp}"/></marker>
+      <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${cWarn}"/></marker>
+      <marker id="arr-crit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${cCrit}"/></marker>
+      <marker id="arr-dim"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${cDim}"/></marker>
+      <marker id="arr-rope" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${cRope}"/></marker>
     </defs>`;
 
   effEdges.forEach(e => {
@@ -3005,13 +3219,13 @@ function renderEdgesSVG() {
     const isBlocked = !isDim && ((dstWip > 0 && dstQUom >= dstWip) || (sim.running && dstQUom >= 6 && dstAn.util > 1));
     const isWarnPipe = !isDim && !isBlocked && ((dstWip > 0 && dstQUom >= dstWip * 0.65) || dstAn.util > 1);
 
-    let coreCol = "#1C1C21", casingCol = "rgba(28,28,33,0.08)", marker = "arr-prod";
-    if (e.type === "info")   { coreCol = "#163C87"; casingCol = "rgba(22,60,135,0.10)"; marker = "arr-info"; }
-    if (e.type === "kanban") { coreCol = "#079646"; casingCol = "rgba(7,150,70,0.12)"; marker = "arr-kanb"; }
-    if (isByp)               { coreCol = "#AEAEB2"; casingCol = "transparent"; marker = "arr-byp"; }
-    if (isWarnPipe)          { coreCol = "#FF9500"; casingCol = "rgba(255,149,0,0.22)"; marker = "arr-warn"; }
-    if (isBlocked)           { coreCol = "#D21244"; casingCol = "rgba(210,18,68,0.25)"; marker = "arr-crit"; }
-    if (isDim)               { coreCol = "#DCDCE3"; casingCol = "transparent"; marker = "arr-dim"; }
+    let coreCol = cProd, casingCol = dk ? "rgba(229,229,234,0.10)" : "rgba(28,28,33,0.08)", marker = "arr-prod";
+    if (e.type === "info")   { coreCol = cInfo; casingCol = dk ? "rgba(110,168,255,0.16)" : "rgba(22,60,135,0.10)"; marker = "arr-info"; }
+    if (e.type === "kanban") { coreCol = cKanb; casingCol = dk ? "rgba(52,199,89,0.16)" : "rgba(7,150,70,0.12)"; marker = "arr-kanb"; }
+    if (isByp)               { coreCol = cByp; casingCol = "transparent"; marker = "arr-byp"; }
+    if (isWarnPipe)          { coreCol = cWarn; casingCol = "rgba(255,149,0,0.25)"; marker = "arr-warn"; }
+    if (isBlocked)           { coreCol = cCrit; casingCol = "rgba(255,55,95,0.28)"; marker = "arr-crit"; }
+    if (isDim)               { coreCol = cDim; casingCol = "transparent"; marker = "arr-dim"; }
 
     const casingW = isBlocked ? 12 : (isWarnPipe ? 10 : 7);
     const coreW = isDim ? 1.5 : (isBlocked ? 3.8 : 2.8);
@@ -3028,7 +3242,7 @@ function renderEdgesSVG() {
     // Midpoint chevron arrow
     if (!isDim) {
       html += `<g transform="translate(${pts.mx},${pts.my}) rotate(${pts.ang})">
-        <circle r="7.5" fill="#ffffff" stroke="${coreCol}" stroke-width="1.8"/>
+        <circle r="7.5" fill="${cPillBg}" stroke="${coreCol}" stroke-width="1.8"/>
         <polygon points="-3,-3.5 4,0 -3,3.5" fill="${coreCol}"/>
       </g>`;
     }
@@ -3046,7 +3260,7 @@ function renderEdgesSVG() {
     if (lblTxt && !isDim) {
       const padW = Math.max(58, lblTxt.length * 6.4 + 14);
       const ly = pts.my - 18;
-      const bgFill = isBlocked ? "#fbeaee" : (isWarnPipe ? "#fffbeb" : "#ffffff");
+      const bgFill = isBlocked ? cPillCritBg : (isWarnPipe ? cPillWarnBg : cPillBg);
       html += `<g class="edge-label-g" ${!isByp ? `onclick="openEdgeDrawer('${e.id}')"` : ""}>
         <rect x="${pts.mx - padW/2}" y="${ly - 10}" width="${padW}" height="19" rx="9" fill="${bgFill}" stroke="${coreCol}" stroke-width="1.2"/>
         <text x="${pts.mx}" y="${ly + 3}" text-anchor="middle" font-size="10" font-weight="700" fill="${coreCol}">${esc(lblTxt)}</text>
@@ -3093,10 +3307,10 @@ function renderEdgesSVG() {
         rx = (sx + ex) / 2; ry = topEdge;
       }
       const cutStr = fmtMin(state.params.cutoffMinutes || 960);
-      html += `<path d="${dRope}" fill="none" stroke="#E90872" stroke-width="2.5" class="pipe-rope" marker-end="url(#arr-rope)"/>`;
+      html += `<path d="${dRope}" fill="none" stroke="${cRope}" stroke-width="2.5" class="pipe-rope" marker-end="url(#arr-rope)"/>`;
       html += `<g>
-        <rect x="${rx - 78}" y="${ry - 11}" width="156" height="22" rx="6" fill="#f5f3ff" stroke="#E90872" stroke-width="1.2"/>
-        <text x="${rx}" y="${ry + 3.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#20262b">DBR Rope ถอยหลังจาก ${cutStr}</text>
+        <rect x="${rx - 78}" y="${ry - 11}" width="156" height="22" rx="11" fill="${cRopeBg}" stroke="${cRope}" stroke-width="1.2"/>
+        <text x="${rx}" y="${ry + 3.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${cRopeTxt}">DBR Rope ถอยหลังจาก ${cutStr}</text>
       </g>`;
     }
   }
@@ -3223,12 +3437,13 @@ function initViewportEvents() {
   const vp = document.getElementById("viewport");
 
   vp.addEventListener("wheel", e => {
+    if (e.target.closest(".zoom-pad, .legend-pad, .dynamic-dock")) return;
     e.preventDefault();
     zoomBy(e.deltaY < 0 ? 1.1 : 0.9, e.clientX, e.clientY);
   }, { passive: false });
 
   vp.addEventListener("pointerdown", e => {
-    if (e.target.closest(".zoom-pad") || e.target.closest(".legend-pad")) return;
+    if (e.target.closest(".zoom-pad, .legend-pad, .dynamic-dock")) return;
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (activePointers.size === 2) {
       nodeDrag = null; panDrag = null;
@@ -4756,7 +4971,7 @@ function buildBentoCardsHTML(d) {
       <div class="bento-sub">${esc(d.heroSub)}</div>
     </div>`;
 
-  const ringColor = d.ringPct >= 100 ? "#34C759" : (d.heroTone === "bad" ? "#E90872" : "#163C87");
+  const ringColor = d.ringPct >= 100 ? "#34C759" : (d.heroTone === "bad" ? "#FF2D8B" : (isDarkTheme() ? "#6EA8FF" : "#163C87"));
   const progressCard = `
     <div class="bento-card">
       <div class="bento-row-split">
