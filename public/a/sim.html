@@ -279,17 +279,18 @@
   }
 
   /* Circular Ring Gauge (inspired by image_7685b1 '22%' / '64 km') */
-  .ring-wrap { position: relative; width: 46px; height: 46px; flex-shrink: 0; }
-  .ring-wrap svg { transform: rotate(-90deg); width: 46px; height: 46px; }
+  .bento-card > .bento-row-split:only-child { flex: 1; }
+  .ring-wrap { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); width: 60px; height: 60px; }
   .ring-pct {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums;
+    font-size: 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums;
   }
 
   /* Chunky Segmented Pill Gauge (inspired by image_7685b1 '57%' vertical blocks) */
-  .pill-bars { display: flex; align-items: flex-end; gap: 3px; height: 32px; flex-shrink: 0; }
+  .pill-bars { display: flex; align-items: center; gap: 4px; height: 40px; flex-shrink: 0; }
   .pill-bars i {
-    display: block; width: 8px; border-radius: 4px; background: #E5E5EA;
+    display: block; width: 9px; height: 100%; border-radius: 4px; background: #E5E5EA;
     transition: height 0.25s var(--spring), background 0.25s;
   }
 
@@ -858,11 +859,11 @@
   #app.compact .bento-card { min-height: 54px; padding: 7px 11px; border-radius: 14px; }
   #app.compact .bento-v { font-size: 13.5px; }
   #app.compact .bento-sub { font-size: 10px; }
-  #app.compact .ring-wrap { width: 36px; height: 36px; }
-  #app.compact .ring-wrap svg { width: 36px; height: 36px; }
-  #app.compact .ring-pct { font-size: 9.5px; }
-  #app.compact .pill-bars { height: 24px; }
-  #app.compact .pill-bars i { width: 6px; }
+  #app.compact .ring-wrap { width: 46px; height: 46px; }
+  #app.compact .ring-wrap svg { width: 46px; height: 46px; }
+  #app.compact .ring-pct { font-size: 12px; }
+  #app.compact .pill-bars { height: 30px; }
+  #app.compact .pill-bars i { width: 7px; }
   #app.compact .control-ribbon { padding: 5px 12px; }
   #app.compact .asme-ribbon { padding: 5px 12px; }
 
@@ -1301,6 +1302,7 @@
         <span>DO</span>
       </div>
       <button class="btn btn-light btn-sm" id="btn-lb-plan" style="display:none" onclick="lbBackToPlan()">กลับค่าตามแผน</button>
+      <button class="btn btn-light btn-sm" id="btn-clear-whatif" style="display:none" onclick="lbClearWhatIf()" title="ปรับจำนวนคนในสถานีเพื่อทดลองอยู่ กดเพื่อคืนค่าจริงทั้งหมด">คืนคนเดิม</button>
       <button class="btn btn-light btn-sm wave-badge-btn" id="lb-wave-badge" onclick="switchTab('waves')" title="คลิกเพื่อปรับจำนวนเวฟ ความถี่ และโควตา">แผน: 5 เวฟ</button>
     </div>
 
@@ -1311,7 +1313,6 @@
       </div>
       <button class="btn btn-light btn-sm" id="btn-lb-canvas" onclick="toggleLbMode()" title="เปิด/ปิดโหมด Line Balance: กองสี่เหลี่ยมงาน ปรับคน +/− และแถบเลื่อนเวลา">Line Balance</button>
       <button class="btn btn-light btn-sm" id="btn-asme-canvas" onclick="toggleAsmeMode()" title="เปิด/ปิดสัญลักษณ์ ASME และสีคุณค่า VA/NNVA/NVA">ASME & VA</button>
-      <button class="btn btn-light btn-sm" id="btn-clear-whatif" style="display:none" onclick="lbClearWhatIf()">คืนคนเดิม</button>
       <button class="btn btn-light btn-sm" id="btn-reroll" style="display:none" onclick="reRollStochastic()">สุ่มรอบใหม่</button>
 
       <!-- Clean Apple Popover for Display & Simulation Options -->
@@ -1777,9 +1778,8 @@ function renderRingGauge(pct, strokeColor) {
 function renderChunkyPillBars(utilRatio) {
   const pct = Math.max(0, utilRatio * 100);
   const col = pct > 100 ? "#D21244" : (pct >= 85 ? "#FF9500" : "#34C759");
-  const heights = [14, 20, 26, 30, 32];
   const lit = Math.min(5, Math.max(pct > 5 ? 1 : 0, Math.round((Math.min(125, pct) / 125) * 5)));
-  return '<div class="pill-bars">' + heights.map((h, i) => `<i style="height:${h}px;${i < lit ? "background:" + col : ""}"></i>`).join("") + "</div>";
+  return '<div class="pill-bars">' + [0, 1, 2, 3, 4].map(i => `<i${i < lit ? ` style="background:${col}"` : ""}></i>`).join("") + "</div>";
 }
 
 function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -2798,17 +2798,18 @@ function computeWorldBounds() {
   if (!isFinite(minX)) { minX = 0; minY = 0; maxX = 900; maxY = 800; }
   const pad = 110;
   const topPad = (state.simConfig && state.simConfig.lineBalanceMode) ? 175 : 120;
+  const botExtra = (state.simConfig && state.simConfig.showRope && (state.simConfig.orientation || "horizontal") === "horizontal") ? 70 : 0;
   worldBounds = {
     minX: minX - pad, minY: minY - topPad,
-    maxX: maxX + pad, maxY: maxY + pad + 40,
+    maxX: maxX + pad, maxY: maxY + pad + 40 + botExtra,
     w: (maxX - minX) + pad * 2,
-    h: (maxY - minY) + topPad + pad + 40
+    h: (maxY - minY) + topPad + pad + 40 + botExtra
   };
   const frame = document.getElementById("flow-frame");
   frame.style.left = (minX - 42) + "px";
   frame.style.top = (minY - (topPad - 45)) + "px";
   frame.style.width = (maxX - minX + 84) + "px";
-  frame.style.height = (maxY - minY + topPad + 20) + "px";
+  frame.style.height = (maxY - minY + topPad + 20 + botExtra) + "px";
 }
 
 function hasActivePath(startId, targetId, activeOutMap) {
@@ -2981,7 +2982,7 @@ function renderAll() {
   const bLb = document.getElementById("btn-lb-canvas");
   if (bLb) bLb.classList.toggle("active", lbm);
   const btnClr = document.getElementById("btn-clear-whatif");
-  if (btnClr) btnClr.style.display = (lbm || Object.keys(lb.nOv || {}).length > 0) ? "" : "none";
+  if (btnClr) btnClr.style.display = Object.keys(lb.nOv || {}).length > 0 ? "" : "none";
 
   lbReadParams();
   recomputeAnalytics(true);
@@ -3300,11 +3301,12 @@ function renderEdgesSVG() {
         dRope = `M ${sx} ${sy} L ${leftEdge} ${sy} L ${leftEdge} ${ey} L ${ex - 4} ${ey}`;
         rx = leftEdge; ry = (sy + ey) / 2;
       } else {
-        const topEdge = Math.min(...actives.map(s => getNodePos(s).y)) - 64;
-        const sx = lp.x + CARD_W / 2, sy = lp.y;
-        const ex = fp.x + CARD_W / 2, ey = fp.y;
-        dRope = `M ${sx} ${sy} L ${sx} ${topEdge} L ${ex} ${topEdge} L ${ex} ${ey - 4}`;
-        rx = (sx + ex) / 2; ry = topEdge;
+        const ch = getCardH();
+        const botEdge = Math.max(...actives.map(s => getNodePos(s).y)) + ch + 64;
+        const sx = lp.x + CARD_W / 2, sy = lp.y + ch;
+        const ex = fp.x + CARD_W / 2, ey = fp.y + ch;
+        dRope = `M ${sx} ${sy} L ${sx} ${botEdge} L ${ex} ${botEdge} L ${ex} ${ey + 4}`;
+        rx = (sx + ex) / 2; ry = botEdge;
       }
       const cutStr = fmtMin(state.params.cutoffMinutes || 960);
       html += `<path d="${dRope}" fill="none" stroke="${cRope}" stroke-width="2.5" class="pipe-rope" marker-end="url(#arr-rope)"/>`;
@@ -3476,9 +3478,12 @@ function initViewportEvents() {
       const dy = (e.clientY - nodeDrag.sy) / view.scale;
       const s = state.stations.find(x => x.id === nodeDrag.id);
       if (s) {
-        setNodePos(s, nodeDrag.ox + dx, nodeDrag.oy + dy);
+        let nx = nodeDrag.ox + dx, ny = nodeDrag.oy + dy;
+        if (!(e.altKey || e.ctrlKey || e.metaKey)) { const sn = snapNodePos(s.id, nx, ny); nx = sn.x; ny = sn.y; drawSnapGuides(sn.gx, sn.gy); }
+        else clearSnapGuides();
+        setNodePos(s, nx, ny);
         const card = document.querySelector(`.node-card[data-id="${s.id}"]`);
-        if (card) { card.style.left = Math.round(nodeDrag.ox + dx) + "px"; card.style.top = Math.round(nodeDrag.oy + dy) + "px"; }
+        if (card) { card.style.left = Math.round(nx) + "px"; card.style.top = Math.round(ny) + "px"; }
         computeWorldBounds();
         renderEdgesSVG();
         renderTokensSVG();
@@ -3498,6 +3503,7 @@ function initViewportEvents() {
     if (activePointers.size < 2) pinchStart = null;
     if (nodeDrag) {
       nodeDrag = null;
+      clearSnapGuides();
       clampView(); applyViewTransform();
       saveLocalState(true);
     }
@@ -3509,6 +3515,36 @@ function initViewportEvents() {
   vp.addEventListener("pointerup", endPointer);
   vp.addEventListener("pointercancel", endPointer);
   window.addEventListener("resize", () => { clampView(); applyViewTransform(); });
+}
+
+/* Smart guides: เวลาลากกล่องสถานี จะดูดเข้าแนวเดียวกับกล่องอื่น (ขอบซ้าย/กึ่งกลาง/ขอบขวา และขอบบน/กึ่งกลาง/ขอบล่าง) พร้อมแสดงเส้นนำทาง; กด Alt/Ctrl ค้างเพื่อลากอิสระ */
+function snapNodePos(selfId, nx, ny) {
+  const W = CARD_W, H = getCardH(), thr = 9 / Math.max(0.05, view.scale);
+  const others = state.stations.filter(s => s.id !== selfId && isStationActive(s)).map(getNodePos);
+  let bestX = null, bestY = null;
+  others.forEach(p => {
+    [0, W / 2, W].forEach(sa => [0, W / 2, W].forEach(oa => {
+      const d = (p.x + oa) - (nx + sa);
+      if (Math.abs(d) <= thr && (bestX === null || Math.abs(d) < Math.abs(bestX.d))) bestX = { d, line: p.x + oa };
+    }));
+    [0, H / 2, H].forEach(sa => [0, H / 2, H].forEach(oa => {
+      const d = (p.y + oa) - (ny + sa);
+      if (Math.abs(d) <= thr && (bestY === null || Math.abs(d) < Math.abs(bestY.d))) bestY = { d, line: p.y + oa };
+    }));
+  });
+  return { x: bestX ? nx + bestX.d : nx, y: bestY ? ny + bestY.d : ny, gx: bestX ? bestX.line : null, gy: bestY ? bestY.line : null };
+}
+function clearSnapGuides() { const g = document.getElementById("snap-guides"); if (g) g.innerHTML = ""; }
+function drawSnapGuides(gx, gy) {
+  const world = document.getElementById("world"); if (!world) return;
+  let g = document.getElementById("snap-guides");
+  if (!g) { g = document.createElement("div"); g.id = "snap-guides"; g.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:6;"; world.appendChild(g); }
+  const wb = worldBounds || { minX: -2000, minY: -2000, w: 6000, h: 6000 };
+  const col = "#E90872", pad = 4000;
+  let html = "";
+  if (gx !== null) html += `<div style="position:absolute;left:${gx}px;top:${wb.minY - pad}px;width:0;height:${wb.h + pad * 2}px;border-left:1.5px dashed ${col};"></div>`;
+  if (gy !== null) html += `<div style="position:absolute;top:${gy}px;left:${wb.minX - pad}px;height:0;width:${wb.w + pad * 2}px;border-top:1.5px dashed ${col};"></div>`;
+  g.innerHTML = html;
 }
 
 function onNodePointerDown(e, id) {
@@ -4355,9 +4391,9 @@ function openEdgeDrawer(edgeId) {
     <div class="fld-row2">
       <div class="fld"><label>ประเภทท่อ</label>
         <select id="ee-type">
-          <option value="info" ${e.type==="info"?"selected":""}>Info Flow (น้ำเงิน)</option>
-          <option value="product" ${e.type==="product"?"selected":""}>Product Flow (เขียวอมฟ้า)</option>
-          <option value="kanban" ${e.type==="kanban"?"selected":""}>Move Kanban (เขียวมรกต)</option>
+          <option value="info" ${e.type==="info"?"selected":""}>Info Flow</option>
+          <option value="product" ${e.type==="product"?"selected":""}>Product Flow</option>
+          <option value="kanban" ${e.type==="kanban"?"selected":""}>Move Kanban</option>
         </select>
       </div>
       <div class="fld"><label>สัดส่วนแยกไหล (% Split)</label><input type="number" min="1" max="100" id="ee-split" value="${Math.round((e.splitPct ?? 1)*100)}"></div>
