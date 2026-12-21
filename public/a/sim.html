@@ -9,161 +9,475 @@
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <title>Outbound Flow & Mini Plant Sim Studio</title>
 <style>
-  /* Pretendard runs one weight heavier than Kanit at the same CSS weight (optical match); English + digits only (Thai stays Kanit; unicode-range avoids Safari Thai fallback issue) */
-  @font-face{font-family:'PretendardLat';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
-  @font-face{font-family:'PretendardLat';font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
-  @font-face{font-family:'PretendardLat';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
-  @font-face{font-family:'PretendardLat';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
-  @font-face{font-family:'PretendardLat';font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Black.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
+  /* Typography: Pretendard (Latin/Digits) + Kanit (Thai) — crisp Apple geometric feel */
+  @font-face{font-family:'PretendardLat';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
+  @font-face{font-family:'PretendardLat';font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
+  @font-face{font-family:'PretendardLat';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
+  @font-face{font-family:'PretendardLat';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
+  @font-face{font-family:'PretendardLat';font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
+
   :root {
-    --bg: #f5f6f8;
-    --surface: #ffffff;
-    --surface-2: #f5f6f8;
-    --border: #e4e5e6;
-    --border-strong: #8a9992;
-    --text: #2a3239;
-    --text-muted: #555b61;
-    --text-light: #6a6f74;
-    --primary: #2a3239;
-    --primary-dark: #20262b;
-    --teal: #2a3239;
-    --indigo: #d21244;
-    --amber: #b45309;
-    --amber-bg: #fef3c7;
-    --red: #d21244;
-    --red-bg: #fbeaee;
-    --green: #15803d;
-    --green-bg: #dcfce7;
-    --shadow: 0 4px 12px rgba(42,50,57, 0.08);
-    --radius: 10px;
-    --font: 'PretendardLat', 'Kanit', sans-serif;
+    /* Apple Surfaces */
+    --bg: #F2F2F5;
+    --surface: #FFFFFF;
+    --surface-2: #F6F6F9;
+    --surface-glass: rgba(255, 255, 255, 0.82);
+    --obsidian: #111114;
+    --obsidian-2: #1C1C21;
+    --border: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.16);
+    --text: #141417;
+    --text-muted: #63636A;
+    --text-light: #8E8E95;
+
+    /* Apple UI Semantics */
+    --apple-green: #34C759;
+    --apple-green-bg: #EAF9EE;
+    --apple-red: #FF3B30;
+    --apple-red-bg: #FFECEB;
+    --apple-amber: #FF9500;
+    --apple-amber-bg: #FFF5E5;
+    --apple-blue: #007AFF;
+
+    /* Boonthavorn Signature CI Palette */
+    --bt-red: #D21244;
+    --bt-red-bright: #EA0000;
+    --bt-pink: #E90872;
+    --bt-blue: #163C87;
+    --bt-green: #079646;
+    --bt-orange: #EF6421;
+
+    /* Legacy variable aliases for seamless compatibility */
+    --primary: #141417;
+    --primary-dark: #000000;
+    --teal: #163C87;
+    --indigo: #D21244;
+    --amber: #C26B00;
+    --amber-bg: #FFF4E5;
+    --red: #D21244;
+    --red-bg: #FDECEF;
+    --green: #079646;
+    --green-bg: #E7F7EE;
+
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+    --shadow-island: 0 16px 40px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.09) inset;
+    --radius: 18px;
+    --font: 'PretendardLat', 'Kanit', -apple-system, BlinkMacSystemFont, sans-serif;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
   }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
     overflow: hidden; font-family: var(--font);
     background: var(--bg); color: var(--text); font-size: 13px;
+    -webkit-font-smoothing: antialiased;
   }
   #app {
-    display: flex; flex-direction: column; position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden;
+    display: flex; flex-direction: column; position: fixed; inset: 0;
+    width: 100%; height: 100%; overflow: hidden; background: var(--bg);
   }
 
-  /* Top Bar */
+  /* =====================================================================
+   * 1. FROSTED APPLE TOP NAVIGATION BAR
+   * ===================================================================== */
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 8px 14px; background: #2a3239; color: #fff;
-    border-bottom: 1px solid #2a3239; flex-shrink: 0; flex-wrap: wrap; z-index: 40;
+    gap: 12px; padding: 9px 16px;
+    background: var(--surface-glass);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    color: var(--text); flex-shrink: 0; flex-wrap: nowrap; z-index: 45;
   }
-  .brand-group { display: flex; align-items: center; gap: 10px; }
-  .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; }
+  .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--obsidian); padding: 6px 9px; border-radius: 11px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.14); flex-shrink: 0;
+  }
+  .brand-mark i {
+    display: block; width: 6px; height: 6px; border-radius: 99px;
+  }
+  .brand-title {
+    font-size: 14.5px; font-weight: 800; letter-spacing: -0.2px;
+    color: var(--text); white-space: nowrap;
+  }
+  .brand-sub {
+    font-size: 11px; font-weight: 600; color: var(--text-light); margin-left: 2px;
+  }
+
   .sync-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
-    border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer;
-    background: #2a3239; color: #e4e5e6; border: 1px solid #555b61; transition: 0.15s;
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    background: var(--surface-2); color: var(--text-muted);
+    border: 1px solid var(--border); transition: all 0.2s var(--spring);
+    font-family: var(--font);
   }
-  .sync-pill:hover { background: #555b61; color: #fff; }
-  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #8a9992; }
-  .sync-pill.connected .sync-dot { background: #22c55e; }
-  .sync-pill.connected { color: #86efac; border-color: #16a34a; }
-  .sync-pill.syncing .sync-dot { background: #f59e0b; animation: pulse 1s infinite; }
-  .sync-pill.error .sync-dot { background: #d21244; }
-  .sync-pill.error { border-color: #d21244; color: #fda4af; }
-  #sync-status-text { display: inline-block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .sync-pill:hover { background: #fff; border-color: var(--border-strong); color: var(--text); transform: translateY(-0.5px); }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #AEAEB2; flex-shrink: 0; }
+  .sync-pill.connected { background: var(--apple-green-bg); border-color: rgba(52,199,89,0.35); color: #0B7A35; }
+  .sync-pill.connected .sync-dot { background: var(--apple-green); box-shadow: 0 0 0 3px rgba(52,199,89,0.22); }
+  .sync-pill.syncing { background: var(--apple-amber-bg); border-color: rgba(255,149,0,0.35); color: var(--amber); }
+  .sync-pill.syncing .sync-dot { background: var(--apple-amber); animation: pulse 1s infinite; }
+  .sync-pill.error { background: var(--apple-red-bg); border-color: rgba(255,59,48,0.35); color: var(--bt-red); }
+  .sync-pill.error .sync-dot { background: var(--apple-red); }
+  #sync-status-text { display: inline-block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
 
-  .nav-tabs { display: flex; gap: 4px; background: #2a3239; padding: 3px; border-radius: 8px; }
+  /* Apple Segmented Nav Tabs */
+  .nav-tabs {
+    display: inline-flex; gap: 3px; background: rgba(118, 118, 128, 0.11);
+    padding: 3px; border-radius: 12px; flex-shrink: 0;
+  }
   .nav-tab {
-    border: none; background: transparent; color: #e4e5e6; padding: 6px 12px;
-    border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
-    font-family: var(--font); transition: 0.15s; white-space: nowrap;
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 6px 14px; border-radius: 9px; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: var(--font); transition: all 0.22s var(--spring);
+    white-space: nowrap;
   }
-  .nav-tab.active { background: #ffffff; color: #2a3239; }
-  .nav-tab:hover:not(.active) { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-tab.active {
+    background: #FFFFFF; color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 0.5px 1px rgba(0,0,0,0.06);
+  }
+  .nav-tab:hover:not(.active) { color: var(--text); }
 
-  .toolbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .toolbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* Tactile Apple Buttons */
   .btn {
-    display: inline-flex; align-items: center; gap: 5px;
-    border: 1px solid #555b61; background: #2a3239; color: #f5f6f8;
-    padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
-    cursor: pointer; font-family: var(--font); transition: 0.15s; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    border: 1px solid var(--border); background: #FFFFFF; color: var(--text);
+    padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: var(--font); transition: all 0.18s var(--spring);
+    white-space: nowrap; box-shadow: var(--shadow-xs);
   }
-  .btn:hover { background: #555b61; }
-  .btn-primary { background: var(--primary); border-color: #20262b; color: #fff; }
-  .btn-primary:hover { background: var(--primary-dark); }
-  .btn-teal { background: var(--teal); border-color: #2a3239; color: #fff; }
-  .btn-teal:hover { background: #20262b; }
-  .btn-light { background: #ffffff; border: 1px solid var(--border); color: var(--text); }
-  .btn-light:hover { background: #f5f6f8; }
-  .btn-light.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .btn-danger { background: #fbeaee; border: 1px solid #e37995; color: var(--red); }
-  .btn-danger:hover { background: #f6ccd8; }
-  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); transform: translateY(-0.5px); }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--obsidian); border-color: var(--obsidian); color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+  }
+  .btn-primary:hover { background: #26262C; border-color: #26262C; color: #fff; }
+  .btn-teal {
+    background: var(--bt-blue); border-color: var(--bt-blue); color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(22, 60, 135, 0.24);
+  }
+  .btn-teal:hover { background: #1D4BA3; border-color: #1D4BA3; color: #fff; }
+  .btn-accent {
+    background: var(--bt-red); border-color: var(--bt-red); color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(210, 18, 68, 0.26);
+  }
+  .btn-accent:hover { background: #B80E3B; color: #fff; }
+  .btn-light { background: #FFFFFF; border: 1px solid var(--border); color: var(--text); }
+  .btn-light:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn-light.active {
+    background: var(--obsidian); color: #FFFFFF; border-color: var(--obsidian);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  }
+  .btn-danger { background: var(--apple-red-bg); border: 1px solid rgba(255,59,48,0.28); color: var(--bt-red); box-shadow: none; }
+  .btn-danger:hover { background: #FFD8D6; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 9px; }
+  .btn-pill { border-radius: 999px; }
+
   .sel {
-    background: #2a3239; color: #fff; border: 1px solid #555b61;
-    padding: 5px 8px; border-radius: 7px; font-size: 12px; font-family: var(--font);
-    max-width: 230px;
+    background: #FFFFFF; color: var(--text); border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    font-family: var(--font); max-width: 240px; cursor: pointer;
+    box-shadow: var(--shadow-xs); outline: none; transition: 0.15s;
   }
-  .sel-light {
-    background: #fff; color: var(--text); border: 1px solid var(--border);
-    padding: 6px 8px; border-radius: 6px; font-size: 12px; font-family: var(--font); width: 100%;
-  }
+  .sel:hover, .sel:focus { border-color: var(--bt-blue); }
 
-  /* Subbar: KPI & Live Andon Strip */
-  .kpibar {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 7px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
-    flex-shrink: 0; flex-wrap: wrap; z-index: 30;
-  }
-  .kpi-list { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .kpi-chip {
-    display: flex; flex-direction: column; padding: 3px 10px;
-    border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border);
-    min-width: 108px;
-  }
-  .kpi-chip.clickable { cursor: pointer; }
-  .kpi-chip.clickable:hover { border-color: var(--primary); background: #f5f6f8; }
-  .kpi-lbl { font-size: 10px; font-weight: 600; color: var(--text-light); }
-  .kpi-val { font-size: 13px; font-weight: 700; color: var(--text); }
-  .kpi-val.red { color: var(--red); }
-  .kpi-val.amber { color: var(--amber); }
-  .kpi-val.green { color: var(--green); }
-
-  .andon-strip {
-    display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px;
-    border-radius: 8px; font-size: 12px; font-weight: 700; border: 1px solid var(--border);
-    background: var(--surface-2); color: var(--text-muted); cursor: pointer;
-  }
-  .andon-strip.warn { background: var(--amber-bg); border-color: #f59e0b; color: var(--amber); }
-  .andon-strip.crit { background: var(--red-bg); border-color: #d21244; color: var(--red); }
-  .andon-strip.ok   { background: var(--green-bg); border-color: #22c55e; color: var(--green); }
-  .andon-lamp { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
-
-  /* Sub Controls Bar (Canvas View Only) */
-  .canvas-controls {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 6px 14px; background: #f5f6f8; border-bottom: 1px solid var(--border);
-    flex-shrink: 0; flex-wrap: wrap; z-index: 25;
-  }
-  .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  /* Apple Segmented Control */
   .seg-group {
-    display: inline-flex; background: #e4e5e6; padding: 2px; border-radius: 7px; gap: 2px;
+    display: inline-flex; background: rgba(118, 118, 128, 0.11);
+    padding: 2.5px; border-radius: 10px; gap: 2px;
   }
   .seg-btn {
-    border: none; background: transparent; color: var(--text-muted); padding: 4px 10px;
-    border-radius: 5px; font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: var(--font);
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 4.5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; font-family: var(--font); transition: all 0.2s var(--spring);
+    white-space: nowrap;
   }
-  .seg-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(42,50,57,0.1); }
+  .seg-btn.active {
+    background: #FFFFFF; color: var(--text);
+    box-shadow: 0 1.5px 5px rgba(0,0,0,0.09);
+  }
+  .seg-btn:hover:not(.active) { color: var(--text); }
 
-  /* Main View Containers */
+  /* =====================================================================
+   * 2. APPLE BENTO SUMMARY STRIP (Obsidian Hero + White Ring & Pill Widgets)
+   * ===================================================================== */
+  .bento-strip {
+    display: grid;
+    grid-template-columns: 1.45fr 1.15fr 1.15fr 1.1fr 1.15fr;
+    gap: 10px; padding: 10px 16px 8px;
+    background: var(--bg); flex-shrink: 0; z-index: 30;
+  }
+  @media (max-width: 1180px) {
+    .bento-strip { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 780px) {
+    .bento-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  #app[data-tab="waves"] .bento-strip, #app[data-tab="manual"] .bento-strip,
+  #app[data-tab="waves"] #sim-bar, #app[data-tab="manual"] #sim-bar { display: none; }
+
+  .bento-card {
+    position: relative; overflow: hidden;
+    background: #FFFFFF; border: 1px solid var(--border);
+    border-radius: 18px; padding: 11px 14px;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+    min-height: 76px; transition: transform 0.2s var(--spring), box-shadow 0.2s;
+  }
+  .bento-card.clickable { cursor: pointer; }
+  .bento-card.clickable:hover { transform: translateY(-1.5px); box-shadow: var(--shadow-lg); }
+
+  /* Obsidian Dark Hero Card (inspired by image_7685b1 + video_1 radial bottom glow!) */
+  .bento-card.hero-dark {
+    background: var(--obsidian); color: #FFFFFF;
+    border-color: rgba(255,255,255,0.08);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  }
+  .bento-card.hero-dark::after {
+    content: ""; position: absolute; left: -10%; right: -10%; bottom: -26px; height: 54px;
+    border-radius: 50%; filter: blur(22px); opacity: 0.62; pointer-events: none;
+    background: radial-gradient(circle, var(--hero-glow, var(--bt-green)) 0%, transparent 72%);
+    transition: background 0.4s ease;
+  }
+  .bento-card.hero-dark.tone-ok   { --hero-glow: #34C759; }
+  .bento-card.hero-dark.tone-warn { --hero-glow: #EF6421; }
+  .bento-card.hero-dark.tone-bad  { --hero-glow: #E90872; }
+
+  .bento-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    position: relative; z-index: 2;
+  }
+  .bento-k {
+    font-size: 10.5px; font-weight: 700; color: var(--text-light);
+    letter-spacing: 0.1px; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .hero-dark .bento-k { color: rgba(255,255,255,0.62); }
+  .bento-v {
+    font-size: 15.5px; font-weight: 800; color: var(--text); line-height: 1.2;
+    font-variant-numeric: tabular-nums; position: relative; z-index: 2;
+    letter-spacing: -0.2px;
+  }
+  .hero-dark .bento-v { color: #FFFFFF; font-size: 16px; }
+  .bento-sub {
+    font-size: 11px; font-weight: 600; color: var(--text-muted);
+    position: relative; z-index: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hero-dark .bento-sub { color: rgba(255,255,255,0.7); }
+
+  .bento-row-split {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    position: relative; z-index: 2;
+  }
+
+  /* Circular Ring Gauge (inspired by image_7685b1 '22%' / '64 km') */
+  .ring-wrap { position: relative; width: 46px; height: 46px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); width: 46px; height: 46px; }
+  .ring-pct {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums;
+  }
+
+  /* Chunky Segmented Pill Gauge (inspired by image_7685b1 '57%' vertical blocks) */
+  .pill-bars { display: flex; align-items: flex-end; gap: 3px; height: 32px; flex-shrink: 0; }
+  .pill-bars i {
+    display: block; width: 8px; border-radius: 4px; background: #E5E5EA;
+    transition: height 0.25s var(--spring), background 0.25s;
+  }
+
+  /* Status Dot Lamp */
+  .status-dot { width: 8px; height: 8px; border-radius: 99px; display: inline-block; flex-shrink: 0; }
+  .status-dot.ok   { background: var(--apple-green); box-shadow: 0 0 8px rgba(52,199,89,0.7); }
+  .status-dot.warn { background: var(--apple-amber); box-shadow: 0 0 8px rgba(255,149,0,0.7); }
+  .status-dot.bad  { background: var(--bt-pink); box-shadow: 0 0 10px rgba(233,8,114,0.85); animation: pulse 1.2s infinite; }
+
+  /* 2x2 Mini Metrics Bento (Card 5) */
+  .mini-grid-4 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px;
+    position: relative; z-index: 2;
+  }
+  .mg-item { display: flex; flex-direction: column; min-width: 0; }
+  .mg-lbl { font-size: 9.5px; font-weight: 600; color: var(--text-light); line-height: 1.1; }
+  .mg-val { font-size: 12.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mg-val.red { color: var(--bt-red); }
+  .mg-val.green { color: var(--bt-green); }
+  .mg-val.blue { color: var(--bt-blue); }
+
+  /* Semantic Status Pill */
+  .tag-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+    border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+  }
+  .tag-pill.ok   { background: var(--apple-green-bg); color: var(--bt-green); }
+  .tag-pill.warn { background: var(--apple-amber-bg); color: var(--amber); }
+  .tag-pill.bad  { background: var(--red-bg); color: var(--bt-red); }
+  .tag-pill.blue { background: #EBF1FB; color: var(--bt-blue); }
+  .tag-pill.dark { background: rgba(255,255,255,0.14); color: #fff; }
+
+  /* =====================================================================
+   * 3. SECONDARY RIBBON (Clean Single-Row Controls — Zero Clutter!)
+   * ===================================================================== */
+  .control-ribbon {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px 10px; padding: 6px 16px 8px;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; flex-wrap: wrap; z-index: 35;
+  }
+  .ribbon-grp { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  .inline-input-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #FFFFFF; border: 1px solid var(--border);
+    border-radius: 10px; padding: 3px 9px; font-size: 11.5px; font-weight: 700;
+    color: var(--text-muted); box-shadow: var(--shadow-xs);
+  }
+  .inline-input-pill input {
+    border: none; outline: none; background: var(--surface-2);
+    border-radius: 6px; padding: 2.5px 6px; font-family: var(--font);
+    font-size: 12px; font-weight: 800; color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .inline-input-pill input:focus { background: #EBF1FB; color: var(--bt-blue); }
+  .inline-input-pill input.t24 { width: 52px; text-align: center; }
+  .inline-input-pill input[type=number] { width: 62px; text-align: center; }
+
+  /* Options Popover Dropdown */
+  .pop-wrap { position: relative; display: inline-flex; }
+  .pop-menu {
+    display: none; position: absolute; top: calc(100% + 8px); right: 0; min-width: 224px;
+    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 8px;
+    box-shadow: var(--shadow-lg); z-index: 90; flex-direction: column; gap: 4px;
+  }
+  .pop-menu.open { display: flex; animation: popIn 0.16s var(--spring); }
+  @keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .pop-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    color: var(--text); cursor: pointer; transition: 0.15s;
+  }
+  .pop-item:hover { background: var(--surface-2); }
+  .pop-sep { height: 1px; background: var(--border); margin: 3px 6px; }
+
+  /* Apple Switch inside Popover / Ribbon */
+  .apple-chk {
+    appearance: none; -webkit-appearance: none;
+    width: 34px; height: 20px; border-radius: 99px; background: #D1D1D6;
+    position: relative; cursor: pointer; outline: none; transition: 0.2s var(--spring); flex-shrink: 0; margin: 0;
+  }
+  .apple-chk::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+    transition: transform 0.2s var(--spring);
+  }
+  .apple-chk:checked { background: var(--apple-green); }
+  .apple-chk:checked::after { transform: translateX(14px); }
+
+  .chk-pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: #FFFFFF; cursor: pointer; color: var(--text-muted); box-shadow: var(--shadow-xs);
+  }
+  .chk-pill input { margin: 0; accent-color: var(--bt-pink); }
+
+  /* =====================================================================
+   * 4. FLOATING "DYNAMIC ISLAND" SIMULATION DOCK (Bottom-Center of Canvas!)
+   *    Inspired by image_8b1fa8.jpg + video_2.mp4 Boonthavorn Spectrum Glow!
+   * ===================================================================== */
+  .dynamic-dock {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+    z-index: 32; display: flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 20px;
+    background: rgba(17, 17, 20, 0.90);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    color: #FFFFFF; box-shadow: var(--shadow-island);
+    max-width: calc(100% - 140px); overflow: hidden;
+  }
+  /* Living Boonthavorn 5-Color Spectrum Wave along bottom edge when Simulating! (video_2.mp4) */
+  .dynamic-dock::before {
+    content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--bt-orange), var(--bt-pink), var(--bt-red-bright), var(--bt-blue), var(--bt-green), var(--bt-orange));
+    background-size: 240% 100%;
+    opacity: 0.25; transition: opacity 0.3s, height 0.3s;
+  }
+  .dynamic-dock.is-running::before {
+    opacity: 1; height: 3.5px;
+    animation: spectrumFlow 2.6s linear infinite;
+    box-shadow: 0 0 14px rgba(233, 8, 114, 0.65);
+  }
+  @keyframes spectrumFlow { from { background-position: 0% 50%; } to { background-position: 240% 50%; } }
+
+  .dock-play-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: none; border-radius: 13px; padding: 7px 14px;
+    background: var(--bt-red); color: #FFFFFF;
+    font-family: var(--font); font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s var(--spring); white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(210, 18, 68, 0.45);
+  }
+  .dock-play-btn:hover { background: #E4184E; transform: scale(1.03); }
+  .dock-play-btn:active { transform: scale(0.96); }
+  .dynamic-dock.is-running .dock-play-btn {
+    background: #FFFFFF; color: var(--obsidian);
+    box-shadow: 0 4px 14px rgba(255,255,255,0.25);
+  }
+
+  .dock-icon-btn {
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.88); height: 32px; padding: 0 10px;
+    border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-family: var(--font); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.16s var(--spring); white-space: nowrap;
+  }
+  .dock-icon-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
+  .dock-icon-btn.active { background: #FFFFFF; color: var(--obsidian); border-color: #FFFFFF; }
+
+  .dock-clock {
+    font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums;
+    letter-spacing: 0.4px; color: #FFFFFF; min-width: 54px; text-align: center;
+    padding: 0 4px;
+  }
+  .dock-sep { width: 1px; height: 22px; background: rgba(255,255,255,0.14); flex-shrink: 0; }
+
+  .dock-seg {
+    display: inline-flex; background: rgba(255,255,255,0.08); padding: 2px; border-radius: 10px; gap: 1px;
+  }
+  .dock-seg .seg-btn {
+    color: rgba(255,255,255,0.68); padding: 4px 7px; font-size: 11px; border-radius: 8px;
+  }
+  .dock-seg .seg-btn:hover:not(.active) { color: #fff; }
+  .dock-seg .seg-btn.active { background: #FFFFFF; color: var(--obsidian); box-shadow: none; }
+
+  .dock-slider-wrap {
+    display: none; align-items: center; gap: 6px; padding: 0 4px;
+  }
+  #app.lb-on .dock-slider-wrap { display: inline-flex; }
+  .dock-slider-wrap input[type=range] {
+    width: 128px; accent-color: var(--bt-pink); cursor: pointer;
+  }
+
+  /* =====================================================================
+   * 5. MAIN VIEWPORT & WORKFLOW CANVAS (image_f5af23.jpg)
+   * ===================================================================== */
   .view-pane { display: none; flex: 1; min-height: 0; position: relative; overflow: hidden; }
   .view-pane.active { display: flex; flex-direction: column; }
 
-  /* Viewport & World Canvas */
   #viewport {
     position: relative; flex: 1; width: 100%; height: 100%; overflow: hidden;
-    background-color: #f5f6f8;
-    background-image: radial-gradient(#e4e5e6 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(15, 23, 42, 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
     touch-action: none; user-select: none; cursor: grab;
   }
   #viewport.panning { cursor: grabbing; }
@@ -171,634 +485,581 @@
 
   #world {
     position: absolute; top: 0; left: 0; transform-origin: 0 0; text-rendering: geometricPrecision;
-    opacity: 0; transition: opacity 0.12s ease;
+    opacity: 0; transition: opacity 0.14s ease;
   }
   #world.ready { opacity: 1; }
   #flow-frame {
-    position: absolute; border: 2px dashed #e4e5e6; border-radius: 16px;
-    background: rgba(255, 255, 255, 0.52); pointer-events: none;
+    position: absolute; border: 1.5px dashed rgba(15, 23, 42, 0.10); border-radius: 28px;
+    background: rgba(255, 255, 255, 0.34); pointer-events: none;
   }
-  #svg-layer {
-    position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; z-index: 5;
-  }
+  #svg-layer { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; z-index: 5; }
   #svg-layer .edge-hit { pointer-events: stroke; cursor: pointer; }
   #svg-layer .edge-label-g { pointer-events: all; cursor: pointer; }
   #nodes-layer { position: absolute; top: 0; left: 0; z-index: 10; }
   #tokens-layer { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; z-index: 20; }
 
   /* Pipeline SVG Animations */
-  .pipe-dash {
-    stroke-dasharray: 8 10;
-    animation: flowDash 1.2s linear infinite;
-  }
+  .pipe-dash { stroke-dasharray: 6 12; animation: flowDash 1.3s linear infinite; }
   .pipe-dash.slow { animation-duration: 3.4s; }
   .pipe-dash.blocked { animation-play-state: paused; stroke-dasharray: 3 6; opacity: 0.7; }
-  .pipe-rope { stroke-dasharray: 7 7; animation: flowDashRev 2.2s linear infinite; }
+  .pipe-rope { stroke-dasharray: 6 6; animation: flowDashRev 2.4s linear infinite; }
   @keyframes flowDash { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
-  @keyframes flowDashRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 28; } }
+  @keyframes flowDashRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 24; } }
 
-  /* Station Card */
+  /* =====================================================================
+   * 6. APPLE × BOONTHAVORN STATION CARD (image_f5af23 + image_7685b1 + image_3d8c72)
+   * ===================================================================== */
   .node-card {
-    position: absolute; width: 266px; background: #ffffff;
-    border: 1.5px solid var(--border); border-radius: 11px;
-    box-shadow: var(--shadow); transition: box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
+    position: absolute; width: 280px; background: #FFFFFF;
+    border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 18px;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.2s var(--spring), border-color 0.2s, opacity 0.2s;
     display: flex; flex-direction: column;
   }
-  .node-card:hover { border-color: var(--primary); box-shadow: 0 8px 20px rgba(42,50,57,0.14); }
-  .node-card.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(42,50,57,0.22); }
-  .node-card.connect-src { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(42,50,57,0.3); }
-  .node-card.status-warn { border-color: #f59e0b; }
-  .node-card.status-crit { border-color: #d21244; box-shadow: 0 0 0 2px rgba(210,18,68,0.18); }
-  .node-card.inactive { opacity: 0.48; background: #f5f6f8; border-style: dashed; }
+  .node-card:hover {
+    border-color: rgba(22, 60, 135, 0.35);
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.05);
+  }
+  .node-card.selected {
+    border-color: var(--bt-blue);
+    box-shadow: 0 0 0 3.5px rgba(22, 60, 135, 0.16), 0 12px 30px rgba(15, 23, 42, 0.1);
+  }
+  .node-card.connect-src {
+    border-color: var(--bt-pink);
+    box-shadow: 0 0 0 4px rgba(233, 8, 114, 0.22);
+  }
+  .node-card.status-warn { border-color: rgba(255, 149, 0, 0.55); }
+  .node-card.status-crit {
+    border-color: rgba(210, 18, 68, 0.65);
+    box-shadow: 0 0 0 3px rgba(210, 18, 68, 0.12), 0 8px 24px rgba(210, 18, 68, 0.08);
+  }
+  .node-card.inactive {
+    opacity: 0.48; background: #F7F7F9; border-style: dashed; box-shadow: none;
+  }
   .node-card.inactive .node-desc { text-decoration: line-through; color: var(--text-light); }
 
-  /* Visual Input Buffer Stack Tray (Attached to inflow side!) */
-  .buffer-tray {
-    position: absolute; display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; padding: 6px 10px; border-radius: 9px;
-    background: #ffffff; border: 1.5px solid #e4e5e6;
-    box-shadow: 0 2px 6px rgba(42,50,57,0.08); font-size: 12.5px; z-index: 15;
-    pointer-events: none;
+  /* Port Sockets on Card Edges (like image_f5af23.jpg!) */
+  .node-port {
+    position: absolute; width: 10px; height: 10px; border-radius: 50%;
+    background: #FFFFFF; border: 2px solid #C7C7CC; z-index: 12; pointer-events: none;
+    transition: border-color 0.2s;
   }
-  .buffer-tray.pos-top {
-    left: 6px; right: 6px; bottom: calc(100% + 6px);
-  }
-  .buffer-tray.pos-left {
-    left: 6px; right: 6px; bottom: calc(100% + 6px);
-  }
-  .buffer-tray.warn { background: #fffbeb; border-color: #f59e0b; }
-  .buffer-tray.crit { background: #fbeaee; border-color: #d21244; }
-  .buf-blocks-wrap {
-    position: relative; flex: 1; height: 22px; background: #f5f6f8;
-    border-radius: 4px; overflow: hidden; display: flex; align-items: center; gap: 1.5px; padding: 2px;
-  }
-  .buf-blk { height: 16px; min-width: 6px; max-width: 14px; flex: 0 0 auto; border-radius: 2px; }
-  .buf-redline {
-    position: absolute; top: 0; bottom: 0; width: 2px; background: #d21244; z-index: 3;
-  }
-  .buf-meta { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 700; color: var(--text); }
-  .buf-wait { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
-  .buf-over {
-    background: #d21244; color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700;
-  }
+  .node-card:hover .node-port { border-color: var(--obsidian); }
+  .node-card.status-crit .node-port { border-color: var(--bt-red); }
+  .node-port.port-in-h  { left: -5px; top: 50%; transform: translateY(-50%); }
+  .node-port.port-out-h { right: -5px; top: 50%; transform: translateY(-50%); }
+  .node-port.port-in-v  { top: -5px; left: 50%; transform: translateX(-50%); }
+  .node-port.port-out-v { bottom: -5px; left: 50%; transform: translateX(-50%); }
 
+  /* Card Header */
   .node-hdr {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 7px 9px; border-bottom: 1px solid #e4e5e6; border-radius: 9px 9px 0 0;
-    background: #f5f6f8; cursor: move;
+    padding: 10px 11px 8px; border-radius: 17px 17px 0 0;
+    background: #FFFFFF; cursor: move;
   }
   .node-hdr-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .st-id {
-    font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
-    background: #2a3239; color: #fff; flex-shrink: 0;
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 8px;
+    background: var(--obsidian); color: #FFFFFF; flex-shrink: 0; letter-spacing: 0.2px;
   }
+  .st-id.grp-plan  { background: #EBF1FB; color: var(--bt-blue); }
+  .st-id.grp-src   { background: #FFF0E8; color: var(--bt-orange); }
+  .st-id.grp-mr    { background: #FCE8F3; color: var(--bt-pink); }
+  .st-id.grp-dc2   { background: #E7F7EE; color: var(--bt-green); }
+  .st-id.grp-ship  { background: #FDECEF; color: var(--bt-red); }
+
   .dbr-tag {
-    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
-    background: #e4e5e6; color: #555b61; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .node-hdr-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .node-hdr-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-  /* ON/OFF Switch */
+  /* Apple-style Tactile ON / BYPASS / STOP Pill Switch! */
   .sw-btn {
-    border: 1px solid #e4e5e6; border-radius: 999px; padding: 2px 7px;
-    font-size: 10px; font-weight: 800; cursor: pointer; font-family: var(--font);
-    transition: 0.15s;
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    height: 22px; min-width: 48px; padding: 0 7px; border-radius: 999px;
+    border: none; font-size: 9.5px; font-weight: 800; cursor: pointer;
+    font-family: var(--font); transition: all 0.2s var(--spring); letter-spacing: 0.3px;
   }
-  .sw-btn.on  { background: var(--green-bg); border-color: #86efac; color: var(--green); }
-  .sw-btn.stop { background: #fbeaee; border-color: #d21244; color: #d21244; }
-  .stop-tag { background: #d21244; color: #fff; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
-  .sw-btn.off { background: #e4e5e6; border-color: #e4e5e6; color: #6a6f74; }
+  .sw-btn.on {
+    background: var(--apple-green); color: #FFFFFF; padding-right: 20px; padding-left: 8px;
+  }
+  .sw-btn.on::after {
+    content: ""; position: absolute; right: 2.5px; top: 2.5px; width: 17px; height: 17px;
+    border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .sw-btn.off {
+    background: #E5E5EA; color: #6E6E73; padding-left: 20px; padding-right: 7px;
+  }
+  .sw-btn.off::after {
+    content: ""; position: absolute; left: 2.5px; top: 2.5px; width: 17px; height: 17px;
+    border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.16);
+  }
+  .sw-btn.stop {
+    background: var(--apple-red); color: #FFFFFF; padding: 0 9px;
+    box-shadow: 0 2px 8px rgba(255, 59, 48, 0.35);
+  }
+  .stop-tag {
+    background: var(--apple-red); color: #fff; font-size: 9.5px; font-weight: 800;
+    padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+  }
 
-  /* 3-Dot Edit Button */
   .dots-btn {
     width: 24px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid #e4e5e6; background: #ffffff; border-radius: 6px;
-    color: #555b61; cursor: pointer; padding: 0; transition: 0.15s;
+    border: none; background: var(--surface-2); border-radius: 8px;
+    color: var(--text-muted); cursor: pointer; padding: 0; transition: 0.15s;
   }
-  .dots-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .dots-btn:hover { background: var(--obsidian); color: #FFFFFF; }
 
-  .node-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+  /* Card Body — Soft Inner Card (image_f5af23.jpg) */
+  .node-body { padding: 0 11px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .node-inner-box {
+    background: var(--surface-2); border-radius: 12px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 5px;
+    border: 1px solid rgba(15, 23, 42, 0.04);
+  }
   .node-desc {
-    font-size: 11.5px; font-weight: 600; line-height: 1.35; color: var(--text);
+    font-size: 11.5px; font-weight: 600; line-height: 1.38; color: var(--text);
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .node-people {
-    display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: var(--text-muted);
-    background: #f5f6f8; padding: 4px 6px; border-radius: 5px; border: 1px solid #e4e5e6;
+    display: flex; flex-direction: column; gap: 1.5px; font-size: 10.5px; color: var(--text-muted);
+    padding-top: 4px; border-top: 1px solid rgba(15, 23, 42, 0.06);
   }
-  .node-people span b { color: var(--text); font-weight: 600; }
+  .node-people span b { color: var(--text); font-weight: 700; }
+
   .node-specs {
-    display: flex; align-items: center; justify-content: space-between; gap: 4px;
-    font-size: 10.5px; color: var(--text-muted); flex-wrap: wrap;
+    display: flex; align-items: center; gap: 4px; font-size: 10px; flex-wrap: wrap;
   }
   .spec-pill {
-    background: #f5f6f8; border: 1px solid #e4e5e6; border-radius: 4px;
-    padding: 1px 5px; font-weight: 600; color: #555b61;
+    background: #F2F2F5; border-radius: 6px; padding: 2px 6px;
+    font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums;
   }
+  .spec-pill.accent-transfer { background: #EBF1FB; color: var(--bt-blue); }
+
+  /* Card Footer — Telemetry Ticks (image_3d8c72.jpg) + 4-Stat Strip */
   .node-foot {
-    padding: 6px 10px 8px; border-top: 1px solid #e4e5e6; background: #f5f6f8;
-    border-radius: 0 0 9px 9px; display: flex; flex-direction: column; gap: 4px;
+    padding: 7px 11px 10px; border-top: 1px solid rgba(15, 23, 42, 0.05);
+    border-radius: 0 0 17px 17px; display: flex; flex-direction: column; gap: 6px;
   }
-  .live-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center;
-  }
-  .lv-cell { background: #f5f6f8; border-radius: 5px; padding: 3px 2px; }
-  .lv-lbl { font-size: 9px; color: var(--text-light); display: block; }
-  .lv-val { font-size: 11px; font-weight: 800; color: var(--text); }
-  .lv-val.crit { color: var(--red); }
+  .live-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; }
+  .lv-cell { background: var(--surface-2); border-radius: 8px; padding: 4px 2px; }
+  .lv-lbl { font-size: 9px; font-weight: 600; color: var(--text-light); display: block; }
+  .lv-val { font-size: 11.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .lv-val.crit { color: var(--bt-red); }
   .lv-val.warn { color: var(--amber); }
-  .util-bar { width: 100%; height: 5px; background: #e4e5e6; border-radius: 99px; overflow: hidden; }
-  .util-fill { height: 100%; background: #16a34a; transition: width 0.2s; }
-  .util-fill.warn { background: #f59e0b; }
-  .util-fill.crit { background: #d21244; }
+
+  /* F1 / Apple Watch Telemetry Segmented Tick Bar (16 crisp vertical pills!) */
+  .tick-bar {
+    display: grid; grid-template-columns: repeat(16, 1fr); gap: 2.5px; height: 9px; align-items: stretch;
+  }
+  .tick-bar i {
+    display: block; border-radius: 2.5px; background: #E5E5EA;
+    transition: background 0.2s ease;
+  }
+  .tick-bar i.on-ok   { background: var(--apple-green); }
+  .tick-bar i.on-warn { background: var(--apple-amber); }
+  .tick-bar i.on-crit { background: var(--bt-red); }
 
   .dbr-time-row {
-    display: flex; justify-content: space-between; font-size: 10px; color: var(--indigo); font-weight: 700;
+    display: flex; justify-content: space-between; font-size: 10px;
+    color: var(--text-light); font-weight: 700; font-variant-numeric: tabular-nums;
   }
+  .dbr-time-row span:first-child { color: var(--bt-blue); }
 
-  /* Shared control bar + status cards (Canvas and Line Balance) */
-  #app[data-tab="waves"] #sim-bar, #app[data-tab="manual"] #sim-bar,
-  #app[data-tab="waves"] #status-cards, #app[data-tab="manual"] #status-cards { display: none; }
-  .only-lb-mode { display: none !important; }
-  #app.lb-on .only-lb-mode { display: inline-flex !important; }
-  #app.lb-on input.only-lb-mode { display: inline-block !important; }
-  #sim-bar .sb-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
-  #status-cards { padding: 8px 14px; gap: 8px; }
-  #status-cards .lb-card { flex: 1 1 190px; min-width: 0; padding: 6px 12px; }
-  #status-cards .lb-card .v { font-size: 14.5px; line-height: 1.3; word-break: break-word; }
-  /* Bottom Simulation Dock (unused) */
-  .sim-dock {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 14px; background: #ffffff; border-top: 1px solid var(--border);
-    flex-shrink: 0; flex-wrap: wrap; z-index: 30;
-  }
-  .sim-clock {
-    font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
-    background: #2a3239; color: #fff; padding: 5px 12px; border-radius: 7px;
-  }
-  .chk-pill {
-    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
-    padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: #f5f6f8; cursor: pointer;
-  }
-  .chk-pill input { margin: 0; accent-color: var(--primary); }
-
-  /* Floating Zoom Controls */
-  .zoom-pad {
-    position: absolute; right: 14px; bottom: 14px; z-index: 25;
-    display: flex; flex-direction: column; gap: 4px;
-    background: rgba(255,255,255,0.95); padding: 5px; border-radius: 10px;
-    border: 1px solid var(--border); box-shadow: var(--shadow);
-  }
-  .zoom-pad button {
-    width: 34px; height: 32px; border: 1px solid #e4e5e6; background: #fff;
-    border-radius: 6px; font-weight: 700; font-size: 13px; color: var(--text); cursor: pointer;
-  }
-  .zoom-pad button:hover { background: #f5f6f8; }
-  .zoom-pct { text-align: center; font-size: 10px; font-weight: 700; color: var(--text-muted); padding: 2px 0; }
-
-  /* Legend Box */
-  .legend-pad {
-    position: absolute; left: 14px; bottom: 14px; z-index: 25;
-    display: flex; flex-direction: column; gap: 4px; max-width: calc(100% - 90px);
-    background: rgba(255,255,255,0.94); padding: 6px 10px; border-radius: 9px;
-    border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 11px; font-weight: 600;
-  }
-  .lg-toggle { align-self: flex-start; border: 0; background: transparent; font-family: var(--font); font-size: 11.5px; font-weight: 800; color: var(--text); cursor: pointer; padding: 2px 0; display: inline-flex; align-items: center; gap: 6px; touch-action: manipulation; }
-  .lg-toggle .car { display: inline-block; transition: transform .15s; font-size: 10px; }
-  .legend-pad.collapsed .lg-row, #app.asme-on .legend-pad.collapsed .asme-only-block { display: none; }
-  .legend-pad.collapsed .car { transform: rotate(180deg); }
-  .legend-pad.collapsed { padding: 4px 10px; }
-  .lg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-  .lg-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%; }
-  .lg-h { color: var(--text); font-weight: 800; min-width: 92px; }
-  .lg-sq { width: 10px; height: 14px; border-radius: 2px; }
-  .lg-line { width: 18px; height: 4px; border-radius: 2px; }
-
-
-  /* ===== TAB: Line Balance view ===== */
-  #view-line { background: #f5f6f8; }
-  .lb-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-  .lb-ctrl label { font-size: 12px; font-weight: 600; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
-  .lb-ctrl input[type=number], .lb-ctrl select { padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 7px; font-family: var(--font); font-size: 13px; font-weight: 600; background: #fff; }
-  .lb-ctrl input[type=number] { width: 84px; }
-  .lb-ctrl input[type=range] { width: 220px; accent-color: #2a3239; }
-  .lb-clock { font-size: 18px; font-weight: 800; letter-spacing: .5px; min-width: 64px; }
-  .lb-sum { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 14px; flex-shrink: 0; }
-  .lb-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; min-width: 150px; box-shadow: var(--shadow); }
-  .lb-card .k { font-size: 11px; font-weight: 600; color: var(--text-muted); }
-  .lb-card .v { font-size: 16px; font-weight: 800; margin-top: 2px; }
-  #status-cards .lb-card .v { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; min-height: 2.4em; }
-  .lb-card.ok { border-color: #22c55e; background: #dcfce7; } .lb-card.ok .v { color: #15803d; }
-  .lb-card.bad { border-color: #d21244; background: #fbeaee; } .lb-card.bad .v { color: #d21244; }
-  .lb-card.warn { border-color: #f59e0b; background: #fffbeb; } .lb-card.warn .v { color: #b45309; }
-  .lb-view { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; user-select: none; cursor: grab;
-    background-color: #eef0f2; background-image: radial-gradient(#cfd3d6 1px, transparent 1px); background-size: 20px 20px; }
-  .lb-view.panning { cursor: grabbing; }
-  .lb-line { position: absolute; top: 0; left: 0; transform-origin: 0 0; display: flex; align-items: center; gap: 0; width: max-content; padding: 16px 20px 24px; }
-  .t-dash { font-size: 16px; font-weight: 700; color: var(--text-muted); margin: 0 -6px; }
-  .t24 { width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
-  .lb-ctrl input.t24, .lb-ctrl input[type=time] { padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 7px; font-family: var(--font); font-size: 13px; font-weight: 600; background: #fff; }
-  .lb-col { display: flex; flex-direction: column; justify-content: center; gap: 22px; }
-  .lb-arrow { width: 34px; flex: 0 0 34px; display: flex; align-items: center; justify-content: center; align-self: center; }
-  .lb-st { width: 196px; display: flex; flex-direction: column; justify-content: flex-end; }
-  .lb-pile { min-height: 88px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 4px; }
-  .lb-pile .stack { display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 2px; width: 150px; align-content: flex-start; }
-  .lb-pile .sq { width: 15px; height: 11px; border-radius: 2px; }
-  .lb-pile .cnt { font-size: 12px; font-weight: 800; margin-top: 3px; }
-  .lb-box { background: #fff; border: 2px solid #8a9992; border-radius: 12px; padding: 8px 10px; box-shadow: var(--shadow); }
-  .lb-st.ok .lb-box { border-color: #22c55e; } .lb-st.warn .lb-box { border-color: #f59e0b; } .lb-st.crit .lb-box { border-color: #d21244; }
-  .lb-st.bn .lb-box { box-shadow: 0 0 0 4px rgba(210,18,68,0.22); }
-  .lb-id { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: 13px; }
-  .lb-tag { background: #d21244; color: #fff; font-size: 10.5px; padding: 1px 7px; border-radius: 999px; }
-  .lb-desc { font-size: 11px; color: var(--text-muted); line-height: 1.35; margin: 4px 0; height: 30px; overflow: hidden; }
-  .lb-who { font-size: 11px; font-weight: 600; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lb-ppl { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; }
-  .lb-ppl button { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border-strong); background: #f5f6f8; font-weight: 800; font-size: 15px; cursor: pointer; font-family: var(--font); touch-action: manipulation; }
-  .lb-ppl button:active { background: #e4e5e6; }
-  .lb-rate { font-size: 11px; color: var(--text-muted); font-weight: 600; margin: 4px 0; }
-  .lb-bar { height: 8px; border-radius: 4px; background: #e4e5e6; overflow: hidden; }
-  .lb-bar > i { display: block; height: 100%; background: #16a34a; }
-  .lb-st.warn .lb-bar > i { background: #f59e0b; } .lb-st.crit .lb-bar > i { background: #d21244; }
-  .lb-done { font-size: 11px; font-weight: 600; margin-top: 5px; color: var(--text-muted); }
-  .lb-note { font-size: 11.5px; color: var(--text-muted); padding: 0 14px 10px; line-height: 1.5; }
-
-  /* Slide-Over Drawer (Edit Station / Edge / Params) */
-  .drawer-backdrop {
-    display: none; position: fixed; inset: 0; background: rgba(42,50,57,0.35); z-index: 60;
-  }
-  .drawer-backdrop.open { display: block; }
-  .drawer {
-    position: fixed; top: 0; bottom: 0; right: -430px; width: 410px; max-width: 94vw; max-height: 100vh; max-height: 100dvh;
-    background: #ffffff; border-left: 1px solid var(--border); box-shadow: -8px 0 28px rgba(42,50,57,0.16);
-    z-index: 70; display: flex; flex-direction: column; transition: right 0.2s ease;
-  }
-  .drawer.open { right: 0; }
-  .drawer-hdr {
+  /* Visual Input Buffer Stack Tray (Normal Canvas Mode) */
+  .buffer-tray {
+    position: absolute; left: 8px; right: 8px; bottom: calc(100% + 7px);
     display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px; background: #2a3239; color: #fff; flex-shrink: 0;
+    gap: 8px; padding: 6px 10px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    font-size: 11.5px; z-index: 15; pointer-events: none;
   }
-  .drawer-hdr h3 { margin: 0; font-size: 14px; font-weight: 700; }
-  .drawer-body { padding: 14px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 11px; }
-  .drawer-foot {
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: #f5f6f8;
-    display: flex; justify-content: space-between; gap: 8px; flex-shrink: 0;
+  .buffer-tray.warn { background: #FFF9EE; border-color: rgba(255, 149, 0, 0.45); }
+  .buffer-tray.crit { background: #FFF0F3; border-color: rgba(210, 18, 68, 0.5); }
+  .buf-blocks-wrap {
+    position: relative; flex: 1; height: 18px; background: var(--surface-2);
+    border-radius: 6px; overflow: hidden; display: flex; align-items: center; gap: 2px; padding: 2px;
   }
-  .fld { display: flex; flex-direction: column; gap: 4px; }
-  .fld label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
-  .fld input, .fld select, .fld textarea {
-    padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px;
-    font-size: 12.5px; font-family: var(--font); color: var(--text); background: #fff; width: 100%;
-  }
-  .fld textarea { resize: vertical; min-height: 54px; }
-  .fld-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .fld-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-
-  /* Modal (Google Sheets Sync Settings) */
-  .modal-wrap {
-    display: none; position: fixed; inset: 0; background: rgba(42,50,57,0.5);
-    z-index: 80; align-items: center; justify-content: center; padding: 16px;
-  }
-  .modal-wrap.open { display: flex; }
-  .modal-box {
-    background: #fff; border-radius: 12px; width: 560px; max-width: 100%; max-height: 90vh; max-height: 88dvh;
-    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 45px rgba(42,50,57,0.28);
-  }
-
-  /* Tab 2: Waves & 18 Branches */
-  .scroll-page { flex: 1; overflow-y: auto; padding: 16px 20px 40px; }
-  .panel-card {
-    background: #fff; border: 1px solid var(--border); border-radius: 10px;
-    padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(42,50,57,0.04);
-  }
-  .panel-title {
-    font-size: 14px; font-weight: 800; margin: 0 0 10px 0; color: var(--text);
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-  }
-  table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
-  table.data-tbl th {
-    background: #2a3239; color: #fff; padding: 8px; text-align: left; font-weight: 700;
-    border: 1px solid #555b61; white-space: nowrap;
-  }
-  table.data-tbl td { padding: 6px 8px; border: 1px solid #e4e5e6; vertical-align: middle; }
-  table.data-tbl tr:nth-child(even) td { background: #f5f6f8; }
-  table.data-tbl input, table.data-tbl select {
-    padding: 4px 6px; border: 1px solid #e4e5e6; border-radius: 4px; font-size: 12px; font-family: var(--font);
-  }
-  .badge {
-    display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700;
-  }
-  .badge-green { background: var(--green-bg); color: var(--green); }
-  .badge-amber { background: var(--amber-bg); color: var(--amber); }
-  .badge-red   { background: var(--red-bg); color: var(--red); }
-
-  /* Tab 3: Manual & PPC Guide */
-  .manual-grid { display: grid; grid-template-columns: 240px 1fr; gap: 16px; max-width: 1200px; margin: 0 auto; }
-  @media (max-width: 820px) { .manual-grid { grid-template-columns: 1fr; } }
-  .toc-box {
-    position: sticky; top: 0; align-self: start; background: #fff;
-    border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-  }
-  .toc-link {
-    display: block; padding: 7px 9px; border-radius: 6px; color: var(--text-muted);
-    text-decoration: none; font-weight: 600; font-size: 12px; margin-bottom: 4px; cursor: pointer;
-  }
-  .toc-link:hover { background: #f5f6f8; color: var(--primary); }
-  .formula-box {
-    background: #f5f6f8; border-left: 4px solid var(--primary); padding: 10px 14px;
-    border-radius: 0 8px 8px 0; margin: 8px 0; font-family: var(--font);
-    font-size: 12.5px; color: #2a3239;
-  }
-  .manual-sec h2 { margin: 0 0 8px 0; font-size: 16px; color: var(--primary); border-bottom: 2px solid #e4e5e6; padding-bottom: 6px; }
-  .manual-sec h4 { margin: 12px 0 5px 0; font-size: 13px; color: var(--text); }
-  .manual-sec p, .manual-sec li { line-height: 1.6; color: #555b61; margin: 4px 0; }
-
-  /* Toast */
-  #toast {
-    position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%) translateY(20px);
-    background: #2a3239; color: #fff; padding: 9px 16px; border-radius: 8px;
-    font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none;
-    transition: 0.25s; z-index: 120; box-shadow: 0 10px 25px rgba(42,50,57,0.25);
-  }
-  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  /* ===== ASME & VA (Value-Added / Waste) View ===== */
-  .asme-only { display: none; }
-  #app.asme-on .asme-only { display: inline-flex; }
-  #app.asme-on .asme-only-block { display: flex; }
-  .asme-only-block { display: none; }
-
-  #app.asme-on .node-card.va-VA:not(.inactive)   { border-left: 5px solid #16a34a; }
-  #app.asme-on .node-card.va-NNVA:not(.inactive) { border-left: 5px solid #f59e0b; }
-  #app.asme-on .node-card.va-NVA:not(.inactive)  { border-left: 5px solid #d21244; background: #fffafb; }
-  #app.asme-on .node-card.va-NVA:not(.inactive) .node-hdr { background: #fbeaee; }
-
-  .asme-row {
-    display: none; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 4px 10px; background: #ffffff; border-bottom: 1px solid #e4e5e6;
-    font-size: 10.5px; font-weight: 700;
-  }
-  #app.asme-on .asme-row { display: flex; }
-  .asme-sym-pill {
-    display: inline-flex; align-items: center; gap: 5px; color: #2a3239;
-    background: #f5f6f8; border: 1px solid #d5d8db; border-radius: 5px;
-    padding: 1px 6px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
-  }
-  .asme-sym-pill svg { flex-shrink: 0; }
-  .va-pill {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap;
-  }
-  .va-pill.VA   { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-  .va-pill.NNVA { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-  .va-pill.NVA  { background: #fbeaee; color: #d21244; border: 1px solid #f4a4b8; }
-  .va-pill.NONE { background: #f5f6f8; color: #6a6f74; border: 1px solid #e4e5e6; }
-
-  /* ASME Summary Ribbon (Canvas + Line Balance) */
-  .asme-ribbon {
-    display: none; align-items: center; justify-content: space-between; gap: 10px 16px;
-    padding: 7px 14px; background: #ffffff; border-bottom: 1px solid var(--border);
-    flex-shrink: 0; flex-wrap: wrap; z-index: 24;
-  }
-  #app.asme-on .asme-ribbon.active-ribbon { display: flex; }
-  .asme-grp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .asme-title-tag {
-    font-size: 11px; font-weight: 800; color: #2a3239; background: #f5f6f8;
-    border: 1px solid #e4e5e6; border-radius: 6px; padding: 3px 8px; white-space: nowrap;
-  }
-  .asme-stat-chip {
-    display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
-    color: #555b61; background: #f5f6f8; border: 1px solid #e4e5e6; border-radius: 6px;
-    padding: 2px 7px; white-space: nowrap;
-  }
-  .asme-stat-chip b { color: #2a3239; font-weight: 800; }
-  .asme-bar-wrap {
-    display: flex; align-items: center; gap: 8px; min-width: 240px; flex: 1 1 260px; max-width: 440px;
-  }
-  .asme-stack-bar {
-    flex: 1; height: 12px; border-radius: 999px; overflow: hidden; display: flex;
-    background: #e4e5e6; border: 1px solid #d5d8db;
-  }
-  .asme-stack-seg { height: 100%; transition: width 0.25s ease; }
-  .asme-delta-strip {
-    display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    background: #f5f6f8; border: 1px solid #d5d8db; border-radius: 7px; padding: 3px 9px;
-    font-size: 11px; font-weight: 700; color: #2a3239;
-  }
-  .delta-good { color: #15803d; }
-  .delta-bad  { color: #d21244; }
-
-  /* Line Balance ASME Panel & Card badges */
-  .lb-asme-panel {
-    display: none; flex-direction: column; gap: 8px;
-    padding: 8px 14px 10px; background: #ffffff; border-bottom: 1px solid var(--border); flex-shrink: 0;
-  }
-  #app.asme-on .lb-asme-panel { display: flex; }
-  .lb-asme-grid {
-    display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; align-items: stretch;
-  }
-  @media (max-width: 1040px) { .lb-asme-grid { grid-template-columns: 1fr; } }
-  .lb-asme-box {
-    background: #f5f6f8; border: 1px solid #e4e5e6; border-radius: 9px; padding: 7px 10px;
-    display: flex; flex-direction: column; gap: 5px;
-  }
-  .lb-asme-box-h {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    font-size: 11px; font-weight: 800; color: #2a3239;
-  }
-  .lb-asme-chips { display: flex; flex-wrap: wrap; gap: 5px; font-size: 10.5px; }
-  .lb-st-asme {
-    display: none; align-items: center; justify-content: space-between; gap: 4px;
-    margin: 3px 0 2px; padding-top: 3px; border-top: 1px dashed #e4e5e6;
-  }
-  #app.asme-on .lb-st-asme { display: flex; }
-  #app.asme-on .lb-st.va-VA .lb-box   { border-left: 5px solid #16a34a; }
-  #app.asme-on .lb-st.va-NNVA .lb-box { border-left: 5px solid #f59e0b; }
-  #app.asme-on .lb-st.va-NVA .lb-box  { border-left: 5px solid #d21244; background: #fffafb; }
-
-
-  /* ===== Compact top area (iPad / short screens) ===== */
-  #app.compact .topbar { padding: 4px 10px; gap: 6px; flex-wrap: nowrap; }
-  #app.compact .brand-title { display: none; }
-  #app.compact .toolbar-actions { flex-wrap: nowrap; }
-  #app.compact .toolbar-actions .btn { font-size: 0; gap: 0; padding: 6px 8px; }
-  #app.compact .kpibar { display: none; }
-  #app.compact .lb-ctrl { padding: 5px 10px; gap: 6px 12px; }
-  #app.compact .lb-ctrl .only-canvas { display: none; }
-  #app.compact .lb-sum { padding: 5px 10px; gap: 6px; flex-wrap: nowrap; }
-  #app.compact .lb-card { flex: 1 1 0; min-width: 0; padding: 4px 9px; border-radius: 8px; box-shadow: none; }
-  #app.compact .lb-card .k { font-size: 10px; }
-  #app.compact .lb-card .v { font-size: 12.5px; line-height: 1.2; margin-top: 1px; }
-  #app.compact .canvas-controls { padding: 4px 10px; }
-  #app.compact .lb-asme-panel { padding: 5px 10px 6px; }
-  #app.compact .lb-asme-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  #app.compact .lb-asme-box { padding: 5px 8px; }
-  #app.compact .lb-asme-box:nth-child(-n+2) .lb-asme-chips { display: none; }
-  #app.compact .asme-ribbon { padding: 4px 10px; }
-  #app.compact .lb-note { display: none; }
-  #app.compact .lb-ctrl input[type=range] { width: 130px; }
-
-  /* ===== Wave Generator & Timeline (Tab 3: Waves) ===== */
-  .wg-grid {
-    display: flex; flex-direction: column; gap: 10px;
-  }
-  .wg-row {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
-    padding: 8px 10px; background: #f5f6f8; border: 1px solid var(--border); border-radius: 8px;
-  }
-  .wg-fld {
-    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted);
-  }
-  .wg-fld input[type=number], .wg-fld input.t24 {
-    padding: 5px 8px; border: 1px solid var(--border-strong); border-radius: 6px;
-    font-family: var(--font); font-size: 12.5px; font-weight: 700; color: var(--text); background: #fff;
-  }
-  .wg-fld input[type=number] { width: 64px; text-align: center; }
-  .wg-stepper { display: inline-flex; align-items: center; gap: 4px; }
-  .wg-stepper button {
-    width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border-strong);
-    background: #fff; font-weight: 800; font-size: 14px; color: var(--text); cursor: pointer;
-    font-family: var(--font); line-height: 1;
-  }
-  .wg-stepper button:hover { background: #e4e5e6; }
-  .wg-pills { display: inline-flex; flex-wrap: wrap; gap: 3px; background: #e4e5e6; padding: 2px; border-radius: 7px; }
-  .wg-pill {
-    border: none; background: transparent; color: var(--text-muted); padding: 4px 8px;
-    border-radius: 5px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: var(--font);
-  }
-  .wg-pill.active { background: #2a3239; color: #fff; }
-  .wg-pill:hover:not(.active) { background: rgba(255,255,255,0.7); color: var(--text); }
-
-  .wg-kpis {
-    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-  }
-  .wg-kpi-group { display: flex; flex-wrap: wrap; gap: 8px; }
-  .wg-kpi {
-    background: #fff; border: 1px solid var(--border); border-radius: 7px;
-    padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: var(--text-muted);
-  }
-  .wg-kpi b { color: var(--text); font-weight: 800; }
-  .wg-kpi.ok { background: var(--green-bg); border-color: #86efac; color: var(--green); }
-  .wg-kpi.ok b { color: var(--green); }
-  .wg-kpi.bad { background: var(--red-bg); border-color: #f4a4b8; color: var(--red); }
-  .wg-kpi.bad b { color: var(--red); }
-  .wg-kpi.warn { background: var(--amber-bg); border-color: #fcd34d; color: var(--amber); }
-
-  /* Timeline Bar */
-  .wg-tl-wrap {
-    background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px 8px;
-  }
-  .wg-tl-hdr {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-    margin-bottom: 8px; font-size: 11.5px; font-weight: 700; color: var(--text-muted);
-  }
-  .wg-tl-track {
-    position: relative; height: 46px; background: #f5f6f8; border: 1px solid #d5d8db;
-    border-radius: 7px; overflow: hidden;
-  }
-  .wg-tl-break {
-    position: absolute; top: 0; bottom: 0;
-    background: repeating-linear-gradient(45deg, #e4e5e6, #e4e5e6 6px, #f5f6f8 6px, #f5f6f8 12px);
-    border-left: 1px dashed #8a9992; border-right: 1px dashed #8a9992;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 700; color: #6a6f74; overflow: hidden; white-space: nowrap;
-  }
-  .wg-tl-blk {
-    position: absolute; top: 5px; bottom: 5px; border-radius: 5px;
-    color: #fff; font-size: 10px; font-weight: 700; padding: 2px 4px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    overflow: hidden; white-space: nowrap; border: 1px solid rgba(255,255,255,0.45);
-    box-shadow: 0 1px 3px rgba(42,50,57,0.16);
-  }
-  .wg-tl-blk.over-cut { outline: 2px solid #d21244; outline-offset: -1px; }
-  .wg-tl-cut {
-    position: absolute; top: 0; bottom: 0; width: 2.5px; background: #d21244; z-index: 5;
-  }
-  .wg-tl-cut-tag {
-    position: absolute; top: 1px; transform: translateX(-50%); background: #d21244; color: #fff;
-    font-size: 9px; font-weight: 800; padding: 0 5px; border-radius: 4px; z-index: 6; white-space: nowrap;
-  }
-  .wg-tl-axis {
-    position: relative; height: 18px; margin-top: 4px; font-size: 10px; font-weight: 600; color: var(--text-light);
-  }
-  .wg-tl-tick {
-    position: absolute; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums;
-  }
-  .wave-badge-btn {
-    border: 1px solid #d5d8db !important; background: #f5f6f8 !important; color: #2a3239 !important;
-    font-size: 11.5px !important; font-weight: 700 !important;
-  }
-  .wave-badge-btn:hover { background: #e4e5e6 !important; border-color: #2a3239 !important; }
-
+  .buf-blk { height: 13px; min-width: 6px; max-width: 12px; flex: 0 0 auto; border-radius: 3px; }
+  .buf-redline { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--bt-red); z-index: 3; }
+  .buf-meta { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .buf-wait { font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
+  .buf-over { background: var(--bt-red); color: #fff; padding: 1px 6px; border-radius: 99px; font-size: 10px; font-weight: 800; }
 
   /* ===== Unified Line Balance Mode directly on Canvas (#app.lb-on) ===== */
   #app.lb-on .buffer-tray { display: none; }
   .cv-lb-pile {
-    display: none; position: absolute; left: 6px; right: 6px; bottom: calc(100% + 8px);
+    display: none; position: absolute; left: 6px; right: 6px; bottom: calc(100% + 10px);
     flex-direction: column; justify-content: flex-end; align-items: center;
-    pointer-events: none; z-index: 16; min-height: 98px;
+    pointer-events: none; z-index: 16; min-height: 100px;
   }
   #app.lb-on .cv-lb-pile { display: flex; }
   .cv-lb-pile .stack {
     display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start;
-    gap: 2.5px; width: 174px; max-height: 74px; overflow: hidden;
+    gap: 3px; width: 182px; max-height: 76px; overflow: hidden;
   }
   .cv-lb-pile .sq {
-    width: 15px; height: 11px; border-radius: 2px;
-    box-shadow: 0 1px 1px rgba(42,50,57,0.18);
+    width: 15px; height: 11px; border-radius: 3.5px;
+    box-shadow: 0 1.5px 3px rgba(15, 23, 42, 0.16);
   }
   .cv-lb-pile .cnt {
-    margin-top: 4px; padding: 2px 9px; border-radius: 999px;
-    background: #ffffff; border: 1.5px solid #d5d8db;
+    margin-top: 5px; padding: 3px 11px; border-radius: 999px;
+    background: #FFFFFF; border: 1px solid var(--border);
     font-size: 11.5px; font-weight: 800; color: var(--text);
-    box-shadow: 0 2px 5px rgba(42,50,57,0.1); white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
-  .cv-lb-pile.warn .cnt { background: #fffbeb; border-color: #f59e0b; color: #b45309; }
-  .cv-lb-pile.crit .cnt { background: #fbeaee; border-color: #d21244; color: #d21244; }
+  .cv-lb-pile.warn .cnt { background: var(--apple-amber-bg); border-color: rgba(255,149,0,0.45); color: var(--amber); }
+  .cv-lb-pile.crit .cnt { background: var(--bt-red); border-color: var(--bt-red); color: #FFFFFF; box-shadow: 0 4px 14px rgba(210,18,68,0.34); }
 
   #app.lb-on .node-card.bn-card:not(.inactive) {
-    border-color: #d21244;
-    box-shadow: 0 0 0 4px rgba(210,18,68,0.22), var(--shadow);
+    border-color: var(--bt-red);
+    box-shadow: 0 0 0 4px rgba(210, 18, 68, 0.18), 0 14px 36px rgba(210, 18, 68, 0.14);
   }
   .bn-tag {
-    display: none; background: #d21244; color: #fff; font-size: 9.5px; font-weight: 800;
-    padding: 1px 6px; border-radius: 999px; flex-shrink: 0;
+    display: none; background: var(--bt-red); color: #fff; font-size: 9.5px; font-weight: 800;
+    padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
   }
   #app.lb-on .bn-tag { display: inline-block; }
 
   .cv-lb-whatif {
     display: none; align-items: center; justify-content: space-between; gap: 6px;
-    margin-top: 3px; padding: 4px 6px; border-radius: 6px;
-    background: #eef0f2; border: 1px solid #d5d8db; font-size: 11px; font-weight: 700;
+    margin-top: 2px; padding: 5px 8px; border-radius: 11px;
+    background: #FFFFFF; border: 1px solid var(--border); font-size: 11px; font-weight: 700;
   }
   #app.lb-on .cv-lb-whatif { display: flex; }
-  .cv-lb-whatif .n-btns { display: inline-flex; align-items: center; gap: 5px; }
+  .cv-lb-whatif .n-btns { display: inline-flex; align-items: center; gap: 6px; }
   .cv-lb-whatif button {
-    width: 24px; height: 22px; border-radius: 5px; border: 1px solid var(--border-strong);
-    background: #ffffff; color: var(--text); font-weight: 800; font-size: 14px; line-height: 1;
-    cursor: pointer; font-family: var(--font); padding: 0;
+    width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-weight: 800; font-size: 15px; line-height: 1;
+    cursor: pointer; font-family: var(--font); padding: 0; transition: 0.15s;
   }
-  .cv-lb-whatif button:hover { background: #2a3239; color: #fff; border-color: #2a3239; }
-  .cv-lb-whatif .edited-star { color: #d21244; font-weight: 800; }
+  .cv-lb-whatif button:hover { background: var(--obsidian); color: #fff; border-color: var(--obsidian); }
+  .cv-lb-whatif .edited-star { color: var(--bt-pink); font-weight: 800; }
 
   .cv-lb-cap-row {
-    display: none; justify-content: space-between; font-size: 10px; font-weight: 700;
-    color: var(--text-muted); margin-top: 2px;
+    display: none; justify-content: space-between; font-size: 10.5px; font-weight: 700;
+    color: var(--text-muted); margin-top: 1px; font-variant-numeric: tabular-nums;
   }
   #app.lb-on .cv-lb-cap-row { display: flex; }
 
-  #app.compact .lb-ctrl .chk-opt-hide { display: none; }
+  /* ===== ASME & VA View ===== */
+  .asme-only { display: none; }
+  #app.asme-on .asme-only { display: inline-flex; }
+  #app.asme-on .asme-only-block { display: flex; }
+  .asme-only-block { display: none; }
+
+  #app.asme-on .node-card.va-VA:not(.inactive)   { border-top: 4px solid var(--bt-green); }
+  #app.asme-on .node-card.va-NNVA:not(.inactive) { border-top: 4px solid var(--bt-orange); }
+  #app.asme-on .node-card.va-NVA:not(.inactive)  { border-top: 4px solid var(--bt-red); background: #FFFBFD; }
+
+  .asme-row {
+    display: none; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 0 11px 7px; font-size: 10.5px; font-weight: 700;
+  }
+  #app.asme-on .asme-row { display: flex; }
+  .asme-sym-pill {
+    display: inline-flex; align-items: center; gap: 5px; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 2px 7px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+  }
+  .asme-sym-pill svg { flex-shrink: 0; }
+  .va-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap;
+  }
+  .va-pill.VA   { background: var(--green-bg); color: var(--bt-green); }
+  .va-pill.NNVA { background: var(--apple-amber-bg); color: var(--amber); }
+  .va-pill.NVA  { background: var(--red-bg); color: var(--bt-red); }
+  .va-pill.NONE { background: var(--surface-2); color: var(--text-light); }
+
+  .asme-ribbon {
+    display: none; align-items: center; justify-content: space-between; gap: 10px 14px;
+    padding: 7px 16px; background: rgba(255,255,255,0.88); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; z-index: 24;
+  }
+  #app.asme-on .asme-ribbon.active-ribbon { display: flex; }
+  .asme-grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .asme-title-tag {
+    font-size: 11px; font-weight: 800; color: #FFFFFF; background: var(--obsidian);
+    border-radius: 8px; padding: 3px 9px; white-space: nowrap;
+  }
+  .asme-stat-chip {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
+    color: var(--text-muted); background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 2.5px 8px; white-space: nowrap;
+  }
+  .asme-stat-chip b { color: var(--text); font-weight: 800; }
+  .asme-bar-wrap { display: flex; align-items: center; gap: 8px; min-width: 240px; flex: 1 1 260px; max-width: 440px; }
+  .asme-stack-bar { flex: 1; height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: #E5E5EA; }
+  .asme-stack-seg { height: 100%; transition: width 0.25s ease; }
+  .asme-delta-strip {
+    display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 3px 10px;
+    font-size: 11px; font-weight: 700; color: var(--text);
+  }
+  .delta-good { color: var(--bt-green); }
+  .delta-bad  { color: var(--bt-red); }
+
+  /* Floating Zoom & Legend Pads */
+  .zoom-pad {
+    position: absolute; right: 16px; bottom: 16px; z-index: 28;
+    display: flex; align-items: center; gap: 3px;
+    background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 4px; border-radius: 14px; border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .zoom-pad button {
+    min-width: 30px; height: 28px; border: none; background: transparent;
+    border-radius: 9px; font-weight: 700; font-size: 13px; color: var(--text);
+    cursor: pointer; font-family: var(--font); padding: 0 7px; transition: 0.15s;
+  }
+  .zoom-pad button:hover { background: var(--surface-2); }
+  .zoom-pct { text-align: center; font-size: 11px; font-weight: 800; color: var(--text-muted); padding: 0 5px; font-variant-numeric: tabular-nums; }
+
+  .legend-pad {
+    position: absolute; left: 16px; bottom: 16px; z-index: 26;
+    display: flex; flex-direction: column; gap: 5px; max-width: min(440px, calc(100% - 140px));
+    background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 8px 12px; border-radius: 16px; border: 1px solid var(--border);
+    box-shadow: var(--shadow); font-size: 11px; font-weight: 600;
+  }
+  .lg-toggle {
+    align-self: flex-start; border: 0; background: transparent; font-family: var(--font);
+    font-size: 11.5px; font-weight: 800; color: var(--text); cursor: pointer; padding: 1px 0;
+    display: inline-flex; align-items: center; gap: 6px; touch-action: manipulation;
+  }
+  .lg-toggle .car { display: inline-block; transition: transform 0.18s; font-size: 10px; }
+  .legend-pad.collapsed .lg-row, #app.asme-on .legend-pad.collapsed .asme-only-block { display: none; }
+  .legend-pad.collapsed .car { transform: rotate(180deg); }
+  .legend-pad.collapsed { padding: 6px 12px; }
+  .lg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--text-muted); }
+  .lg-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+  .lg-h { color: var(--text); font-weight: 800; min-width: 82px; }
+  .lg-sq { width: 10px; height: 12px; border-radius: 3px; }
+  .lg-line { width: 18px; height: 3.5px; border-radius: 99px; }
   .lb-only-leg { display: none; }
   #app.lb-on .lb-only-leg { display: flex; }
   #app.lb-on .legend-pad.collapsed .lb-only-leg { display: none; }
 
+  /* =====================================================================
+   * 7. COMPACT MODE (iPad & Short Screens — Clean & Airy!)
+   * ===================================================================== */
+  #app.compact .topbar { padding: 5px 12px; }
+  #app.compact .brand-title, #app.compact .brand-sub { display: none; }
+  #app.compact .toolbar-actions .btn { font-size: 0; gap: 0; padding: 6px 9px; }
+  #app.compact .bento-strip { padding: 6px 12px 5px; gap: 7px; }
+  #app.compact .bento-card { min-height: 54px; padding: 7px 11px; border-radius: 14px; }
+  #app.compact .bento-v { font-size: 13.5px; }
+  #app.compact .bento-sub { font-size: 10px; }
+  #app.compact .ring-wrap { width: 36px; height: 36px; }
+  #app.compact .ring-wrap svg { width: 36px; height: 36px; }
+  #app.compact .ring-pct { font-size: 9.5px; }
+  #app.compact .pill-bars { height: 24px; }
+  #app.compact .pill-bars i { width: 6px; }
+  #app.compact .control-ribbon { padding: 5px 12px; }
+  #app.compact .asme-ribbon { padding: 5px 12px; }
+
+  /* =====================================================================
+   * 8. FLOATING APPLE INSPECTOR DRAWER & MODALS (image_8b1fa8 + image_95e930)
+   * ===================================================================== */
+  .drawer-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.24); backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px); z-index: 60;
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed; top: 12px; bottom: 12px; right: -450px; width: 420px; max-width: calc(100vw - 24px);
+    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border); border-radius: 22px;
+    box-shadow: var(--shadow-lg); z-index: 70;
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: right 0.28s var(--spring);
+  }
+  .drawer.open { right: 12px; }
+  .drawer-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; background: #FFFFFF; color: var(--text);
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .drawer-hdr h3 { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -0.2px; }
+  .drawer-body {
+    padding: 14px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 12px;
+  }
+  .drawer-foot {
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border); background: var(--surface-2);
+    display: flex; justify-content: space-between; gap: 8px; flex-shrink: 0;
+  }
+  .fld { display: flex; flex-direction: column; gap: 4px; }
+  .fld label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .fld input, .fld select, .fld textarea {
+    padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px;
+    font-size: 12.5px; font-weight: 500; font-family: var(--font);
+    color: var(--text); background: var(--surface-2); width: 100%; outline: none;
+    transition: 0.15s;
+  }
+  .fld input:focus, .fld select:focus, .fld textarea:focus {
+    background: #FFFFFF; border-color: var(--bt-blue);
+    box-shadow: 0 0 0 3px rgba(22, 60, 135, 0.12);
+  }
+  .fld textarea { resize: vertical; min-height: 56px; }
+  .fld-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .fld-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  .modal-wrap {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.36); backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 80; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-wrap.open { display: flex; }
+  .modal-box {
+    background: #FFFFFF; border-radius: 24px; width: 560px; max-width: 100%;
+    max-height: 88dvh; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.24); border: 1px solid var(--border);
+  }
+
+  /* =====================================================================
+   * 9. TAB 2 (WAVES) & TAB 3 (MANUAL) — MATCHING APPLE BENTO STYLE
+   * ===================================================================== */
+  .scroll-page { flex: 1; overflow-y: auto; padding: 18px 22px 48px; }
+  .panel-card {
+    background: #FFFFFF; border: 1px solid var(--border); border-radius: 20px;
+    padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .panel-title {
+    font-size: 14.5px; font-weight: 800; margin: 0 0 12px 0; color: var(--text);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    letter-spacing: -0.2px;
+  }
+  table.data-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  table.data-tbl th {
+    background: var(--obsidian); color: #FFFFFF; padding: 9px 10px; text-align: left;
+    font-weight: 700; white-space: nowrap; font-size: 11.5px;
+  }
+  table.data-tbl td { padding: 7px 10px; border-top: 1px solid var(--border); vertical-align: middle; }
+  table.data-tbl tr:nth-child(even) td { background: var(--surface-2); }
+  table.data-tbl input, table.data-tbl select {
+    padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 12px; font-family: var(--font); background: #FFFFFF; color: var(--text);
+  }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .badge-green { background: var(--apple-green-bg); color: var(--bt-green); }
+  .badge-amber { background: var(--apple-amber-bg); color: var(--amber); }
+  .badge-red   { background: var(--red-bg); color: var(--bt-red); }
+
+  /* Wave Generator */
+  .wg-grid { display: flex; flex-direction: column; gap: 10px; }
+  .wg-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+    padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .wg-fld { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+  .wg-fld input[type=number], .wg-fld input.t24 {
+    padding: 5px 8px; border: 1px solid var(--border); border-radius: 9px;
+    font-family: var(--font); font-size: 12.5px; font-weight: 800; color: var(--text); background: #FFFFFF;
+  }
+  .wg-fld input[type=number] { width: 66px; text-align: center; }
+  .t24 { width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+  .wg-stepper { display: inline-flex; align-items: center; gap: 4px; }
+  .wg-stepper button {
+    width: 28px; height: 28px; border-radius: 9px; border: 1px solid var(--border);
+    background: #FFFFFF; font-weight: 800; font-size: 14px; color: var(--text); cursor: pointer; font-family: var(--font);
+  }
+  .wg-stepper button:hover { background: var(--obsidian); color: #fff; }
+  .wg-pills { display: inline-flex; flex-wrap: wrap; gap: 2px; background: rgba(118,118,128,0.11); padding: 2.5px; border-radius: 10px; }
+  .wg-pill {
+    border: none; background: transparent; color: var(--text-muted); padding: 4.5px 9px;
+    border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: var(--font);
+  }
+  .wg-pill.active { background: var(--obsidian); color: #FFFFFF; }
+  .wg-kpis { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .wg-kpi-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wg-kpi {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: var(--text-muted);
+  }
+  .wg-kpi b { color: var(--text); font-weight: 800; }
+  .wg-kpi.ok { background: var(--apple-green-bg); border-color: rgba(52,199,89,0.35); color: var(--bt-green); }
+  .wg-kpi.ok b { color: var(--bt-green); }
+  .wg-kpi.bad { background: var(--red-bg); border-color: rgba(210,18,68,0.35); color: var(--bt-red); }
+  .wg-kpi.bad b { color: var(--bt-red); }
+  .wg-kpi.warn { background: var(--apple-amber-bg); border-color: rgba(255,149,0,0.35); color: var(--amber); }
+
+  .wg-tl-wrap { background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px 10px; }
+  .wg-tl-hdr { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+  .wg-tl-track { position: relative; height: 48px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .wg-tl-break {
+    position: absolute; top: 0; bottom: 0;
+    background: repeating-linear-gradient(45deg, #E5E5EA, #E5E5EA 6px, #F2F2F5 6px, #F2F2F5 12px);
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--text-light);
+  }
+  .wg-tl-blk {
+    position: absolute; top: 5px; bottom: 5px; border-radius: 9px;
+    color: #fff; font-size: 10px; font-weight: 700; padding: 2px 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    overflow: hidden; white-space: nowrap; border: 1px solid rgba(255,255,255,0.35);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.14);
+  }
+  .wg-tl-blk.over-cut { outline: 2px solid var(--bt-red-bright); outline-offset: -1px; }
+  .wg-tl-cut { position: absolute; top: 0; bottom: 0; width: 2.5px; background: var(--bt-red); z-index: 5; }
+  .wg-tl-cut-tag {
+    position: absolute; top: 2px; transform: translateX(-50%); background: var(--bt-red); color: #fff;
+    font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 99px; z-index: 6; white-space: nowrap;
+  }
+  .wg-tl-axis { position: relative; height: 18px; margin-top: 5px; font-size: 10px; font-weight: 600; color: var(--text-light); }
+  .wg-tl-tick { position: absolute; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .wave-badge-btn {
+    border: 1px solid rgba(22, 60, 135, 0.22) !important;
+    background: #EBF1FB !important; color: var(--bt-blue) !important;
+    font-size: 11.5px !important; font-weight: 700 !important;
+  }
+  .wave-badge-btn:hover { background: #DCE7FA !important; }
+
+  /* Manual Tab */
+  .manual-grid { display: grid; grid-template-columns: 240px 1fr; gap: 16px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 820px) { .manual-grid { grid-template-columns: 1fr; } }
+  .toc-box { position: sticky; top: 0; align-self: start; background: #FFFFFF; border: 1px solid var(--border); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); }
+  .toc-link { display: block; padding: 8px 10px; border-radius: 10px; color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 12px; margin-bottom: 3px; cursor: pointer; transition: 0.15s; }
+  .toc-link:hover { background: var(--surface-2); color: var(--bt-blue); }
+  .formula-box { background: var(--surface-2); border-left: 4px solid var(--bt-blue); padding: 11px 14px; border-radius: 0 12px 12px 0; margin: 8px 0; font-size: 12.5px; color: var(--text); font-weight: 600; }
+  .manual-sec h2 { margin: 0 0 8px 0; font-size: 16px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .manual-sec h4 { margin: 12px 0 5px 0; font-size: 13px; color: var(--bt-blue); }
+  .manual-sec p, .manual-sec li { line-height: 1.65; color: var(--text-muted); margin: 4px 0; }
+
+  /* Apple Pill Toast */
+  #toast {
+    position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: rgba(17, 17, 20, 0.92); backdrop-filter: blur(16px); color: #FFFFFF;
+    padding: 9px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: 0.25s var(--spring); z-index: 120;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 <div id="app" data-tab="canvas">
-  <!-- TOP NAVIGATION BAR -->
+  <!-- 1. FROSTED GLASS APPLE TOPBAR -->
   <header class="topbar">
     <div class="brand-group">
-      <div class="brand-title">Outbound Flow & Mini Plant Sim Studio</div>
+      <div class="brand-mark" title="Boonthavorn Outbound Studio">
+        <i style="background:var(--bt-red);"></i>
+        <i style="background:var(--bt-pink);"></i>
+        <i style="background:var(--bt-orange);"></i>
+        <i style="background:var(--bt-blue);"></i>
+        <i style="background:var(--bt-green);"></i>
+      </div>
+      <div class="brand-title">Outbound Studio <span class="brand-sub">· Mini Plant</span></div>
       <button id="sync-status-btn" class="sync-pill" onclick="openSyncModal()" title="คลิกเพื่อตั้งค่าการเชื่อม Google Sheets">
         <span class="sync-dot"></span>
         <span id="sync-status-text">ยังไม่เชื่อม Google Sheet</span>
@@ -806,135 +1067,110 @@
     </div>
 
     <nav class="nav-tabs">
-      <button class="nav-tab active" data-tab="canvas" onclick="switchTab('canvas')">แผนผัง & จำลอง (Canvas)</button>
-      <button class="nav-tab" data-tab="waves" onclick="switchTab('waves')">แผนเวฟ 18 สาขา (Waves)</button>
-      <button class="nav-tab" data-tab="manual" onclick="switchTab('manual')">คู่มือและหลักการ PPC</button>
+      <button class="nav-tab active" data-tab="canvas" onclick="switchTab('canvas')">แผนผังจำลอง</button>
+      <button class="nav-tab" data-tab="waves" onclick="switchTab('waves')">แผนเวฟ 18 สาขา</button>
+      <button class="nav-tab" data-tab="manual" onclick="switchTab('manual')">คู่มือ PPC</button>
     </nav>
 
     <div class="toolbar-actions">
-      <button class="btn" id="btn-compact" onclick="toggleCompact()" title="ย่อ/ขยายแถบด้านบน เพื่อเพิ่มพื้นที่แผนผัง"><svg id="compact-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg><span id="compact-txt">&nbsp;ย่อแถบบน</span></button>
+      <button class="btn" id="btn-compact" onclick="toggleCompact()" title="ย่อ/ขยายแถบด้านบน เพื่อเพิ่มพื้นที่แผนผัง">
+        <svg id="compact-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg>
+        <span id="compact-txt">ย่อแถบบน</span>
+      </button>
       <button class="btn" onclick="pullFromSheet()" title="ดึงข้อมูลล่าสุดจาก Google Sheets">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        ดึงจาก Sheet
+        ดึง Sheet
       </button>
       <button class="btn btn-teal" onclick="pushToSheet()" title="บันทึกข้อมูลปัจจุบันขึ้น Google Sheets">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        บันทึกขึ้น Sheet
+        บันทึก Sheet
       </button>
       <button class="btn" onclick="openSyncModal()" title="ตั้งค่า URL และ Token ของ Google Sheets">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        ตั้งค่า Sheet
+        ตั้งค่า
       </button>
     </div>
   </header>
 
-  <!-- LIVE KPI & ANDON STRIP -->
-  <section class="kpibar">
-    <div class="kpi-list">
-      <div class="kpi-chip">
-        <span class="kpi-lbl">สถานีเปิดใช้งาน</span>
-        <span class="kpi-val" id="kpi-active">-</span>
-      </div>
-      <div class="kpi-chip">
-        <span class="kpi-lbl">เป้าปล่อยเผื่อ Yield (B)</span>
-        <span class="kpi-val" id="kpi-bwave">-</span>
-      </div>
-      <div class="kpi-chip">
-        <span class="kpi-lbl">Cumulative Yield</span>
-        <span class="kpi-val" id="kpi-yield">-</span>
-      </div>
-      <div class="kpi-chip clickable" onclick="focusBottleneck()" title="คลิกเพื่อโฟกัสไปที่สถานีคอขวด">
-        <span class="kpi-lbl">คอขวดทางทฤษฎี (คลิกดู)</span>
-        <span class="kpi-val" id="kpi-bn">-</span>
-      </div>
-      <div class="kpi-chip">
-        <span class="kpi-lbl">รถ Milk Run ขั้นต่ำ</span>
-        <span class="kpi-val" id="kpi-mr">-</span>
-      </div>
-      <div class="kpi-chip">
-        <span class="kpi-lbl">ผลจำลอง (เสร็จ / เป้า)</span>
-        <span class="kpi-val" id="kpi-sim-done">0 / 0</span>
-      </div>
-    </div>
+  <!-- 2. APPLE BENTO SUMMARY STRIP (Obsidian Hero + Circular Ring + Pill Gauge + Deadline + Model Metrics) -->
+  <section class="bento-strip" id="status-cards"></section>
 
-    <div id="andon-tracker" class="andon-strip ok" onclick="focusLiveCongested()" title="คลิกเพื่อเลื่อนหน้าจอไปยังจุดที่งานกองสูงสุด">
-      <span class="andon-lamp"></span>
-      <span id="andon-text">สถานะสายงานปกติ — พร้อมเริ่มจำลอง</span>
-    </div>
-  </section>
-
-  <!-- SHARED CONTROL BAR (Canvas + Line Balance) -->
-  <div class="lb-ctrl" id="sim-bar">
-    <button id="btn-play" class="btn btn-primary" onclick="simPlay()"></button>
-    <button class="btn btn-light" onclick="simReset()">รีเซ็ต</button>
-    <span class="sim-clock" id="sim-clock">07:00</span>
-    <div class="seg-group" title="ความเร็วการจำลอง (นาทีจำลองต่อวินาที)">
-      <button class="seg-btn" data-spd="5" onclick="setSimSpeed(5)">5x</button>
-      <button class="seg-btn active" data-spd="20" onclick="setSimSpeed(20)">20x</button>
-      <button class="seg-btn" data-spd="40" onclick="setSimSpeed(40)">40x</button>
-      <button class="seg-btn" data-spd="60" onclick="setSimSpeed(60)">60x</button>
-      <button class="seg-btn" data-spd="180" onclick="setSimSpeed(180)">180x</button>
-    </div>
-    <div class="seg-group" title="โหมดปล่อยออเดอร์">
-      <button class="seg-btn active" id="btn-rel-wave" onclick="setReleaseMode('wave')">Wave / Pull (ตามแผนเวฟ)</button>
-      <button class="seg-btn" id="btn-rel-push" onclick="setReleaseMode('push')">Push (ปล่อยทีเดียว)</button>
-    </div>
-    <div class="seg-group" title="วิธีส่งต่องานระหว่างสถานี (ใช้ชุดเดียวกันทั้ง Canvas และสายพาน)">
-      <button class="seg-btn active" id="btn-tr-station" onclick="setTransferMode('station')" title="ใช้ค่าส่งต่อทีละ [จำนวน/หน่วย] ที่ตั้งไว้รายสถานี (Col AA:AB)">ตามรายสถานี</button>
-      <button class="seg-btn" id="btn-tr-stream" onclick="setTransferMode('stream')" title="ทยอยส่งทีละ 1 หน่วยย่อย (DO/พาเลท) ทั้งสาย — Best Case">ทยอยส่ง</button>
-      <button class="seg-btn" id="btn-tr-batch" onclick="setTransferMode('batch')" title="รอครบทั้ง 1 Shipment ทุกจุดค่อยส่งต่อ — Worst Case">รอครบ Shipment</button>
-    </div>
-    <label class="chk-pill" title="ปิด = ใช้ค่าเฉลี่ย PERT คงที่เพื่อเทียบแผนได้แม่นยำ | เปิด = สุ่มเวลาทำจริงช่วง to–tm–tp และความผันผวนของ Yield"><input type="checkbox" id="chk-stoch" onchange="toggleStochastic(this.checked)">สุ่มผันผวน (PERT)</label>
-    <button class="btn btn-light btn-sm" id="btn-reroll" style="display:none;" onclick="reRollStochastic()" title="สุ่มสถานการณ์หน้างานรอบใหม่ (Seed ใหม่)">สุ่มรอบใหม่</button>
-    <label title="เวลาเริ่มจำลองและปล่อยเวฟแรก (ซิงก์กับชีต 8_Sim_Config)">เริ่มปล่อย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="lb-start" value="07:00" onchange="setStartFromBar(this.value)"></label>
-    <span class="t-dash" aria-hidden="true">–</span>
-    <label>เส้นตาย <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)"></label>
-    <span class="sb-sep"></span>
-    <label><span title="ตามแผนอัตโนมัติ = เป้า DO/วัน ÷ Yield สะสม (แก้เป้าที่พารามิเตอร์กลางหรือแท็บแผนเวฟ) · พิมพ์เองเพื่อทดลองได้ ค่าทดลองจะไม่อัปเดตตามจนกว่าจะกด กลับค่าตามแผน">ปล่อยงานเข้า <input type="number" id="lb-total" value="500"> DO</span></label>
-    <button class="btn btn-light" id="btn-lb-plan" style="display:none" onclick="lbBackToPlan()" title="ตอนนี้เป็นค่าทดลอง กดเพื่อกลับไปใช้ยอดตามแผน = เป้า DO ÷ Yield สะสม">กลับค่าตามแผน</button>
-    <button class="btn btn-light wave-badge-btn" id="lb-wave-badge" onclick="switchTab('waves')" title="คลิกเพื่อปรับจำนวนเวฟ ความถี่ และโควตาในแท็บแผนเวฟ">แผน: 5 เวฟ (07:00–12:00)</button>
-    <button class="btn btn-light" id="btn-clear-whatif" style="display:none" onclick="lbClearWhatIf()" title="คืนค่าจำนวนคน/เครื่อง (N) ที่ทดลองกด +/− กลับเป็นค่าจริง">คืนค่าจำนวนคนเดิม</button>
-    <input type="range" id="lb-slider" class="only-lb-mode" min="0" max="0" value="0" title="ลากเลื่อนดูสถานะกองงานในแต่ละนาทีตลอดทั้งวัน">
-    <span class="sb-sep chk-opt-hide"></span>
-    <label class="chk-pill chk-opt-hide"><input type="checkbox" id="chk-wip" checked onchange="toggleSimOption('useWipLimit', this.checked)">คุม WIP Limit</label>
-    <label class="chk-pill chk-opt-hide"><input type="checkbox" id="chk-buf" checked onchange="toggleSimOption('showBufferStack', this.checked)">ถาดกองงาน</label>
-    <label class="chk-pill chk-opt-hide"><input type="checkbox" id="chk-rope" checked onchange="toggleSimOption('showRope', this.checked)">เส้น DBR Rope</label>
-    <label class="chk-pill chk-opt-hide"><input type="checkbox" id="chk-autosync" onchange="toggleAutoSync(this.checked)">Auto-Sync Sheet</label>
+  <!-- Hidden semantic hooks kept in DOM for 100% compatibility with existing KPI/Andon updaters -->
+  <div style="display:none" aria-hidden="true">
+    <span id="kpi-active"></span><span id="kpi-bwave"></span><span id="kpi-yield"></span>
+    <span id="kpi-bn"></span><span id="kpi-mr"></span><span id="kpi-sim-done"></span>
+    <div id="andon-tracker"><span id="andon-text"></span></div>
   </div>
-  <div class="lb-sum" id="status-cards"></div>
+
+  <!-- 3. CLEAN SINGLE-ROW CONTROL RIBBON -->
+  <div class="control-ribbon" id="sim-bar">
+    <div class="ribbon-grp">
+      <select id="scenario-select" class="sel" onchange="onScenarioChange(this.value)">
+        <option value="ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)">ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)</option>
+        <option value="ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)">ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)</option>
+        <option value="ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)">ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)</option>
+        <option value="กำหนดเอง (Custom เปิด/ปิดทีละสถานี)">กำหนดเอง (Custom เปิด/ปิดทีละสถานี)</option>
+      </select>
+
+      <div class="seg-group" title="โหมดปล่อยออเดอร์">
+        <button class="seg-btn active" id="btn-rel-wave" onclick="setReleaseMode('wave')">Wave / Pull</button>
+        <button class="seg-btn" id="btn-rel-push" onclick="setReleaseMode('push')">Push ทีเดียว</button>
+      </div>
+
+      <div class="seg-group" title="วิธีส่งต่องานระหว่างสถานี">
+        <button class="seg-btn active" id="btn-tr-station" onclick="setTransferMode('station')" title="ใช้ค่าส่งต่อทีละ [จำนวน/หน่วย] ที่ตั้งไว้รายสถานี (Col AA:AB)">ตามรายสถานี</button>
+        <button class="seg-btn" id="btn-tr-stream" onclick="setTransferMode('stream')" title="ทยอยส่งทีละ 1 หน่วยย่อย (DO/พาเลท) ทั้งสาย — Best Case">ทยอยส่ง</button>
+        <button class="seg-btn" id="btn-tr-batch" onclick="setTransferMode('batch')" title="รอครบทั้ง 1 Shipment ทุกจุดค่อยส่งต่อ — Worst Case">รอครบ Shipment</button>
+      </div>
+
+      <div class="inline-input-pill" title="เวลาเริ่มปล่อยเวฟแรก – เวลาเส้นตายปล่อยรถ">
+        <span>เวลา</span>
+        <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="lb-start" value="07:00" onchange="setStartFromBar(this.value)">
+        <span>–</span>
+        <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)">
+      </div>
+
+      <div class="inline-input-pill" title="ยอดปล่อยงานเข้า = เป้า DO/วัน ÷ Yield สะสม (พิมพ์เลขทดลองเองได้)">
+        <span>ปล่อยเข้า</span>
+        <input type="number" id="lb-total" value="500">
+        <span>DO</span>
+      </div>
+      <button class="btn btn-light btn-sm" id="btn-lb-plan" style="display:none" onclick="lbBackToPlan()">กลับค่าตามแผน</button>
+      <button class="btn btn-light btn-sm wave-badge-btn" id="lb-wave-badge" onclick="switchTab('waves')" title="คลิกเพื่อปรับจำนวนเวฟ ความถี่ และโควตา">แผน: 5 เวฟ</button>
+    </div>
+
+    <div class="ribbon-grp">
+      <div class="seg-group" title="สลับทิศทางแผนผัง">
+        <button class="seg-btn" id="btn-orient-v" onclick="setOrientation('vertical')">แนวตั้ง</button>
+        <button class="seg-btn active" id="btn-orient-h" onclick="setOrientation('horizontal')">แนวนอน</button>
+      </div>
+      <button class="btn btn-light btn-sm" id="btn-lb-canvas" onclick="toggleLbMode()" title="เปิด/ปิดโหมด Line Balance: กองสี่เหลี่ยมงาน ปรับคน +/− และแถบเลื่อนเวลา">Line Balance</button>
+      <button class="btn btn-light btn-sm" id="btn-asme-canvas" onclick="toggleAsmeMode()" title="เปิด/ปิดสัญลักษณ์ ASME และสีคุณค่า VA/NNVA/NVA">ASME & VA</button>
+      <button class="btn btn-light btn-sm" id="btn-clear-whatif" style="display:none" onclick="lbClearWhatIf()">คืนคนเดิม</button>
+      <button class="btn btn-light btn-sm" id="btn-reroll" style="display:none" onclick="reRollStochastic()">สุ่มรอบใหม่</button>
+
+      <!-- Clean Apple Popover for Display & Simulation Options -->
+      <div class="pop-wrap">
+        <button class="btn btn-light btn-sm" id="btn-opts-pop" onclick="toggleOptsPopover(event)">
+          ตัวเลือก
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="pop-menu" id="opts-popover" onclick="event.stopPropagation()">
+          <label class="pop-item"><span>สุ่มผันผวน (PERT)</span><input type="checkbox" class="apple-chk" id="chk-stoch" onchange="toggleStochastic(this.checked)"></label>
+          <label class="pop-item"><span>คุม WIP Limit</span><input type="checkbox" class="apple-chk" id="chk-wip" checked onchange="toggleSimOption('useWipLimit', this.checked)"></label>
+          <label class="pop-item"><span>แสดงถาดกองงาน</span><input type="checkbox" class="apple-chk" id="chk-buf" checked onchange="toggleSimOption('showBufferStack', this.checked)"></label>
+          <label class="pop-item"><span>แสดงเส้น DBR Rope</span><input type="checkbox" class="apple-chk" id="chk-rope" checked onchange="toggleSimOption('showRope', this.checked)"></label>
+          <div class="pop-sep"></div>
+          <label class="pop-item"><span>Auto-Sync Google Sheet</span><input type="checkbox" class="apple-chk" id="chk-autosync" onchange="toggleAutoSync(this.checked)"></label>
+          <div class="pop-sep"></div>
+          <button class="btn btn-light btn-sm" style="width:100%; justify-content:center;" onclick="closeOptsPopover(); autoLayout(true);">จัดแถวแผนผังอัตโนมัติ</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- TAB 1: INTERACTIVE CANVAS & SIMULATION -->
   <main id="view-canvas" class="view-pane active">
-    <div class="canvas-controls">
-      <div class="ctrl-group">
-        <select id="scenario-select" class="sel" onchange="onScenarioChange(this.value)">
-          <option value="ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)">ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)</option>
-          <option value="ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)">ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)</option>
-          <option value="ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)">ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)</option>
-          <option value="กำหนดเอง (Custom เปิด/ปิดทีละสถานี)">กำหนดเอง (Custom เปิด/ปิดทีละสถานี)</option>
-        </select>
-
-        <div class="seg-group" title="สลับทิศทางแผนผัง">
-          <button class="seg-btn" id="btn-orient-v" onclick="setOrientation('vertical')">แนวตั้ง</button>
-          <button class="seg-btn active" id="btn-orient-h" onclick="setOrientation('horizontal')">แนวนอน</button>
-        </div>
-        <button class="btn btn-light btn-sm" id="btn-lb-canvas" onclick="toggleLbMode()" title="เปิด/ปิดโหมด Line Balance: แสดงกองสี่เหลี่ยมงานบนหัวกล่อง ปุ่มปรับคน +/− ชั่วคราว ป้ายคอขวด และแถบเลื่อนเวลา">โหมด Line Balance</button>
-        <button class="btn btn-light btn-sm" id="btn-asme-canvas" onclick="toggleAsmeMode()" title="เปิด/ปิดสัญลักษณ์ ASME และสีคุณค่า VA/NNVA/NVA บนแผนผัง">โหมด ASME & VA</button>
-
-      </div>
-
-      <div class="ctrl-group">
-        <div class="seg-group" title="โหมดการทำงานบนผืนผ้าใบ">
-            <button class="seg-btn active" id="btn-mode-move" onclick="setCanvasMode('move')">ย้าย/แก้ไข</button>
-            <button class="seg-btn" id="btn-mode-connect" onclick="setCanvasMode('connect')">ลากเชื่อมเส้น</button>
-          </div>
-        <button class="btn btn-light btn-sm" onclick="addNewStation()">+ เพิ่มสถานี</button>
-        <button class="btn btn-light btn-sm" onclick="openParamsDrawer()">พารามิเตอร์กลาง</button>
-        <button class="btn btn-light btn-sm" onclick="autoLayout(true)">จัดแถวอัตโนมัติ</button>
-        <button class="btn btn-light btn-sm" onclick="fitToView()">พอดีหน้าจอ</button>
-      </div>
-    </div>
-
     <div id="canvas-asme-ribbon" class="asme-ribbon active-ribbon"></div>
     <div id="viewport">
       <div id="world">
@@ -944,41 +1180,62 @@
         <svg id="tokens-layer"></svg>
       </div>
 
-      <!-- Floating Legend -->
-      <div class="legend-pad" id="legend-pad">
-        <button class="lg-toggle" onclick="toggleLegend()" title="ย่อ/ขยายคำอธิบายสี"><span class="car"><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path d="M0 0 L10 0 L5 7 Z" fill="#2a3239"/></svg></span><span id="lg-toggle-txt">คำอธิบายสี/เส้น (ซ่อน)</span></button>
+      <!-- FLOATING LEGEND (Bottom-Left) -->
+      <div class="legend-pad collapsed" id="legend-pad">
+        <button class="lg-toggle" onclick="toggleLegend()" title="ย่อ/ขยายคำอธิบายสี"><span class="car"><svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true"><path d="M0 0 L10 0 L5 7 Z" fill="currentColor"/></svg></span><span id="lg-toggle-txt">คำอธิบายสี/เส้น (แสดง)</span></button>
         <div class="lg-row"><b class="lg-h">ชนิดเส้น</b>
-          <span class="lg-item"><span class="lg-line" style="background:#2563eb;"></span>Info Flow (ข้อมูล)</span>
-          <span class="lg-item"><span class="lg-line" style="background:#2a3239;"></span>Product Flow (สินค้า)</span>
-          <span class="lg-item"><span class="lg-line" style="background:#16a34a;"></span>Move Kanban (ใบเรียกงาน)</span>
-          <span class="lg-item"><span class="lg-line" style="background:#8a9992; border-top:2px dashed #fff;"></span>Bypass (ข้ามสถานีที่ปิด)</span>
-          <span class="lg-item"><span class="lg-line" style="background:repeating-linear-gradient(90deg, #7c3aed 0 6px, transparent 6px 10px);"></span>DBR Rope (สัญญาณดึงงาน)</span>
+          <span class="lg-item"><span class="lg-line" style="background:var(--bt-blue);"></span>Info Flow</span>
+          <span class="lg-item"><span class="lg-line" style="background:var(--obsidian);"></span>Product Flow</span>
+          <span class="lg-item"><span class="lg-line" style="background:var(--bt-green);"></span>Move Kanban</span>
+          <span class="lg-item"><span class="lg-line" style="background:#AEAEB2; border-top:2px dashed #fff;"></span>Bypass</span>
+          <span class="lg-item"><span class="lg-line" style="background:repeating-linear-gradient(90deg, var(--bt-pink) 0 5px, transparent 5px 9px);"></span>DBR Rope</span>
         </div>
-        <div class="lg-row"><b class="lg-h">สถานะท่อ</b>
-          <span class="lg-item"><span class="lg-line" style="background:#f59e0b;"></span>ส้ม = ปลายทางเริ่มแน่น (Utilization เกิน 100% หรือคิว ≥ 65% ของ WIP)</span>
-          <span class="lg-item"><span class="lg-line" style="background:#d21244;"></span>แดง = ท่ออั้น (คิวเต็ม WIP)</span>
+        <div class="lg-row"><b class="lg-h">สถานะคิว</b>
+          <span class="lg-item"><span class="lg-sq" style="background:var(--apple-green);"></span>ปกติ</span>
+          <span class="lg-item"><span class="lg-sq" style="background:var(--apple-amber);"></span>≥ 70% WIP</span>
+          <span class="lg-item"><span class="lg-sq" style="background:var(--bt-red);"></span>ล้น WIP / ท่ออั้น</span>
         </div>
-        <div class="lg-row"><b class="lg-h">แถบคิวหน้าสถานี</b>
-          <span class="lg-item"><span class="lg-sq" style="background:#16a34a;"></span>เขียว = ปกติ</span>
-          <span class="lg-item"><span class="lg-sq" style="background:#f59e0b;"></span>เหลือง = คิว ≥ 70% ของ WIP</span>
-          <span class="lg-item"><span class="lg-sq" style="background:#d21244;"></span>แดง = เกิน WIP Limit (เส้นแดง)</span>
-        </div>
-        <div class="lg-row lb-only-leg"><b class="lg-h">โหมด Line Balance</b>
-          <span class="lg-item"><span class="lg-sq" style="background:#16a34a;"></span>กองสี่เหลี่ยมบนหัวกล่อง = คิวรอตามหน่วยจริงของสถานี (เขียวปกติ · เหลือง ≥70% WIP · แดงล้น WIP)</span>
-          <span class="lg-item"><span class="lg-sq" style="background:#fff; border:2px solid #d21244; box-shadow:0 0 0 3px rgba(210,18,68,0.22);"></span>เงาแดง + ป้าย "คอขวด" = สถานีที่คุมความเร็วทั้งสาย</span>
+        <div class="lg-row lb-only-leg"><b class="lg-h">Line Balance</b>
+          <span class="lg-item"><span class="lg-sq" style="background:#fff; border:2px solid var(--bt-red); box-shadow:0 0 0 3px rgba(210,18,68,0.2);"></span>เงาแดง + ป้าย "คอขวด" = จุดคุมความเร็วสาย</span>
         </div>
         <div class="asme-slot"></div>
       </div>
 
-      <!-- Floating Zoom Pad -->
+      <!-- FLOATING DYNAMIC ISLAND SIMULATION DOCK (Bottom-Center — image_8b1fa8 + video_2!) -->
+      <div class="dynamic-dock" id="dynamic-dock">
+        <button id="btn-play" class="dock-play-btn" onclick="simPlay()"></button>
+        <button class="dock-icon-btn" onclick="simReset()" title="รีเซ็ตเวลาจำลอง">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+        <span class="dock-clock" id="sim-clock">07:00</span>
+        <div class="dock-seg" title="ความเร็วการจำลอง">
+          <button class="seg-btn" data-spd="5" onclick="setSimSpeed(5)">5x</button>
+          <button class="seg-btn active" data-spd="20" onclick="setSimSpeed(20)">20x</button>
+          <button class="seg-btn" data-spd="40" onclick="setSimSpeed(40)">40x</button>
+          <button class="seg-btn" data-spd="60" onclick="setSimSpeed(60)">60x</button>
+          <button class="seg-btn" data-spd="180" onclick="setSimSpeed(180)">180x</button>
+        </div>
+        <div class="dock-slider-wrap">
+          <span class="dock-sep"></span>
+          <input type="range" id="lb-slider" min="0" max="0" value="0" title="ลากเลื่อนดูสถานะกองงานในแต่ละนาทีตลอดทั้งวัน">
+        </div>
+        <span class="dock-sep"></span>
+        <div class="dock-seg" title="เครื่องมือบนแผนผัง">
+          <button class="seg-btn active" id="btn-mode-move" onclick="setCanvasMode('move')">ย้าย</button>
+          <button class="seg-btn" id="btn-mode-connect" onclick="setCanvasMode('connect')">เชื่อมเส้น</button>
+        </div>
+        <button class="dock-icon-btn" onclick="addNewStation()" title="เพิ่มสถานีใหม่">+ สถานี</button>
+        <button class="dock-icon-btn" onclick="openParamsDrawer()" title="ตั้งค่าพารามิเตอร์กลาง & ตารางแปลงหน่วย">พารามิเตอร์</button>
+      </div>
+
+      <!-- FLOATING ZOOM PILL (Bottom-Right) -->
       <div class="zoom-pad">
-        <button onclick="zoomBy(1.18)" title="ซูมเข้า">+</button>
+        <button onclick="zoomBy(0.84)" title="ซูมออก">−</button>
         <div class="zoom-pct" id="zoom-pct">100%</div>
-        <button onclick="zoomBy(0.84)" title="ซูมออก">-</button>
-        <button onclick="fitToView()" title="พอดีหน้าจอ" style="font-size:10px;">FIT</button>
+        <button onclick="zoomBy(1.18)" title="ซูมเข้า">+</button>
+        <button onclick="fitToView()" title="พอดีหน้าจอ" style="font-size:10.5px;">FIT</button>
       </div>
     </div>
-
   </main>
 
   <!-- TAB 2: WAVE GENERATOR (1-24 WAVES) & 18 BRANCHES PLAN -->
@@ -986,10 +1243,10 @@
     <div class="scroll-page">
       <div class="panel-card">
         <div class="panel-title">
-          <span>ตั้งค่าและทดสอบรอบปล่อยเวฟ (Wave Generator — รองรับเวฟถี่ 1–24 เวฟ · เชื่อมตรงหน้า Canvas และ Line Balance)</span>
+          <span>ตั้งค่าและทดสอบรอบปล่อยเวฟ (Wave Generator 1–24 เวฟ)</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-light btn-sm" onclick="openCanvasWithLb(true)" title="ไปดูแผนผังพร้อมกองงาน Line Balance ด้วยแผนเวฟนี้">จำลองผัง (โหมด Line Balance)</button>
-            <button class="btn btn-light btn-sm" onclick="switchTab('canvas')" title="กลับไปหน้าแผนผังจำลอง">กลับหน้าผัง (Canvas)</button>
+            <button class="btn btn-light btn-sm" onclick="openCanvasWithLb(true)">จำลองผัง (โหมด Line Balance)</button>
+            <button class="btn btn-light btn-sm" onclick="switchTab('canvas')">กลับหน้าผัง</button>
             <button class="btn btn-teal btn-sm" onclick="pushToSheet()">บันทึกแผนเวฟขึ้น Sheet</button>
           </div>
         </div>
@@ -1010,29 +1267,29 @@
                 <button class="wg-pill" data-int="90" onclick="wgSetInterval(90)">90 น.</button>
                 <button class="wg-pill" data-int="120" onclick="wgSetInterval(120)">120 น.</button>
               </div>
-              <input type="number" id="wg-int" min="5" max="240" step="5" value="60" title="กำหนดนาทีต่อเวฟเองได้" onchange="wgSetInterval(this.value)"> น.
+              <input type="number" id="wg-int" min="5" max="240" step="5" value="60" onchange="wgSetInterval(this.value)"> น.
             </div>
 
-            <div class="wg-fld" title="เป้ายอดสำเร็จต่อวัน (ค่าเดียวกับพารามิเตอร์กลาง) เปลี่ยนแล้วโควตาแต่ละเวฟปรับตาม">เป้า DO/วัน
+            <div class="wg-fld">เป้า DO/วัน
               <input type="number" id="wg-do" min="1" step="10" value="500" onchange="wgSetDailyDO(this.value)">
             </div>
 
             <div class="wg-fld">จำนวนเวฟ
               <span class="wg-stepper">
-                <button onclick="wgNudgeCount(-1)" title="ลด 1 เวฟ">−</button>
+                <button onclick="wgNudgeCount(-1)">−</button>
                 <input type="number" id="wg-cnt" min="1" max="24" step="1" value="5" onchange="wgSetCount(this.value)">
-                <button onclick="wgNudgeCount(1)" title="เพิ่ม 1 เวฟ">+</button>
+                <button onclick="wgNudgeCount(1)">+</button>
               </span>
             </div>
 
-            <div class="wg-fld" title="คำนวณจำนวนเวฟให้อัตโนมัติเพื่อให้เวฟสุดท้ายจบไม่เกินเวลาที่กำหนด">หรือปล่อยถึง
+            <div class="wg-fld">หรือปล่อยถึง
               <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="wg-until" value="14:00">
               <button class="btn btn-light btn-sm" onclick="wgFitUntil()">จัดให้พอดี</button>
             </div>
           </div>
 
           <div class="wg-row">
-            <label class="chk-pill" style="background:#fff;">
+            <label class="chk-pill">
               <input type="checkbox" id="wg-brk" checked onchange="wgUpdateConfig('breakEnabled', this.checked, true)">ข้ามพักเที่ยง
             </label>
             <div class="wg-fld" id="wg-brk-times">
@@ -1043,14 +1300,14 @@
 
             <div class="wg-fld">แบ่งโควตา DO
               <div class="wg-pills" id="wg-qmode-pills">
-                <button class="wg-pill" data-qmode="equal" onclick="wgSetQuotaMode('equal')" title="หารยอด DO/วัน เท่ากันทุกเวฟ (Heijunka)">แบ่งเท่ากัน</button>
-                <button class="wg-pill" data-qmode="front" onclick="wgSetQuotaMode('front')" title="ปล่อยหนักช่วงเช้าสำหรับสายไกล แล้วค่อยๆ ลดช่วงบ่าย">เน้นช่วงเช้า</button>
-                <button class="wg-pill" data-qmode="branches" onclick="wgSetQuotaMode('branches')" title="ดึงผลรวมยอดจริงของสาขาที่อยู่ในแต่ละเวฟมาเป็นโควตา">ตามยอดสาขา</button>
-                <button class="wg-pill" data-qmode="manual" onclick="wgSetQuotaMode('manual')" title="คงค่าโควตาที่พิมพ์กำหนดเองในตารางด้านล่าง">กำหนดเอง</button>
+                <button class="wg-pill" data-qmode="equal" onclick="wgSetQuotaMode('equal')">แบ่งเท่ากัน</button>
+                <button class="wg-pill" data-qmode="front" onclick="wgSetQuotaMode('front')">เน้นช่วงเช้า</button>
+                <button class="wg-pill" data-qmode="branches" onclick="wgSetQuotaMode('branches')">ตามยอดสาขา</button>
+                <button class="wg-pill" data-qmode="manual" onclick="wgSetQuotaMode('manual')">กำหนดเอง</button>
               </div>
             </div>
 
-            <button class="btn btn-primary btn-sm" onclick="autoAssignBranchesToWaves()" title="จัด 18 สาขาเรียงตามลำดับ DDATE ลงทุกเวฟที่เปิดใช้ พร้อมอัปเดตเวลา DTF ให้ตรงเวลาจบของแต่ละเวฟ">เกลี่ย 18 สาขาลงเวฟ (DDATE + DTF)</button>
+            <button class="btn btn-primary btn-sm" onclick="autoAssignBranchesToWaves()">เกลี่ย 18 สาขาลงเวฟ (DDATE + DTF)</button>
           </div>
 
           <div id="wave-timeline-box" class="wg-tl-wrap"></div>
@@ -1059,25 +1316,21 @@
 
       <div class="panel-card">
         <div class="panel-title">
-          <span>ตารางแผนปล่อยเวฟ <span id="wave-count-label" style="color:#555b61; font-weight:600;"></span> (ซิงก์กับชีต 9_Wave_Schedule สูงสุด 24 เวฟ + สรุป 6 เวฟแรกในชีต 3)</span>
+          <span>ตารางแผนปล่อยเวฟ <span id="wave-count-label" style="color:var(--text-muted); font-weight:600;"></span></span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-light btn-sm" onclick="addWaveRow()">+ เพิ่มเวฟ</button>
-            <button class="btn btn-teal btn-sm" onclick="pushToSheet()">บันทึกแผนเวฟขึ้น Sheet</button>
+            <button class="btn btn-teal btn-sm" onclick="pushToSheet()">บันทึกขึ้น Sheet</button>
           </div>
         </div>
-        <div style="overflow-x:auto;">
-          <table class="data-tbl" id="wave-summary-tbl"></table>
-        </div>
+        <div style="overflow-x:auto;"><table class="data-tbl" id="wave-summary-tbl"></table></div>
       </div>
 
       <div class="panel-card">
         <div class="panel-title">
-          <span>รายการจัดกลุ่ม 18 สาขา (จัดลำดับด้วยกฎ DDATE — สายไกลปล่อยก่อนเพื่อไม่ให้ยึดช่อง DC2)</span>
+          <span>รายการจัดกลุ่ม 18 สาขา (จัดลำดับด้วยกฎ DDATE — สายไกลปล่อยก่อน)</span>
           <button class="btn btn-primary btn-sm" onclick="addBranchRow()">+ เพิ่มสาขา</button>
         </div>
-        <div style="overflow-x:auto;">
-          <table class="data-tbl" id="branch-tbl"></table>
-        </div>
+        <div style="overflow-x:auto;"><table class="data-tbl" id="branch-tbl"></table></div>
       </div>
     </div>
   </section>
@@ -1087,7 +1340,7 @@
     <div class="scroll-page">
       <div class="manual-grid">
         <aside class="toc-box">
-          <div style="font-weight:800; margin-bottom:8px; color:#2a3239;">สารบัญคู่มือ</div>
+          <div style="font-weight:800; margin-bottom:8px; color:var(--text);">สารบัญคู่มือ</div>
           <a class="toc-link" onclick="scrollManual('sec-1')">บทที่ 1: วิธีใช้และเชื่อมต่อ Google Sheets</a>
           <a class="toc-link" onclick="scrollManual('sec-2')">บทที่ 2: ความหมายตัวแปรและสัญญาณงานกอง</a>
           <a class="toc-link" onclick="scrollManual('sec-3')">บทที่ 3: สูตรคำนวณ PPC พร้อมตัวอย่างจริง</a>
@@ -1099,61 +1352,45 @@
             <h2>บทที่ 1: วิธีใช้โปรแกรมและการเชื่อมต่อ Google Sheets แบบ 2 ทาง</h2>
             <h4>1.1 การแก้ไขผังและสถานีงานบนหน้าจอ</h4>
             <ul>
-              <li><strong>แก้ไขคุณสมบัติสถานีทันที:</strong> กดปุ่ม <strong>3 จุด (...)</strong> ข้างสวิตช์เปิด-ปิดมุมบนขวาของกล่องสถานี เพื่อแก้ชื่อ ผู้รับผิดชอบ ผู้ปฏิบัติงาน จำนวนคน/รถ เวลาปกติ (tm) เวลา PERT ค่า Yield ขอบเขต WIP Limit และสัดส่วนงานไหลผ่าน (%)</li>
-              <li><strong>เปิด-ปิด Bypass ชั่วคราว:</strong> กดสวิตช์ <strong>ON/OFF</strong> บนกล่องใดก็ได้ เมื่อปิดสถานี ระบบจะวาดเส้นโค้งประสีเขียว (Bypass) อ้อมข้ามกล่องนั้นและคำนวณคอขวดใหม่ทันที</li>
-              <li><strong>ลากย้ายกล่องและเชื่อมเส้นอิสระ:</strong> ในโหมด <strong>ย้าย/แก้ไข</strong> สามารถลากแถบหัวกล่องเพื่อจัดตำแหน่งได้ทั้งแนวตั้งและแนวนอน หากต้องการเชื่อมเส้นใหม่ ให้สลับไปโหมด <strong>ลากเชื่อมเส้น</strong> แล้วแตะกล่องต้นทางตามด้วยกล่องปลายทาง คลิกที่ป้ายบนท่อเพื่อแก้ % แบ่งงานหรือลบเส้นได้</li>
+              <li><strong>แก้ไขคุณสมบัติสถานีทันที:</strong> กดปุ่ม <strong>3 จุด (...)</strong> มุมบนขวาของกล่องสถานี เพื่อแก้ชื่อ ผู้รับผิดชอบ ผู้ปฏิบัติงาน จำนวนคน/รถ เวลาปกติ (tm) เวลา PERT ค่า Yield ขอบเขต WIP Limit ชุดส่งต่อ (Col AA:AB) และสัดส่วนงานไหลผ่าน (%)</li>
+              <li><strong>สวิตช์ ON / BYPASS / STOP:</strong> แตะสวิตช์ทรงแคปซูลบนหัวกล่องเพื่อสลับเปิดใช้งานปกติ (เขียว), ข้ามสถานีชั่วคราว (เทา), หรือจำลองสถานีหยุดทำงานเพื่อดูคิวกอง (แดง)</li>
+              <li><strong>โหมด Line Balance & ASME:</strong> กดปุ่มบนแถบควบคุมเพื่อเปิดกองสี่เหลี่ยมงานบนหัวกล่อง ปุ่มปรับคน +/− ชั่วคราว และแถบเลื่อนเวลาบน Dynamic Island ด้านล่าง</li>
             </ul>
             <h4>1.2 ขั้นตอนผูกกับ Google Sheets (ทำครั้งเดียว ใช้งานได้ทั้งคอมและ iPad)</h4>
             <ol>
-              <li>อัปโหลดไฟล์ <strong>DC_Stock_Wave_Routing_LineBalancing_Model_v3.xlsx</strong> ขึ้น Google Drive แล้วเปิดด้วย Google Sheets จากนั้นเลือกเมนู <strong>File -> Save as Google Sheets</strong></li>
-              <li>ใน Google Sheets ไปที่เมนู <strong>Extensions -> Apps Script</strong> วางโค้ดจากไฟล์ <strong>DC_Outbound_Flow_AppsScript_Code.js</strong> ตั้งรหัส <code>API_SECRET</code> แล้วกด <strong>Deploy -> New deployment -> Web app</strong> (Execute as: Me, Who has access: Anyone)</li>
-              <li>คัดลอก Web App URL (ลงท้ายด้วย <code>/exec</code>) มากรอกในปุ่ม <strong>ตั้งค่า Sheet</strong> บนหน้าเว็บนี้ จากนั้นใช้ปุ่ม <strong>ดึงจาก Sheet</strong> และ <strong>บันทึกขึ้น Sheet</strong> (หรือเปิดสวิตช์ Auto-Sync) โดย Apps Script จะไม่เขียนทับคอลัมน์สูตรใดๆ ใน Sheet</li>
+              <li>เปิด Google Sheets ไฟล์โมเดลแล้วไปที่เมนู <strong>Extensions -> Apps Script</strong> วางโค้ดจากไฟล์ <strong>DC_Outbound_Flow_AppsScript_v5.js</strong> แล้วกด <strong>Deploy -> Manage deployments -> New version</strong></li>
+              <li>คัดลอก Web App URL (ลงท้ายด้วย <code>/exec</code>) มากรอกในปุ่ม <strong>ตั้งค่า</strong> มุมบนขวา จากนั้นใช้ปุ่ม <strong>ดึง Sheet</strong> และ <strong>บันทึก Sheet</strong> (ระบบจะล็อกไม่ให้เขียนทับ Sheet จนกว่าจะดึงข้อมูลล่าสุดมาก่อน)</li>
             </ol>
           </article>
 
           <article id="sec-2" class="panel-card manual-sec">
             <h2>บทที่ 2: ความหมายตัวแปรและวิธีสังเกตจุดที่งานกำลังกอง (Congestion Visibility)</h2>
             <ul>
+              <li><strong>หน่วยวัด (UOM) & หน่วยส่งต่อ (Transfer UOM):</strong> UOM บอกว่าเวลา tm/to/tp เป็นนาทีต่อหน่วยไหน ส่วน Transfer UOM (Col AA:AB) บอกว่าสถานีนี้สะสมครบกี่หน่วยค่อยส่งต่อสถานีถัดไป</li>
               <li><strong>จำนวนสถานีคู่ขนาน (N):</strong> จำนวนคน โต๊ะตรวจ หรือรถโฟล์กลิฟต์ที่ทำงานพร้อมกันได้ในสถานีนั้น</li>
-              <li><strong>เวลาปกติ (tm) และเวลา PERT (to, tp):</strong> กรอกเฉพาะ <code>tm</code> ช่องเดียวระบบก็คำนวณได้ทันที หากกรอกครบ 3 ค่า ระบบจะเฉลี่ยถ่วงน้ำหนักด้วยสูตร PERT เพื่อสะท้อนความผันผวนหน้างาน</li>
-              <li><strong>Yield (1 - d):</strong> อัตราความถูกต้องปลอดของขาด แตก หรือหยิบผิด หากเว้นว่างจะนับเป็น 100%</li>
-              <li><strong>WIP Limit (เส้นแดง):</strong> จำนวนงานรอคิวสูงสุดที่ยอมรับได้หน้าสถานี (เช่น 12 พาเลทหน้าช่อง Consolidate DC2)</li>
-              <li><strong>สัดส่วนงานไหลผ่าน (Flow Share %):</strong> เปอร์เซ็นต์ของปริมาณงานทั้งหมดที่ไหลเข้าสู่สถานีนี้ เช่น 40% ไปทาง RPA Bot และ 60% ไปทางทีม Manual</li>
-            </ul>
-            <h4>วิธีดูจุดที่งานกำลังกองบนหน้าจอขณะกดเริ่มจำลอง</h4>
-            <ul>
-              <li><strong>ถาดกองงาน (Input Buffer Stack):</strong> แปะอยู่ด้านบนของทุกกล่อง แสดงแท่งงานสีตามรอบเวฟที่มารอคิว พร้อมขีด <strong>เส้นแดง (WIP Limit)</strong> และเวลาที่ต้องรอคิวโดยประมาณ (<code>รอ ~XX นาที</code>) หากกองเกินเส้นแดงจะขึ้นป้ายสีแดง <code>ล้น +จำนวน</code></li>
-              <li><strong>เอฟเฟกต์ท่อรถติด (Back-Pressure):</strong> เมื่อหน้าสถานีปลายทางเริ่มแออัด เส้นประบนท่อที่ไหลเข้าจะวิ่งช้าลงหรือหยุดนิ่ง ปลอกท่อจะขยายหนาเป็นสีส้มหรือสีแดง และแสดงป้ายเตือนอัตราไหลเข้าสูงกว่าไหลออก</li>
-              <li><strong>แถบ Andon ด้านบนขวา:</strong> แจ้งชื่อสถานีที่มีงานกองหนักที่สุด ณ เวลานั้นแบบเรียลไทม์ สามารถคลิกที่แถบเพื่อเลื่อนหน้าจอไปยังจุดคอขวดทันที</li>
+              <li><strong>WIP Limit (เส้นแดง):</strong> จำนวนงานรอคิวสูงสุดที่ยอมรับได้หน้าสถานี คิวถึง 70% จะขึ้นสีเหลือง และเกินเส้นแดงจะขึ้นสีแดงพร้อมแจ้งเตือนบน Hero Card</li>
             </ul>
           </article>
 
           <article id="sec-3" class="panel-card manual-sec">
             <h2>บทที่ 3: สูตรคำนวณทางวิศวกรรม PPC พร้อมตัวอย่างจริง</h2>
-            <h4>1. เวลาคาดหวังตามหลัก PERT (บทที่ 9)</h4>
+            <h4>1. เวลาคาดหวังตามหลัก PERT</h4>
             <div class="formula-box">te = (to + 4 * tm + tp) / 6</div>
-            <p>ตัวอย่าง ST-11 (ปั้นพาเลทซ้ำ): เร็วสุด 25 นาที ปกติ 40 นาที ช้าสุด 65 นาที จะได้ <code>te = (25 + 160 + 65) / 6 = 41.7 นาที/Shipment</code></p>
-
-            <h4>2. ปริมาณงานปล่อยจริงเผื่อความสูญเสียจากคุณภาพ (Capacity with Yield Loss — บทที่ 7)</h4>
-            <div class="formula-box">Cumulative Yield (Y) = (1 - d1) * (1 - d2) * ... * (1 - dn)<br>Gross Input per Wave (B) = (Daily Good Output / Shift Hours) / Y</div>
-            <p>ตัวอย่าง: เป้าส่งออก 500 DO/วัน (8 ชม. = 62.5 DO/เวฟ) หาก Cumulative Yield ทั้งสายเท่ากับ 82.1% ระบบต้องรองรับปริมาณงานจริง <code>B = 62.5 / 0.821 = 76.1 DO/เวฟ</code> (เทียบเท่า 3.04 Shipment/เวฟ)</p>
-
-            <h4>3. กำลังการผลิตที่มีประสิทธิผลและอัตราใช้งาน (Effective Capacity & Utilization — บทที่ 7)</h4>
-            <div class="formula-box">Effective Capacity = (Wave_Min * N / te) * (1 / (1 + Cushion)) * Yield_station<br>Utilization (%) = Station Demand / Effective Capacity</div>
-            <p>หากอัตราใช้งานเกิน <strong>100%</strong> หมายถึงสถานีนั้นเป็นคอขวด (Bottleneck) งานจะไหลเข้ามากกว่าไหลออกจนเกิดกองสะสมขึ้นเรื่อยๆ ตลอดวัน</p>
-
-            <h4>4. การจัดตารางเวลาถอยหลัง DBR (Backward Scheduling — บทที่ 6)</h4>
+            <h4>2. ปริมาณงานปล่อยจริงเผื่อความสูญเสียจากคุณภาพ (Capacity with Yield Loss)</h4>
+            <div class="formula-box">Cumulative Yield (Y) = (1 - d1) * (1 - d2) * ... * (1 - dn)<br>Gross Input = Daily Good Output / Y</div>
+            <h4>3. กำลังการผลิตที่มีประสิทธิผลและอัตราใช้งาน (Effective Capacity & Utilization)</h4>
+            <div class="formula-box">Effective Capacity = (60 * N / te) * (1 / (1 + Cushion)) * Yield_station<br>Utilization (%) = Station Demand / Effective Capacity</div>
+            <h4>4. การจัดตารางเวลาถอยหลัง DBR (Backward Scheduling)</h4>
             <div class="formula-box">Latest Start (LS) = Latest Finish (LF) - (Max Stage Processing Time + Buffer)</div>
-            <p>คำนวณถอยหลังจากเวลาเส้นตายปล่อยรถ (16:00 น.) ย้อนกลับผ่าน 6 ช่วง DBR ไปจนถึงเวลาปล่อยเวฟสุดท้ายของทีม Planning</p>
           </article>
 
           <article id="sec-4" class="panel-card manual-sec">
             <h2>บทที่ 4: กระบวนการคิด End-to-End PPC สำหรับงานสต็อกสาขา 18 สาขา</h2>
             <ol>
-              <li><strong>Heijunka & Small-Bucket Wave Release:</strong> แทนที่จะปล่อยออเดอร์ทั้งวันลงไปทีเดียวแบบ Push จนช่วงเช้าว่างและช่วงเย็นอัดแน่น ให้ซอยการปล่อยงานเป็นเวฟรายชั่วโมง (1 เวฟ = 1 ชม.)</li>
-              <li><strong>จัดลำดับสาขาด้วยกฎ DDATE (ห้ามใช้ SPT):</strong> เนื่องจากสินค้าจากหลายคลังต้องมาประกอบรวมขึ้นรถคันเดียวกันที่ DC2 จึงต้องปล่อยสาขาสายไกลที่รถออกก่อนในเวฟแรกๆ เพื่อไม่ให้งานชิ้นเล็กไปยึดช่องวางค้างไว้</li>
-              <li><strong>TOC Drum-Buffer-Rope (DBR) & Move Kanban:</strong> ใช้สถานีคอขวดที่ DC2 เป็นตัวเคาะจังหวะความเร็ว (Drum) คุมพื้นที่พักหน้าคอขวดไม่ให้เกินเส้นแดง (Buffer) และส่งสัญญาณกดสร้าง SU เรียก Milk Run แบบดึง (Pull)</li>
-              <li><strong>Shop Floor I/O Control & Nemawashi:</strong> ติดตามงานเข้า–ออกและค่า Yield รายชั่วโมง เมื่อเกิดสัญญาณ Andon ให้โยกคนทักษะหลากหลาย (Floating Labor) เข้าเสริมจุดคอขวดทันที พร้อมสื่อสารตกลงตัวเลขร่วมกับหัวหน้าหน้างานแบบ Catchball</li>
+              <li><strong>Heijunka & Small-Bucket Wave Release:</strong> ซอยการปล่อยงานเป็นเวฟสม่ำเสมอแทนการปล่อยทีเดียวแบบ Push</li>
+              <li><strong>จัดลำดับสาขาด้วยกฎ DDATE:</strong> ปล่อยสาขาสายไกลที่รถออกก่อนในเวฟแรกๆ เพื่อไม่ให้งานยึดช่องวาง DC2</li>
+              <li><strong>TOC Drum-Buffer-Rope (DBR) & Move Kanban:</strong> ใช้สถานีคอขวดเคาะจังหวะความเร็วและคุมพื้นที่พักหน้าคอขวดไม่ให้เกินเส้นแดง WIP</li>
+              <li><strong>Shop Floor I/O Control & Catchball:</strong> ติดตามคิวเข้า–ออกและโยกคน Floating Labor เสริมจุดคอขวดทันทีที่เกิดสัญญาณ Andon</li>
             </ol>
           </article>
         </div>
@@ -1162,7 +1399,7 @@
   </section>
 </div>
 
-<!-- SLIDE-OVER EDIT DRAWER -->
+<!-- SLIDE-OVER FLOATING APPLE INSPECTOR DRAWER -->
 <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
 <aside id="edit-drawer" class="drawer">
   <div class="drawer-hdr">
@@ -1177,10 +1414,10 @@
 <div id="sync-modal" class="modal-wrap" onclick="if(event.target===this) closeSyncModal()">
   <div class="modal-box">
     <div class="drawer-hdr">
-      <h3>เชื่อมต่อ Google Sheets (2-Way Sync) และสำรองข้อมูล</h3>
+      <h3>เชื่อมต่อ Google Sheets (2-Way Sync)</h3>
       <button class="btn btn-sm" onclick="closeSyncModal()">ปิด</button>
     </div>
-    <div id="sync-last-error" style="display:none; margin:8px 0; padding:8px 12px; border-radius:8px; background:#fbeaee; border:1px solid #d21244; color:#d21244; font-size:12.5px; font-weight:600; word-break:break-word;"></div>
+    <div id="sync-last-error" style="display:none; margin:10px 18px 0; padding:9px 12px; border-radius:12px; background:var(--red-bg); border:1px solid rgba(210,18,68,0.3); color:var(--bt-red); font-size:12px; font-weight:600; word-break:break-word;"></div>
     <div class="drawer-body">
       <div class="fld">
         <label>Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
@@ -1194,38 +1431,33 @@
         <button class="btn btn-primary" onclick="saveSyncConfigAndPull()">บันทึกตั้งค่า & ดึงข้อมูลจาก Sheet</button>
         <button class="btn btn-teal" onclick="saveSyncConfigAndPush()">บันทึกตั้งค่า & ส่งข้อมูลขึ้น Sheet</button>
       </div>
-      <div style="border-top:1px solid #e4e5e6; padding-top:10px; margin-top:4px;">
-        <div style="font-size:11.5px; font-weight:700; margin-bottom:6px; color:#555b61;">สำรองและกู้คืนโปรเจกต์ (Local JSON Backup)</div>
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:4px;">
+        <div style="font-size:11.5px; font-weight:700; margin-bottom:7px; color:var(--text-muted);">สำรองและกู้คืนโปรเจกต์ (Local JSON Backup)</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-light btn-sm" onclick="exportJsonFile()">ดาวน์โหลดไฟล์ .json</button>
+          <button class="btn btn-light btn-sm" onclick="exportJsonFile()">ดาวน์โหลด .json</button>
           <button class="btn btn-light btn-sm" onclick="document.getElementById('file-json-imp').click()">เปิดไฟล์ .json</button>
-          <button class="btn btn-danger btn-sm" onclick="resetToDefault()">รีเซ็ตกลับค่าตั้งต้น</button>
+          <button class="btn btn-danger btn-sm" onclick="resetToDefault()">รีเซ็ตค่าตั้งต้น</button>
           <input type="file" id="file-json-imp" accept=".json" style="display:none" onchange="importJsonFile(event)">
         </div>
-      </div>
-      <div style="background:#f5f6f8; border:1px solid #e4e5e6; border-radius:8px; padding:10px; font-size:11.5px; line-height:1.55; color:#555b61;">
-        <strong>ขั้นตอนตั้งค่าครั้งแรก (ทำครั้งเดียว):</strong><br>
-        1. อัปโหลดไฟล์ <strong>DC_Stock_Wave_Routing_LineBalancing_Model_v3.xlsx</strong> ขึ้น Google Drive แล้วเปิดด้วย Google Sheets กด <strong>File -> Save as Google Sheets</strong><br>
-        2. ไปที่ <strong>Extensions -> Apps Script</strong> วางโค้ดจากไฟล์ <strong>DC_Outbound_Flow_AppsScript_Code.js</strong> แล้วกด Deploy -> New deployment -> Web app (Execute as: Me, Access: Anyone)<br>
-        3. นำลิงก์ <code>/exec</code> ที่ได้มาวางด้านบน การแก้ไขบนหน้าเว็บและบน iPad จะอัปเดตลง Google Sheets โดยไม่เขียนทับคอลัมน์สูตร
       </div>
     </div>
   </div>
 </div>
 
+<!-- PULL-BEFORE-PUSH GUARD MODAL -->
 <div id="guard-modal" class="modal-wrap" onclick="if(event.target===this) closePullGuard()">
-  <div class="modal-box" style="width:480px;">
+  <div class="modal-box" style="width:460px;">
     <div class="drawer-hdr"><h3>ยังไม่ได้ดึงข้อมูลจาก Google Sheet</h3></div>
     <div class="drawer-body">
-      <div style="font-size:13px; line-height:1.6; font-weight:600;">
+      <div style="font-size:13px; line-height:1.6; font-weight:600; color:var(--text);">
         ข้อมูลในหน้านี้อาจเป็นค่าตั้งต้นหรือค่าเก่า ถ้าบันทึกขึ้น Sheet ตอนนี้ ค่าที่คุณกรอกไว้ใน Sheet (เช่น เวลา Tm / To / Tp) จะถูกเขียนทับ
       </div>
       <button class="btn btn-primary" onclick="guardPullFirst()">ดึงข้อมูลจาก Sheet ก่อน (แนะนำ)</button>
-      <div style="font-size:11.5px; color:#555b61;">หลังดึงเสร็จ ตรวจข้อมูลแล้วกดบันทึกอีกครั้ง ค่าที่แก้ในหน้านี้ที่ยังไม่ได้บันทึกจะถูกแทนที่ด้วยของ Sheet (เก็บสำรองไว้ในเครื่องให้ 1 ชุด)</div>
-      <div style="border-top:1px solid #e4e5e6; padding-top:10px;">
-        <label style="display:flex; gap:8px; align-items:flex-start; font-size:12px; font-weight:600; color:#555b61; cursor:pointer;">
+      <div style="font-size:11.5px; color:var(--text-muted);">หลังดึงเสร็จ ตรวจข้อมูลแล้วกดบันทึกอีกครั้ง (ระบบเก็บสำรองค่าเดิมในเครื่องไว้ให้ 1 ชุด)</div>
+      <div style="border-top:1px solid var(--border); padding-top:10px;">
+        <label style="display:flex; gap:8px; align-items:flex-start; font-size:12px; font-weight:600; color:var(--text-muted); cursor:pointer;">
           <input type="checkbox" id="guard-ack" onchange="document.getElementById('guard-force').disabled = !this.checked" style="margin-top:3px;">
-          <span>ฉันเข้าใจว่าข้อมูลใน Sheet จะถูกเขียนทับด้วยข้อมูลหน้านี้ (เช่น เริ่มชีตเปล่าใหม่)</span>
+          <span>ฉันเข้าใจว่าข้อมูลใน Sheet จะถูกเขียนทับด้วยข้อมูลหน้านี้</span>
         </label>
         <button class="btn btn-danger" id="guard-force" onclick="guardForceOverwrite()" disabled style="margin-top:8px;">เขียนทับ Sheet ด้วยข้อมูลหน้านี้</button>
       </div>
@@ -1248,7 +1480,7 @@ const DBR_STAGES = [
   "1-Planning", "2-คลังต้นทาง", "3-Milk Run",
   "4-DC2 Consolidate", "5-DC2 Shipping", "6-โหลดและส่งออก"
 ];
-const WAVE_COLORS = ["#2a3239", "#d21244", "#8a9992", "#e37995", "#555b61", "#9fa3a6"];
+const WAVE_COLORS = ["#163C87", "#079646", "#EF6421", "#E90872", "#D21244", "#141417"];
 
 let state = loadLocalState();
 let syncCfg = loadSyncCfg();
@@ -1264,8 +1496,8 @@ let simSeed = 20260101;
 let autoSyncTimer = null;
 
 // Viewport Transform & Bounds
-const CARD_W = 266;
-const CARD_H_BASE = 237;
+const CARD_W = 280;
+const CARD_H_BASE = 250;
 function getCardH() {
   const asme = !!(state && state.simConfig && state.simConfig.asmeMode);
   const lbm  = !!(state && state.simConfig && state.simConfig.lineBalanceMode);
@@ -1299,6 +1531,57 @@ let sim = {
   topCongestedId: null,
   topOverflow: 0
 };
+
+
+function toggleOptsPopover(ev) {
+  if (ev) ev.stopPropagation();
+  const m = document.getElementById("opts-popover");
+  if (m) m.classList.toggle("open");
+}
+function closeOptsPopover() {
+  const m = document.getElementById("opts-popover");
+  if (m) m.classList.remove("open");
+}
+document.addEventListener("click", () => closeOptsPopover());
+
+function getDbrBadgeCls(dbrGroup) {
+  const g = String(dbrGroup || "");
+  if (g.startsWith("1-")) return "grp-plan";
+  if (g.startsWith("2-")) return "grp-src";
+  if (g.startsWith("3-")) return "grp-mr";
+  if (g.startsWith("4-")) return "grp-dc2";
+  return "grp-ship";
+}
+
+function renderTelemetryTicks(pct, fillCls) {
+  const total = 16;
+  const lit = Math.max(0, Math.min(total, Math.round((Math.min(100, pct) / 100) * total)));
+  const onCls = fillCls === "crit" ? "on-crit" : (fillCls === "warn" ? "on-warn" : "on-ok");
+  let out = '<div class="tick-bar">';
+  for (let i = 0; i < total; i++) {
+    out += `<i class="${i < lit ? onCls : ""}"></i>`;
+  }
+  return out + "</div>";
+}
+
+function renderRingGauge(pct, strokeColor) {
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  const r = 18, c = 2 * Math.PI * r;
+  const dash = c * (1 - p / 100);
+  return `<div class="ring-wrap">
+    <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="${r}" fill="none" stroke="#E8E8ED" stroke-width="4.5"/>
+    <circle cx="22" cy="22" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}"/></svg>
+    <span class="ring-pct">${p}%</span>
+  </div>`;
+}
+
+function renderChunkyPillBars(utilRatio) {
+  const pct = Math.max(0, utilRatio * 100);
+  const col = pct > 100 ? "#D21244" : (pct >= 85 ? "#FF9500" : "#34C759");
+  const heights = [14, 20, 26, 30, 32];
+  const lit = Math.min(5, Math.max(pct > 5 ? 1 : 0, Math.round((Math.min(125, pct) / 125) * 5)));
+  return '<div class="pill-bars">' + heights.map((h, i) => `<i style="height:${h}px;${i < lit ? "background:" + col : ""}"></i>`).join("") + "</div>";
+}
 
 function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -2616,20 +2899,27 @@ function renderNodes() {
     const capMin = lbCap(s);
     const capHrStr = capMin === Infinity ? "ไม่จำกัด" : (capMin > 0 ? Math.round(capMin * 60) + " DO/ชม." : "หยุด");
 
+    const isHorizPort = (state.simConfig.orientation || "horizontal") === "horizontal";
+    const portHtml = isHorizPort
+      ? '<span class="node-port port-in-h"></span><span class="node-port port-out-h"></span>'
+      : '<span class="node-port port-in-v"></span><span class="node-port port-out-v"></span>';
+    const grpCls = getDbrBadgeCls(s.dbrGroup);
+
     card.innerHTML = `
+      ${portHtml}
       ${bufHtml}
       ${lbPileHtml}
       <div class="node-hdr" data-drag-handle="1">
         <div class="node-hdr-left">
-          <span class="st-id">${esc(s.id)}</span>
+          <span class="st-id ${grpCls}">${esc(s.id)}</span>
           <span class="dbr-tag" title="${esc(s.dbrGroup)}">${esc(s.dbrGroup)}</span>${isStop ? '<span class="stop-tag">หยุด</span>' : (isBn ? '<span class="bn-tag">คอขวด</span>' : "")}
         </div>
         <div class="node-hdr-right">
-          <button class="sw-btn ${s.manualOn === "ใช้งาน" ? "on" : (s.manualOn === "หยุด" ? "stop" : "off")}" onclick="event.stopPropagation(); toggleStationOn('${s.id}')" title="กดสลับ: ON ทำงานปกติ / BYPASS ข้ามสถานี / STOP หยุดทำงาน (งานกองหน้าสถานี)">
-            ${s.manualOn === "ใช้งาน" ? "ON" : (s.manualOn === "หยุด" ? "STOP" : "BYPASS")}
+          <button class="sw-btn ${s.manualOn === "ใช้งาน" ? "on" : (s.manualOn === "หยุด" ? "stop" : "off")}" onclick="event.stopPropagation(); toggleStationOn('${s.id}')" title="แตะสลับ: ON ทำงานปกติ / BYPASS ข้ามสถานี / STOP หยุดทำงาน">
+            ${s.manualOn === "ใช้งาน" ? "ON" : (s.manualOn === "หยุด" ? "STOP" : "OFF")}
           </button>
           <button class="dots-btn" onclick="event.stopPropagation(); openStationDrawer('${s.id}')" title="แก้ไขสถานีนี้">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg>
           </button>
         </div>
       </div>
@@ -2638,18 +2928,20 @@ function renderNodes() {
         <span class="va-pill ${vaCode || "NONE"}" title="ระดับคุณค่า (Col Z): ${esc(s.va || "ยังไม่ระบุ")}">${esc(vaCode === "NVA" ? "NVA (Waste)" : (vaCode || "ยังไม่ระบุ VA"))}</span>
       </div>
       <div class="node-body">
-        <div class="node-desc" title="${esc(s.desc)}">${esc(s.desc)}</div>
-        <div class="node-people">
-          <span><b>รับผิดชอบ:</b> ${esc(s.accountable || "-")}</span>
-          <span><b>ปฏิบัติงาน:</b> ${esc(s.operator || "-")}</span>
+        <div class="node-inner-box">
+          <div class="node-desc" title="${esc(s.desc)}">${esc(s.desc)}</div>
+          <div class="node-people">
+            <span><b>ผู้ดูแล:</b> ${esc(s.accountable || "-")}</span>
+            <span><b>ผู้ทำ:</b> ${esc(s.operator || "-")}</span>
+          </div>
         </div>
         <div class="node-specs">
           <span class="spec-pill">${esc(s.uom)}</span>
           <span class="spec-pill">N=${curN}${isNEdited ? "*" : ""}</span>
           <span class="spec-pill">te=${m.te ? m.te.toFixed(1) : "-"}น.</span>
           <span class="spec-pill">Y=${s.yield ? (s.yield*100).toFixed(1) : "100"}%</span>
-          <span class="spec-pill" title="ชุดส่งต่อของสถานี (Col AA:AB)">ส่ง ${s.transferQty || 1} ${esc(s.transferUom || s.uom)}</span>
-          ${fsharePct < 100 ? `<span class="spec-pill" style="background:#e4e5e6;color:#20262b;">${fsharePct}%</span>` : ""}
+          <span class="spec-pill accent-transfer" title="ชุดส่งต่อของสถานี (Col AA:AB)">ส่ง ${s.transferQty || 1} ${esc(s.transferUom || s.uom)}</span>
+          ${fsharePct < 100 ? `<span class="spec-pill" style="background:#FCE8F3;color:var(--bt-pink);">${fsharePct}%</span>` : ""}
         </div>
         <div class="cv-lb-whatif" onclick="event.stopPropagation()">
           <span>ทดลองคน/รถ${isNEdited ? '<span class="edited-star"> *</span>' : ""}</span>
@@ -2664,10 +2956,10 @@ function renderNodes() {
         <div class="live-grid">
           <div class="lv-cell"><span class="lv-lbl">คิวรอ</span><span class="lv-val ${isOverWip ? "crit" : (isWarnWip ? "warn" : "")}">${qLen}</span></div>
           <div class="lv-cell"><span class="lv-lbl">กำลังทำ</span><span class="lv-val">${busyCount}/${m.n}</span></div>
-          <div class="lv-cell"><span class="lv-lbl">${scrubSnap ? "ผ่านแล้ว(DO)" : "เสร็จแล้ว"}</span><span class="lv-val">${doneCnt}</span></div>
-          <div class="lv-cell"><span class="lv-lbl">Utilization</span><span class="lv-val ${fillCls}">${utilPct}%</span></div>
+          <div class="lv-cell"><span class="lv-lbl">${scrubSnap ? "ผ่าน(DO)" : "เสร็จแล้ว"}</span><span class="lv-val">${doneCnt}</span></div>
+          <div class="lv-cell"><span class="lv-lbl">โหลดงาน</span><span class="lv-val ${fillCls}">${utilPct}%</span></div>
         </div>
-        <div class="util-bar"><div class="util-fill ${fillCls}" style="width:${Math.min(100, barPct)}%;"></div></div>
+        ${renderTelemetryTicks(barPct, fillCls)}
         <div class="cv-lb-cap-row"><span>ความเร็ว ${capHrStr}</span><span>ผ่านแล้ว ${doneDO} DO</span></div>
         <div class="dbr-time-row">${dbrStr}</div>
       </div>
@@ -2686,14 +2978,14 @@ function renderEdgesSVG() {
 
   let html = `
     <defs>
-      <marker id="arr-info" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/></marker>
-      <marker id="arr-prod" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2a3239"/></marker>
-      <marker id="arr-kanb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/></marker>
-      <marker id="arr-byp"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#8a9992"/></marker>
-      <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
-      <marker id="arr-crit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d21244"/></marker>
-      <marker id="arr-dim"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e4e5e6"/></marker>
-      <marker id="arr-rope" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/></marker>
+      <marker id="arr-info" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#163C87"/></marker>
+      <marker id="arr-prod" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1C1C21"/></marker>
+      <marker id="arr-kanb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#079646"/></marker>
+      <marker id="arr-byp"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#AEAEB2"/></marker>
+      <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#FF9500"/></marker>
+      <marker id="arr-crit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D21244"/></marker>
+      <marker id="arr-dim"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D8D8DF"/></marker>
+      <marker id="arr-rope" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#E90872"/></marker>
     </defs>`;
 
   effEdges.forEach(e => {
@@ -2713,16 +3005,16 @@ function renderEdgesSVG() {
     const isBlocked = !isDim && ((dstWip > 0 && dstQUom >= dstWip) || (sim.running && dstQUom >= 6 && dstAn.util > 1));
     const isWarnPipe = !isDim && !isBlocked && ((dstWip > 0 && dstQUom >= dstWip * 0.65) || dstAn.util > 1);
 
-    let coreCol = "#2a3239", casingCol = "rgba(42,50,57,0.16)", marker = "arr-prod";
-    if (e.type === "info")   { coreCol = "#2563eb"; casingCol = "rgba(37,99,235,0.16)"; marker = "arr-info"; }
-    if (e.type === "kanban") { coreCol = "#16a34a"; casingCol = "rgba(22,163,74,0.18)"; marker = "arr-kanb"; }
-    if (isByp)               { coreCol = "#8a9992"; casingCol = "rgba(138,153,146,0.22)"; marker = "arr-byp"; }
-    if (isWarnPipe)          { coreCol = "#f59e0b"; casingCol = "rgba(245,158,11,0.30)"; marker = "arr-warn"; }
-    if (isBlocked)           { coreCol = "#d21244"; casingCol = "rgba(210,18,68,0.34)"; marker = "arr-crit"; }
-    if (isDim)               { coreCol = "#e4e5e6"; casingCol = "transparent"; marker = "arr-dim"; }
+    let coreCol = "#1C1C21", casingCol = "rgba(28,28,33,0.08)", marker = "arr-prod";
+    if (e.type === "info")   { coreCol = "#163C87"; casingCol = "rgba(22,60,135,0.10)"; marker = "arr-info"; }
+    if (e.type === "kanban") { coreCol = "#079646"; casingCol = "rgba(7,150,70,0.12)"; marker = "arr-kanb"; }
+    if (isByp)               { coreCol = "#AEAEB2"; casingCol = "transparent"; marker = "arr-byp"; }
+    if (isWarnPipe)          { coreCol = "#FF9500"; casingCol = "rgba(255,149,0,0.22)"; marker = "arr-warn"; }
+    if (isBlocked)           { coreCol = "#D21244"; casingCol = "rgba(210,18,68,0.25)"; marker = "arr-crit"; }
+    if (isDim)               { coreCol = "#DCDCE3"; casingCol = "transparent"; marker = "arr-dim"; }
 
-    const casingW = isBlocked ? 15 : (isWarnPipe ? 13 : 10);
-    const coreW = isDim ? 2 : (isBlocked ? 5.5 : 4.5);
+    const casingW = isBlocked ? 12 : (isWarnPipe ? 10 : 7);
+    const coreW = isDim ? 1.5 : (isBlocked ? 3.8 : 2.8);
     const dashCls = isBlocked ? "pipe-dash blocked" : (isWarnPipe ? "pipe-dash slow" : "pipe-dash");
 
     // Dual-layer pipeline
@@ -2756,7 +3048,7 @@ function renderEdgesSVG() {
       const ly = pts.my - 18;
       const bgFill = isBlocked ? "#fbeaee" : (isWarnPipe ? "#fffbeb" : "#ffffff");
       html += `<g class="edge-label-g" ${!isByp ? `onclick="openEdgeDrawer('${e.id}')"` : ""}>
-        <rect x="${pts.mx - padW/2}" y="${ly - 10}" width="${padW}" height="19" rx="5" fill="${bgFill}" stroke="${coreCol}" stroke-width="1.2"/>
+        <rect x="${pts.mx - padW/2}" y="${ly - 10}" width="${padW}" height="19" rx="9" fill="${bgFill}" stroke="${coreCol}" stroke-width="1.2"/>
         <text x="${pts.mx}" y="${ly + 3}" text-anchor="middle" font-size="10" font-weight="700" fill="${coreCol}">${esc(lblTxt)}</text>
       </g>`;
     }
@@ -2801,9 +3093,9 @@ function renderEdgesSVG() {
         rx = (sx + ex) / 2; ry = topEdge;
       }
       const cutStr = fmtMin(state.params.cutoffMinutes || 960);
-      html += `<path d="${dRope}" fill="none" stroke="#7c3aed" stroke-width="2.5" class="pipe-rope" marker-end="url(#arr-rope)"/>`;
+      html += `<path d="${dRope}" fill="none" stroke="#E90872" stroke-width="2.5" class="pipe-rope" marker-end="url(#arr-rope)"/>`;
       html += `<g>
-        <rect x="${rx - 78}" y="${ry - 11}" width="156" height="22" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.2"/>
+        <rect x="${rx - 78}" y="${ry - 11}" width="156" height="22" rx="6" fill="#f5f3ff" stroke="#E90872" stroke-width="1.2"/>
         <text x="${rx}" y="${ry + 3.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#20262b">DBR Rope ถอยหลังจาก ${cutStr}</text>
       </g>`;
     }
@@ -3116,9 +3408,11 @@ function toggleSim() {
 function updatePlayButton() {
   const btn = document.getElementById("btn-play"); if (!btn) return;
   const running = lb.playing || sim.running;
+  const dock = document.getElementById("dynamic-dock");
+  if (dock) dock.classList.toggle("is-running", running);
   btn.innerHTML = running
-    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> หยุดชั่วคราว'
-    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> เริ่มจำลอง';
+    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg> หยุด'
+    : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg> เริ่มจำลอง';
   if (typeof updateStatusCards === "function" && typeof lb !== "undefined") updateStatusCards();
 }
 
@@ -4436,10 +4730,9 @@ function resetToDefault() {
  * ============================================================================ */
 
 /* ============================================================================
- * 11. UNIFIED STATUS CARDS & LINE BALANCE OVERLAY ENGINE (All on Canvas!)
+ * 11. APPLE × BOONTHAVORN BENTO SUMMARY CARDS (Obsidian Hero + Ring + Pill Bars)
  * ============================================================================ */
-function sCard(cls, k, v) { return '<div class="lb-card ' + cls + '"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
-function stOp(id) { const s = state.stations.find(x => x.id === id); return s ? id + " · " + (s.operator || "") : "-"; }
+function stOp(id) { const s = state.stations.find(x => x.id === id); return s ? id + " · " + (s.operator || s.dept || "") : "-"; }
 function worstQueue(qOf) {
   let w = null;
   state.stations.forEach(s => {
@@ -4451,52 +4744,153 @@ function worstQueue(qOf) {
   });
   return w;
 }
-function liveStatusCard(w) {
-  if (w && w.over) return sCard("bad", "สถานะตอนนี้", "Andon แดง: " + w.id + " คิวล้น WIP (" + Math.round(w.q) + "/" + w.wip + ")");
-  if (w && w.ratio >= 0.7) return sCard("warn", "สถานะตอนนี้", "เฝ้าระวัง: " + w.id + " คิวเริ่มกอง (" + Math.round(w.q) + (w.wip ? "/" + w.wip : "") + ")");
-  return sCard("ok", "สถานะตอนนี้", "สายงานไหลคล่อง ไม่มีงานกองค้าง");
-}
-function liveBnCard(w) {
-  if (!w) return sCard("", "คอขวดตอนนี้", "ยังไม่มีคิวสะสม");
-  return sCard(w.over ? "bad" : (w.ratio >= 0.7 ? "warn" : "ok"), "คอขวดตอนนี้", esc(stOp(w.id)) + " (คิว " + Math.round(w.q) + (w.wip ? "/" + w.wip : "") + ")");
-}
-function preCards(unitTxt) {
-  const stops = state.stations.filter(isStationStopped).map(s => s.id);
-  const bn = analytics.bottleneckId ? analytics.bottleneckId + " · Utilization " + (analytics.maxUtil * 100).toFixed(0) + "%" : "-";
-  return sCard(stops.length ? "bad" : (analytics.maxUtil > 1 ? "warn" : "ok"), "สถานะ", stops.length ? "พร้อมเริ่ม — " + stops.join(", ") + " หยุดทำงาน (STOP) งานจะกองหน้าสถานีนี้" : analytics.maxUtil > 1 ? "พร้อมเริ่ม — คาดว่างานจะกองที่ " + analytics.bottleneckId + " (Utilization " + (analytics.maxUtil * 100).toFixed(0) + "%)" : "พร้อมเริ่ม — ทุกสถานีทำทัน งานน่าจะไหลคล่อง")
-    + sCard("", "สถานีที่หนักสุด (คอขวด)", esc(bn))
-    + sCard("", "เส้นตาย", fmtMin(Number(state.params.cutoffMinutes) || 960))
-    + sCard("", "งานที่จะปล่อย", unitTxt);
+
+function buildBentoCardsHTML(d) {
+  const heroCard = `
+    <div class="bento-card hero-dark tone-${d.heroTone} clickable" onclick="focusLiveCongested()" title="คลิกเพื่อโฟกัสสถานีที่งานกองสูงสุด">
+      <div class="bento-top">
+        <span class="bento-k"><span class="status-dot ${d.heroTone}"></span>${esc(d.heroLabel)}</span>
+        <span class="tag-pill dark">${esc(d.heroBadge)}</span>
+      </div>
+      <div class="bento-v">${esc(d.heroValue)}</div>
+      <div class="bento-sub">${esc(d.heroSub)}</div>
+    </div>`;
+
+  const ringColor = d.ringPct >= 100 ? "#34C759" : (d.heroTone === "bad" ? "#E90872" : "#163C87");
+  const progressCard = `
+    <div class="bento-card">
+      <div class="bento-row-split">
+        <div style="min-width:0; flex:1;">
+          <div class="bento-k">${esc(d.progLabel)}</div>
+          <div class="bento-v" style="margin-top:3px;">${esc(d.progValue)}</div>
+          <div class="bento-sub" style="margin-top:3px;">${esc(d.progSub)}</div>
+        </div>
+        ${renderRingGauge(d.ringPct, ringColor)}
+      </div>
+    </div>`;
+
+  const bnCard = `
+    <div class="bento-card clickable" onclick="focusBottleneck()" title="คลิกเพื่อโฟกัสสถานีคอขวด">
+      <div class="bento-row-split">
+        <div style="min-width:0; flex:1;">
+          <div class="bento-k">${esc(d.bnLabel)}</div>
+          <div class="bento-v" style="margin-top:3px; color:${d.bnUtil > 1 ? "var(--bt-red)" : (d.bnUtil > 0.85 ? "var(--amber)" : "var(--text)")};">${esc(d.bnValue)}</div>
+          <div class="bento-sub" style="margin-top:3px;">${esc(d.bnSub)}</div>
+        </div>
+        ${renderChunkyPillBars(d.bnUtil)}
+      </div>
+    </div>`;
+
+  const dlCard = `
+    <div class="bento-card clickable" onclick="switchTab('waves')" title="คลิกเพื่อปรับแผนเวฟ 18 สาขา">
+      <div class="bento-top">
+        <span class="bento-k">${esc(d.dlLabel)}</span>
+        <span class="tag-pill ${d.dlTone}">${esc(d.dlBadge)}</span>
+      </div>
+      <div class="bento-v">${esc(d.dlValue)}</div>
+      <div class="bento-sub">${esc(d.dlSub)}</div>
+    </div>`;
+
+  const metricsCard = `
+    <div class="bento-card">
+      <div class="mini-grid-4">
+        <div class="mg-item"><span class="mg-lbl">สถานีเปิด</span><span class="mg-val">${analytics.activeCount} จุด</span></div>
+        <div class="mg-item"><span class="mg-lbl">Yield สะสม</span><span class="mg-val green">${(analytics.cumYield * 100).toFixed(1)}%</span></div>
+        <div class="mg-item"><span class="mg-lbl">เป้า/ชม. (B)</span><span class="mg-val blue">${analytics.bWave.toFixed(0)} DO</span></div>
+        <div class="mg-item"><span class="mg-lbl">รถ Milk Run</span><span class="mg-val">${analytics.mrTotal} คัน</span></div>
+      </div>
+    </div>`;
+
+  return heroCard + progressCard + bnCard + dlCard + metricsCard;
 }
 
-function lbScrubCards() {
-  const R = lb.res, T = lb.topo; if (!R || !T) return "";
-  const last = lb.idx >= R.snaps.length - 1, snap = R.snaps[lb.idx], cutoffMin = lb.cut, clock = lb.t0 + lb.idx;
-  if (lb.idx === 0 && !lb.playing && !last) return preCards(getWavePlanSummaryText() + " · ปล่อยจริง " + R.total + " DO");
-  if (last) {
-    let verdict, vcls;
-    if (R.doneAll && R.finishMin <= cutoffMin) { verdict = "ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "ok"; }
-    else if (R.doneAll) { verdict = "ไม่ทัน — เสร็จ " + fmtMin(R.finishMin); vcls = "bad"; }
-    else { verdict = "ไม่ทัน — ยังไม่เสร็จเมื่อถึง " + fmtMin(R.capMin); vcls = "bad"; }
-    const left = R.atCutoff ? Math.max(0, Math.round(R.total - R.atCutoff.finished)) : 0;
-    const late = left > 0 ? left + " DO ยังค้างในสายตอน " + fmtMin(cutoffMin) : "ครบทุก DO ก่อน " + fmtMin(cutoffMin);
-    return sCard(vcls, "ผลลัพธ์ (เส้นตาย " + fmtMin(cutoffMin) + ")", verdict) + sCard(left > 0 ? "warn" : "ok", "ที่เส้นตาย", late)
-      + sCard("bad", "คอขวดของสายนี้", esc(stOp(R.bn))) + sCard("", "ผ่านสายแล้ว (เสร็จสิ้น)", Math.round(snap.finished) + " / " + R.total + " DO · ของดี " + Math.round(R.good));
-  }
-  const w = worstQueue(id => snap.q[id] || 0);
-  const inLine = snap.inLine;
-  const rem = cutoffMin - clock;
-  const dl = rem >= 0 ? sCard("ok", "เส้นตาย " + fmtMin(cutoffMin), "เหลืออีก " + Math.floor(rem / 60) + ":" + String(rem % 60).padStart(2, "0") + " ชม.")
-    : sCard("bad", "เส้นตาย " + fmtMin(cutoffMin), "เลยมา " + Math.floor(-rem / 60) + ":" + String((-rem) % 60).padStart(2, "0") + " ชม. ยังค้าง " + Math.max(0, Math.round(R.total - snap.finished)) + " DO");
-  return liveStatusCard(w) + sCard("", "ผ่านสายแล้ว ณ " + fmtMin(clock), Math.round(snap.finished) + " / " + R.total + " DO · ในสาย " + Math.round(inLine)) + liveBnCard(w) + dl;
-}
-
-function canvasCards() {
-  if (lb.scrubbing && lb.res) return lbScrubCards();
+function getBentoData() {
   const cut = Number(state.params.cutoffMinutes) || 960;
-  const qOf = id => getStationQueueUom(id);
+  const startM = getStartMinutes();
   const targetGross = getManualTotalOverride() || planGrossTotal();
-  if (sim.totalReleasedDO <= 0 && !sim.running) return preCards(getWavePlanSummaryText() + " · ปล่อยจริง " + targetGross + " DO");
+  const stops = state.stations.filter(isStationStopped).map(s => s.id);
+  const bnIdTheo = analytics.bottleneckId || "-";
+  const bnUtilTheo = analytics.maxUtil || 0;
+
+  // Case A: Timeline Scrubbing in Line Balance Mode
+  if (lb.scrubbing && lb.res && lb.topo) {
+    const R = lb.res, last = lb.idx >= R.snaps.length - 1, snap = R.snaps[lb.idx], clock = lb.t0 + lb.idx;
+    if (last) {
+      const ok = R.doneAll && R.finishMin <= cut;
+      const left = R.atCutoff ? Math.max(0, Math.round(R.total - R.atCutoff.finished)) : 0;
+      return {
+        heroTone: ok ? "ok" : "bad",
+        heroLabel: "ผลจำลอง (เส้นตาย " + fmtMin(cut) + ")",
+        heroBadge: ok ? "ทันเวลา" : "เลยเส้นตาย",
+        heroValue: R.doneAll ? ((ok ? "ทัน — เสร็จ " : "ไม่ทัน — เสร็จ ") + fmtMin(R.finishMin)) : ("ไม่เสร็จเมื่อถึง " + fmtMin(R.capMin)),
+        heroSub: left > 0 ? ("ตอน " + fmtMin(cut) + " ยังค้าง " + left + " DO") : ("ส่งครบทุก DO ก่อน " + fmtMin(cut)),
+        progLabel: "ผ่านสายครบแล้ว",
+        progValue: Math.round(snap.finished) + " / " + R.total + " DO",
+        progSub: "ของดี " + Math.round(R.good) + " DO · เสีย " + Math.round(R.scrap) + " DO",
+        ringPct: R.total > 0 ? (snap.finished / R.total) * 100 : 0,
+        bnLabel: "คอขวดหลักของสาย",
+        bnValue: R.bn || bnIdTheo,
+        bnSub: stOp(R.bn || bnIdTheo),
+        bnUtil: bnUtilTheo,
+        dlLabel: "ที่เส้นตาย " + fmtMin(cut),
+        dlBadge: left > 0 ? "ค้าง " + left + " DO" : "ครบ 100%",
+        dlTone: left > 0 ? "warn" : "ok",
+        dlValue: fmtMin(lb.t0) + " – " + fmtMin(cut),
+        dlSub: getWavePlanSummaryText()
+      };
+    }
+    const w = worstQueue(id => snap.q[id] || 0);
+    const rem = cut - clock;
+    const remStr = (rem >= 0 ? "เหลือ " : "เลย ") + Math.floor(Math.abs(rem) / 60) + ":" + String(Math.abs(rem) % 60).padStart(2, "0") + " ชม.";
+    return {
+      heroTone: (w && w.over) ? "bad" : ((w && w.ratio >= 0.7) ? "warn" : "ok"),
+      heroLabel: "สถานะ ณ " + fmtMin(clock),
+      heroBadge: (w && w.over) ? "Andon แดง" : ((w && w.ratio >= 0.7) ? "เริ่มกอง" : "ไหลคล่อง"),
+      heroValue: (w && w.over) ? (w.id + " ล้น WIP (" + Math.round(w.q) + "/" + w.wip + ")") : (w ? ("คิวสูงสุดที่ " + w.id + " (" + Math.round(w.q) + ")") : "ไม่มีงานกองค้าง"),
+      heroSub: "ลากแถบเวลาหรือกดเล่นต่อได้ทันที",
+      progLabel: "ผ่านสายแล้ว ณ " + fmtMin(clock),
+      progValue: Math.round(snap.finished) + " / " + R.total + " DO",
+      progSub: "ค้างอยู่ในสาย " + Math.round(snap.inLine) + " DO",
+      ringPct: R.total > 0 ? (snap.finished / R.total) * 100 : 0,
+      bnLabel: w ? "จุดที่คิวหนาสุดตอนนี้" : "คอขวดทางทฤษฎี",
+      bnValue: w ? (w.id + " · คิว " + Math.round(w.q)) : (bnIdTheo + " · " + Math.round(bnUtilTheo * 100) + "%"),
+      bnSub: stOp(w ? w.id : bnIdTheo),
+      bnUtil: w && w.wip > 0 ? w.q / w.wip : bnUtilTheo,
+      dlLabel: "เส้นตาย " + fmtMin(cut),
+      dlBadge: remStr,
+      dlTone: rem >= 0 ? "ok" : "bad",
+      dlValue: fmtMin(clock) + " / " + fmtMin(cut),
+      dlSub: getWavePlanSummaryText()
+    };
+  }
+
+  // Case B: Before starting simulation (Idle / Ready)
+  if (sim.totalReleasedDO <= 0 && !sim.running) {
+    const tone = stops.length ? "bad" : (bnUtilTheo > 1 ? "warn" : "ok");
+    return {
+      heroTone: tone,
+      heroLabel: "พร้อมเริ่มจำลอง",
+      heroBadge: stops.length ? "มีสถานีหยุด" : (bnUtilTheo > 1 ? "คาดว่ามีคอขวด" : "สายงานสมดุล"),
+      heroValue: stops.length ? (stops.join(", ") + " หยุดทำงาน") : (bnUtilTheo > 1 ? ("คาดคิวกองที่ " + bnIdTheo) : "ทุกสถานีทำทัน"),
+      heroSub: "กด 'เริ่มจำลอง' ด้านล่างเพื่อดูการไหลและเวลาเสร็จจริง",
+      progLabel: "งานที่จะปล่อยทั้งหมด",
+      progValue: targetGross + " DO",
+      progSub: "เป้าสำเร็จ " + planNetTotal() + " DO (เผื่อ Yield)",
+      ringPct: 0,
+      bnLabel: "คอขวดทางทฤษฎี",
+      bnValue: bnIdTheo + " (" + Math.round(bnUtilTheo * 100) + "%)",
+      bnSub: stOp(bnIdTheo),
+      bnUtil: bnUtilTheo,
+      dlLabel: "ช่วงเวลา & แผนเวฟ",
+      dlBadge: "เส้นตาย " + fmtMin(cut),
+      dlTone: "blue",
+      dlValue: fmtMin(startM) + " – " + fmtMin(cut),
+      dlSub: getWavePlanSummaryText()
+    };
+  }
+
+  // Case C: Live Running or Finished on Canvas
+  const qOf = id => getStationQueueUom(id);
   const w = worstQueue(qOf);
   sim.peak = sim.peak || {};
   state.stations.forEach(s => { const q = qOf(s.id), wip = Number(s.wip) || 0, r = wip > 0 ? q / wip : q / 10; if (q > 0 && r > (sim.peak[s.id] || 0)) sim.peak[s.id] = r; });
@@ -4505,27 +4899,63 @@ function canvasCards() {
   if (sim.cutSnap == null && sim.simMin >= cut) sim.cutSnap = Math.round(inLineDO);
   const allDone = sim.makespanMin != null;
   const schedCC = getActiveWaveSchedule();
-  const maxCapCC = Math.max((schedCC[0] ? schedCC[0].startMin : getStartMinutes()) + 900, (schedCC[schedCC.length - 1] ? schedCC[schedCC.length - 1].startMin : getStartMinutes()) + 600);
+  const maxCapCC = Math.max((schedCC[0] ? schedCC[0].startMin : startM) + 900, (schedCC[schedCC.length - 1] ? schedCC[schedCC.length - 1].startMin : startM) + 600);
   const done = !sim.running && sim.totalReleasedDO > 0 && (allDone || sim.simMin >= maxCapCC);
+
   if (done) {
     const fin = sim.makespanMin || sim.simMin, ok = allDone && fin <= cut;
     let pk = null, pr = 0; Object.keys(sim.peak).forEach(id => { if (sim.peak[id] > pr) { pr = sim.peak[id]; pk = id; } });
     const stoppedId = (state.stations.find(isStationStopped) || {}).id; if (stoppedId) pk = stoppedId;
     const left = sim.cutSnap || 0;
-    return sCard(ok ? "ok" : "bad", "ผลลัพธ์ (เส้นตาย " + fmtMin(cut) + ")", allDone ? (ok ? "ทัน" : "ไม่ทัน") + " — เสร็จ " + fmtMin(fin) : "ไม่ทัน — ยังไม่เสร็จเมื่อถึง " + fmtMin(fin) + " (ค้าง " + Math.round(inLineDO) + " DO)")
-      + sCard(left > 0 ? "warn" : "ok", "ที่เส้นตาย", left > 0 ? left + " DO ยังค้างในสายตอน " + fmtMin(cut) : "ครบทุก DO ก่อน " + fmtMin(cut))
-      + sCard("bad", "คอขวดของสายนี้", esc(stOp(pk || analytics.bottleneckId)))
-      + sCard("", "ผ่านสายแล้ว (เสร็จสิ้น)", Math.round(doneDO) + " / " + Math.round(sim.totalReleasedDO) + " DO · ของดี " + Math.round(sim.goodDO));
+    return {
+      heroTone: ok ? "ok" : "bad",
+      heroLabel: "ผลลัพธ์จำลอง (เส้นตาย " + fmtMin(cut) + ")",
+      heroBadge: ok ? "ทันเส้นตาย" : "ไม่ทัน",
+      heroValue: allDone ? ((ok ? "ทัน — เสร็จ " : "ไม่ทัน — เสร็จ ") + fmtMin(fin)) : ("ไม่เสร็จเมื่อถึง " + fmtMin(fin)),
+      heroSub: left > 0 ? ("ตอน " + fmtMin(cut) + " ยังค้าง " + left + " DO") : ("ส่งครบทุก DO ก่อน " + fmtMin(cut)),
+      progLabel: "ผ่านสายครบแล้ว",
+      progValue: Math.round(doneDO) + " / " + Math.round(sim.totalReleasedDO) + " DO",
+      progSub: "ของดี " + Math.round(sim.goodDO) + " DO · เสีย " + Math.round(sim.scrapDO) + " DO",
+      ringPct: sim.totalReleasedDO > 0 ? (doneDO / sim.totalReleasedDO) * 100 : 100,
+      bnLabel: "คอขวดของสายนี้",
+      bnValue: (pk || bnIdTheo) + " (" + Math.round(bnUtilTheo * 100) + "%)",
+      bnSub: stOp(pk || bnIdTheo),
+      bnUtil: Math.max(pr, bnUtilTheo),
+      dlLabel: "ที่เส้นตาย " + fmtMin(cut),
+      dlBadge: left > 0 ? "ค้าง " + left + " DO" : "ครบ 100%",
+      dlTone: left > 0 ? "warn" : "ok",
+      dlValue: fmtMin(startM) + " – " + fmtMin(fin),
+      dlSub: getWavePlanSummaryText()
+    };
   }
+
   const rem = cut - sim.simMin;
-  const dl = rem >= 0 ? sCard("ok", "เส้นตาย " + fmtMin(cut), "เหลืออีก " + Math.floor(rem / 60) + ":" + String(Math.floor(rem % 60)).padStart(2, "0") + " ชม.")
-    : sCard("bad", "เส้นตาย " + fmtMin(cut), "เลยมาแล้ว ยังค้าง " + Math.round(inLineDO) + " DO");
-  return liveStatusCard(w) + sCard("", "ผ่านสายแล้ว ณ " + fmtMin(sim.simMin), Math.round(doneDO) + " / " + Math.round(sim.totalReleasedDO) + " DO · ในสาย " + Math.round(inLineDO)) + liveBnCard(w) + dl;
+  const remStr = (rem >= 0 ? "เหลือ " : "เลย ") + Math.floor(Math.abs(rem) / 60) + ":" + String(Math.floor(Math.abs(rem) % 60)).padStart(2, "0") + " ชม.";
+  return {
+    heroTone: (w && w.over) ? "bad" : ((w && w.ratio >= 0.7) ? "warn" : "ok"),
+    heroLabel: "กำลังจำลอง · " + fmtMin(sim.simMin),
+    heroBadge: (w && w.over) ? "Andon แดง" : ((w && w.ratio >= 0.7) ? "เริ่มกอง" : "ไหลคล่อง"),
+    heroValue: (w && w.over) ? (w.id + " ล้น WIP (" + Math.round(w.q) + "/" + w.wip + ")") : (w ? ("คิวสูงสุด " + w.id + " (" + Math.round(w.q) + ")") : "สายงานไหลคล่อง"),
+    heroSub: "คลิกการ์ดนี้เพื่อเลื่อนไปดูจุดคิวสูงสุด",
+    progLabel: "ผ่านสายแล้ว",
+    progValue: Math.round(doneDO) + " / " + Math.round(sim.totalReleasedDO) + " DO",
+    progSub: "ค้างอยู่ในสาย " + Math.round(inLineDO) + " DO",
+    ringPct: targetGross > 0 ? (doneDO / targetGross) * 100 : 0,
+    bnLabel: w ? "คอขวดขณะนี้" : "คอขวดทางทฤษฎี",
+    bnValue: w ? (w.id + " · คิว " + Math.round(w.q)) : (bnIdTheo + " (" + Math.round(bnUtilTheo * 100) + "%)"),
+    bnSub: stOp(w ? w.id : bnIdTheo),
+    bnUtil: w && w.wip > 0 ? w.q / w.wip : bnUtilTheo,
+    dlLabel: "เส้นตาย " + fmtMin(cut),
+    dlBadge: remStr,
+    dlTone: rem >= 0 ? "ok" : "bad",
+    dlValue: fmtMin(sim.simMin) + " / " + fmtMin(cut),
+    dlSub: getWavePlanSummaryText()
+  };
 }
 
 function updateStatusCards() {
   const el = document.getElementById("status-cards"); if (!el) return;
-  if (activeTab() === "canvas") el.innerHTML = canvasCards();
+  if (activeTab() === "canvas") el.innerHTML = buildBentoCardsHTML(getBentoData());
 }
 
 /* ============================================================================
@@ -4776,7 +5206,7 @@ function applyCompact(c) {
   document.getElementById("app").classList.toggle("compact", c);
   const ico = document.getElementById("compact-ico");
   if (ico) ico.innerHTML = c ? '<polyline points="6 9 12 15 18 9"/>' : '<polyline points="6 15 12 9 18 15"/>';
-  const t = document.getElementById("compact-txt"); if (t) t.innerHTML = c ? "&nbsp;ขยายแถบบน" : "&nbsp;ย่อแถบบน";
+  const t = document.getElementById("compact-txt"); if (t) t.innerHTML = c ? "ขยายแถบบน" : "ย่อแถบบน";
   const b = document.getElementById("btn-compact"); if (b) b.title = c ? "ขยายแถบด้านบน (KPI และตัวเลือกทั้งหมด)" : "ย่อแถบด้านบน เพื่อเพิ่มพื้นที่แผนผัง";
   window.dispatchEvent(new Event("resize"));
 }
@@ -4805,7 +5235,7 @@ function toggleLegend(force) {
   document.getElementById("lg-toggle-txt").textContent = c ? "คำอธิบายสี/เส้น (แสดง)" : "คำอธิบายสี/เส้น (ซ่อน)";
   try { localStorage.setItem("legendCollapsed", c ? "1" : "0"); } catch (e) {}
 }
-document.addEventListener("DOMContentLoaded", () => { try { if (localStorage.getItem("legendCollapsed") === "1") toggleLegend(true); } catch (e) {} });
+document.addEventListener("DOMContentLoaded", () => { try { const lv = localStorage.getItem("legendCollapsed"); toggleLegend(lv === null ? true : lv === "1"); } catch (e) {} });
 
 function switchTab(tab) {
   if (tab === "line") tab = "canvas";
