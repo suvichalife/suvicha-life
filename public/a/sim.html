@@ -1341,6 +1341,7 @@
     <div id="viewport">
       <div id="world">
         <div id="flow-frame"></div>
+        <div id="snap-guides" style="position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:6;"></div>
         <svg id="svg-layer"></svg>
         <div id="nodes-layer"></div>
         <svg id="tokens-layer"></svg>
@@ -1682,6 +1683,10 @@ let sim = {
   lastRafTs: null,
   rafId: null,
   tokens: [], // {id, waveIdx, nodeId, state:'queue'|'proc'|'transit', remMin, edgeId, prog, fromId, toId}
+  transit: [], // ก้อนงานที่กำลังเดินทางระหว่างสถานี (ต้องมีค่าเริ่มต้น ไม่งั้นกดเล่นครั้งแรกหลังเปิดหน้าจะพัง)
+  avgWaveDO: null,
+  cutSnap: null,
+  peak: {},
   nextTokenId: 1,
   releasedWaves: {},
   totalReleased: 0,
@@ -2752,6 +2757,30 @@ function fmtMin(m) {
   return String(h).padStart(2, "0") + ":" + String(mn).padStart(2, "0");
 }
 
+function fmtSimTime(m) {
+  const mm = Math.round(m);
+  if (mm < 0) return fmtMin(mm);
+  const days = Math.floor(mm / 1440);
+  const base = fmtMin(mm);
+  return days > 0 ? (base + " (+" + days + " วัน)") : base;
+}
+
+function getSimCapMin(startMin, lastWaveStart) {
+  const hasStop = state.stations.some(isStationStopped);
+  // ถ้ามีสถานีถูกกด STOP ให้หยุดจำลองที่ 15 ชม. (กันค้างเพราะงานไม่มีวันผ่านไปได้)
+  // ถ้าไม่มีสถานี STOP ขยายเพดานเป็น 72 ชม. (+3 วัน) เพื่อให้วิ่งไปจนจบและบอกเวลาเสร็จจริง 100%!
+  const horizon = hasStop ? 900 : 4320;
+  const tail    = hasStop ? 600 : 3600;
+  return Math.max(startMin + horizon, lastWaveStart + tail);
+}
+
+function fmtHoursDur(totalMin) {
+  const mins = Math.max(0, Math.round(totalMin));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m > 0 ? (h + " ชม. " + m + " น.") : (h + " ชม.");
+}
+
 function updateKPIBar() {
   document.getElementById("kpi-active").textContent = analytics.activeCount + " สถานี";
   document.getElementById("kpi-bwave").textContent = analytics.bWave.toFixed(1) + " DO/เวฟ";
@@ -2988,7 +3017,7 @@ function renderAll() {
   recomputeAnalytics(true);
   lbSyncTotalToPlan();
   syncBarInputs();
-  if (lbm) ensureTimelineReady(true);
+  ensureTimelineReady(true);
   renderAsmeRibbonAndPanel();
   computeWorldBounds();
   renderNodes();
@@ -3517,7 +3546,8 @@ function initViewportEvents() {
   window.addEventListener("resize", () => { clampView(); applyViewTransform(); });
 }
 
-/* Smart guides: เวลาลากกล่องสถานี จะดูดเข้าแนวเดียวกับกล่องอื่น (ขอบซ้าย/กึ่งกลาง/ขอบขวา และขอบบน/กึ่งกลาง/ขอบล่าง) พร้อมแสดงเส้นนำทาง; กด Alt/Ctrl ค้างเพื่อลากอิสระ */
+
+/* Smart guides: ดูดเข้าแนวกล่องอื่นเวลาลาก (กด Alt/Ctrl ค้างเพื่อลากอิสระ) */
 function snapNodePos(selfId, nx, ny) {
   const W = CARD_W, H = getCardH(), thr = 9 / Math.max(0.05, view.scale);
   const others = state.stations.filter(s => s.id !== selfId && isStationActive(s)).map(getNodePos);
@@ -3536,9 +3566,7 @@ function snapNodePos(selfId, nx, ny) {
 }
 function clearSnapGuides() { const g = document.getElementById("snap-guides"); if (g) g.innerHTML = ""; }
 function drawSnapGuides(gx, gy) {
-  const world = document.getElementById("world"); if (!world) return;
-  let g = document.getElementById("snap-guides");
-  if (!g) { g = document.createElement("div"); g.id = "snap-guides"; g.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:6;"; world.appendChild(g); }
+  const g = document.getElementById("snap-guides"); if (!g) return;
   const wb = worldBounds || { minX: -2000, minY: -2000, w: 6000, h: 6000 };
   const col = "#E90872", pad = 4000;
   let html = "";
@@ -3638,6 +3666,7 @@ function resetSim() {
   renderTokensSVG();
   updateKPIBar();
 }
+
 
 /* เส้นเลื่อนเวลา (Line Balance) ขยับตามนาฬิกาจำลองตอนกดเล่น */
 function syncLiveSlider() {
@@ -3994,7 +4023,7 @@ function simLoop(ts) {
     if (sim.makespanMin != null) break;
   }
 
-  document.getElementById("sim-clock").textContent = fmtMin(sim.simMin);
+  document.getElementById("sim-clock").textContent = fmtSimTime(sim.simMin);
   syncLiveSlider();
   updateAndonTracker();
   renderNodes();
@@ -4003,7 +4032,7 @@ function simLoop(ts) {
   updateKPIBar();
 
   const lastWaveStart = env.waveList.length ? env.waveList[env.waveList.length - 1].startMin : env.startMin;
-  const maxSimCap = Math.max(env.startMin + 900, lastWaveStart + 600);
+  const maxSimCap = getSimCapMin(env.startMin, lastWaveStart);
   const isFinished = sim.makespanMin != null;
   if (isFinished || sim.simMin >= maxSimCap) {
     sim.running = false;
@@ -4011,7 +4040,14 @@ function simLoop(ts) {
     const cut = Number(state.params.cutoffMinutes) || 960;
     const finT = sim.makespanMin != null ? sim.makespanMin : sim.simMin;
     const onTime = isFinished && finT <= cut;
-    toast("จำลองเสร็จสิ้นเวลา " + fmtMin(finT) + (onTime ? " (ทันเส้นตาย " + fmtMin(cut) + ")" : " (เกินเส้นตาย " + fmtMin(cut) + ")"));
+    const stops = state.stations.filter(isStationStopped).map(s => s.id);
+    if (!isFinished && stops.length) {
+      toast("หยุดจำลอง: สถานี " + stops.join(", ") + " ถูกกด STOP — งานไม่มีวันเสร็จจนกว่าจะเปิดเป็น ON");
+    } else if (!isFinished) {
+      toast("งานใช้เวลาเกิน 72 ชม. — ดูประมาณการเวลาเสร็จบนการ์ดสถานะด้านบน");
+    } else {
+      toast("จำลองเสร็จสิ้นเวลา " + fmtSimTime(finT) + (onTime ? " (ทันเส้นตาย " + fmtMin(cut) + ")" : " (เกินเส้นตาย " + fmtMin(cut) + ")"));
+    }
     return;
   }
   sim.rafId = requestAnimationFrame(simLoop);
@@ -5074,15 +5110,25 @@ function getBentoData() {
     const R = lb.res, last = lb.idx >= R.snaps.length - 1, snap = R.snaps[lb.idx], clock = lb.t0 + lb.idx;
     if (last) {
       const ok = R.doneAll && R.finishMin <= cut;
-      const projA = R.doneAll ? null : projectedFinishText(cut);
       const left = R.atCutoff ? Math.max(0, Math.round(R.total - R.atCutoff.finished)) : 0;
+      const elapsedHrs = Math.max(1, (R.finishMin - lb.t0) / 60);
+      const ratePerMin = snap.finished > 0 ? (snap.finished / Math.max(1, R.capMin - lb.t0)) : 0;
+      const etaMin = (!R.doneAll && !stops.length && ratePerMin > 0) ? (lb.t0 + R.total / ratePerMin) : null;
+      const heroVal = R.doneAll
+        ? ((ok ? "ทัน — เสร็จ " : "ไม่ทัน — เสร็จ ") + fmtSimTime(R.finishMin))
+        : (stops.length ? ("ติดค้างที่ " + stops.join(", ") + " (STOP)") : (etaMin ? ("เกิน 72 ชม. · คาดเสร็จ " + fmtSimTime(etaMin)) : ("ไม่เสร็จภายใน " + fmtSimTime(R.capMin))));
+      const heroSubTxt = stops.length
+        ? ("สถานีหยุดทำงาน — เปิดเป็น ON เพื่อดูเวลาเสร็จจริง")
+        : (R.doneAll
+            ? ((R.finishMin > cut ? ("เกินเส้นตาย " + Math.floor(Math.round(R.finishMin - cut) / 60) + ":" + String(Math.round(R.finishMin - cut) % 60).padStart(2, "0") + " ชม. · ") : "") + (left > 0 ? ("ตอน " + fmtMin(cut) + " ค้าง " + left + " DO · ") : "") + "รวม " + fmtHoursDur(R.finishMin - lb.t0))
+            : ("ผ่านไป " + Math.round(snap.finished) + "/" + R.total + " DO ใน " + fmtHoursDur(R.capMin - lb.t0)));
       return {
         heroTone: ok ? "ok" : "bad",
         heroLabel: "ผลจำลอง (เส้นตาย " + fmtMin(cut) + ")",
-        heroBadge: ok ? "ทันเวลา" : "เลยเส้นตาย",
-        heroValue: R.doneAll ? ((ok ? "ทัน — เสร็จ " : "ไม่ทัน — เสร็จ ") + fmtMin(R.finishMin)) : projA.value,
-        heroSub: (!R.doneAll && projA.sub ? projA.sub + " · " : "") + (left > 0 ? ("ตอน " + fmtMin(cut) + " ยังค้าง " + left + " DO") : ("ส่งครบทุก DO ก่อน " + fmtMin(cut))),
-        progLabel: "ผ่านสายครบแล้ว",
+        heroBadge: stops.length ? "มีจุดหยุด" : (ok ? "ทันเวลา" : "เลยเส้นตาย"),
+        heroValue: heroVal,
+        heroSub: heroSubTxt,
+        progLabel: R.doneAll ? "ผ่านสายครบแล้ว" : "ผ่านสายได้ถึงจุดหยุด",
         progValue: Math.round(snap.finished) + " / " + R.total + " DO",
         progSub: "ของดี " + Math.round(R.good) + " DO · เสีย " + Math.round(R.scrap) + " DO",
         ringPct: R.total > 0 ? (snap.finished / R.total) * 100 : 0,
@@ -5093,7 +5139,7 @@ function getBentoData() {
         dlLabel: "ที่เส้นตาย " + fmtMin(cut),
         dlBadge: left > 0 ? "ค้าง " + left + " DO" : "ครบ 100%",
         dlTone: left > 0 ? "warn" : "ok",
-        dlValue: fmtMin(lb.t0) + " – " + fmtMin(cut),
+        dlValue: fmtMin(lb.t0) + " – " + fmtSimTime(R.finishMin),
         dlSub: getWavePlanSummaryText()
       };
     }
@@ -5102,11 +5148,11 @@ function getBentoData() {
     const remStr = (rem >= 0 ? "เหลือ " : "เลย ") + Math.floor(Math.abs(rem) / 60) + ":" + String(Math.abs(rem) % 60).padStart(2, "0") + " ชม.";
     return {
       heroTone: (w && w.over) ? "bad" : ((w && w.ratio >= 0.7) ? "warn" : "ok"),
-      heroLabel: "สถานะ ณ " + fmtMin(clock),
+      heroLabel: "สถานะ ณ " + fmtSimTime(clock),
       heroBadge: (w && w.over) ? "Andon แดง" : ((w && w.ratio >= 0.7) ? "เริ่มกอง" : "ไหลคล่อง"),
       heroValue: (w && w.over) ? (w.id + " ล้น WIP (" + Math.round(w.q) + "/" + w.wip + ")") : (w ? ("คิวสูงสุดที่ " + w.id + " (" + Math.round(w.q) + ")") : "ไม่มีงานกองค้าง"),
       heroSub: "ลากแถบเวลาหรือกดเล่นต่อได้ทันที",
-      progLabel: "ผ่านสายแล้ว ณ " + fmtMin(clock),
+      progLabel: "ผ่านสายแล้ว ณ " + fmtSimTime(clock),
       progValue: Math.round(snap.finished) + " / " + R.total + " DO",
       progSub: "ค้างอยู่ในสาย " + Math.round(snap.inLine) + " DO",
       ringPct: R.total > 0 ? (snap.finished / R.total) * 100 : 0,
@@ -5117,32 +5163,67 @@ function getBentoData() {
       dlLabel: "เส้นตาย " + fmtMin(cut),
       dlBadge: remStr,
       dlTone: rem >= 0 ? "ok" : "bad",
-      dlValue: fmtMin(clock) + " / " + fmtMin(cut),
+      dlValue: fmtSimTime(clock) + " / " + fmtMin(cut),
       dlSub: getWavePlanSummaryText()
     };
   }
 
-  // Case B: Before starting simulation (Idle / Ready)
+  // Case B: Before starting simulation (Idle / Ready) — INSTANT projected finish time from cached simulation!
   if (sim.totalReleasedDO <= 0 && !sim.running) {
-    const tone = stops.length ? "bad" : (bnUtilTheo > 1 ? "warn" : "ok");
+    const R0 = lb.res;
+    let heroTone = stops.length ? "bad" : (bnUtilTheo > 1 ? "warn" : "ok");
+    let heroBadge = stops.length ? "มีจุดหยุด" : (bnUtilTheo > 1 ? "มีคอขวด" : "พร้อมเริ่ม");
+    let heroValue = stops.length ? ("ติดค้างที่ " + stops.join(", ") + " (STOP)") : (bnUtilTheo > 1 ? ("คาดคิวกองที่ " + bnIdTheo) : "ทุกสถานีทำทัน");
+    let heroSub = "กด 'เริ่มจำลอง' ด้านล่างเพื่อดูการไหลทีละนาที";
+    let dlBadge = "เส้นตาย " + fmtMin(cut);
+    let dlTone = "blue";
+    let dlValue = fmtMin(startM) + " – " + fmtMin(cut);
+
+    if (!stops.length && R0) {
+      if (R0.doneAll) {
+        const onTime = R0.finishMin <= cut;
+        const lateMin = Math.round(R0.finishMin - cut);
+        const leftCut = R0.atCutoff ? Math.max(0, Math.round(R0.total - R0.atCutoff.finished)) : 0;
+        heroTone  = onTime ? "ok" : "bad";
+        heroBadge = onTime ? "คาดว่าทัน" : "คาดเลยเส้นตาย";
+        heroValue = (onTime ? "คาดเสร็จ " : "ไม่ทัน — คาดเสร็จ ") + fmtSimTime(R0.finishMin);
+        heroSub   = onTime
+          ? ("ใช้เวลารวม " + fmtHoursDur(R0.finishMin - lb.t0) + " · กดเริ่มจำลองเพื่อดูการไหล")
+          : ("เกินเส้นตาย " + Math.floor(lateMin / 60) + ":" + String(lateMin % 60).padStart(2, "0") + " ชม." + (leftCut > 0 ? (" · ตอน " + fmtMin(cut) + " ค้าง " + leftCut + " DO") : ""));
+        dlBadge   = onTime ? ("ทันเส้นตาย " + fmtMin(cut)) : ("เกิน " + Math.floor(lateMin / 60) + ":" + String(lateMin % 60).padStart(2, "0") + " ชม.");
+        dlTone    = onTime ? "ok" : "bad";
+        dlValue   = fmtMin(startM) + " – " + fmtSimTime(R0.finishMin);
+      } else {
+        const lastSnap = R0.snaps[R0.snaps.length - 1] || { finished: 0 };
+        const ratePerMin = lastSnap.finished > 0 ? (lastSnap.finished / Math.max(1, R0.capMin - lb.t0)) : 0;
+        const etaMin = ratePerMin > 0 ? (lb.t0 + R0.total / ratePerMin) : null;
+        heroTone  = "bad";
+        heroBadge = "เกิน 72 ชม.";
+        heroValue = etaMin ? ("เกิน 72 ชม. · คาดเสร็จ " + fmtSimTime(etaMin)) : ("ไม่เสร็จภายใน " + fmtSimTime(R0.capMin));
+        heroSub   = "งานล้นกำลังผลิตมาก — ลองเพิ่มคน (N) หรือลดยอดปล่อยเข้า";
+        dlBadge   = "เลยเส้นตายมาก";
+        dlTone    = "bad";
+      }
+    }
+
     return {
-      heroTone: tone,
-      heroLabel: "พร้อมเริ่มจำลอง",
-      heroBadge: stops.length ? "มีสถานีหยุด" : (bnUtilTheo > 1 ? "คาดว่ามีคอขวด" : "สายงานสมดุล"),
-      heroValue: stops.length ? (stops.join(", ") + " หยุดทำงาน") : (bnUtilTheo > 1 ? ("คาดคิวกองที่ " + bnIdTheo) : "ทุกสถานีทำทัน"),
-      heroSub: "กด 'เริ่มจำลอง' ด้านล่างเพื่อดูการไหลและเวลาเสร็จจริง",
+      heroTone,
+      heroLabel: "คาดการณ์ทั้งสาย (เส้นตาย " + fmtMin(cut) + ")",
+      heroBadge,
+      heroValue,
+      heroSub,
       progLabel: "งานที่จะปล่อยทั้งหมด",
       progValue: targetGross + " DO",
       progSub: "เป้าสำเร็จ " + planNetTotal() + " DO (เผื่อ Yield)",
       ringPct: 0,
-      bnLabel: "คอขวดทางทฤษฎี",
-      bnValue: bnIdTheo + " (" + Math.round(bnUtilTheo * 100) + "%)",
-      bnSub: stOp(bnIdTheo),
+      bnLabel: "คอขวดหลักของสาย",
+      bnValue: ((R0 && R0.bn) || bnIdTheo) + " (" + Math.round(bnUtilTheo * 100) + "%)",
+      bnSub: stOp((R0 && R0.bn) || bnIdTheo),
       bnUtil: bnUtilTheo,
-      dlLabel: "ช่วงเวลา & แผนเวฟ",
-      dlBadge: "เส้นตาย " + fmtMin(cut),
-      dlTone: "blue",
-      dlValue: fmtMin(startM) + " – " + fmtMin(cut),
+      dlLabel: "ช่วงเวลาคาดการณ์จริง",
+      dlBadge,
+      dlTone,
+      dlValue,
       dlSub: getWavePlanSummaryText()
     };
   }
@@ -5157,7 +5238,9 @@ function getBentoData() {
   if (sim.cutSnap == null && sim.simMin >= cut) sim.cutSnap = Math.round(inLineDO);
   const allDone = sim.makespanMin != null;
   const schedCC = getActiveWaveSchedule();
-  const maxCapCC = Math.max((schedCC[0] ? schedCC[0].startMin : startM) + 900, (schedCC[schedCC.length - 1] ? schedCC[schedCC.length - 1].startMin : startM) + 600);
+  const s0CC = schedCC[0] ? schedCC[0].startMin : startM;
+  const sLastCC = schedCC[schedCC.length - 1] ? schedCC[schedCC.length - 1].startMin : startM;
+  const maxCapCC = getSimCapMin(s0CC, sLastCC);
   const done = !sim.running && sim.totalReleasedDO > 0 && (allDone || sim.simMin >= maxCapCC);
 
   if (done) {
@@ -5165,14 +5248,23 @@ function getBentoData() {
     let pk = null, pr = 0; Object.keys(sim.peak).forEach(id => { if (sim.peak[id] > pr) { pr = sim.peak[id]; pk = id; } });
     const stoppedId = (state.stations.find(isStationStopped) || {}).id; if (stoppedId) pk = stoppedId;
     const left = sim.cutSnap || 0;
-    const projC = allDone ? null : projectedFinishText(cut);
+    const ratePerMin = doneDO > 0 ? (doneDO / Math.max(1, fin - s0CC)) : 0;
+    const etaMin = (!allDone && !stops.length && ratePerMin > 0) ? (s0CC + sim.totalReleasedDO / ratePerMin) : null;
+    const heroVal = allDone
+      ? ((ok ? "ทัน — เสร็จ " : "ไม่ทัน — เสร็จ ") + fmtSimTime(fin))
+      : (stops.length ? ("ติดค้างที่ " + stops.join(", ") + " (STOP)") : (etaMin ? ("เกิน 72 ชม. · คาดเสร็จ " + fmtSimTime(etaMin)) : ("ไม่เสร็จภายใน " + fmtSimTime(fin))));
+    const heroSubTxt = stops.length
+      ? ("สถานีหยุดทำงาน — เปิดเป็น ON เพื่อดูเวลาเสร็จจริง")
+      : (allDone
+          ? ((fin > cut ? ("เกินเส้นตาย " + Math.floor(Math.round(fin - cut) / 60) + ":" + String(Math.round(fin - cut) % 60).padStart(2, "0") + " ชม. · ") : "") + (left > 0 ? ("ตอน " + fmtMin(cut) + " ค้าง " + left + " DO · ") : "") + "รวม " + fmtHoursDur(fin - s0CC))
+          : ("ผ่านไป " + Math.round(doneDO) + "/" + Math.round(sim.totalReleasedDO) + " DO ใน " + fmtHoursDur(fin - s0CC)));
     return {
       heroTone: ok ? "ok" : "bad",
       heroLabel: "ผลลัพธ์จำลอง (เส้นตาย " + fmtMin(cut) + ")",
-      heroBadge: ok ? "ทันเส้นตาย" : "ไม่ทัน",
-      heroValue: allDone ? ((ok ? "ทัน — เสร็จ " : "ไม่ทัน — เสร็จ ") + fmtMin(fin)) : projC.value,
-      heroSub: (!allDone && projC.sub ? projC.sub + " · " : "") + (left > 0 ? ("ตอน " + fmtMin(cut) + " ยังค้าง " + left + " DO") : ("ส่งครบทุก DO ก่อน " + fmtMin(cut))),
-      progLabel: "ผ่านสายครบแล้ว",
+      heroBadge: stops.length ? "มีจุดหยุด" : (ok ? "ทันเส้นตาย" : "ไม่ทัน"),
+      heroValue: heroVal,
+      heroSub: heroSubTxt,
+      progLabel: allDone ? "ผ่านสายครบแล้ว" : "ผ่านสายได้ถึงจุดหยุด",
       progValue: Math.round(doneDO) + " / " + Math.round(sim.totalReleasedDO) + " DO",
       progSub: "ของดี " + Math.round(sim.goodDO) + " DO · เสีย " + Math.round(sim.scrapDO) + " DO",
       ringPct: sim.totalReleasedDO > 0 ? (doneDO / sim.totalReleasedDO) * 100 : 100,
@@ -5183,7 +5275,7 @@ function getBentoData() {
       dlLabel: "ที่เส้นตาย " + fmtMin(cut),
       dlBadge: left > 0 ? "ค้าง " + left + " DO" : "ครบ 100%",
       dlTone: left > 0 ? "warn" : "ok",
-      dlValue: fmtMin(startM) + " – " + ((!allDone && projC.fin !== null) ? fmtMin(projC.fin) : fmtMin(fin)),
+      dlValue: fmtMin(startM) + " – " + fmtSimTime(fin),
       dlSub: getWavePlanSummaryText()
     };
   }
@@ -5192,10 +5284,10 @@ function getBentoData() {
   const remStr = (rem >= 0 ? "เหลือ " : "เลย ") + Math.floor(Math.abs(rem) / 60) + ":" + String(Math.floor(Math.abs(rem) % 60)).padStart(2, "0") + " ชม.";
   return {
     heroTone: (w && w.over) ? "bad" : ((w && w.ratio >= 0.7) ? "warn" : "ok"),
-    heroLabel: "กำลังจำลอง · " + fmtMin(sim.simMin),
+    heroLabel: "กำลังจำลอง · " + fmtSimTime(sim.simMin),
     heroBadge: (w && w.over) ? "Andon แดง" : ((w && w.ratio >= 0.7) ? "เริ่มกอง" : "ไหลคล่อง"),
     heroValue: (w && w.over) ? (w.id + " ล้น WIP (" + Math.round(w.q) + "/" + w.wip + ")") : (w ? ("คิวสูงสุด " + w.id + " (" + Math.round(w.q) + ")") : "สายงานไหลคล่อง"),
-    heroSub: "คลิกการ์ดนี้เพื่อเลื่อนไปดูจุดคิวสูงสุด",
+    heroSub: (lb.res && lb.res.doneAll ? ("คาดเสร็จ " + fmtSimTime(lb.res.finishMin) + " · ") : "") + "คลิกการ์ดนี้เพื่อโฟกัสจุดคิวสูงสุด",
     progLabel: "ผ่านสายแล้ว",
     progValue: Math.round(doneDO) + " / " + Math.round(sim.totalReleasedDO) + " DO",
     progSub: "ค้างอยู่ในสาย " + Math.round(inLineDO) + " DO",
@@ -5207,7 +5299,7 @@ function getBentoData() {
     dlLabel: "เส้นตาย " + fmtMin(cut),
     dlBadge: remStr,
     dlTone: rem >= 0 ? "ok" : "bad",
-    dlValue: fmtMin(sim.simMin) + " / " + fmtMin(cut),
+    dlValue: fmtSimTime(sim.simMin) + " / " + fmtMin(cut),
     dlSub: getWavePlanSummaryText()
   };
 }
@@ -5260,25 +5352,7 @@ function lbCap(s) {
   return (analytics.bWave / a.durMin) * a.fshare / (1 + getCushion());
 }
 
-/* เวลาที่คาดว่าจะเสร็จจริง เมื่อจำลองจนจบเกินเพดานเวลา (ใช้เครื่องเดียวกับ Canvas วิ่งยาวได้ถึง 72 ชม.) — คืน null ถ้าไม่มีทางเสร็จ (เช่น สถานีหยุด) */
-function projectFinishMin() {
-  const saveTopo = lb.topo;
-  try {
-    lbReadParams();
-    lb.topo = lbTopology();
-    const R = lbSimulate(planGrossTotal(), lb.t0 + 4320);
-    return R.doneAll ? R.finishMin : null;
-  } catch (e) { return null; }
-  finally { lb.topo = saveTopo; }
-}
-function projectedFinishText(cut) {
-  const fm = projectFinishMin();
-  if (fm === null) return { value: "ไม่เสร็จ (ติดคอขวดหรือสถานีหยุด)", sub: null, fin: null };
-  const late = Math.round(fm - cut);
-  return { value: "ไม่ทัน — คาดเสร็จ " + fmtMin(fm) + (fm >= 1440 ? " (วันถัดไป)" : ""), sub: late > 0 ? ("เกินเส้นตาย " + Math.floor(late / 60) + ":" + String(late % 60).padStart(2, "0") + " ชม.") : null, fin: fm };
-}
-
-function lbSimulate(total, capOverride) {
+function lbSimulate(total) {
   const T = lb.topo, snaps = [];
   const keys = ["simMin", "running", "rafId", "avgWaveDO", "cutSnap", "peak", "lastRafTs", "transit", "releasedWaves", "totalReleased", "totalCompleted", "totalDefects", "makespanMin", "nodeStats", "rng", "totalReleasedDO", "goodDO", "scrapDO", "accMin", "topCongestedId", "topOverflow"];
   const bak = {}; keys.forEach(k => bak[k] = sim[k]);
@@ -5295,7 +5369,7 @@ function lbSimulate(total, capOverride) {
     sim.simMin = lb.t0; sim.accMin = 0;
     const env = buildSimEnv(total);
     const wl = env.waveList, lastStart = wl.length ? wl[wl.length - 1].startMin : env.startMin;
-    capMin = capOverride || Math.max(env.startMin + 900, lastStart + 600);
+    capMin = getSimCapMin(env.startMin, lastStart);
     const cutoff = lb.cut - lb.t0;
     const maxSteps = Math.max(1, Math.round((capMin - lb.t0) / SIM_STEP));
     const perMin = Math.round(1 / SIM_STEP);
@@ -5339,14 +5413,33 @@ function lbSimulate(total, capOverride) {
   return { snaps, cap, peak, doneAll, capMin, finishMin: finishAt != null ? finishAt : lb.t0 + snaps.length - 1, total: Math.round(released), good, scrap, bn, atCutoff, cutoff: lb.cut - lb.t0 };
 }
 
-function ensureTimelineReady(keepIdx = true) {
+function computeSimInputKey(total) {
+  const c = state.simConfig || {}, p = state.params || {};
+  const stSig = state.stations.map(s =>
+    `${s.id}:${s.manualOn}:${s.scenTag}:${s.n}:${s.tm}:${s.to}:${s.tp}:${s.yield}:${s.wip}:${s.uom}:${s.transferQty}:${s.transferUom}:${s.flowShare}`
+  ).join("|");
+  const edSig = state.edges.map(e => `${e.from}>${e.to}:${e.splitPct}`).join("|");
+  const wSig  = (state.waves || []).map(w => `${w.start}-${w.end}:${w.quota}`).join("|");
+  const ovSig = JSON.stringify(lb.nOv || {});
+  return [
+    state.scenario, total, p.doPerShip, p.palPerDo, p.dcShare, p.cushion, p.cutoffMinutes,
+    c.releaseMode, c.transferMode, c.useWipLimit !== false, !!c.stochasticMode,
+    c.toPerDo, c.itemPerTo, simSeed, stSig, edSig, wSig, ovSig
+  ].join("##");
+}
+
+function ensureTimelineReady(keepIdx = true, forceRecompute = false) {
   lbReadParams();
   lbSyncTotalToPlan();
-  lb.topo = lbTopology();
   const total = getManualTotalOverride() || planGrossTotal();
-  lb.res = lbSimulate(total);
+  const key = computeSimInputKey(total);
+  if (forceRecompute || !lb.res || lb._simKey !== key) {
+    lb.topo = lbTopology();
+    lb.res = lbSimulate(total);
+    lb._simKey = key;
+  }
   const sl = document.getElementById("lb-slider");
-  if (sl) {
+  if (sl && lb.res) {
     sl.max = Math.max(0, lb.res.snaps.length - 1);
     lb.idx = keepIdx ? Math.min(lb.idx, lb.res.snaps.length - 1) : 0;
     sl.value = lb.idx;
@@ -5361,7 +5454,7 @@ function lbRecompute(keepIdx) {
 
 function lbRender() {
   if (lb.scrubbing && lb.res && lb.res.snaps) {
-    document.getElementById("sim-clock").textContent = fmtMin(lb.t0 + lb.idx);
+    document.getElementById("sim-clock").textContent = fmtSimTime(lb.t0 + lb.idx);
     const sl = document.getElementById("lb-slider");
     if (sl) sl.value = lb.idx;
   }
@@ -5522,7 +5615,7 @@ function switchTab(tab) {
   if (tab === "canvas") {
     renderAll();
     clampView(); applyViewTransform();
-    document.getElementById("sim-clock").textContent = fmtMin(lb.scrubbing ? (lb.t0 + lb.idx) : sim.simMin);
+    document.getElementById("sim-clock").textContent = fmtSimTime(lb.scrubbing ? (lb.t0 + lb.idx) : sim.simMin);
   }
   if (tab === "waves") renderWavesTab();
   if (tab !== "canvas") { lbStop(); if (sim.running) toggleSim(); }
