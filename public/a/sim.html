@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<title>Outbound Flow & Mini Plant Sim Studio · v10 Digital City 3D</title>
+<title>Outbound Flow & Mini Plant Sim Studio · v17 Digital City 3D (Full Merged + Mirrored Office 2F + Pa Aoi)</title>
 <style>
   /* Typography: Pretendard (Latin/Digits) + Kanit (Thai) — crisp Apple geometric feel */
   @font-face{font-family:'PretendardLat';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
@@ -1343,6 +1343,14 @@
   #app.dark .v3d-pin.is-fork .p-pill { background: rgba(33, 32, 30, 0.80); color: #ff8c57 !important; }
   .v3d-pin.is-fork .p-stem { height: 7px; background: linear-gradient(rgba(240,100,33,0.6), rgba(240,100,33,0)); }
   .v3d-pin.is-fork .p-dot { display: none; }
+  .v3d-pin.is-aoi .p-pill {
+    padding: 2.5px 9px; font-size: 10px; font-weight: 600;
+    background: rgba(240, 100, 33, 0.92) !important; color: #fff !important;
+    border-color: rgba(244, 114, 182, 0.85) !important;
+    box-shadow: 0 3px 12px rgba(240, 100, 33, 0.42);
+  }
+  .v3d-pin.is-aoi .p-stem { height: 10px; background: linear-gradient(#f472b6, rgba(244,114,182,0)); }
+  .v3d-pin.is-aoi .p-dot { display: none; }
 
   /* Top-Left Zone Presets & Toolbar */
   .v3d-topbar-left {
@@ -1754,7 +1762,7 @@
       </div>
   </main>
 
-  <!-- TAB 1.5: INTERACTIVE 3D DIGITAL CITY v10 (DC1 Full Length + Glass Wireframe + Parallel Docks + External Pickups + Center Guardhouse) -->
+  <!-- TAB 1.5: INTERACTIVE 3D DIGITAL CITY v11 (No Roof + DC1 Front-In/Reverse-Out + No Disappearing Boxes + 2-Story CS Planning + Middle Road Weighbridge + 3 Bays) -->
   <section id="view-view3d" class="view-pane">
     <div id="v3d-wrap">
       <canvas id="v3d-canvas"></canvas>
@@ -1766,7 +1774,7 @@
         </div>
       </div>
 
-      <!-- Top-Left: Click-to-Zoom Zone Presets + Digital City Controls -->
+      <!-- Top-Left: Click-to-Zoom Zone Presets + Digital City Controls (NO Roof button!) -->
       <div class="v3d-topbar-left">
         <div class="v3d-pill-bar" title="กดเพื่อบินกล้องซูมเข้าโซนนั้น (หมุน 360° ได้อิสระตลอดเวลา)">
           <button class="v3d-pbtn active" data-v3d-focus="all" onclick="v3dFocusZone('all')">Overview</button>
@@ -1774,18 +1782,22 @@
           <button class="v3d-pbtn" data-v3d-focus="consol" onclick="v3dFocusZone('consol')">T28–T48</button>
           <button class="v3d-pbtn" data-v3d-focus="dock" onclick="v3dFocusZone('dock')">Dock</button>
           <button class="v3d-pbtn" data-v3d-focus="pickup" onclick="v3dFocusZone('pickup')">Pick Up</button>
-          <button class="v3d-pbtn" data-v3d-focus="cs" onclick="v3dFocusZone('cs')">CS Plan</button>
+          <button class="v3d-pbtn" data-v3d-focus="cs" onclick="v3dFocusZone('cs')">CS 2F</button>
           <button class="v3d-pbtn" data-v3d-focus="dc1" onclick="v3dFocusZone('dc1')">DC1</button>
           <button class="v3d-pbtn" data-v3d-focus="fitting" onclick="v3dFocusZone('fitting')">Fitting</button>
+          <button class="v3d-pbtn" data-v3d-focus="scale" onclick="v3dFocusZone('scale')">Scale</button>
           <button class="v3d-pbtn" data-v3d-focus="gate" onclick="v3dFocusZone('gate')">Gate</button>
+          <button class="v3d-pbtn" data-v3d-focus="office" onclick="v3dFocusZone('office')">Office</button>
         </div>
         <div class="v3d-pill-bar">
           <button class="v3d-pbtn active" id="v3d-btn-iso" onclick="v3dSetTopView(false)">3D</button>
           <button class="v3d-pbtn" id="v3d-btn-top" onclick="v3dSetTopView(true)">Top</button>
           <button class="v3d-pbtn ghost-on" id="v3d-btn-ghost" onclick="v3dToggleGhost()" title="หรี่โซนอื่นลงเมื่อซูมเข้าหรือเลือกสถานี">Ghost</button>
-          <button class="v3d-pbtn" id="v3d-btn-roof" onclick="v3dToggleRoof()" title="แสดง/ซ่อนโครงหลังคา">Roof</button>
           <button class="v3d-pbtn active" id="v3d-btn-lbl" onclick="v3dCycleLabels()" title="สลับป้ายหัวหมุด: Short / Full / Hide">Label: Short</button>
           <button class="v3d-pbtn active" id="v3d-btn-pipes" onclick="v3dTogglePipes()" title="แสดง/ซ่อนเส้นเชื่อมไหล">Flow</button>
+          <button class="v3d-pbtn active" id="v3d-btn-fit2f" onclick="v3dToggleFit2F()" title="เปิด/ปิดชั้น 2 ของคลัง Fitting เพื่อดูการทำงานชั้น 1 ชัดๆ">Fit 2F</button>
+          <button class="v3d-pbtn active" id="v3d-btn-off2f" onclick="v3dToggleOff2F()" title="เปิด/ปิดชั้น 2 ของอาคาร Office เพื่อดูชั้น 1 ชัดๆ">Off 2F</button>
+          <button class="v3d-pbtn active" id="v3d-btn-bots" onclick="v3dToggleBots()" title="เคลียร์ / เปิดรถและ Bot ที่วิ่งอัตโนมัติในฉาก 3D">Bots: ON</button>
           <button class="v3d-pbtn" id="v3d-btn-city" onclick="v3dToggleCityTone()" title="สลับโทน Digital City (#21201e) / Blueprint Light">City Dark</button>
           <button class="v3d-pbtn" onclick="v3dResetCamera()" title="รีเซ็ตมุมกล้อง">⌖</button>
         </div>
@@ -1816,17 +1828,14 @@
         <span><i style="background:#ea0772"></i>DC2 Load</span>
       </div>
 
-      <!-- Slim Right-Side Collapsible Inspector -->
+      <!-- Slim Right-Side Collapsible Bays & Fleet Panel -->
       <button class="v3d-insp-toggle" id="v3d-insp-toggle" onclick="v3dToggleInspector(true)">
-        <span>☰ Inspector</span>
+        <span>☰ Bays &amp; Fleet</span>
       </button>
 
       <aside class="v3d-insp" id="v3d-insp">
         <div class="v3d-insp-hdr">
-          <div class="v3d-insp-tabs">
-            <button class="active" id="v3d-itab-overview" onclick="v3dSetInspTab('overview')">Bays & Queue</button>
-            <button id="v3d-itab-detail" onclick="v3dSetInspTab('detail')">Inspector</button>
-          </div>
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text);">Bays &amp; Fleet</span>
           <button class="v3d-insp-x" onclick="v3dToggleInspector(false)" title="ซ่อนแผงด้านขวา">×</button>
         </div>
         <div class="v3d-insp-body" id="v3d-insp-body"></div>
@@ -2032,6 +2041,14 @@
     <button class="seg-btn" id="btn-mode-connect" onclick="setCanvasMode('connect')">เชื่อมเส้น</button>
   </div>
   <button class="dock-icon-btn only-2d" onclick="addNewStation()" title="เพิ่มสถานีใหม่">+ สถานี</button>
+  <span class="dock-sep only-3d"></span>
+  <div class="only-3d" style="align-items:center;gap:5px;padding:0 4px;" title="ทดลองเพิ่ม/ลดจำนวนรถ Milk Run (ST-08) แบบสดๆ">
+    <span style="font-size:10.5px;font-weight:600;color:rgba(255,255,255,0.68);white-space:nowrap;">MR N</span>
+    <button class="dock-icon-btn" style="height:26px;padding:0 8px;font-size:13px;" onclick="v3dNudgeMilkRun(-1)">−</button>
+    <b id="v3d-mr-n-val" style="min-width:14px;text-align:center;font-size:12px;color:#fff;font-variant-numeric:tabular-nums;">4</b>
+    <button class="dock-icon-btn" style="height:26px;padding:0 8px;font-size:13px;" onclick="v3dNudgeMilkRun(1)">+</button>
+  </div>
+  <button class="dock-icon-btn only-3d" id="btn-v3d-wip" onclick="v3dToggleTestWip()" title="ทดสอบสถานการณ์พาเลทล้นเส้นแดง WIP ที่ลาน T28–T48 (ST-09)">Test WIP</button>
   <button class="dock-icon-btn only-3d" id="btn-v3d-build" onclick="v3dToggleBuildPalette()" title="จิ้มพื้นเพื่อวางสถานีใหม่ในฉาก 3 มิติ">+ วางใน 3D</button>
   <button class="dock-icon-btn" onclick="openParamsDrawer()" title="ตั้งค่าพารามิเตอร์กลาง & ตารางแปลงหน่วย">พารามิเตอร์</button>
 </div>
@@ -2107,6 +2124,28 @@
 <div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  if (typeof THREE === "undefined") {
+    (function loadThreeFallback(urls, idx) {
+      if (idx >= urls.length) return;
+      var sc = document.createElement("script");
+      sc.src = urls[idx];
+      sc.onload = function() {
+        if (typeof v3d !== "undefined" && v3d.failed && typeof THREE !== "undefined") {
+          v3d.failed = false;
+          var ng = document.getElementById("v3d-nogl");
+          if (ng) ng.hidden = true;
+          if (typeof activeTab === "function" && activeTab() === "view3d" && typeof v3dOnEnter === "function") v3dOnEnter();
+        }
+      };
+      sc.onerror = function() { loadThreeFallback(urls, idx + 1); };
+      document.head.appendChild(sc);
+    })([
+      "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+      "https://unpkg.com/three@0.128.0/build/three.min.js"
+    ], 0);
+  }
+</script>
 <script>
 /* ============================================================================
  * 1. STATE & DEFAULT DATA (Synced 100% with v3.xlsx)
@@ -6189,27 +6228,24 @@ function syncUiControlsFromState() {
 
 
 /* ============================================================================
- * 12. DIGITAL CITY 3D WIREFRAME v10 — Exact Dock-to-Stock Glass Aesthetic
- *     Fixes all 13 user notes:
- *       1. DC1 extended full-length east (-46..+66) almost to Guardhouse (+78)
- *       2. DC1 12 Selective Racks with 11 guaranteed-clear 5.8m aisles (0 rack clipping!)
- *       3. ST-08 attached flush inside DC2 apron next to Door 16 (-27.5, -11.2)
- *       4. Single entrance/exit ONLY at East Guardhouse (zero driving behind buildings!)
- *       5. Trucks park PARALLEL facing East tight against DC2 front curb (z = -5.9)
- *       6. Pickup trucks strictly OUTSIDE North of DC2 backing tail-first into slots
- *          + Dense interior DC2 Pick Up & Loading Forklifts + 250+ glowing pallets!
- *       7. NO dashed center road line
- *       8. Pure Digital City glass() + EdgesGeometry wireframe (vehicles included!)
- *       9. True tangent-continuous rounded-arc paths (v3dRoundedPath) + smooth steering + real reverse
- *      10. ZERO trees or decorative props
- *      11. Dense stocked DC2 (P80–P1, T28–T48, 4 high-bay east racks, apron staging)
- *      12. Center Guardhouse on East gate median (IN left/DC1 south z=+9.4, OUT right/DC2 north z=-0.6)
- *      13. Crisp Pretendard typography on transparent high-DPI canvas & frosted glass pins
+ * 12. DIGITAL CITY 3D WIREFRAME v11 — Refined Operations & Zero-Fade Depth Sorting
+ *     Upgrades over v10:
+ *       1. Removed Roof group & toggle completely
+ *       2. DC1 Reach Trucks enter aisle from FRONT apron -> pick -> REVERSE straight back out to FRONT!
+ *       3. Fixed transparent depth-sorting & InstancedMesh frustum-culling bugs:
+ *          - ALL floors & roads are strictly OPAQUE (depthWrite: true, renderOrder: 0)
+ *          - ALL InstancedMeshes have frustumCulled = false
+ *          - Explicit renderOrder hierarchy (floors 0 -> markings 1 -> racks 2 -> boxes 4 -> edges 5)
+ *            so blue/colored glass boxes NEVER vanish into the floor from ANY 360° angle!
+ *       4. CS Planning upgraded to true 2-Story Glass Building:
+ *          - 1F (y=0..3.8): Trip Exchange Counter (ST-10) facing D16/road
+ *          - 2F (y=3.8..7.8): Elevated CS Planning Office (ST-01, ST-02A, ST-02B, ST-03 on 2nd floor!) + stairs
+ *       5. Weighbridge moved to center road between ST-06 & ST-05 (x=-3.0, z=+3.6)
+ *          and Parallel Truck Bays reduced from 4 to 3 (dropped bay closest to East exit!)
  * ============================================================================ */
-const V3D_LAYOUT_KEY = "dc_outbound_3d_layout_v2";
+const V3D_LAYOUT_KEY = "dc_outbound_3d_layout_v5";
 const MAX_STACK_BOXES = 2200;
 
-/* Brand Digital City Palette — matches DC_X_Dock_to_Stock_3D.html */
 const DC = {
   black:  0x21201e,
   ground: 0x1a1918,
@@ -6227,45 +6263,48 @@ const DC = {
   cyan:   0x38bdf8
 };
 
-/* DC1 Selective Racks & Guaranteed Clear Aisles (Item 1 & Item 2) */
-const DC1_RACKS_X   = [-34, -26, -18, -10, -2, 6, 14, 22, 30, 38, 46, 54]; // 12 double-deep racks (w=2.2)
-const DC1_AISLES_X  = [-30, -22, -14,  -6,  2, 10, 18, 26, 34, 42, 50];    // 11 clear 5.8m aisles!
-const DC1_RACK_Z0   = 29.5, DC1_RACK_Z1 = 43.5;
-const DC1_CROSS_F_Z = 26.2, DC1_CROSS_B_Z = 46.4;
+/* DC1 Selective Racks & Clear Front-Entry Aisles (Item 2: Front-In / Reverse-Out!) */
+const DC1_RACKS_X   = [-34, -26, -18, -10, -2, 6, 14, 22, 30, 38, 46, 54]; // 12 racks (w=2.2)
+const DC1_AISLES_X  = [-30, -22, -14,  -6,  2, 10, 18, 26, 34, 42, 50];    // 11 clear 5.8m aisles
+const DC1_RACK_Z0   = 29.5, DC1_RACK_Z1 = 44.5;
+const DC1_FRONT_Z   = 25.4; // Front cross-aisle in front of all racks (no rear exit loop!)
 
-/* Parallel Truck Loading Bays tight along DC2 front curb z = -8.0 (Item 5) */
+/* 3 Parallel Truck Loading Bays tight along DC2 front curb z = -8.0 (Item 5: dropped 4th bay near exit!) */
 const V3D_DOCK_BAYS = [
-  { id: "BAY 36–30", short: "B36", x: -18, z: -5.9 },
-  { id: "BAY 28–20", short: "B28", x:   1, z: -5.9 },
-  { id: "BAY 18–10", short: "B18", x:  20, z: -5.9 },
-  { id: "BAY 08–01", short: "B08", x:  38, z: -5.9 }
+  { id: "BAY 36–28", short: "B36", x: -22, z: -5.9 },
+  { id: "BAY 26–18", short: "B26", x:  -2, z: -5.9 },
+  { id: "BAY 16–08", short: "B16", x:  18, z: -5.9 }
 ];
 
-/* External Pickup Truck Parking Slots OUTSIDE North wall of DC2 z = -48.0 (Item 6) */
+/* Weighbridge flush against DC1 front curb between ST-06 & ST-05 (z=+12.1, curb=+14.0!) */
+const V3D_SCALE_POS = { x: -3.0, z: 12.1 };
+
+/* External Pickup Truck Parking Slots OUTSIDE North wall of DC2 z = -48.0 */
 const V3D_PICKUP_SLOTS = Array.from({ length: 10 }, (_, i) => ({
   id: `PK-${String(i + 1).padStart(2, "0")}`,
   x: -28 + i * 7.2,
-  slotZ: -52.4,     // tail rests near -49.8 (outside DC2 north wall z=-48.0)
-  roadZ: -62.2      // exterior pickup service road north of slots
+  slotZ: -52.4,
+  roadZ: -62.2
 }));
 
+/* Default 3D Station Coordinates (y > 0 puts CS Planning stations cleanly on 2nd Floor!) */
 const V3D_DEFAULT_POS = {
-  "ST-01":  { x: -42.0, z: -12.6, kind: "order",  zone: "cs" },
-  "ST-02A": { x: -37.2, z: -12.6, kind: "order",  zone: "cs" },
-  "ST-02B": { x: -39.6, z: -14.6, kind: "order",  zone: "cs" },
-  "ST-03":  { x: -43.5, z: -10.2, kind: "order",  zone: "cs" },
-  "ST-04":  { x: -42.5, z:  22.8, kind: "order",  zone: "dc1" },
-  "ST-05":  { x:   6.0, z:  22.4, kind: "sort",   zone: "dc1" },
-  "ST-06":  { x: -12.0, z:  22.4, kind: "sort",   zone: "dc1" },
-  "ST-07":  { x:  24.0, z:  22.4, kind: "sort",   zone: "dc1" },
-  "ST-05P": { x: -65.0, z:  27.5, kind: "sort",   zone: "fitting" },
-  "ST-06P": { x: -57.0, z:  22.5, kind: "sort",   zone: "fitting" },
-  "ST-08":  { x: -27.5, z: -11.4, kind: "move",   zone: "dock" },   // Item 3: Attached inside DC2 beside D16!
-  "ST-09":  { x:  -3.0, z: -23.0, kind: "buffer", zone: "consol" }, // Center of T28–T48 Consolidate lanes
-  "ST-10":  { x: -34.2, z:  -9.6, kind: "order",  zone: "cs" },
-  "ST-11":  { x:  14.0, z: -11.4, kind: "buffer", zone: "dock" },
-  "ST-12":  { x:  31.0, z: -11.4, kind: "dock",   zone: "dock" },
-  "ST-13":  { x:  56.0, z:  -0.6, kind: "dock",   zone: "gate" }    // Weighbridge / Exit check
+  "ST-01":  { x: -43.2, y: 3.85, z: -13.6, kind: "order",  zone: "cs" }, // 2F CS Planning
+  "ST-02A": { x: -37.2, y: 3.85, z: -13.6, kind: "order",  zone: "cs" }, // 2F CS Planning
+  "ST-02B": { x: -43.2, y: 3.85, z:  -9.8, kind: "order",  zone: "cs" }, // 2F CS Planning
+  "ST-03":  { x: -37.2, y: 3.85, z:  -9.8, kind: "order",  zone: "cs" }, // 2F CS Planning
+  "ST-10":  { x: -38.8, y: 0.0,  z:  -9.4, kind: "order",  zone: "cs" }, // 1F Trip Exchange Counter!
+  "ST-04":  { x: -42.5, y: 0.0,  z:  22.6, kind: "order",  zone: "dc1" },
+  "ST-06":  { x: -12.0, y: 0.0,  z:  22.0, kind: "sort",   zone: "dc1" },
+  "ST-05":  { x:   6.0, y: 0.0,  z:  22.0, kind: "sort",   zone: "dc1" },
+  "ST-07":  { x:  24.0, y: 0.0,  z:  22.0, kind: "sort",   zone: "dc1" },
+  "ST-05P": { x: -70.0, y: 0.0,  z:  22.2, kind: "order",  zone: "fitting" }, // Paper Print + Pick Start
+  "ST-06P": { x: -68.0, y: 0.0,  z:  32.0, kind: "sort",   zone: "fitting" }, // จัดของ / Packing & Confirm TO
+  "ST-08":  { x: -27.5, y: 0.0,  z: -11.4, kind: "move",   zone: "dock" },
+  "ST-09":  { x:  -3.0, y: 0.0,  z: -23.0, kind: "buffer", zone: "consol" },
+  "ST-11":  { x:  14.0, y: 0.0,  z: -11.4, kind: "buffer", zone: "dock" },
+  "ST-12":  { x:  31.0, y: 0.0,  z: -11.4, kind: "dock",   zone: "dock" },
+  "ST-13":  { x:  94.0, y: 0.0,  z:  -1.2, kind: "dock",   zone: "gate" }
 };
 
 const V3D_KIND_META = {
@@ -6277,15 +6316,17 @@ const V3D_KIND_META = {
 };
 
 const V3D_CAM_PRESETS = {
-  all:     { tx:  10,  tz:  -2,   r: 128, az: -0.26, el: 0.62, label: "Overview" },
+  all:     { tx:  18,  tz:  -2,   r: 142, az: -0.24, el: 0.62, label: "Overview" },
   dc2:     { tx:  10,  tz: -28,   r:  84, az: -0.18, el: 0.56, label: "DC2 Outbound" },
   consol:  { tx:  -3,  tz: -23,   r:  46, az: -0.06, el: 0.54, label: "T28–T48" },
-  dock:    { tx:  10,  tz:  -8,   r:  62, az: -0.12, el: 0.42, label: "Dock Parallel" },
+  dock:    { tx:   2,  tz:  -7,   r:  58, az: -0.10, el: 0.42, label: "3 Parallel Bays" },
   pickup:  { tx:   8,  tz: -47,   r:  68, az:  0.14, el: 0.48, label: "Pick Up Exterior" },
-  cs:      { tx: -37,  tz: -11,   r:  32, az: -0.32, el: 0.44, label: "CS Planning" },
+  cs:      { tx: -40,  tz: -11,   r:  28, az: -0.42, el: 0.40, label: "CS Planning 2F / Trip 1F" },
   dc1:     { tx:  10,  tz:  33,   r:  82, az:  0.20, el: 0.56, label: "DC1 Full Length" },
-  fitting: { tx: -62,  tz:  29,   r:  44, az:  0.26, el: 0.54, label: "Fitting" },
-  gate:    { tx:  68,  tz:   3,   r:  48, az: -0.28, el: 0.44, label: "Gate & Weighbridge" }
+  fitting: { tx: -66,  tz:  33,   r:  50, az:  0.22, el: 0.52, label: "Fitting 2-Story (Miniload + 2F)" },
+  scale:   { tx:  -3,  tz:  12,   r:  38, az: -0.18, el: 0.46, label: "Weighbridge (DC1 Side)" },
+  gate:    { tx: 104,  tz:   4,   r:  46, az: -0.26, el: 0.44, label: "East Gatehouse" },
+  office:  { tx:  78,  tz: -16,   r:  34, az: -0.20, el: 0.46, label: "Main Office 2F (Pa Aoi)" }
 };
 
 let v3dPosMap = (function() {
@@ -6296,7 +6337,9 @@ function v3dSaveLayout() {
 }
 function v3dZoneOfXZ(x, z) {
   if (z > 14) return x < -48 ? "fitting" : "dc1";
-  if (x > 46 && z > -10 && z < 14) return "gate";
+  if (x >= 65 && x <= 91 && z >= -25 && z <= -7) return "office";
+  if (x > 85 && z > -10 && z < 14) return "gate";
+  if (z >= 9 && z <= 14.5 && x >= -16 && x <= 10) return "scale";
   if (z < -31) return "pickup";
   if (x < -33 && z < -6) return "cs";
   if (z < -15 && x >= -33 && x <= 27) return "consol";
@@ -6306,12 +6349,12 @@ function v3dZoneOfXZ(x, z) {
 function v3dGetPos(s, fallbackIdx = 0) {
   if (v3dPosMap[s.id] && Number.isFinite(v3dPosMap[s.id].x) && Number.isFinite(v3dPosMap[s.id].z)) {
     const p = v3dPosMap[s.id];
-    return { x: p.x, z: p.z, kind: p.kind || v3dGuessKind(s), zone: p.zone || v3dZoneOfXZ(p.x, p.z) };
+    return { x: p.x, y: Number(p.y) || 0, z: p.z, kind: p.kind || v3dGuessKind(s), zone: p.zone || v3dZoneOfXZ(p.x, p.z) };
   }
   if (V3D_DEFAULT_POS[s.id]) return { ...V3D_DEFAULT_POS[s.id] };
   const row = Math.floor(fallbackIdx / 4), col = fallbackIdx % 4;
   const x = -12 + col * 10, z = -12 - row * 6;
-  return { x, z, kind: v3dGuessKind(s), zone: v3dZoneOfXZ(x, z) };
+  return { x, y: 0, z, kind: v3dGuessKind(s), zone: v3dZoneOfXZ(x, z) };
 }
 function v3dGuessKind(s) {
   const g = String(s.dbrGroup || "");
@@ -6322,7 +6365,7 @@ function v3dGuessKind(s) {
   return "dock";
 }
 
-/* ---------- Shared Geometry Cache (Exact Dock-to-Stock pattern!) ---------- */
+/* ---------- Shared Geometry Cache + Render-Order Safe Glass Builder (Item 3!) ---------- */
 let _v3dBOX = null, _v3dBOX_E = null;
 function v3dEnsureSharedGeo() {
   if (!_v3dBOX) {
@@ -6330,18 +6373,18 @@ function v3dEnsureSharedGeo() {
     _v3dBOX_E = new THREE.EdgesGeometry(_v3dBOX);
   }
 }
-function v3dGlass(w, h, d, fillHex, fillOp, edgeHex, edgeOp, oy = 0, additive = false, zone = null) {
+function v3dGlass(w, h, d, fillHex, fillOp, edgeHex, edgeOp, oy = 0, additive = false, zone = null, order = 4) {
   v3dEnsureSharedGeo();
   const g = new THREE.Group();
   const fm = new THREE.MeshBasicMaterial({
-    color: fillHex, transparent: true, opacity: fillOp, depthWrite: false,
+    color: fillHex, transparent: true, opacity: fillOp, depthWrite: false, depthTest: true,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending
   });
   const m = new THREE.Mesh(_v3dBOX, fm);
-  m.scale.set(w, h, d); m.position.y = oy; g.add(m);
-  const em = new THREE.LineBasicMaterial({ color: edgeHex, transparent: true, opacity: edgeOp, depthWrite: false });
+  m.scale.set(w, h, d); m.position.y = oy; m.renderOrder = order; g.add(m);
+  const em = new THREE.LineBasicMaterial({ color: edgeHex, transparent: true, opacity: edgeOp, depthWrite: false, depthTest: true });
   const e = new THREE.LineSegments(_v3dBOX_E, em);
-  e.scale.set(w, h, d); e.position.y = oy; g.add(e);
+  e.scale.set(w, h, d); e.position.y = oy; e.renderOrder = order + 1; g.add(e);
   g.userData.fill = m; g.userData.edge = e;
   if (zone) {
     v3dRegZoneMat(zone, fm, fillOp, false, fillHex, fillHex);
@@ -6363,7 +6406,6 @@ function v3dEdgesForBoxes(list) {
   return g;
 }
 
-/* ---------- Tangent-Continuous Rounded-Corner Path Builder (Item 9!) ---------- */
 function v3dRoundedPath(rawPts, radius = 2.0, closed = false) {
   const pts = rawPts.map(a => new THREE.Vector3(a[0], a[1] != null ? a[1] : 0.08, a[2]));
   const n = pts.length;
@@ -6372,32 +6414,22 @@ function v3dRoundedPath(rawPts, radius = 2.0, closed = false) {
 
   const corners = [];
   for (let i = 0; i < n; i++) {
-    if (!closed && (i === 0 || i === n - 1)) {
-      corners.push({ type: "end", p: pts[i] });
-      continue;
-    }
-    const prev = pts[(i - 1 + n) % n];
-    const curr = pts[i];
-    const next = pts[(i + 1) % n];
-    const v1 = curr.clone().sub(prev);
-    const v2 = next.clone().sub(curr);
+    if (!closed && (i === 0 || i === n - 1)) { corners.push({ type: "end", p: pts[i] }); continue; }
+    const prev = pts[(i - 1 + n) % n], curr = pts[i], next = pts[(i + 1) % n];
+    const v1 = curr.clone().sub(prev), v2 = next.clone().sub(curr);
     const l1 = v1.length(), l2 = v2.length();
     if (l1 < 0.05 || l2 < 0.05) { corners.push({ type: "end", p: curr }); continue; }
     v1.normalize(); v2.normalize();
-    const dot = Math.max(-1, Math.min(1, v1.dot(v2)));
-    if (dot > 0.998) { corners.push({ type: "end", p: curr }); continue; }
+    if (Math.max(-1, Math.min(1, v1.dot(v2))) > 0.998) { corners.push({ type: "end", p: curr }); continue; }
     const rr = Math.min(radius, l1 * 0.46, l2 * 0.46);
-    const pIn = curr.clone().addScaledVector(v1, -rr);
-    const pOut = curr.clone().addScaledVector(v2, rr);
-    corners.push({ type: "arc", pIn, ctrl: curr, pOut });
+    corners.push({ type: "arc", pIn: curr.clone().addScaledVector(v1, -rr), ctrl: curr, pOut: curr.clone().addScaledVector(v2, rr) });
   }
 
   const startPt = corners[0].type === "arc" ? corners[0].pIn : corners[0].p;
   let lastPt = startPt;
   const limit = closed ? n : n - 1;
   for (let i = 0; i < limit; i++) {
-    const c = corners[i];
-    const nx = corners[(i + 1) % n];
+    const c = corners[i], nx = corners[(i + 1) % n];
     if (c.type === "arc") {
       if (lastPt.distanceTo(c.pIn) > 0.02) cp.add(new THREE.LineCurve3(lastPt, c.pIn));
       cp.add(new THREE.QuadraticBezierCurve3(c.pIn, c.ctrl, c.pOut));
@@ -6407,13 +6439,10 @@ function v3dRoundedPath(rawPts, radius = 2.0, closed = false) {
     if (lastPt.distanceTo(target) > 0.02) cp.add(new THREE.LineCurve3(lastPt, target));
     lastPt = target;
   }
-  if (closed && lastPt.distanceTo(startPt) > 0.02) {
-    cp.add(new THREE.LineCurve3(lastPt, startPt));
-  }
+  if (closed && lastPt.distanceTo(startPt) > 0.02) cp.add(new THREE.LineCurve3(lastPt, startPt));
   return cp;
 }
 
-/* Smooth angle interpolation (prevents sudden rotation jump!) */
 function v3dStepAngle(cur, target, alpha = 0.22) {
   let d = target - cur;
   while (d > Math.PI) d -= Math.PI * 2;
@@ -6421,7 +6450,6 @@ function v3dStepAngle(cur, target, alpha = 0.22) {
   return cur + d * alpha;
 }
 
-/* ---------- High-DPI Pretendard Transparent CAD Sign Texture (Item 13!) ---------- */
 function v3dCrispTextTex(text, fgHex = "#dce0e1", w = 512, h = 112, fontSize = 44, weight = 500, subText = null, pillBorderHex = null) {
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
   const ctx = cv.getContext("2d");
@@ -6434,24 +6462,23 @@ function v3dCrispTextTex(text, fgHex = "#dce0e1", w = 512, h = 112, fontSize = 4
     ctx.lineTo(w - 8, h - 8 - r); ctx.quadraticCurveTo(w - 8, h - 8, w - 8 - r, h - 8);
     ctx.lineTo(8 + r, h - 8); ctx.quadraticCurveTo(8, h - 8, 8, h - 8 - r);
     ctx.lineTo(8, 8 + r); ctx.quadraticCurveTo(8, 8, 8 + r, 8); ctx.closePath();
-    ctx.fillStyle = "rgba(33,32,30,0.42)"; ctx.fill();
+    ctx.fillStyle = "rgba(33,32,30,0.44)"; ctx.fill();
     ctx.stroke();
   }
   ctx.fillStyle = fgHex; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if (subText) {
-    ctx.font = `500 ${Math.round(fontSize * 0.56)}px Pretendard, Kanit, sans-serif`;
-    ctx.fillStyle = "rgba(220,224,225,0.72)";
-    ctx.fillText(subText, w / 2, h * 0.31);
+    ctx.font = `500 ${Math.round(fontSize * 0.54)}px Pretendard, Kanit, sans-serif`;
+    ctx.fillStyle = "rgba(220,224,225,0.74)";
+    ctx.fillText(subText, w / 2, h * 0.30);
     ctx.fillStyle = fgHex;
     ctx.font = `${weight} ${fontSize}px Pretendard, Kanit, sans-serif`;
-    ctx.fillText(text, w / 2, h * 0.66);
+    ctx.fillText(text, w / 2, h * 0.67);
   } else {
     ctx.font = `${weight} ${fontSize}px Pretendard, Kanit, sans-serif`;
     ctx.fillText(text, w / 2, h / 2 + 1);
   }
   const tex = new THREE.CanvasTexture(cv);
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
+  tex.anisotropy = 4; tex.needsUpdate = true;
   return tex;
 }
 
@@ -6474,12 +6501,10 @@ const v3d = {
   camera: null,
   renderer: null,
   canvas: null,
-  roofGroup: null,
   zoneMats: {},
   themeMats: {},
-  wireSigns: [],       // [{ mat, lightHex, darkHex }] for crisp Pretendard floor/wall signage
-  roofVisible: false,
-  labelMode: 1,        // 0=hidden, 1=short, 2=full
+  wireSigns: [],
+  labelMode: 1,
   showPipes: true,
   ghostEnabled: true,
   focusZone: "all",
@@ -6493,34 +6518,42 @@ const v3d = {
   buildKind: null,
   connectSrcId: null,
   ghostMesh: null,
-  cam:  { tx: 10, ty: 0, tz: -2, r: 128, az: -0.26, el: 0.62 },
-  goal: { tx: 10, ty: 0, tz: -2, r: 128, az: -0.26, el: 0.62 },
+  cam:  { tx: 18, ty: 0, tz: -2, r: 142, az: -0.24, el: 0.62 },
+  goal: { tx: 18, ty: 0, tz: -2, r: 142, az: -0.24, el: 0.62 },
   stationMeshes: {},
   pipeGroup: null,
   beamGroup: null,
   flowPipeMeshes: [],
   beams: [],
-  boxInst: null,       // Live queue pallets (fill)
-  boxEdgeInst: null,   // Live queue pallets (crisp wireframe outline!)
-  stockFillInst: null, // Static DC1 + DC2 dense wireframe stock pallets
+  boxInst: null,
+  stockFillInst: null,
   stockEdgeMesh: null,
   wipLineMat: null,
   wipAlert: false,
   pickTargets: [],
   vehiclePickTargets: [],
   selRing: null,
-  // Fleet
+  showBots: true,
+  testWip: false,
+  weighDeck: null,
+  off2FGroup: null,
+  off2FVisible: true,
+  paAoi: null,
+  paAoiPinEl: null,
+  paAoiState: { segIdx: 0, prog: 0, status: "1F · กวาดหน้าโต๊ะ Info", floor: "1F" },
+  fit2FGroup: null,
+  fit2FVisible: true,
+  fitPickers: [],      // Animated Fitting Floor-1 Pickers (Paper -> Pick -> Pack -> Wait)
+  fitCranes: [],       // Animated Miniload ASRS shuttle cranes
+  fitShuttle: null,    // Dedicated Fitting (รอ) -> DC2 shuttle forklift
   milkRunForks: [],
-  dc1Forks: [],
+  dc1States: [],       // Item 2: Front-In -> Pick -> Reverse-Out state machines!
   dc2LoadForks: [],
   dc2PickForks: [],
-  truckStates: [],     // Smooth parallel dock state machines!
-  pickupStates: [],    // Smooth external north reverse-parking pickups!
+  truckStates: [],     // Item 5: 3 Parallel Dock Trucks!
+  pickupStates: [],
   parkedPickups: [],
-  weighGlow: null,
-  // Prebuilt rounded paths
   paths: {},
-  // Timing
   rafId: null,
   lastTs: 0,
   animTime: 0,
@@ -6543,53 +6576,41 @@ function v3dRegZoneMat(zone, mat, baseOp, isFloor = false, lightHex = null, dark
   return mat;
 }
 
-/* ---------- Pure Digital City Glass Wireframe Vehicles (Item 8!) ---------- */
+/* ---------- Pure Digital City Glass Wireframe Vehicles ---------- */
 function v3dMakeDCForklift(accentHex = DC.orange, withSafetyRing = true, vehMeta = null) {
   const f = new THREE.Group();
-  // Sleek glowing glass body (matches DC_X_Dock_to_Stock_3D.html!)
-  const body = v3dGlass(1.36, 0.88, 1.95, accentHex, 0.34, accentHex, 0.96, 0.56);
+  const body = v3dGlass(1.36, 0.88, 1.95, accentHex, 0.42, accentHex, 0.98, 0.56, false, null, 6);
   body.position.z = -0.32; f.add(body);
-  // Thin tall vertical glass mast
-  const mast = v3dGlass(1.06, 2.55, 0.14, DC.lg, 0.14, DC.lg, 0.92, 1.32);
+  const mast = v3dGlass(1.06, 2.55, 0.14, DC.lg, 0.20, DC.lg, 0.94, 1.32, false, null, 6);
   mast.position.z = 0.84; f.add(mast);
-  // Crisp thin forks
   [-0.36, 0.36].forEach(x => {
-    const fk = v3dGlass(0.12, 0.08, 1.48, DC.lg, 0.58, DC.lg, 0.96, 0.16);
+    const fk = v3dGlass(0.12, 0.08, 1.48, DC.lg, 0.62, DC.lg, 0.98, 0.16, false, null, 6);
     fk.position.set(x, 0, 1.56); f.add(fk);
   });
-  // Overhead guard roof wireframe
-  const guard = v3dGlass(1.26, 0.07, 1.24, accentHex, 0.24, accentHex, 0.92, 2.08);
+  const guard = v3dGlass(1.26, 0.07, 1.24, accentHex, 0.28, accentHex, 0.94, 2.08, false, null, 6);
   guard.position.z = -0.45; f.add(guard);
-  // Slim wireframe posts
   [[-0.58, -1.0], [0.58, -1.0], [-0.58, 0.1], [0.58, 0.1]].forEach(([px, pz]) => {
-    const p = v3dGlass(0.06, 1.05, 0.06, DC.lg, 0.3, DC.lg, 0.72, 1.52);
+    const p = v3dGlass(0.06, 1.05, 0.06, DC.lg, 0.34, DC.lg, 0.78, 1.52, false, null, 6);
     p.position.set(px, 0, pz); f.add(p);
   });
-  // Subtle wheel wire cylinders
   const wg = new THREE.CylinderGeometry(0.28, 0.28, 0.18, 10); wg.rotateZ(Math.PI / 2);
-  const wm = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.72 });
+  const wm = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.75 });
   [[-0.68, 0.28, 0.32], [0.68, 0.28, 0.32], [-0.62, 0.24, -1.0], [0.62, 0.24, -1.0]].forEach(([wx, wy, wz]) => {
     const w = new THREE.LineSegments(new THREE.EdgesGeometry(wg), wm);
-    w.position.set(wx, wy, wz); f.add(w);
+    w.position.set(wx, wy, wz); w.renderOrder = 6; f.add(w);
   });
-  // Carried glass wireframe pallet
   const load = new THREE.Group();
-  load.add(v3dGlass(1.28, 0.14, 1.12, DC.lg, 0.38, DC.lg, 0.85, 0.22));
-  const cargo = v3dGlass(1.16, 0.96, 1.0, DC.greenT, 0.42, DC.greenT, 0.95, 0.78);
-  load.add(cargo);
+  load.add(v3dGlass(1.28, 0.14, 1.12, DC.lg, 0.42, DC.lg, 0.88, 0.22, false, null, 6));
+  load.add(v3dGlass(1.16, 0.96, 1.0, DC.greenT, 0.48, DC.greenT, 0.96, 0.78, false, null, 6));
   load.position.set(0, 0.06, 1.56);
   f.add(load);
   f.userData.load = load;
-  f.userData.body = body;
-  f.userData.guard = guard;
-
-  // Floor laser safety halo
   if (withSafetyRing) {
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(1.15, 1.9, 28),
       new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
     );
-    ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.07, -0.2);
+    ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.07, -0.2); ring.renderOrder = 2;
     f.add(ring); f.userData.glow = ring;
   }
   if (vehMeta) {
@@ -6601,39 +6622,30 @@ function v3dMakeDCForklift(accentHex = DC.orange, withSafetyRing = true, vehMeta
 }
 
 function v3dMakeDCTruck(vehMeta = null) {
-  // Exact sleek Digital City wireframe truck matching DC_X_Dock_to_Stock_3D.html makeTruck()!
   const g = new THREE.Group();
-  // Cargo trailer glass shell (front locally at +Z!)
-  const tr = v3dGlass(2.6, 2.9, 8.8, DC.lg, 0.09, DC.lg, 0.65, 2.25);
+  const tr = v3dGlass(2.6, 2.9, 8.8, DC.lg, 0.12, DC.lg, 0.72, 2.25, false, null, 6);
   tr.position.set(0, 0, -1.6); g.add(tr);
-  // Subtle red CI rail stripe along cargo sides
-  const rail = v3dGlass(2.64, 0.14, 8.6, DC.red, 0.62, DC.red, 0.92, 1.08);
+  const rail = v3dGlass(2.64, 0.14, 8.6, DC.red, 0.68, DC.red, 0.95, 1.08, false, null, 6);
   rail.position.set(0, 0, -1.6); g.add(rail);
-  // Sleek dark glass cab
-  const cab = v3dGlass(2.4, 2.25, 2.5, DC.dg, 0.36, DC.lg, 0.78, 1.88);
+  const cab = v3dGlass(2.4, 2.25, 2.5, DC.dg, 0.40, DC.lg, 0.82, 1.88, false, null, 6);
   cab.position.set(0, 0, 4.15); g.add(cab);
-  // Windshield bright accent bar
-  const ws = v3dGlass(2.1, 0.62, 0.08, DC.blueT, 0.24, DC.blueT, 0.85, 2.38);
+  const ws = v3dGlass(2.1, 0.62, 0.08, DC.blueT, 0.28, DC.blueT, 0.88, 2.38, false, null, 6);
   ws.position.set(0, 0, 5.42); g.add(ws);
-  // Slim chassis frame
-  const ch = v3dGlass(2.2, 0.34, 11.2, DC.dg, 0.42, DC.lg, 0.52, 0.62);
+  const ch = v3dGlass(2.2, 0.34, 11.2, DC.dg, 0.45, DC.lg, 0.56, 0.62, false, null, 6);
   ch.position.set(0, 0, -0.35); g.add(ch);
-  // Minimal wireframe wheels
   const wg = new THREE.CylinderGeometry(0.42, 0.42, 0.22, 10); wg.rotateZ(Math.PI / 2);
-  const wm = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.62 });
+  const wm = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.65 });
   [[-1.18, 0.42, 4.1], [1.18, 0.42, 4.1], [-1.18, 0.42, -3.2], [1.18, 0.42, -3.2], [-1.18, 0.42, -4.5], [1.18, 0.42, -4.5]].forEach(([x, y, z]) => {
-    const w = new THREE.LineSegments(new THREE.EdgesGeometry(wg), wm); w.position.set(x, y, z); g.add(w);
+    const w = new THREE.LineSegments(new THREE.EdgesGeometry(wg), wm); w.position.set(x, y, z); w.renderOrder = 6; g.add(w);
   });
-  // Subtle headlight beams
   const hl = new THREE.Mesh(
     new THREE.PlaneGeometry(2.4, 5.8),
     new THREE.MeshBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
   );
-  hl.rotation.x = -Math.PI / 2; hl.position.set(0, 0.08, 8.3); hl.visible = false;
+  hl.rotation.x = -Math.PI / 2; hl.position.set(0, 0.08, 8.3); hl.visible = false; hl.renderOrder = 2;
   g.add(hl); g.userData.hl = hl;
 
-  // Tail/side pulsing pallet glow while loading
-  const loadPulse = v3dGlass(1.5, 1.3, 1.5, DC.greenT, 0.38, DC.greenT, 0.9, 1.3, true);
+  const loadPulse = v3dGlass(1.5, 1.3, 1.5, DC.greenT, 0.42, DC.greenT, 0.92, 1.3, true, null, 7);
   loadPulse.position.set(-1.3, 0, -1.6); loadPulse.visible = false;
   g.add(loadPulse); g.userData.loadPulse = loadPulse;
 
@@ -6641,9 +6653,7 @@ function v3dMakeDCTruck(vehMeta = null) {
   g.userData.edgeMat = tr.userData.edge.material;
   g.userData.cabMat  = cab.userData.fill.material;
   g.userData.cabEdge = cab.userData.edge.material;
-  g.userData.chMat   = ch.userData.edge.material;
   g.userData.wheelMat = wm;
-
   if (vehMeta) {
     const hit = new THREE.Mesh(new THREE.BoxGeometry(3.5, 4.2, 12.0), new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.set(0, 2.0, -0.2); hit.userData.vehicle = vehMeta; g.add(hit);
@@ -6653,32 +6663,190 @@ function v3dMakeDCTruck(vehMeta = null) {
 }
 
 function v3dMakeDCPickup() {
-  // Sleek translucent wireframe pickup truck (front = +Z)
   const g = new THREE.Group();
-  const bed = v3dGlass(1.86, 0.62, 2.2, DC.blueT, 0.10, DC.blueT, 0.72, 0.78);
+  const bed = v3dGlass(1.86, 0.62, 2.2, DC.blueT, 0.14, DC.blueT, 0.78, 0.78, false, null, 6);
   bed.position.set(0, 0, -1.1); g.add(bed);
-  const cargo = v3dGlass(1.42, 0.56, 1.52, DC.orange, 0.28, DC.orange, 0.85, 1.12);
+  const cargo = v3dGlass(1.42, 0.56, 1.52, DC.orange, 0.34, DC.orange, 0.88, 1.12, false, null, 6);
   cargo.position.set(0, 0, -1.12); g.add(cargo);
-  const cab = v3dGlass(1.82, 1.16, 1.66, DC.dg, 0.34, DC.lg, 0.78, 1.10);
+  const cab = v3dGlass(1.82, 1.16, 1.66, DC.dg, 0.38, DC.lg, 0.82, 1.10, false, null, 6);
   cab.position.set(0, 0, 0.82); g.add(cab);
-  const hood = v3dGlass(1.78, 0.64, 1.05, DC.blueT, 0.14, DC.blueT, 0.78, 0.80);
+  const hood = v3dGlass(1.78, 0.64, 1.05, DC.blueT, 0.18, DC.blueT, 0.82, 0.80, false, null, 6);
   hood.position.set(0, 0, 2.15); g.add(hood);
   const wg = new THREE.CylinderGeometry(0.30, 0.30, 0.18, 10); wg.rotateZ(Math.PI / 2);
-  const wm = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.6 });
+  const wm = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.64 });
   [[-0.90, 0.30, 1.85], [0.90, 0.30, 1.85], [-0.90, 0.30, -1.15], [0.90, 0.30, -1.15]].forEach(([x, y, z]) => {
-    const w = new THREE.LineSegments(new THREE.EdgesGeometry(wg), wm); w.position.set(x, y, z); g.add(w);
+    const w = new THREE.LineSegments(new THREE.EdgesGeometry(wg), wm); w.position.set(x, y, z); w.renderOrder = 6; g.add(w);
   });
-  g.userData.edgeMats = [bed.userData.edge.material, cab.userData.edge.material, hood.userData.edge.material, wm];
   return g;
+}
+
+
+function v3dMakeDCPickerCart() {
+  const g = new THREE.Group();
+  // Low wireframe hand-cart platform
+  const deck = v3dGlass(0.95, 0.14, 1.45, DC.cyan, 0.45, DC.cyan, 0.96, 0.22, false, "fitting", 6);
+  g.add(deck);
+  // Push handle bar at rear (-Z)
+  const hdl = v3dGlass(0.92, 0.95, 0.08, DC.lg, 0.25, DC.lg, 0.92, 0.72, false, "fitting", 6);
+  hdl.position.set(0, 0, -0.68); g.add(hdl);
+  // Minimal glowing operator beacon behind cart
+  const op = v3dGlass(0.42, 1.45, 0.42, DC.orange, 0.45, DC.orange, 0.96, 0.95, false, "fitting", 6);
+  op.position.set(0, 0, -1.02); g.add(op);
+  // Carried picked items box (toggled visible after picking!)
+  const load = v3dGlass(0.76, 0.62, 0.95, DC.greenT, 0.52, DC.greenT, 0.98, 0.64, false, "fitting", 6);
+  load.position.set(0, 0, 0.12); g.add(load);
+  g.userData.load = load;
+  return g;
+}
+
+
+/* ---------- Easter Egg Character: ป้าอ้อย (Cute Plump Office Housekeeper!) ---------- */
+function v3dMakePaAoi() {
+  const root = new THREE.Group();
+  const solid = (hex) => new THREE.MeshBasicMaterial({ color: hex });
+
+  // Black pants legs (left & right hip pivots for cute waddle-walk!)
+  const legGeo = new THREE.CylinderGeometry(0.11, 0.095, 0.44, 10);
+  const shoeGeo = new THREE.SphereGeometry(0.12, 10, 8);
+  const matPants = solid(0x18181b);
+  const matShoe  = solid(0xf472b6); // Cute pink shoes!
+
+  const makeLeg = (sx) => {
+    const piv = new THREE.Group();
+    piv.position.set(sx, 0.50, 0);
+    const leg = new THREE.Mesh(legGeo, matPants);
+    leg.position.y = -0.20; leg.renderOrder = 7; piv.add(leg);
+    const shoe = new THREE.Mesh(shoeGeo, matShoe);
+    shoe.scale.set(1.0, 0.62, 1.45);
+    shoe.position.set(0, -0.43, 0.06); shoe.renderOrder = 7; piv.add(shoe);
+    return piv;
+  };
+  const legL = makeLeg(-0.17), legR = makeLeg(0.17);
+  root.add(legL, legR);
+
+  // Body group (bobs gently while waddling & sweeping!)
+  const body = new THREE.Group();
+  body.position.y = 0.94;
+  root.add(body);
+
+  // Cute plump navy-blue shirt torso (#173c88)
+  const matNavy = solid(0x173c88);
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 14), matNavy);
+  torso.scale.set(1.06, 0.94, 0.96); torso.renderOrder = 7; body.add(torso);
+  // Subtle crisp wireframe halo around torso to blend with Digital City vibe
+  const tWire = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(0.92, 0.80, 0.82)),
+    new THREE.LineBasicMaterial({ color: 0x6f95e8, transparent: true, opacity: 0.20, depthWrite: false })
+  );
+  tWire.renderOrder = 7; body.add(tWire);
+
+  // Cute orange apron / bib (ผ้าเอี๊ยมสีส้ม #f06421) hugging her round belly!
+  const matApron = solid(0xf06421);
+  const matApronTrim = solid(0xfb923c);
+  const apronBelly = new THREE.Mesh(new THREE.SphereGeometry(0.475, 16, 12, -Math.PI * 0.36, Math.PI * 0.72, Math.PI * 0.24, Math.PI * 0.60), matApron);
+  apronBelly.rotation.y = Math.PI / 2; // faces +Z!
+  apronBelly.scale.set(0.98, 0.96, 1.06); apronBelly.renderOrder = 8; body.add(apronBelly);
+  // Orange apron bib panel & cute front pocket
+  const bib = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.30, 0.08), matApron);
+  bib.position.set(0, 0.16, 0.42); bib.renderOrder = 8; body.add(bib);
+  const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.06), matApronTrim);
+  pocket.position.set(0, -0.10, 0.47); pocket.renderOrder = 8; body.add(pocket);
+  // Orange shoulder straps
+  [-0.15, 0.15].forEach(sx => {
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.34), matApron);
+    strap.position.set(sx, 0.34, 0.12); strap.renderOrder = 8; body.add(strap);
+  });
+
+  // Cute round head + rosy cheeks + dark hair + adorable hair bun!
+  const head = new THREE.Group();
+  head.position.set(0, 0.60, 0.02);
+  body.add(head);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 12), solid(0xfde0c5));
+  face.renderOrder = 8; head.add(face);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.285, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), solid(0x1f1d1b));
+  hair.rotation.x = -0.22; hair.position.y = 0.02; hair.renderOrder = 8; head.add(hair);
+  // Little hair bun (มวยผม) on top-back
+  const bun = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), solid(0x1f1d1b));
+  bun.position.set(0, 0.27, -0.08); bun.renderOrder = 8; head.add(bun);
+  const tie = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 6, 12), solid(0xf472b6));
+  tie.rotation.x = Math.PI / 2; tie.position.set(0, 0.22, -0.06); tie.renderOrder = 8; head.add(tie);
+  // Eyes & rosy cheeks
+  [-0.085, 0.085].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), solid(0x18181b));
+    eye.position.set(ex, 0.03, 0.245); eye.renderOrder = 9; head.add(eye);
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), solid(0xf472b6));
+    cheek.scale.set(1.2, 0.6, 0.5);
+    cheek.position.set(ex * 1.55, -0.035, 0.235); cheek.renderOrder = 9; head.add(cheek);
+  });
+
+  // Right Arm + Broom (ไม้กวาด) — animates sweeping side-to-side!
+  const armR = new THREE.Group();
+  armR.position.set(-0.46, 0.14, 0.05);
+  body.add(armR);
+  const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.085, 0.36, 10), matNavy);
+  sleeveR.position.set(0, -0.14, 0.08); sleeveR.rotation.x = -0.55; sleeveR.renderOrder = 7; armR.add(sleeveR);
+  const handR = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), solid(0xfde0c5));
+  handR.position.set(0, -0.28, 0.18); handR.renderOrder = 8; armR.add(handR);
+  // Broom stick + bristle head
+  const broom = new THREE.Group();
+  broom.position.set(0, -0.28, 0.22);
+  broom.rotation.x = 0.28;
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.48, 8), solid(0xd97706));
+  stick.position.y = -0.06; stick.renderOrder = 8; broom.add(stick);
+  const bristles = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.26, 0.09), solid(0xfbbf24));
+  bristles.position.y = -0.82; bristles.renderOrder = 8; broom.add(bristles);
+  const bCap = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.07, 0.11), solid(0xed0100));
+  bCap.position.y = -0.69; bCap.renderOrder = 8; broom.add(bCap);
+  armR.add(broom);
+
+  // Left Arm + Dustpan (ที่ตักผง) — matching the hand-drawn sketch!
+  const armL = new THREE.Group();
+  armL.position.set(0.46, 0.14, 0.05);
+  body.add(armL);
+  const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.085, 0.36, 10), matNavy);
+  sleeveL.position.set(0, -0.14, 0.08); sleeveL.rotation.x = -0.45; sleeveL.renderOrder = 7; armL.add(sleeveL);
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), solid(0xfde0c5));
+  handL.position.set(0, -0.28, 0.16); handL.renderOrder = 8; armL.add(handL);
+  const dpStick = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.72, 8), solid(0x94a3b8));
+  dpStick.position.set(0, -0.58, 0.22); dpStick.rotation.x = 0.15; dpStick.renderOrder = 8; armL.add(dpStick);
+  const dpPan = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.26), solid(0x38bdf8));
+  dpPan.position.set(0, -0.92, 0.32); dpPan.renderOrder = 8; armL.add(dpPan);
+
+  // Cute Sparkle group when sweeping
+  const sparkles = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0), new THREE.MeshBasicMaterial({ color: i === 1 ? 0xfbbf24 : 0x38bdf8, transparent: true, opacity: 0.9 }));
+    sp.position.set(-0.35 + i * 0.22, 0.22 + (i % 2) * 0.16, 0.55); sp.renderOrder = 9;
+    sparkles.add(sp);
+  }
+  sparkles.visible = false;
+  root.add(sparkles);
+
+  // Soft warm floor halo ring so Pa Aoi is super easy to spot inside the Office!
+  const halo = new THREE.Mesh(
+    new THREE.RingGeometry(0.52, 0.78, 24),
+    new THREE.MeshBasicMaterial({ color: 0xf06421, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  halo.rotation.x = -Math.PI / 2; halo.position.y = 0.05; halo.renderOrder = 5;
+  root.add(halo);
+
+  // Raycast click target to Track Pa Aoi directly by clicking her in 3D!
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 1.8), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.y = 1.1; hit.userData.vehicle = { type: "pa_aoi", idx: 0, id: "ป้าอ้อย" };
+  root.add(hit);
+  v3d.vehiclePickTargets.push(hit);
+
+  root.userData = { body, head, legL, legR, armR, armL, sparkles, rot: 0 };
+  return root;
 }
 
 function v3dMakeDCStacker() {
   const g = new THREE.Group();
-  const base = v3dGlass(1.02, 0.78, 1.2, DC.orange, 0.28, DC.orange, 0.9, 0.44);
+  const base = v3dGlass(1.02, 0.78, 1.2, DC.orange, 0.34, DC.orange, 0.92, 0.44, false, null, 5);
   base.position.set(0, 0, -0.35); g.add(base);
-  const mast = v3dGlass(0.92, 2.65, 0.12, DC.lg, 0.14, DC.lg, 0.88, 1.35);
+  const mast = v3dGlass(0.92, 2.65, 0.12, DC.lg, 0.18, DC.lg, 0.90, 1.35, false, null, 5);
   mast.position.set(0, 0, 0.32); g.add(mast);
-  const fk = v3dGlass(0.68, 0.06, 1.08, DC.lg, 0.45, DC.lg, 0.9, 0.12);
+  const fk = v3dGlass(0.68, 0.06, 1.08, DC.lg, 0.48, DC.lg, 0.92, 0.12, false, null, 5);
   fk.position.set(0, 0, 0.88); g.add(fk);
   return g;
 }
@@ -6738,84 +6906,77 @@ function v3dToggleCityTone() {
   setThemeMode(isDarkTheme() ? "light" : "dark", false);
 }
 
-/* ---------- Build Full Digital City Campus (NO Trees! NO Dashed Center Line!) ---------- */
+/* ---------- Build Full Digital City Campus (ALL FLOORS STRICTLY OPAQUE — Item 3!) ---------- */
 function v3dBuildComplex() {
   const S = v3d.scene;
   const dummy = new THREE.Object3D();
 
-  // Base vast floor + fine architectural grid (exact Dock-to-Stock look)
+  // Base vast floor (OPAQUE, depthWrite: true -> NEVER sorts over transparent glass boxes!)
   const groundMat = new THREE.MeshBasicMaterial({ color: DC.ground });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(380, 300), groundMat);
-  ground.rotation.x = -Math.PI / 2; ground.position.set(8, -0.06, -4); S.add(ground);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(430, 310), groundMat);
+  ground.rotation.x = -Math.PI / 2; ground.position.set(22, -0.06, -4); ground.renderOrder = 0; S.add(ground);
   v3d.themeMats.ground = groundMat;
 
   const gp = [];
-  for (let x = -160; x <= 170; x += 8) gp.push(x, -0.01, -120, x, -0.01, 110);
-  for (let z = -120; z <= 110; z += 8) gp.push(-160, -0.01, z, 170, -0.01, z);
+  for (let x = -160; x <= 200; x += 8) gp.push(x, -0.02, -120, x, -0.02, 110);
+  for (let z = -120; z <= 110; z += 8) gp.push(-160, -0.02, z, 200, -0.02, z);
   const gridGeo = new THREE.BufferGeometry(); gridGeo.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3));
-  const gridMat = new THREE.LineBasicMaterial({ color: DC.dg, transparent: true, opacity: 0.16 });
-  S.add(new THREE.LineSegments(gridGeo, gridMat));
+  const gridMat = new THREE.LineBasicMaterial({ color: DC.dg, transparent: true, opacity: 0.16, depthWrite: false });
+  const gridMesh = new THREE.LineSegments(gridGeo, gridMat); gridMesh.renderOrder = 0; S.add(gridMesh);
   v3d.themeMats.grid = gridMat;
 
-  // Main Single-Entrance Road (NO DASHED CENTER LINE! — Item 7)
+  // Main Single-Entrance Road & Exterior Pickup Roads (Shifted East for Main Office + Gatehouse!)
   const roadMat = new THREE.MeshBasicMaterial({ color: 0x262523 });
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(156, 22), roadMat);
-  road.rotation.x = -Math.PI / 2; road.position.set(28, 0.01, 3.0); S.add(road);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(210, 22), roadMat);
+  road.rotation.x = -Math.PI / 2; road.position.set(23, 0.0, 3.0); road.renderOrder = 0; S.add(road);
   v3d.themeMats.road = roadMat;
 
-  // East Main Highway connecting outside single Gate (+X = 104)
   const hwy = new THREE.Mesh(new THREE.PlaneGeometry(18, 210), roadMat);
-  hwy.rotation.x = -Math.PI / 2; hwy.position.set(106, 0.01, -4); S.add(hwy);
+  hwy.rotation.x = -Math.PI / 2; hwy.position.set(134, 0.0, -4); hwy.renderOrder = 0; S.add(hwy);
 
-  // North Exterior Pickup Service Road (outside DC2 North wall! — Item 6)
-  const puRoad = new THREE.Mesh(new THREE.PlaneGeometry(126, 17.5), roadMat);
-  puRoad.rotation.x = -Math.PI / 2; puRoad.position.set(14, 0.01, -56.8); S.add(puRoad);
-  // Narrow East connector lane linking East gate area straight up to Exterior Pickup Yard (stays strictly outside buildings!)
+  const puRoad = new THREE.Mesh(new THREE.PlaneGeometry(151, 17.5), roadMat);
+  puRoad.rotation.x = -Math.PI / 2; puRoad.position.set(26.5, 0.0, -56.8); puRoad.renderOrder = 0; S.add(puRoad);
   const eastConn = new THREE.Mesh(new THREE.PlaneGeometry(11, 56), roadMat);
-  eastConn.rotation.x = -Math.PI / 2; eastConn.position.set(73.5, 0.01, -28); S.add(eastConn);
+  eastConn.rotation.x = -Math.PI / 2; eastConn.position.set(96.5, 0.0, -28); eastConn.renderOrder = 0; S.add(eastConn);
 
-  // Crisp SOLID road edge hairlines (zero dashed center line!)
   const curbLinePts = [
-    -50, 0.04, -8.0,   97, 0.04, -8.0,
-    -50, 0.04, 14.0,   97, 0.04, 14.0,
-    -50, 0.04, -8.0,  -50, 0.04, 14.0,
-    -49, 0.04, -65.5,  79, 0.04, -65.5
+    -82, 0.04, -8.0,  125, 0.04, -8.0,
+    -82, 0.04, 14.0,  125, 0.04, 14.0,
+    -82, 0.04, -8.0,  -82, 0.04, 14.0,
+    -49, 0.04, -65.5, 102, 0.04, -65.5
   ];
   const clGeo = new THREE.BufferGeometry(); clGeo.setAttribute("position", new THREE.Float32BufferAttribute(curbLinePts, 3));
-  const curbLineMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.28 });
-  S.add(new THREE.LineSegments(clGeo, curbLineMat));
+  const curbLineMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.28, depthWrite: false });
+  const clMesh = new THREE.LineSegments(clGeo, curbLineMat); clMesh.renderOrder = 1; S.add(clMesh);
   v3d.themeMats.curbLine = curbLineMat;
 
-  // Helper: sleek transparent Pretendard floor label
   const addFloorLabel = (text, x, z, w, h, lightColor, darkColor, zone = null, size = 46, weight = 500) => {
     const tex = v3dCrispTextTex(text, "#dce0e1", 512, 112, size, weight);
-    const fm = new THREE.MeshBasicMaterial({ map: tex, color: darkColor, transparent: true, opacity: 0.62, depthWrite: false });
+    const fm = new THREE.MeshBasicMaterial({ map: tex, color: darkColor, transparent: true, opacity: 0.66, depthWrite: false });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), fm);
-    mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, 0.068, z);
-    S.add(mesh);
-    v3d.wireSigns.push({ mat: fm, lightHex: lightColor, darkHex: darkColor, baseOp: 0.62 });
-    if (zone) v3dRegZoneMat(zone, fm, 0.62, false, lightColor, darkColor);
+    mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, 0.068, z); mesh.renderOrder = 2; S.add(mesh);
+    v3d.wireSigns.push({ mat: fm, lightHex: lightColor, darkHex: darkColor, baseOp: 0.66 });
+    if (zone) v3dRegZoneMat(zone, fm, 0.66, false, lightColor, darkColor);
     return fm;
   };
 
-  // Helper: crisp Pretendard wall / gantry label (zero chunky plastic blocks!)
   const addSign = (text, sub, x, y, z, w, h, lightHex, darkHex, zone = null, bordered = true) => {
     const tex = v3dCrispTextTex(text, "#ffffff", 320, 128, sub ? 44 : 48, 600, sub, bordered ? "rgba(220,224,225,0.45)" : null);
-    const sm = new THREE.MeshBasicMaterial({ map: tex, color: darkHex, side: THREE.DoubleSide, transparent: true, opacity: 0.88, depthWrite: false });
+    const sm = new THREE.MeshBasicMaterial({ map: tex, color: darkHex, side: THREE.DoubleSide, transparent: true, opacity: 0.90, depthWrite: false });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), sm);
-    m.position.set(x, y, z); S.add(m);
-    v3d.wireSigns.push({ mat: sm, lightHex, darkHex, baseOp: 0.88 });
-    if (zone) v3dRegZoneMat(zone, sm, 0.88, false, lightHex, darkHex);
+    m.position.set(x, y, z); m.renderOrder = 6; S.add(m);
+    v3d.wireSigns.push({ mat: sm, lightHex, darkHex, baseOp: 0.90 });
+    if (zone) v3dRegZoneMat(zone, sm, 0.90, false, lightHex, darkHex);
     return sm;
   };
 
-  addFloorLabel("← IN (DC1)", 86, 9.4, 15, 3.2, DC.green, DC.greenT, "gate", 44, 600);
-  addFloorLabel("OUT (DC2) →", 86, -0.6, 15, 3.2, DC.red, 0xff6b64, "gate", 44, 600);
-  addFloorLabel("↑ AYUTTHAYA", 106, -34, 18, 3.4, DC.green, DC.greenT, null, 40, 500);
-  addFloorLabel("↓ BANGKOK", 106, 30, 18, 3.4, DC.blue, DC.blueT, null, 40, 500);
+  addFloorLabel("← IN (DC1)", 114, 9.8, 15, 3.2, DC.green, DC.greenT, "gate", 44, 600);
+  addFloorLabel("OUT (DC2) →", 114, -1.2, 15, 3.2, DC.red, 0xff6b64, "gate", 44, 600);
+  addFloorLabel("↑ AYUTTHAYA", 134, -34, 18, 3.4, DC.green, DC.greenT, null, 40, 500);
+  addFloorLabel("↓ BANGKOK", 134, 30, 18, 3.4, DC.blue, DC.blueT, null, 40, 500);
 
   // =========================================================================
-  // NORTH EXTERIOR PICKUP PARKING BAYS (OUTSIDE DC2 North Wall z = -48.0! — Item 6)
+  // NORTH EXTERIOR PICKUP PARKING BAYS (OUTSIDE DC2 North Wall z = -48.0)
   // =========================================================================
   const puSlotLines = [];
   V3D_PICKUP_SLOTS.forEach((sl, i) => {
@@ -6825,56 +6986,53 @@ function v3dBuildComplex() {
     if (i % 2 === 0) addFloorLabel(sl.id, sl.x, -54.8, 3.4, 1.2, DC.blue, DC.blueT, "pickup", 44, 600);
   });
   const puSG = new THREE.BufferGeometry(); puSG.setAttribute("position", new THREE.Float32BufferAttribute(puSlotLines, 3));
-  const puSMat = new THREE.LineBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.65 });
-  S.add(new THREE.LineSegments(puSG, puSMat));
+  const puSMat = new THREE.LineBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.65, depthWrite: false });
+  const puSMesh = new THREE.LineSegments(puSG, puSMat); puSMesh.renderOrder = 1; S.add(puSMesh);
   v3dRegZoneMat("pickup", puSMat, 0.65, false, DC.blue, DC.blueT);
   addFloorLabel("EXTERIOR PICK UP BAYS (REVERSE IN)", 4, -58.8, 42, 3.2, DC.blue, DC.blueT, "pickup", 34, 500);
 
   // =========================================================================
-  // DC2 OUTBOUND BUILDING (North, x = -46..+66, z = -48..-8 — Item 11 RICH!)
+  // DC2 OUTBOUND BUILDING (OPAQUE FLOOR! — Item 3)
   // =========================================================================
-  const floorMatDC2 = new THREE.MeshBasicMaterial({ color: 0x2a2927, transparent: true, opacity: 0.92 });
+  const floorMatDC2 = new THREE.MeshBasicMaterial({ color: 0x2a2927 });
   const fDC2 = new THREE.Mesh(new THREE.PlaneGeometry(112, 40), floorMatDC2);
-  fDC2.rotation.x = -Math.PI / 2; fDC2.position.set(10, 0.03, -28); S.add(fDC2);
+  fDC2.rotation.x = -Math.PI / 2; fDC2.position.set(10, 0.02, -28); fDC2.renderOrder = 0; S.add(fDC2);
   v3d.themeMats.floorDC2 = floorMatDC2;
-  v3dRegZoneMat("dc2", floorMatDC2, 0.92, true, 0xf4f7fb, 0x2a2927);
+  v3dRegZoneMat("dc2", floorMatDC2, 1.0, true, 0xf4f7fb, 0x2a2927);
 
-  const dc2WallMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.30 });
+  const dc2WallMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.34, depthWrite: false });
   const dc2Box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(112, 10, 40)), dc2WallMat);
-  dc2Box.position.set(10, 5, -28); S.add(dc2Box);
+  dc2Box.position.set(10, 5, -28); dc2Box.renderOrder = 3; S.add(dc2Box);
   v3d.themeMats.wallLine = dc2WallMat;
-  v3dRegZoneMat("dc2", dc2WallMat, 0.30, false, 0x475569, DC.lg);
+  v3dRegZoneMat("dc2", dc2WallMat, 0.34, false, 0x475569, DC.lg);
 
   addFloorLabel("DC2 OUTBOUND", 12, -13.2, 24, 4.4, DC.blue, DC.blueT, "dock", 44, 600);
   addFloorLabel("CONSOLIDATE · T28–T48", -3, -32.2, 28, 3.8, DC.orange, DC.orange, "consol", 40, 600);
   addFloorLabel("PICK UP · P80–P1", 8, -36.6, 22, 3.4, DC.pink, DC.pink, "pickup", 40, 600);
 
-  // DC2 Front Dock Curb (thin glowing orange safety rail) + Parallel Truck Bay Markings (Item 5!)
-  const curbMat = new THREE.MeshBasicMaterial({ color: DC.orange, transparent: true, opacity: 0.80 });
+  // DC2 Front Dock Curb + 3 Parallel Truck Bay Markings (Item 5: 3 bays only!)
+  const curbMat = new THREE.MeshBasicMaterial({ color: DC.orange });
   const curb = new THREE.Mesh(new THREE.BoxGeometry(100, 0.22, 0.32), curbMat);
-  curb.position.set(16, 0.11, -8.0); S.add(curb);
-  v3dRegZoneMat("dock", curbMat, 0.80);
+  curb.position.set(16, 0.11, -8.0); curb.renderOrder = 1; S.add(curb);
 
   V3D_DOCK_BAYS.forEach(bay => {
-    const bm = new THREE.MeshBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false });
-    const bp = new THREE.Mesh(new THREE.PlaneGeometry(13.0, 3.6), bm);
-    bp.rotation.x = -Math.PI / 2; bp.position.set(bay.x, 0.04, bay.z); S.add(bp);
-    const be = new THREE.LineBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.62 });
-    const bl = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(13.0, 3.6)), be);
-    bl.rotation.x = -Math.PI / 2; bl.position.set(bay.x, 0.05, bay.z); S.add(bl);
-    v3dRegZoneMat("dock", bm, 0.09); v3dRegZoneMat("dock", be, 0.62);
-    addFloorLabel(bay.id, bay.x, bay.z - 0.1, 8.6, 2.0, DC.blue, DC.blueT, "dock", 40, 600);
+    const bm = new THREE.MeshBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false });
+    const bp = new THREE.Mesh(new THREE.PlaneGeometry(13.6, 3.6), bm);
+    bp.rotation.x = -Math.PI / 2; bp.position.set(bay.x, 0.04, bay.z); bp.renderOrder = 1; S.add(bp);
+    const be = new THREE.LineBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.68, depthWrite: false });
+    const bl = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(13.6, 3.6)), be);
+    bl.rotation.x = -Math.PI / 2; bl.position.set(bay.x, 0.05, bay.z); bl.renderOrder = 1; S.add(bl);
+    v3dRegZoneMat("dock", bm, 0.12); v3dRegZoneMat("dock", be, 0.68);
+    addFloorLabel(bay.id, bay.x, bay.z - 0.1, 8.8, 2.0, DC.blue, DC.blueT, "dock", 40, 600);
   });
 
-  // DC2 Front Doors & Bay Codes (crisp Pretendard hairline CAD signs!)
   [
     { x: -31.5, main: "D16", sub: "DOOR" },
-    { x: -18.0, main: "36–30", sub: "BAY" },
-    { x:  -3.5, main: "D15", sub: "DOOR" },
-    { x:   7.5, main: "28–20", sub: "BAY" },
-    { x:  21.0, main: "18–10", sub: "BAY" },
+    { x: -22.0, main: "36–28", sub: "BAY" },
+    { x:  -9.5, main: "D15", sub: "DOOR" },
+    { x:  -2.0, main: "26–18", sub: "BAY" },
+    { x:  18.0, main: "16–08", sub: "BAY" },
     { x:  30.5, main: "D14", sub: "DOOR" },
-    { x:  44.0, main: "08–01", sub: "BAY" },
     { x:  60.0, main: "D13", sub: "DOOR" }
   ].forEach(bd => {
     addSign(bd.main, bd.sub, bd.x, bd.sub === "DOOR" ? 7.2 : 6.7, -7.85, 4.8, 2.0,
@@ -6882,48 +7040,279 @@ function v3dBuildComplex() {
       bd.sub === "DOOR" ? DC.blueT : DC.lg, "dock", bd.sub === "DOOR");
   });
 
-  // Structural glass wireframe columns along DC2 front
   const colPts = [];
   for (let x = -34; x <= 64; x += 8) colPts.push(x, 0, -8.0, x, 8.4, -8.0);
   colPts.push(-34, 8.4, -8.0, 64, 8.4, -8.0);
   const cGeo = new THREE.BufferGeometry(); cGeo.setAttribute("position", new THREE.Float32BufferAttribute(colPts, 3));
-  const cMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.34 });
-  S.add(new THREE.LineSegments(cGeo, cMat));
+  const cMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.34, depthWrite: false });
+  const cMesh = new THREE.LineSegments(cGeo, cMat); cMesh.renderOrder = 3; S.add(cMesh);
   v3dRegZoneMat("dock", cMat, 0.34, false, 0x64748b, DC.lg);
 
-  // CS Planning 2-story glass office + ST-10 Trip exchange counter
-  const csOff = v3dGlass(12, 7.2, 8.0, DC.blueM, 0.16, DC.blueT, 0.78, 3.6, true, "cs");
-  csOff.position.set(-40, 0, -12.0); S.add(csOff);
-  addSign("CS PLANNING", "DISPATCH", -40, 8.4, -7.85, 8.6, 2.2, DC.blue, DC.blueT, "cs", true);
-  const tripCounter = v3dGlass(3.4, 2.2, 0.65, DC.orange, 0.40, DC.orange, 0.92, 1.15, true, "cs");
-  tripCounter.position.set(-34.2, 0, -8.0); S.add(tripCounter);
+  // =========================================================================
+  // TRUE 2-STORY CS PLANNING (2F) + TRIP EXCHANGE COUNTER (1F) (Item 4!)
+  // =========================================================================
+  const csGrp = new THREE.Group(); csGrp.position.set(-40.2, 0, -11.8); S.add(csGrp);
+  // 1F (Ground Floor, y = 0..3.8): Open-glass Trip Exchange Dispatch Hall (warm orange accents)
+  const cs1F = v3dGlass(11.6, 3.7, 7.6, DC.orange, 0.14, DC.orange, 0.72, 1.85, false, "cs", 4);
+  csGrp.add(cs1F);
+  // 1F Trip Exchange Window Counter facing South/East toward D16 & Road
+  const tripDesk = v3dGlass(4.6, 1.3, 1.1, DC.orange, 0.50, DC.white, 0.92, 0.68, false, "cs", 5);
+  tripDesk.position.set(1.6, 0, 3.2); csGrp.add(tripDesk);
+  const tripScreen = v3dGlass(4.2, 1.0, 0.14, DC.blueT, 0.34, DC.blueT, 0.95, 2.05, false, "cs", 5);
+  tripScreen.position.set(1.6, 0, 3.75); csGrp.add(tripScreen);
 
-  // DC2 East 2-story Glass Office
-  const eastOff = v3dGlass(6.2, 6.2, 6.8, DC.dg, 0.20, DC.lg, 0.56, 3.1, false, "dock");
-  eastOff.position.set(62.8, 0, -11.4); S.add(eastOff);
+  // Structural Raised 2nd-Floor Concrete/Glass Slab at y = 3.80 (visually separates 1F & 2F!)
+  const csSlab = v3dGlass(12.2, 0.30, 8.2, DC.lg, 0.38, DC.white, 0.88, 3.80, false, "cs", 4);
+  csGrp.add(csSlab);
 
-  // Consolidate Zone (T28–T48, 11 Yellow-Outlined Lanes + RED WIP Limit Bar at z = -15.5!)
-  const consFloorMat = new THREE.MeshBasicMaterial({ color: DC.orange, transparent: true, opacity: 0.055, depthWrite: false });
+  // 2F (Second Floor, y = 3.95..7.85): Elevated CS Planning Office (vivid blue glass!)
+  const cs2F = v3dGlass(11.8, 3.8, 7.8, DC.blueM, 0.24, DC.blueT, 0.94, 5.85, false, "cs", 4);
+  csGrp.add(cs2F);
+  // 2F Interior Planning Workstations (2 glass desks visible inside 2F!)
+  [-2.6, 2.6].forEach(dx => {
+    const dk = v3dGlass(3.4, 0.75, 1.4, DC.blueT, 0.30, DC.blueT, 0.88, 4.35, false, "cs", 5);
+    dk.position.set(dx, 0, -0.5); csGrp.add(dk);
+  });
+
+  // Enclosed Interior 2-Flight Switchback Stairwell Annex attached to Left (West) side of CS Planning!
+  // Flight 1 climbs LEFT (-X) -> Mid-Landing -> Turns 180° -> Flight 2 climbs RIGHT (+X) into 2F CS Planning!
+  const csStairBox = v3dGlass(4.2, 7.8, 7.6, DC.blueM, 0.12, DC.blueT, 0.76, 3.9, false, "cs", 4);
+  csStairBox.position.set(-7.9, 0, 0); csGrp.add(csStairBox);
+  // Flight 1 (Lower step, South side z=+1.35): climbs LEFT (-X) from x=-6.05 -> x=-8.45 (y=0.38..1.90)
+  for (let st = 0; st < 5; st++) {
+    const step1 = v3dGlass(0.54, 0.14, 1.8, DC.lg, 0.38, DC.white, 0.90, 0.38 + st * 0.38, false, "cs", 5);
+    step1.position.set(-6.15 - st * 0.56, 0, 1.35); csGrp.add(step1);
+  }
+  // Mid-Landing (ชานพักกลางฝั่งซ้าย, x=-9.25, y=1.90, spanning South->North z=-2.25..+2.25)
+  const csLand = v3dGlass(1.25, 0.18, 4.5, DC.blueT, 0.34, DC.white, 0.92, 1.90, false, "cs", 5);
+  csLand.position.set(-9.25, 0, 0.0); csGrp.add(csLand);
+  // Flight 2 (Upper step, North side z=-1.35): turns back RIGHT (+X) from x=-8.45 -> x=-6.05 (y=2.28..3.80) into 2F!
+  for (let st = 0; st < 5; st++) {
+    const step2 = v3dGlass(0.54, 0.14, 1.8, DC.blueT, 0.42, DC.white, 0.94, 2.28 + st * 0.38, false, "cs", 5);
+    step2.position.set(-8.40 + st * 0.56, 0, -1.35); csGrp.add(step2);
+  }
+  // Handrails for both switchback flights
+  const railPts = [
+    -6.0, 1.2,  2.2,  -8.7, 2.8,  2.2,   -6.0, 1.2,  0.5,  -8.7, 2.8,  0.5,
+    -8.7, 2.8, -0.5,  -6.0, 4.65, -0.5,  -8.7, 2.8, -2.2,  -6.0, 4.65, -2.2,
+    -9.8, 2.8,  2.2,  -9.8, 2.8, -2.2
+  ];
+  const srGeo = new THREE.BufferGeometry(); srGeo.setAttribute("position", new THREE.Float32BufferAttribute(railPts, 3));
+  const srMat = new THREE.LineBasicMaterial({ color: DC.cyan, transparent: true, opacity: 0.88, depthWrite: false });
+  const srMesh = new THREE.LineSegments(srGeo, srMat); srMesh.renderOrder = 6; csGrp.add(srMesh);
+  v3dRegZoneMat("cs", srMat, 0.88);
+
+  // Crisp 2F & 1F Facade Signage
+  addSign("CS PLANNING", "2ND FLOOR", -40.2, 8.9, -7.75, 8.2, 2.1, DC.blue, DC.blueT, "cs", true);
+  addSign("TRIP EXCHANGE", "1ST FLOOR · ST-10", -38.6, 3.05, -7.70, 6.4, 1.5, DC.orange, DC.orange, "cs", true);
+
+  // =========================================================================
+  // MAIN OFFICE — 2-STORY EXPANDED BUILDING ON EAST SIDE OF DC2 (x=66..90, z=-24..-8) — MIRRORED L<->R!
+  //   1F: Double Doors + Info Desk | Left: AID (Front) + DCX (Back) | Back: HR & Safety + Storage (Right) | Right: 2-Flight Stairs
+  //   2F: Low Lounge Table | Left: Long Meeting Room + Screen | Back: K' Kanok + Logistics Dev (3 Desks) + W + M (Right)
+  // =========================================================================
+  const OX = 78.0, OZ = -16.0;
+  const offGrp = new THREE.Group(); offGrp.position.set(OX, 0, OZ); S.add(offGrp);
+
+  // Opaque 1F Floor (depthWrite: true, renderOrder: 0 -> zero disappearing glass boxes!)
+  const offFloorMat = new THREE.MeshBasicMaterial({ color: 0x2b2a28 });
+  const offFloor = new THREE.Mesh(new THREE.PlaneGeometry(24.0, 16.0), offFloorMat);
+  offFloor.rotation.x = -Math.PI / 2; offFloor.position.set(0, 0.025, 0); offFloor.renderOrder = 0; offGrp.add(offFloor);
+  v3d.themeMats.offFloor = offFloorMat;
+  v3dRegZoneMat("office", offFloorMat, 1.0, true, 0xf4f7fb, 0x2b2a28);
+
+  // Outer 2-Story Architectural Wireframe Shell (24m x 8.5m x 16m)
+  const offShellMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.44, depthWrite: false });
+  const offShell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(24.0, 8.5, 16.0)), offShellMat);
+  offShell.position.set(0, 4.25, 0); offShell.renderOrder = 3; offGrp.add(offShell);
+  v3dRegZoneMat("office", offShellMat, 0.44, false, 0x334155, DC.lg);
+
+  // Facade Sign above Main Entrance (Facing South Road!)
+  addSign("MAIN OFFICE", "2ND FLOOR · LOGISTICS DEV", OX, 9.6, OZ + 8.15, 11.2, 2.2, DC.blue, DC.cyan, "office", true);
+
+  // --- FLOOR 1 (y = 0 .. 4.15) ---
+  // Front Double Entrance Doors (ประตู 2 บาน at lz = +8.0)
+  [-1.05, 1.55].forEach(dx => {
+    const dFrame = v3dGlass(2.1, 2.8, 0.20, DC.cyan, 0.22, DC.cyan, 0.94, 1.40, false, "office", 5);
+    dFrame.position.set(dx, 0, 7.95); offGrp.add(dFrame);
+  });
+
+  // Information Desk (โต๊ะ Info facing double doors at lx=-0.3, lz=+3.4)
+  const infoCounter = v3dGlass(3.6, 1.15, 1.30, DC.blueM, 0.38, DC.cyan, 0.96, 0.58, false, "office", 5);
+  infoCounter.position.set(-0.3, 0, 3.4); offGrp.add(infoCounter);
+  const infoMon = v3dGlass(0.85, 0.55, 0.10, DC.cyan, 0.60, DC.white, 0.96, 1.48, false, "office", 6);
+  infoMon.position.set(-0.3, 0, 3.55); offGrp.add(infoMon);
+  const infoChair = v3dGlass(0.55, 0.95, 0.55, DC.lg, 0.28, DC.lg, 0.80, 0.48, false, "office", 5);
+  infoChair.position.set(-0.3, 0, 2.35); offGrp.add(infoChair);
+  addFloorLabel("โต๊ะ INFO", OX - 0.3, OZ + 5.2, 5.4, 1.4, DC.blue, DC.cyan, "office", 34, 600);
+
+  // 1F Left-Front: ห้องพยาบาล (AID, lx=-11.9..-6.0, lz=+0.2..+7.9)
+  const aidRoom = v3dGlass(5.8, 4.0, 7.6, DC.red, 0.10, DC.red, 0.72, 2.0, false, "office", 4);
+  aidRoom.position.set(-8.9, 0, 4.0); offGrp.add(aidRoom);
+  const aidBed = v3dGlass(1.25, 0.62, 2.35, DC.white, 0.36, DC.white, 0.90, 0.32, false, "office", 5);
+  aidBed.position.set(-10.6, 0, 4.2); offGrp.add(aidBed);
+  // Crisp Red Cross symbol on AID glass (rotated 90° to sit flush on x=-6.0 glass wall facing +X into Office)
+  const crH = v3dGlass(0.08, 0.28, 1.0, DC.red, 0.85, DC.red, 0.98, 2.6, false, "office", 6);
+  crH.position.set(-5.96, 0, 4.5); offGrp.add(crH);
+  const crV = v3dGlass(0.08, 1.0, 0.28, DC.red, 0.85, DC.red, 0.98, 2.6, false, "office", 6);
+  crV.position.set(-5.96, 0, 4.5); offGrp.add(crV);
+  addFloorLabel("AID · พยาบาล", OX - 8.6, OZ + 2.2, 5.2, 1.4, DC.red, 0xff6b64, "office", 32, 600);
+
+  // 1F Left-Back: ห้อง DCX (lx=-11.9..-6.0, lz=-7.9..+0.2)
+  const dcxRoom = v3dGlass(5.8, 4.0, 7.8, DC.cyan, 0.12, DC.cyan, 0.78, 2.0, false, "office", 4);
+  dcxRoom.position.set(-8.9, 0, -3.9); offGrp.add(dcxRoom);
+  const dcxDesk = v3dGlass(2.8, 0.78, 1.2, DC.blueT, 0.34, DC.cyan, 0.92, 0.40, false, "office", 5);
+  dcxDesk.position.set(-9.1, 0, -5.2); offGrp.add(dcxDesk);
+  addFloorLabel("ห้อง DCX", OX - 8.9, OZ - 2.4, 5.0, 1.4, DC.blue, DC.cyan, "office", 34, 600);
+
+  // 1F Back-Center: ห้อง HR & Safety (lx=-6.0..+5.6, lz=-7.9..-1.8)
+  const hrRoom = v3dGlass(11.4, 4.0, 6.0, DC.orange, 0.11, DC.orange, 0.74, 2.0, false, "office", 4);
+  hrRoom.position.set(-0.2, 0, -4.8); offGrp.add(hrRoom);
+  [-2.6, 2.2].forEach(dx => {
+    const dk = v3dGlass(2.6, 0.78, 1.2, DC.orange, 0.32, DC.orange, 0.88, 0.40, false, "office", 5);
+    dk.position.set(dx, 0, -5.4); offGrp.add(dk);
+  });
+  addFloorLabel("HR & SAFETY", OX - 0.2, OZ - 3.2, 7.6, 1.5, DC.orange, DC.orange, "office", 34, 600);
+
+  // 1F Back-Right: ห้องเก็บของ (Storage, lx=+5.6..+11.9, lz=-7.9..-1.8)
+  const storRoom = v3dGlass(6.0, 4.0, 6.0, DC.dg, 0.16, DC.lg, 0.68, 2.0, false, "office", 4);
+  storRoom.position.set(8.8, 0, -4.8); offGrp.add(storRoom);
+  [7.2, 10.4].forEach(sx => {
+    const sh = v3dGlass(1.0, 2.6, 4.2, DC.lg, 0.24, DC.lg, 0.74, 1.32, false, "office", 5);
+    sh.position.set(sx, 0, -5.0); offGrp.add(sh);
+  });
+  addFloorLabel("เก็บของ", OX + 8.8, OZ - 2.6, 4.8, 1.4, 0x334155, DC.lg, "office", 34, 600);
+
+  // 1F -> 2F Front-Right 2-Flight Switchback Staircase (บันไดขวามือ, lx=+5.4..+11.6, lz=+1.4..+7.6)
+  // Flight 1 (inner z=+2.4): climbs RIGHT (+X) from lx=+5.9 -> +9.5 (y=0.35..2.10)
+  for (let st = 0; st < 6; st++) {
+    const s1 = v3dGlass(0.68, 0.14, 1.85, DC.lg, 0.38, DC.white, 0.90, 0.35 + st * 0.35, false, "office", 5);
+    s1.position.set(5.9 + st * 0.72, 0, 2.4); offGrp.add(s1);
+  }
+  // Mid-Landing on far right (lx=+10.8, y=2.10, lz=+1.4..+6.4)
+  const offLand = v3dGlass(1.8, 0.18, 5.0, DC.blueT, 0.36, DC.white, 0.92, 2.10, false, "office", 5);
+  offLand.position.set(10.8, 0, 3.8); offGrp.add(offLand);
+  // Flight 2 (front z=+5.2): climbs LEFT (-X) from lx=+9.5 -> +5.9 (y=2.45..4.20) onto 2F!
+  for (let st = 0; st < 6; st++) {
+    const s2 = v3dGlass(0.68, 0.14, 1.85, DC.blueT, 0.42, DC.white, 0.94, 2.45 + st * 0.35, false, "office", 5);
+    s2.position.set(9.5 - st * 0.72, 0, 5.2); offGrp.add(s2);
+  }
+  const offRailPts = [
+    5.5, 1.2, 1.5,  9.9, 3.0, 1.5,   5.5, 1.2, 3.3,  9.9, 3.0, 3.3,
+    9.9, 3.0, 4.3,  5.5, 5.1, 4.3,   9.9, 3.0, 6.1,  5.5, 5.1, 6.1,
+    11.6, 3.0, 1.5, 11.6, 3.0, 6.1
+  ];
+  const orGeo = new THREE.BufferGeometry(); orGeo.setAttribute("position", new THREE.Float32BufferAttribute(offRailPts, 3));
+  const orMat = new THREE.LineBasicMaterial({ color: DC.cyan, transparent: true, opacity: 0.85, depthWrite: false });
+  const orMesh = new THREE.LineSegments(orGeo, orMat); orMesh.renderOrder = 6; offGrp.add(orMesh);
+  v3dRegZoneMat("office", orMat, 0.85);
+
+  // --- FLOOR 2 (y = 4.20 .. 8.50, Toggleable via 'Off 2F'!) ---
+  const o2G = new THREE.Group();
+  v3d.off2FGroup = o2G;
+  offGrp.add(o2G);
+
+  // 2F Mezzanine Slab in 2 sections so front-right Stairwell stays OPEN!
+  const o2SlabL = v3dGlass(17.4, 0.24, 15.8, DC.dg, 0.22, DC.lg, 0.72, 4.20, false, "office", 4);
+  o2SlabL.position.set(-3.2, 0, 0); o2G.add(o2SlabL);
+  const o2SlabR = v3dGlass(6.4, 0.24, 9.0, DC.dg, 0.22, DC.lg, 0.72, 4.20, false, "office", 4);
+  o2SlabR.position.set(8.7, 0, -3.4); o2G.add(o2SlabR);
+  // Register 2F slab edges for crisp Blueprint Light contrast
+  [o2SlabL, o2SlabR].forEach(sl => {
+    if (sl.userData && sl.userData.edge) {
+      v3dRegZoneMat("office", sl.userData.edge.material, 0.72, false, 0x334155, DC.lg);
+    }
+  });
+
+  const addOff2FLbl = (text, lx, lz, w, h, lightC, darkC, size = 34) => {
+    const tex = v3dCrispTextTex(text, "#dce0e1", 512, 96, size, 600);
+    const mat = new THREE.MeshBasicMaterial({ map: tex, color: darkC, transparent: true, opacity: 0.82, depthWrite: false });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    mesh.rotation.x = -Math.PI / 2; mesh.position.set(lx, 4.38, lz); mesh.renderOrder = 6; o2G.add(mesh);
+    v3d.wireSigns.push({ mat, lightHex: lightC, darkHex: darkC, baseOp: 0.82 });
+    v3dRegZoneMat("office", mat, 0.82, false, lightC, darkC);
+  };
+
+  // 2F Front-Center: โต๊ะเตี้ยๆ ยาวไม่มากนั่ง (Low Lounge Table + Bench!)
+  const lowTbl = v3dGlass(3.8, 0.52, 1.15, DC.cyan, 0.36, DC.cyan, 0.94, 4.60, false, "office", 5);
+  lowTbl.position.set(-0.4, 0, 4.8); o2G.add(lowTbl);
+  const lowBench = v3dGlass(3.6, 0.42, 0.65, DC.orange, 0.34, DC.orange, 0.88, 4.54, false, "office", 5);
+  lowBench.position.set(-0.4, 0, 6.0); o2G.add(lowBench);
+  addOff2FLbl("LOUNGE", -0.4, 3.3, 4.2, 1.1, DC.blue, DC.cyan, 32);
+
+  // 2F Left Side (Full Front-to-Back): ห้องประชุมยาว (Long Meeting Room + 10 Chairs + Screen 'จอ'!)
+  const meetRoom = v3dGlass(6.0, 4.0, 15.6, DC.blueM, 0.14, DC.blueT, 0.84, 6.33, false, "office", 4);
+  meetRoom.position.set(-8.9, 0, 0); o2G.add(meetRoom);
+  const meetTbl = v3dGlass(1.9, 0.78, 9.8, DC.blueT, 0.38, DC.white, 0.92, 4.72, false, "office", 5);
+  meetTbl.position.set(-8.9, 0, 0.4); o2G.add(meetTbl);
+  for (let ci = 0; ci < 5; ci++) {
+    const cz = -3.4 + ci * 1.9;
+    [-10.4, -7.4].forEach(cx => {
+      const ch = v3dGlass(0.52, 0.82, 0.52, DC.lg, 0.30, DC.lg, 0.84, 4.74, false, "office", 5);
+      ch.position.set(cx, 0, cz); o2G.add(ch);
+    });
+  }
+  // Glowing TV / Presentation Screen ('จอ') on back wall of Meeting Room
+  const meetScreen = v3dGlass(3.8, 1.55, 0.14, DC.cyan, 0.56, DC.white, 0.98, 6.35, false, "office", 6);
+  meetScreen.position.set(-8.9, 0, -7.45); o2G.add(meetScreen);
+  addOff2FLbl("MEETING ROOM", -8.9, 6.6, 5.4, 1.2, DC.blue, DC.blueT, 32);
+
+  // 2F Back Row Next to Meeting Room: ห้อง K' Kanok (คุณกนก, lx=-5.8..-1.2, lz=-7.8..-1.2)
+  const kanokRoom = v3dGlass(4.5, 4.0, 6.5, DC.pink, 0.12, DC.pink, 0.82, 6.33, false, "office", 4);
+  kanokRoom.position.set(-3.55, 0, -4.5); o2G.add(kanokRoom);
+  const kanokDesk = v3dGlass(2.2, 0.78, 1.15, DC.pink, 0.34, DC.white, 0.92, 4.72, false, "office", 5);
+  kanokDesk.position.set(-3.55, 0, -5.2); o2G.add(kanokDesk);
+  const kanokCh = v3dGlass(0.55, 0.95, 0.55, DC.lg, 0.32, DC.lg, 0.84, 4.80, false, "office", 5);
+  kanokCh.position.set(-3.55, 0, -6.2); o2G.add(kanokCh);
+  addOff2FLbl("K' KANOK", -3.55, -2.5, 4.2, 1.2, DC.pink, DC.pink, 32);
+
+  // 2F Back Row Next to K' Kanok: ห้อง Logistics Development (3 Desks: Boss, Me, Friend — Mirrored!)
+  const logRoom = v3dGlass(6.5, 4.0, 6.5, DC.green, 0.13, DC.greenT, 0.88, 6.33, false, "office", 4);
+  logRoom.position.set(2.05, 0, -4.5); o2G.add(logRoom);
+  const addWorkstation = (wx, wz, rotY = 0) => {
+    const ws = new THREE.Group(); ws.position.set(wx, 4.33, wz); ws.rotation.y = rotY;
+    const dk = v3dGlass(1.85, 0.76, 0.95, DC.greenT, 0.34, DC.white, 0.92, 0.38, false, "office", 5);
+    ws.add(dk);
+    const mon = v3dGlass(0.62, 0.44, 0.08, DC.cyan, 0.62, DC.white, 0.96, 1.02, false, "office", 6);
+    mon.position.set(0, 0, -0.22); ws.add(mon);
+    const ch = v3dGlass(0.50, 0.90, 0.50, DC.lg, 0.30, DC.lg, 0.84, 0.45, false, "office", 5);
+    ch.position.set(0, 0, 0.72); ws.add(ch);
+    o2G.add(ws);
+  };
+  addWorkstation(0.25, -2.55, -Math.PI / 2); // Boss desk (front-left of room)
+  addWorkstation(0.25, -5.85, -Math.PI / 2); // My desk (back-left of room)
+  addWorkstation(3.85, -5.85,  Math.PI / 2); // Friend desk (back-right of room)
+  addOff2FLbl("LOGISTICS DEV", 2.2, -2.2, 5.4, 1.2, DC.green, DC.greenT, 32);
+
+  // 2F Back-Right: ห้องน้ำหญิง (W) & ห้องน้ำชาย (M) — clean partitioned rooms!
+  const wcW = v3dGlass(3.15, 4.0, 6.5, DC.pink, 0.08, DC.pink, 0.65, 6.33, false, "office", 4);
+  wcW.position.set(6.95, 0, -4.5); o2G.add(wcW);
+  addOff2FLbl("W", 6.95, -4.5, 2.2, 1.4, DC.pink, DC.pink, 44);
+
+  const wcM = v3dGlass(3.15, 4.0, 6.5, DC.blueM, 0.08, DC.blueT, 0.65, 6.33, false, "office", 4);
+  wcM.position.set(10.2, 0, -4.5); o2G.add(wcM);
+  addOff2FLbl("M", 10.2, -4.5, 2.2, 1.4, DC.blue, DC.blueT, 44);
+
+  // Consolidate Zone (T28–T48)
+  const consFloorMat = new THREE.MeshBasicMaterial({ color: DC.orange, transparent: true, opacity: 0.06, depthWrite: false });
   const consFloor = new THREE.Mesh(new THREE.PlaneGeometry(56, 15.0), consFloorMat);
-  consFloor.rotation.x = -Math.PI / 2; consFloor.position.set(-3, 0.05, -23.0); S.add(consFloor);
-  v3dRegZoneMat("consol", consFloorMat, 0.055);
+  consFloor.rotation.x = -Math.PI / 2; consFloor.position.set(-3, 0.05, -23.0); consFloor.renderOrder = 1; S.add(consFloor);
+  v3dRegZoneMat("consol", consFloorMat, 0.06);
 
   const yPts = [];
   for (let x = -29.4; x <= 23.4; x += 4.8) yPts.push(x, 0.062, -30.5, x, 0.062, -15.5);
   yPts.push(-29.4, 0.062, -30.5, 23.4, 0.062, -30.5);
   const yGeo = new THREE.BufferGeometry(); yGeo.setAttribute("position", new THREE.Float32BufferAttribute(yPts, 3));
-  const yMat = new THREE.LineBasicMaterial({ color: DC.orange, transparent: true, opacity: 0.72 });
-  S.add(new THREE.LineSegments(yGeo, yMat));
+  const yMat = new THREE.LineBasicMaterial({ color: DC.orange, transparent: true, opacity: 0.72, depthWrite: false });
+  const yMesh = new THREE.LineSegments(yGeo, yMat); yMesh.renderOrder = 1; S.add(yMesh);
   v3dRegZoneMat("consol", yMat, 0.72);
 
-  // RED WIP LIMIT LINE at z = -15.5
-  const wipLineMat = new THREE.MeshBasicMaterial({ color: DC.red, transparent: true, opacity: 0.90 });
+  const wipLineMat = new THREE.MeshBasicMaterial({ color: DC.red, transparent: true, opacity: 0.90, depthWrite: false });
   const wipLine = new THREE.Mesh(new THREE.BoxGeometry(56, 0.09, 0.28), wipLineMat);
-  wipLine.position.set(-3, 0.08, -15.5); S.add(wipLine);
+  wipLine.position.set(-3, 0.08, -15.5); wipLine.renderOrder = 2; S.add(wipLine);
   v3d.wipLineMat = wipLineMat;
   v3dRegZoneMat("consol", wipLineMat, 0.90);
 
-  // Minimal hairline T-posts (T28 -> T48)
   const tLabels = ["T28","T30","T32","T34","T36","T38","T40","T42","T44","T46","T48"];
   const polePts = [];
   tLabels.forEach((lbl, idx) => {
@@ -6932,15 +7321,16 @@ function v3dBuildComplex() {
     addSign(lbl, null, px, 3.25, -16.0, 2.4, 0.9, 0x1e293b, DC.lg, "consol", false);
   });
   const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.Float32BufferAttribute(polePts, 3));
-  S.add(new THREE.LineSegments(pGeo, new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.55 })));
+  const pMesh = new THREE.LineSegments(pGeo, new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.55, depthWrite: false }));
+  pMesh.renderOrder = 2; S.add(pMesh);
 
-  // Pick Up Zone INSIDE DC2 back wall (P80 East -> P1 West) + DC3 wire-mesh wall + 4 stackers
+  // Pick Up Zone INSIDE DC2 back wall (P80 -> P1) + DC3 partition + 4 stackers
   const oPts = [];
   for (let x = -34; x <= 52; x += 4.3) oPts.push(x, 0.06, -46.8, x, 0.06, -37.8);
   oPts.push(-34, 0.06, -37.8, 52, 0.06, -37.8);
   const oGeo = new THREE.BufferGeometry(); oGeo.setAttribute("position", new THREE.Float32BufferAttribute(oPts, 3));
-  const oMat = new THREE.LineBasicMaterial({ color: DC.pink, transparent: true, opacity: 0.52 });
-  S.add(new THREE.LineSegments(oGeo, oMat));
+  const oMat = new THREE.LineBasicMaterial({ color: DC.pink, transparent: true, opacity: 0.52, depthWrite: false });
+  const oMesh = new THREE.LineSegments(oGeo, oMat); oMesh.renderOrder = 1; S.add(oMesh);
   v3dRegZoneMat("pickup", oMat, 0.52);
 
   ["P80","P70","P60","P48","P36","P24","P12","P1"].forEach((lbl, idx) => {
@@ -6948,72 +7338,66 @@ function v3dBuildComplex() {
     addSign(lbl, null, bx, 6.2, -46.6, 3.0, 1.1, DC.pink, DC.lg, "pickup", false);
   });
 
-  // DC3 wire-mesh high partition behind P80-P1
-  const dc3Wall = v3dGlass(90, 9.2, 2.2, DC.dg, 0.14, DC.lg, 0.34, 4.6, false, "pickup");
+  const dc3Wall = v3dGlass(90, 9.2, 2.2, DC.dg, 0.16, DC.lg, 0.36, 4.6, false, "pickup", 3);
   dc3Wall.position.set(10, 0, -47.2); S.add(dc3Wall);
   addSign("DC3 LINK", null, 56, 5.2, -44.6, 4.6, 1.3, DC.red, 0xff6b64, "pickup", true);
 
-  // 4 Yellow/Orange Glass Electric Stackers parked near P80 East corner
   for (let i = 0; i < 4; i++) {
     const st = v3dMakeDCStacker();
     st.position.set(57.5, 0.04, -39.2 - i * 1.85);
-    st.rotation.y = -Math.PI / 2;
-    S.add(st);
+    st.rotation.y = -Math.PI / 2; S.add(st);
   }
 
   // =========================================================================
-  // WEIGHBRIDGE (on Outbound DC2 lane z = -0.6) & CENTER GUARDHOUSE (Item 12!)
+  // WEIGHBRIDGE FLUSH AGAINST DC1 CURB BETWEEN ST-06 & ST-05 (No floating canopy!)
   // =========================================================================
-  const wbDeck = v3dGlass(16.0, 0.38, 3.8, DC.blueM, 0.32, DC.blueT, 0.90, 0.19, true, "gate");
-  wbDeck.position.set(56.0, 0, -0.6); S.add(wbDeck);
-  const wbGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(17.5, 5.0),
-    new THREE.MeshBasicMaterial({ color: DC.greenT, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
-  );
-  wbGlow.rotation.x = -Math.PI / 2; wbGlow.position.set(56.0, 0.42, -0.6); S.add(wbGlow);
-  v3d.weighGlow = wbGlow;
-  addSign("WEIGHBRIDGE", "ตาชั่ง", 56.0, 3.2, -3.4, 7.0, 1.9, DC.blue, DC.blueT, "gate", false);
+  const wbDeck = v3dGlass(16.0, 0.32, 3.4, DC.blueM, 0.42, DC.blueT, 0.96, 0.18, false, "scale", 4);
+  wbDeck.position.set(V3D_SCALE_POS.x, 0, V3D_SCALE_POS.z); S.add(wbDeck);
+  v3d.weighDeck = wbDeck;
+  // Low-profile entry/exit ramp plates flush on road
+  [-9.1, 9.1].forEach(rx => {
+    const rmp = v3dGlass(2.2, 0.16, 3.4, DC.red, 0.38, DC.red, 0.90, 0.10, false, "scale", 4);
+    rmp.position.set(V3D_SCALE_POS.x + rx, 0, V3D_SCALE_POS.z); S.add(rmp);
+  });
+  addFloorLabel("WEIGHBRIDGE · ตาชั่ง", V3D_SCALE_POS.x, V3D_SCALE_POS.z - 2.6, 15, 2.0, DC.blue, DC.blueT, "scale", 36, 600);
 
-  // CENTER GUARDHOUSE MEDIAN ISLAND at x = +78, z = +4.2 (IN Left/DC1 z=+9.4, OUT Right/DC2 z=-0.6!)
-  const median = v3dGlass(18.0, 0.28, 3.4, DC.dg, 0.35, DC.lg, 0.55, 0.14, false, "gate");
-  median.position.set(78.0, 0, 4.2); S.add(median);
-  const guard = v3dGlass(4.8, 3.8, 3.2, DC.red, 0.22, DC.red, 0.88, 2.04, true, "gate");
-  guard.position.set(78.0, 0, 4.2); S.add(guard);
-  // Boom barrier arms across both lanes
-  const bIn = v3dGlass(0.14, 0.14, 5.8, DC.red, 0.72, DC.red, 0.95, 1.15, true, "gate");
-  bIn.position.set(78.0, 0, 9.2); S.add(bIn);
-  const bOut = v3dGlass(0.14, 0.14, 5.8, DC.greenT, 0.72, DC.greenT, 0.95, 1.15, true, "gate");
-  bOut.position.set(78.0, 0, -0.6); S.add(bOut);
-  addSign("GATEHOUSE", "ป้อมยาม", 78.0, 5.2, 4.2, 6.2, 1.8, DC.red, 0xff6b64, "gate", true);
+  // CENTER GUARDHOUSE MEDIAN ISLAND shifted East to x = +104, z = +4.2 (gives full space for 2-Story Office!)
+  const median = v3dGlass(18.0, 0.28, 3.4, DC.dg, 0.38, DC.lg, 0.60, 0.14, false, "gate", 4);
+  median.position.set(104.0, 0, 4.2); S.add(median);
+  const guard = v3dGlass(4.8, 3.8, 3.2, DC.red, 0.28, DC.red, 0.92, 2.04, false, "gate", 4);
+  guard.position.set(104.0, 0, 4.2); S.add(guard);
+  const bIn = v3dGlass(0.14, 0.14, 5.8, DC.red, 0.76, DC.red, 0.96, 1.15, false, "gate", 5);
+  bIn.position.set(104.0, 0, 9.2); S.add(bIn);
+  const bOut = v3dGlass(0.14, 0.14, 5.8, DC.greenT, 0.76, DC.greenT, 0.96, 1.15, false, "gate", 5);
+  bOut.position.set(104.0, 0, -1.0); S.add(bOut);
+  addSign("GATEHOUSE", "ป้อมยาม", 104.0, 5.2, 4.2, 6.2, 1.8, DC.red, 0xff6b64, "gate", true);
 
   // =========================================================================
-  // DC1 FULL LENGTH (South, x = -46..+66, z = +19..+49.5 — Items 1 & 2!)
+  // DC1 FULL LENGTH (OPAQUE FLOORS! — Item 3)
   // =========================================================================
-  const floorMatDC1 = new THREE.MeshBasicMaterial({ color: 0x2a2927, transparent: true, opacity: 0.92 });
+  const floorMatDC1 = new THREE.MeshBasicMaterial({ color: 0x2a2927 });
   const fDC1 = new THREE.Mesh(new THREE.PlaneGeometry(112, 30.5), floorMatDC1);
-  fDC1.rotation.x = -Math.PI / 2; fDC1.position.set(10, 0.03, 34.25); S.add(fDC1);
+  fDC1.rotation.x = -Math.PI / 2; fDC1.position.set(10, 0.02, 34.25); fDC1.renderOrder = 0; S.add(fDC1);
   v3d.themeMats.floorDC1 = floorMatDC1;
-  v3dRegZoneMat("dc1", floorMatDC1, 0.92, true, 0xf1f5f9, 0x2a2927);
+  v3dRegZoneMat("dc1", floorMatDC1, 1.0, true, 0xf1f5f9, 0x2a2927);
 
-  // Raised apron & steel crossing ramps extending entire length of DC1
-  const dc1ApronMat = new THREE.MeshBasicMaterial({ color: 0x232220, transparent: true, opacity: 0.85 });
+  const dc1ApronMat = new THREE.MeshBasicMaterial({ color: 0x232220 });
   const dc1Apron = new THREE.Mesh(new THREE.PlaneGeometry(112, 5.0), dc1ApronMat);
-  dc1Apron.rotation.x = -Math.PI / 2; dc1Apron.position.set(10, 0.035, 16.5); S.add(dc1Apron);
-  v3dRegZoneMat("dc1", dc1ApronMat, 0.85, true, 0xe2e8f0, 0x232220);
+  dc1Apron.rotation.x = -Math.PI / 2; dc1Apron.position.set(10, 0.025, 16.5); dc1Apron.renderOrder = 0; S.add(dc1Apron);
+  v3dRegZoneMat("dc1", dc1ApronMat, 1.0, true, 0xe2e8f0, 0x232220);
 
   [-31.5, -14.0, 4.0, 22.0].forEach(rx => {
-    const r = v3dGlass(4.2, 0.14, 1.8, DC.lg, 0.24, DC.lg, 0.65, 0.08, false, "dc1");
+    const r = v3dGlass(4.2, 0.14, 1.8, DC.lg, 0.28, DC.lg, 0.70, 0.08, false, "dc1", 2);
     r.position.set(rx, 0, 14.3); S.add(r);
   });
 
-  const dc1WallMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.30 });
+  const dc1WallMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.34, depthWrite: false });
   const dc1Box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(112, 10, 30.5)), dc1WallMat);
-  dc1Box.position.set(10, 5, 34.25); S.add(dc1Box);
-  v3dRegZoneMat("dc1", dc1WallMat, 0.30, false, 0x475569, DC.lg);
+  dc1Box.position.set(10, 5, 34.25); dc1Box.renderOrder = 3; S.add(dc1Box);
+  v3dRegZoneMat("dc1", dc1WallMat, 0.34, false, 0x475569, DC.lg);
 
   addFloorLabel("DC1 · DOMESTIC TILES", 10, 26.2, 26, 3.2, DC.green, DC.greenT, "dc1", 38, 600);
 
-  // 6 Door signs spaced along FULL 112m DC1 front (Door 6 West -> Door 1 East!)
   [
     { x: -32, main: "D6" }, { x: -15, main: "D5" }, { x: 2, main: "D4" },
     { x:  19, main: "D3" }, { x:  36, main: "D2" }, { x: 52, main: "D1" }
@@ -7021,29 +7405,26 @@ function v3dBuildComplex() {
     addSign(d.main, "DOOR", d.x, 6.8, 18.85, 4.2, 1.8, DC.blue, DC.blueT, "dc1", true);
   });
 
-  // Two DC1 2-story glass offices (West near Door 6 + East near Door 1 / Guardhouse!)
-  const d1OffW = v3dGlass(6.2, 6.6, 6.6, DC.green, 0.18, DC.greenT, 0.78, 3.3, true, "dc1");
-  d1OffW.position.set(-42.5, 0, 22.8); S.add(d1OffW);
-  addSign("DC1 DATA", null, -42.5, 7.6, 19.3, 5.8, 1.3, DC.green, DC.greenT, "dc1", true);
+  const d1OffW = v3dGlass(6.2, 6.6, 6.6, DC.green, 0.22, DC.greenT, 0.84, 3.3, false, "dc1", 4);
+  d1OffW.position.set(-42.5, 0, 22.6); S.add(d1OffW);
+  addSign("DC1 DATA", null, -42.5, 7.6, 19.2, 5.8, 1.3, DC.green, DC.greenT, "dc1", true);
 
-  const d1OffE = v3dGlass(6.0, 6.2, 6.4, DC.dg, 0.18, DC.lg, 0.62, 3.1, false, "dc1");
-  d1OffE.position.set(62.4, 0, 22.8); S.add(d1OffE);
+  const d1OffE = v3dGlass(6.0, 6.2, 6.4, DC.dg, 0.22, DC.lg, 0.66, 3.1, false, "dc1", 4);
+  d1OffE.position.set(62.4, 0, 22.6); S.add(d1OffE);
 
-  // Open sorting lane line inside DC1 (z=19.8..24.2) + clear forklift cross-aisle at z = 26.2
   const d1SL = [-38, 0.06, 20.0, 56, 0.06, 20.0, -38, 0.06, 24.0, 56, 0.06, 24.0];
   const d1SLGeo = new THREE.BufferGeometry(); d1SLGeo.setAttribute("position", new THREE.Float32BufferAttribute(d1SL, 3));
-  const d1SLMat = new THREE.LineBasicMaterial({ color: DC.orange, transparent: true, opacity: 0.65 });
-  S.add(new THREE.LineSegments(d1SLGeo, d1SLMat));
+  const d1SLMat = new THREE.LineBasicMaterial({ color: DC.orange, transparent: true, opacity: 0.65, depthWrite: false });
+  const d1SLMesh = new THREE.LineSegments(d1SLGeo, d1SLMat); d1SLMesh.renderOrder = 1; S.add(d1SLMesh);
   v3dRegZoneMat("dc1", d1SLMat, 0.65);
 
   // =========================================================================
-  // ALL RACKS & DENSE DIGITAL CITY WIREFRAME PALLETS (DC1 + DC2 — Item 11!)
+  // ALL RACKS & DENSE DIGITAL CITY PALLETS (frustumCulled = false! — Item 3!)
   // =========================================================================
   const rackLabels = ["AZ|BA","AX|AY","AV|AW","AT|AU","AR|AS","AP|AQ","AN|AO","AL|AM","AJ|AK","AH|AI","AF|AG","AD|AE"];
   const dc1RackBoxes = [], dc2RackBoxes = [];
-  const stockData = []; // { x, y, z, sx, sy, sz, hex, zone }
+  const stockData = [];
 
-  // 12 DC1 Selective Rack Pairs (exact 8.0m pitch, width 2.2m, z = 29.5..43.5 -> 5.8m clear aisles!)
   DC1_RACKS_X.forEach((rx, i) => {
     dc1RackBoxes.push([rx, 4.4, (DC1_RACK_Z0 + DC1_RACK_Z1) / 2, 2.2, 8.8, DC1_RACK_Z1 - DC1_RACK_Z0]);
     addSign(rackLabels[i], null, rx, 9.4, DC1_RACK_Z0 - 0.1, 3.0, 1.0, 0x334155, DC.lg, "dc1", false);
@@ -7051,14 +7432,13 @@ function v3dBuildComplex() {
       for (let slot = 0; slot < 4; slot++) {
         if ((i * 7 + lv * 3 + slot) % 5 === 0) continue;
         stockData.push({
-          x: rx, y: 0.85 + lv * 1.72, z: DC1_RACK_Z0 + 1.8 + slot * 3.4,
+          x: rx, y: 0.85 + lv * 1.72, z: DC1_RACK_Z0 + 1.9 + slot * 3.6,
           sx: 1.72, sy: 1.12, sz: 2.1, hex: lv % 2 === 0 ? DC.blueT : DC.lg, zone: "dc1"
         });
       }
     }
   });
 
-  // 4 DC2 East High-Bay 5-Level Racks (x = 34, 42, 50, 58, z = -30..-16.5 — MASSIVE visual richness!)
   [34, 42, 50, 58].forEach((rx, i) => {
     dc2RackBoxes.push([rx, 4.2, -23.5, 2.4, 8.4, 13.5]);
     for (let lv = 0; lv < 5; lv++) {
@@ -7072,7 +7452,6 @@ function v3dBuildComplex() {
     }
   });
 
-  // DC2 Pick Up P80–P1 DENSE staging pallets (72 glowing pallets along back wall!)
   for (let col = 0; col < 18; col++) {
     const px = -31.8 + col * 4.65;
     for (let d = 0; d < 2; d++) {
@@ -7085,103 +7464,291 @@ function v3dBuildComplex() {
     }
   }
 
-  // DC2 Consolidate T28–T48 baseline staged pallets (gives immediate rich filled look even before simulation runs!)
   for (let lane = 0; lane < 11; lane++) {
     const lx = -27.0 + lane * 4.8;
     for (let r = 0; r < 2; r++) {
       if ((lane + r) % 4 === 0) continue;
       stockData.push({ x: lx, y: 0.58, z: -29.0 + r * 2.2, sx: 1.5, sy: 0.95, sz: 1.4, hex: DC.orange, zone: "consol" });
-      if ((lane * 3 + r) % 2 === 0) {
-        stockData.push({ x: lx, y: 1.62, z: -29.0 + r * 2.2, sx: 1.42, sy: 0.90, sz: 1.32, hex: DC.lg, zone: "consol" });
-      }
+      if ((lane * 3 + r) % 2 === 0) stockData.push({ x: lx, y: 1.62, z: -29.0 + r * 2.2, sx: 1.42, sy: 0.90, sz: 1.32, hex: DC.lg, zone: "consol" });
     }
   }
 
-  // DC2 Front Dock apron neat small ready-to-load stacks beside bays
-  [-21, -11, 4, 22, 42].forEach((bx, bi) => {
+  [-22, -12, 2, 18, 36].forEach((bx, bi) => {
     stockData.push({ x: bx, y: 0.58, z: -9.4, sx: 1.4, sy: 0.94, sz: 1.3, hex: DC.greenT, zone: "dock" });
     if (bi % 2 === 0) stockData.push({ x: bx + 1.8, y: 0.58, z: -9.4, sx: 1.4, sy: 0.94, sz: 1.3, hex: DC.lg, zone: "dock" });
   });
 
-  // Render Rack wireframes + translucent glass fills
   const addRackGroup = (boxes, zone, fillHex, edgeHex) => {
-    const fm = new THREE.MeshBasicMaterial({ color: fillHex, transparent: true, opacity: 0.10, depthWrite: false });
-    const em = new THREE.LineBasicMaterial({ color: edgeHex, transparent: true, opacity: 0.36, depthWrite: false });
+    const fm = new THREE.MeshBasicMaterial({ color: fillHex, transparent: true, opacity: 0.16, depthWrite: false });
+    const em = new THREE.LineBasicMaterial({ color: edgeHex, transparent: true, opacity: 0.44, depthWrite: false });
     const inst = new THREE.InstancedMesh(_v3dBOX, fm, boxes.length);
+    inst.frustumCulled = false; inst.renderOrder = 2;
     boxes.forEach((b, i) => { dummy.position.set(b[0], b[1], b[2]); dummy.scale.set(b[3], b[4], b[5]); dummy.updateMatrix(); inst.setMatrixAt(i, dummy.matrix); });
+    inst.instanceMatrix.needsUpdate = true;
     S.add(inst);
-    S.add(new THREE.LineSegments(v3dEdgesForBoxes(boxes), em));
-    v3dRegZoneMat(zone, fm, 0.10, false, fillHex, fillHex);
-    v3dRegZoneMat(zone, em, 0.36, false, edgeHex, edgeHex);
+    const eMesh = new THREE.LineSegments(v3dEdgesForBoxes(boxes), em);
+    eMesh.frustumCulled = false; eMesh.renderOrder = 3; S.add(eMesh);
+    v3dRegZoneMat(zone, fm, 0.16, false, fillHex, fillHex);
+    v3dRegZoneMat(zone, em, 0.44, false, edgeHex, edgeHex);
   };
   addRackGroup(dc1RackBoxes, "dc1", DC.blueM, DC.blueT);
   addRackGroup(dc2RackBoxes, "dock", DC.blueM, DC.blueT);
 
-  // Batch ALL static stock pallets into 1 translucent InstancedMesh + 1 crisp wireframe LineSegments!
-  const stMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.34, depthWrite: false });
+  const stMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, depthWrite: false });
   const stInst = new THREE.InstancedMesh(_v3dBOX, stMat, stockData.length);
-  const stCol = new THREE.Color();
-  const stEdgesList = [];
+  stInst.frustumCulled = false; stInst.renderOrder = 3;
+  const stCol = new THREE.Color(), stEdgesList = [];
   stockData.forEach((p, i) => {
     dummy.position.set(p.x, p.y, p.z); dummy.scale.set(p.sx, p.sy, p.sz); dummy.updateMatrix();
-    stInst.setMatrixAt(i, dummy.matrix);
-    stInst.setColorAt(i, stCol.setHex(p.hex));
+    stInst.setMatrixAt(i, dummy.matrix); stInst.setColorAt(i, stCol.setHex(p.hex));
     stEdgesList.push([p.x, p.y, p.z, p.sx, p.sy, p.sz]);
   });
   stInst.instanceMatrix.needsUpdate = true;
   if (stInst.instanceColor) stInst.instanceColor.needsUpdate = true;
   S.add(stInst);
-  const stEdgeMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.24, depthWrite: false });
+  const stEdgeMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.28, depthWrite: false });
   const stEdgeMesh = new THREE.LineSegments(v3dEdgesForBoxes(stEdgesList), stEdgeMat);
-  S.add(stEdgeMesh);
+  stEdgeMesh.frustumCulled = false; stEdgeMesh.renderOrder = 4; S.add(stEdgeMesh);
   v3d.stockFillInst = stInst; v3d.stockEdgeMesh = stEdgeMesh;
   v3d.themeMats.stockFill = stMat; v3d.themeMats.stockEdge = stEdgeMat;
 
   // =========================================================================
-  // FITTING WAREHOUSE (West of DC1, ST-05P / ST-06P Paper Flow)
+  // FITTING WAREHOUSE — 2-STORY PAPER & MINILOAD ASRS (Matches Sketch 1:1!)
+  //   Footprint: x = -82..-50 (32m), z = 19..49 (30m) | 1F: y=0..4.8, 2F: y=4.8..9.6
   // =========================================================================
-  const fitFloorMat = new THREE.MeshBasicMaterial({ color: 0x262523, transparent: true, opacity: 0.9 });
-  const fitFloor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), fitFloorMat);
-  fitFloor.rotation.x = -Math.PI / 2; fitFloor.position.set(-62, 0.02, 31); S.add(fitFloor);
+  const fitFloorMat = new THREE.MeshBasicMaterial({ color: 0x262523 });
+  const fitFloor = new THREE.Mesh(new THREE.PlaneGeometry(32, 30), fitFloorMat);
+  fitFloor.rotation.x = -Math.PI / 2; fitFloor.position.set(-66, 0.02, 34); fitFloor.renderOrder = 0; S.add(fitFloor);
   v3d.themeMats.fitFloor = fitFloorMat;
-  v3dRegZoneMat("fitting", fitFloorMat, 0.9, true, 0xedf0f5, 0x262523);
-  const fitWall = v3dGlass(24, 8.2, 24, DC.dg, 0.08, DC.lg, 0.36, 4.1, false, "fitting");
-  fitWall.position.set(-62, 0, 31); S.add(fitWall);
-  addFloorLabel("FITTING", -62, 31, 14, 3.0, 0x475569, DC.lg, "fitting", 40, 600);
+  v3dRegZoneMat("fitting", fitFloorMat, 1.0, true, 0xedf0f5, 0x262523);
 
-  // Subtle exterior Digital City silhouette blocks (ZERO trees, ZERO decor! — Item 10!)
+  // North exit apron connecting Fitting North Gate (x=-64, z=19) straight to Main Road (z=14) -> DC2!
+  const fitApronMat = new THREE.MeshBasicMaterial({ color: 0x232220 });
+  const fitApron = new THREE.Mesh(new THREE.PlaneGeometry(32, 5.0), fitApronMat);
+  fitApron.rotation.x = -Math.PI / 2; fitApron.position.set(-66, 0.025, 16.5); fitApron.renderOrder = 0; S.add(fitApron);
+  v3dRegZoneMat("fitting", fitApronMat, 1.0, true, 0xe2e8f0, 0x232220);
+
+  // Outer 2-story glass perimeter wireframe
+  const fitWallMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.36, depthWrite: false });
+  const fitShell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(32, 9.6, 30)), fitWallMat);
+  fitShell.position.set(-66, 4.8, 34); fitShell.renderOrder = 3; S.add(fitShell);
+  v3dRegZoneMat("fitting", fitWallMat, 0.36, false, 0x475569, DC.lg);
+
+  // North Exit Gate frame (facing DC2!)
+  const fitGate = v3dGlass(5.2, 4.2, 0.28, DC.red, 0.14, DC.red, 0.85, 2.1, false, "fitting", 4);
+  fitGate.position.set(-64.0, 0, 19.0); S.add(fitGate);
+  addSign("FITTING → DC2", "PAPER FLOW · 2F", -64.0, 10.6, 18.85, 9.2, 2.1, DC.orange, DC.orange, "fitting", true);
+
+  // --- FLOOR 1 (y = 0 .. 4.7) ---
+  // 1) Top-Left (NW): Office Fitting (x=-81.5..-73.0, z=19.6..26.6)
+  const fitOff = v3dGlass(8.4, 4.3, 6.8, DC.green, 0.18, DC.greenT, 0.86, 2.15, false, "fitting", 4);
+  fitOff.position.set(-77.3, 0, 23.0); S.add(fitOff);
+  addFloorLabel("OFFICE FITTING", -77.3, 23.0, 7.6, 2.0, DC.green, DC.greenT, "fitting", 32, 600);
+
+  // 2) Right beside Office: กระดาษ (Paper Print Desk / TO+DO station, x=-72.4..-67.6, z=19.8..24.4)
+  const paperRoom = v3dGlass(4.6, 3.6, 4.4, DC.cyan, 0.22, DC.cyan, 0.94, 1.8, false, "fitting", 4);
+  paperRoom.position.set(-70.0, 0, 22.0); S.add(paperRoom);
+  const paperDesk = v3dGlass(2.6, 1.0, 1.3, DC.white, 0.42, DC.cyan, 0.98, 0.52, false, "fitting", 5);
+  paperDesk.position.set(-70.0, 0, 22.2); S.add(paperDesk);
+  addFloorLabel("กระดาษ · PRINT", -70.0, 25.0, 6.6, 1.6, DC.blue, DC.cyan, "fitting", 32, 600);
+
+  // 3) Left-Mid below Office: (รอ) Waiting/Dispatch Staging Zone (x=-80.6..-73.4, z=28.0..34.8)
+  const waitFloorMat = new THREE.MeshBasicMaterial({ color: DC.red, transparent: true, opacity: 0.11, depthWrite: false });
+  const waitFloor = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 6.6), waitFloorMat);
+  waitFloor.rotation.x = -Math.PI / 2; waitFloor.position.set(-77.0, 0.05, 31.4); waitFloor.renderOrder = 1; S.add(waitFloor);
+  v3dRegZoneMat("fitting", waitFloorMat, 0.11);
+  const waitBord = v3dGlass(7.0, 0.18, 6.6, DC.red, 0.08, DC.red, 0.88, 0.09, false, "fitting", 2);
+  waitBord.position.set(-77.0, 0, 31.4); S.add(waitBord);
+  addFloorLabel("(รอ) DISPATCH", -76.4, 31.4, 6.2, 1.7, DC.red, 0xff6b64, "fitting", 32, 600);
+  // Staged pallets waiting in (รอ) (shifted slightly East to clear far-left staircase!)
+  [[-78.0, 30.0], [-75.8, 30.0], [-78.0, 32.8]].forEach(([px, pz]) => {
+    const wp = v3dGlass(1.3, 0.95, 1.3, DC.greenT, 0.45, DC.greenT, 0.92, 0.52, false, "fitting", 4);
+    wp.position.set(px, 0, pz); S.add(wp);
+  });
+
+  // 4) Center-Left: จัดของ (Packing & Sorting Zone — ST-06P, x=-71.8..-64.2, z=28.6..35.4)
+  const packFloorMat = new THREE.MeshBasicMaterial({ color: DC.orange, transparent: true, opacity: 0.12, depthWrite: false });
+  const packFloor = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 6.6), packFloorMat);
+  packFloor.rotation.x = -Math.PI / 2; packFloor.position.set(-68.0, 0.05, 32.0); packFloor.renderOrder = 1; S.add(packFloor);
+  v3dRegZoneMat("fitting", packFloorMat, 0.12);
+  const packBord = v3dGlass(7.2, 0.18, 6.6, DC.orange, 0.08, DC.orange, 0.90, 0.09, false, "fitting", 2);
+  packBord.position.set(-68.0, 0, 32.0); S.add(packBord);
+  // Two packing benches inside จัดของ
+  [-69.6, -66.4].forEach(bx => {
+    const tb = v3dGlass(1.4, 0.85, 3.6, DC.orange, 0.34, DC.orange, 0.90, 0.45, false, "fitting", 4);
+    tb.position.set(bx, 0, 32.0); S.add(tb);
+  });
+  addFloorLabel("จัดของ · PACK", -68.0, 36.2, 7.6, 1.7, DC.orange, DC.orange, "fitting", 34, 600);
+
+  // 5) Bottom-Left (SW): 5 Vertical Rows — ชั้นวางของใหญ่ (Storage Type 04/05, x=-79.4..-64.6, z=38.6..47.4)
+  const fitBigRacks = [];
+  const fitBigStock = [];
+  [-79.4, -75.7, -72.0, -68.3, -64.6].forEach((rx, ri) => {
+    fitBigRacks.push([rx, 2.05, 43.0, 1.25, 4.1, 8.6]);
+    for (let lv = 0; lv < 3; lv++) {
+      for (let sl = 0; sl < 3; sl++) {
+        if ((ri + lv + sl) % 4 === 0) continue;
+        fitBigStock.push([rx, 0.55 + lv * 1.28, 39.8 + sl * 3.1, 1.05, 0.85, 1.75]);
+      }
+    }
+  });
+  addRackGroup(fitBigRacks, "fitting", DC.dg, DC.lg);
+  const fbSMat = new THREE.MeshBasicMaterial({ color: DC.orange, transparent: true, opacity: 0.40, depthWrite: false });
+  const fbSInst = new THREE.InstancedMesh(_v3dBOX, fbSMat, fitBigStock.length);
+  fbSInst.frustumCulled = false; fbSInst.renderOrder = 3;
+  fitBigStock.forEach((b, i) => { dummy.position.set(b[0], b[1], b[2]); dummy.scale.set(b[3], b[4], b[5]); dummy.updateMatrix(); fbSInst.setMatrixAt(i, dummy.matrix); });
+  fbSInst.instanceMatrix.needsUpdate = true; S.add(fbSInst);
+  v3dRegZoneMat("fitting", fbSMat, 0.40);
+  addFloorLabel("ชั้นวางของใหญ่", -72.0, 48.2, 13.0, 1.8, 0x334155, DC.lg, "fitting", 36, 600);
+
+  // 6) Right Half (East 1F): 4 Tall Blue Automated Miniload ASRS Towers (x=-59.6..-51.8, z=27.5..47.2)
+  const fitMiniRacks = [];
+  const fitMiniTotes = [];
+  [-59.6, -57.0, -54.4, -51.8].forEach((rx, ri) => {
+    fitMiniRacks.push([rx, 2.25, 37.4, 1.15, 4.5, 18.8]);
+    for (let lv = 0; lv < 5; lv++) {
+      for (let sl = 0; sl < 7; sl++) {
+        if ((ri * 3 + lv * 2 + sl) % 5 === 0) continue;
+        fitMiniTotes.push([rx, 0.45 + lv * 0.82, 29.2 + sl * 2.7, 0.92, 0.52, 1.55]);
+      }
+    }
+  });
+  addRackGroup(fitMiniRacks, "fitting", DC.blueM, DC.cyan);
+  const fmTMat = new THREE.MeshBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.46, depthWrite: false });
+  const fmTInst = new THREE.InstancedMesh(_v3dBOX, fmTMat, fitMiniTotes.length);
+  fmTInst.frustumCulled = false; fmTInst.renderOrder = 3;
+  fitMiniTotes.forEach((b, i) => { dummy.position.set(b[0], b[1], b[2]); dummy.scale.set(b[3], b[4], b[5]); dummy.updateMatrix(); fmTInst.setMatrixAt(i, dummy.matrix); });
+  fmTInst.instanceMatrix.needsUpdate = true; S.add(fmTInst);
+  v3dRegZoneMat("fitting", fmTMat, 0.46);
+  // Miniload Front Pick Port (conveyor tote drop at North end z = 26.6!)
+  const mlPort = v3dGlass(8.6, 0.95, 1.6, DC.cyan, 0.34, DC.cyan, 0.95, 0.50, false, "fitting", 4);
+  mlPort.position.set(-55.7, 0, 26.5); S.add(mlPort);
+  addFloorLabel("MINILOAD AUTO", -55.7, 23.6, 10.5, 1.9, DC.blue, DC.cyan, "fitting", 34, 600);
+
+  // 2 Animated Miniload ASRS Shuttle Cranes gliding inside the 2 blue Miniload aisles!
+  v3d.fitCranes = [-58.3, -53.1].map((ax, ci) => {
+    const cr = new THREE.Group();
+    const mast = v3dGlass(0.45, 4.3, 0.45, DC.cyan, 0.35, DC.white, 0.95, 2.15, false, "fitting", 5);
+    cr.add(mast);
+    const shuttle = v3dGlass(0.85, 0.55, 1.25, DC.orange, 0.60, DC.white, 0.98, 1.4, false, "fitting", 6);
+    cr.add(shuttle);
+    cr.position.set(ax, 0, 36);
+    cr.userData = { ax, shuttle, phase: ci * 1.9 };
+    S.add(cr);
+    return cr;
+  });
+
+  // Fitting 1F -> 2F Staircase at FAR-LEFT corner of Red (รอ) zone, climbing BACK/South (Red -> Orange!)
+  for (let st = 0; st < 9; st++) {
+    const step = v3dGlass(1.6, 0.14, 0.78, DC.lg, 0.38, DC.white, 0.90, 0.48 + st * 0.50, false, "fitting", 5);
+    step.position.set(-80.9, 0, 28.4 + st * 0.84); S.add(step);
+  }
+  const fLand = v3dGlass(1.7, 0.18, 1.2, DC.orange, 0.35, DC.white, 0.92, 4.78, false, "fitting", 5);
+  fLand.position.set(-80.9, 0, 36.2); S.add(fLand);
+  const fRailPts = [-81.65, 1.25, 28.4, -81.65, 5.65, 36.2, -80.15, 1.25, 28.4, -80.15, 5.65, 36.2];
+  const frGeo = new THREE.BufferGeometry(); frGeo.setAttribute("position", new THREE.Float32BufferAttribute(fRailPts, 3));
+  const frMat = new THREE.LineBasicMaterial({ color: DC.orange, transparent: true, opacity: 0.88, depthWrite: false });
+  const frMesh = new THREE.LineSegments(frGeo, frMat); frMesh.renderOrder = 6; S.add(frMesh);
+  v3dRegZoneMat("fitting", frMat, 0.88);
+
+  // Glowing Red Floor Dispatch Curve inside Fitting: (รอ) -> curve NE -> Exit North Gate -> DC2!
+  const fitOutCurve = v3dRoundedPath([
+    [-77.0, 0.10, 31.4], [-72.0, 0.10, 26.8], [-64.0, 0.10, 24.0], [-64.0, 0.10, 16.5], [-31.5, 0.10, 16.5], [-31.5, 0.10, -11.4]
+  ], 2.4, false);
+  const fitOutTex = v3dMakeFlowStripeTex("#ed0100"); fitOutTex.repeat.set(16, 1);
+  const fitOutTube = new THREE.Mesh(
+    new THREE.TubeGeometry(fitOutCurve, 120, 0.15, 5, false),
+    new THREE.MeshBasicMaterial({ map: fitOutTex, transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  fitOutTube.renderOrder = 2; S.add(fitOutTube);
+  v3d.fitOutTex = fitOutTex;
+
+  // --- FLOOR 2 (y = 4.8 .. 9.6): Large Storage Room + Dense Racks + Right Corner Vault! ---
+  const f2G = new THREE.Group();
+  v3d.fit2FGroup = f2G;
+  // Translucent glass mezzanine floor slab at y = 4.80 (toggleable via 'Fit 2F' button!)
+  const f2Slab = v3dGlass(31.8, 0.24, 29.8, DC.dg, 0.22, DC.lg, 0.72, 4.80, false, "fitting", 4);
+  f2Slab.position.set(-66, 0, 34); f2G.add(f2Slab);
+
+  // 8 Dense Vertical Shelving Racks across Upper/North Half of 2F (z = 21.0..30.6)
+  const f2Racks = [];
+  const f2Stock = [];
+  [-79.6, -76.0, -72.4, -68.8, -65.2, -61.6, -58.0, -54.4].forEach((rx, ri) => {
+    f2Racks.push([rx, 6.85, 25.8, 1.05, 3.7, 9.2]);
+    for (let lv = 0; lv < 3; lv++) {
+      for (let sl = 0; sl < 3; sl++) {
+        if ((ri * 3 + lv + sl) % 5 === 0) continue;
+        f2Stock.push([rx, 5.45 + lv * 1.15, 22.6 + sl * 3.1, 0.88, 0.72, 1.75]);
+      }
+    }
+  });
+  // 3 Mid-Right Vertical Racks on 2F (z = 32.4..38.8)
+  [-61.6, -58.0, -54.4].forEach((rx, ri) => {
+    f2Racks.push([rx, 6.85, 35.6, 1.05, 3.7, 6.2]);
+    for (let lv = 0; lv < 3; lv++) {
+      for (let sl = 0; sl < 2; sl++) {
+        f2Stock.push([rx, 5.45 + lv * 1.15, 34.0 + sl * 3.1, 0.88, 0.72, 1.75]);
+      }
+    }
+  });
+  const f2RFm = new THREE.MeshBasicMaterial({ color: DC.blueM, transparent: true, opacity: 0.14, depthWrite: false });
+  const f2REm = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.46, depthWrite: false });
+  const f2RInst = new THREE.InstancedMesh(_v3dBOX, f2RFm, f2Racks.length);
+  f2RInst.frustumCulled = false; f2RInst.renderOrder = 4;
+  f2Racks.forEach((b, i) => { dummy.position.set(b[0], b[1], b[2]); dummy.scale.set(b[3], b[4], b[5]); dummy.updateMatrix(); f2RInst.setMatrixAt(i, dummy.matrix); });
+  f2RInst.instanceMatrix.needsUpdate = true; f2G.add(f2RInst);
+  const f2REdge = new THREE.LineSegments(v3dEdgesForBoxes(f2Racks), f2REm);
+  f2REdge.frustumCulled = false; f2REdge.renderOrder = 5; f2G.add(f2REdge);
+  v3dRegZoneMat("fitting", f2RFm, 0.14); v3dRegZoneMat("fitting", f2REm, 0.46);
+
+  const f2SFm = new THREE.MeshBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.36, depthWrite: false });
+  const f2SInst = new THREE.InstancedMesh(_v3dBOX, f2SFm, f2Stock.length);
+  f2SInst.frustumCulled = false; f2SInst.renderOrder = 5;
+  f2Stock.forEach((b, i) => { dummy.position.set(b[0], b[1], b[2]); dummy.scale.set(b[3], b[4], b[5]); dummy.updateMatrix(); f2SInst.setMatrixAt(i, dummy.matrix); });
+  f2SInst.instanceMatrix.needsUpdate = true; f2G.add(f2SInst);
+  v3dRegZoneMat("fitting", f2SFm, 0.36);
+
+  // Bottom/South Enclosed 2F Storage Room (x=-77..-51, z=40.6..48.2) + Right Corner Sub-Room (x=-61..-51)!
+  const f2RoomMain = v3dGlass(25.6, 4.1, 7.4, DC.dg, 0.14, DC.lg, 0.72, 7.0, false, "fitting", 4);
+  f2RoomMain.position.set(-64.0, 0, 44.4); f2G.add(f2RoomMain);
+  // Highlighted Right-Corner Storage Room (ห้องมุมขวาชั้น 2!)
+  const f2CornerRoom = v3dGlass(10.0, 4.1, 7.2, DC.pink, 0.16, DC.pink, 0.88, 7.0, false, "fitting", 5);
+  f2CornerRoom.position.set(-56.2, 0, 44.4); f2G.add(f2CornerRoom);
+  // Stored inventory bins/crates inside the 2F south room & corner room (matching circles/ovals in sketch ②!)
+  [[-74.0, 43.2], [-74.0, 45.8], [-69.5, 43.2], [-69.5, 45.8], [-64.5, 43.2], [-64.5, 45.8],
+   [-58.5, 43.0], [-58.5, 45.8], [-53.8, 43.0], [-53.8, 45.8]].forEach(([ix, iz], idx) => {
+    const col = idx >= 6 ? DC.pink : DC.orange;
+    const item = v3dGlass(2.1, 1.35, 1.55, col, 0.36, col, 0.90, 5.65, false, "fitting", 5);
+    item.position.set(ix, 0, iz); f2G.add(item);
+  });
+  const f2LblMat = new THREE.MeshBasicMaterial({
+    map: v3dCrispTextTex("2F STORAGE ROOM · ห้องเก็บของชั้น 2 + มุมขวา", "#dce0e1", 768, 96, 34, 600),
+    color: DC.lg, transparent: true, opacity: 0.78, depthWrite: false
+  });
+  const f2Lbl = new THREE.Mesh(new THREE.PlaneGeometry(24, 2.6), f2LblMat);
+  f2Lbl.rotation.x = -Math.PI / 2; f2Lbl.position.set(-64.5, 5.05, 39.2); f2Lbl.renderOrder = 6; f2G.add(f2Lbl);
+  v3d.wireSigns.push({ mat: f2LblMat, lightHex: 0x1e293b, darkHex: DC.lg, baseOp: 0.78 });
+  v3dRegZoneMat("fitting", f2LblMat, 0.78);
+
+  S.add(f2G);
+
+  // Digital City subtle silhouette blocks (no trees, no roof!)
   const ctxBlocks = [
-    [-25, 3.8, -82, 46, 7.6, 18],
-    [ 38, 3.8, -82, 42, 7.6, 18],
-    [-20, 4.2,  68, 56, 8.4, 20],
-    [ 46, 4.0,  68, 42, 8.0, 20]
+    [-25, 3.8, -82, 46, 7.6, 18], [ 38, 3.8, -82, 42, 7.6, 18],
+    [-20, 4.2,  68, 56, 8.4, 20], [ 46, 4.0,  68, 42, 8.0, 20]
   ];
   const ctxMat = new THREE.MeshBasicMaterial({ color: DC.dg, transparent: true, opacity: 0.07, depthWrite: false });
   const ctxEdgeMat = new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.12, depthWrite: false });
   ctxBlocks.forEach(b => {
-    const m = new THREE.Mesh(_v3dBOX, ctxMat); m.scale.set(b[3], b[4], b[5]); m.position.set(b[0], b[1], b[2]); S.add(m);
+    const m = new THREE.Mesh(_v3dBOX, ctxMat); m.scale.set(b[3], b[4], b[5]); m.position.set(b[0], b[1], b[2]); m.renderOrder = 1; S.add(m);
   });
-  S.add(new THREE.LineSegments(v3dEdgesForBoxes(ctxBlocks), ctxEdgeMat));
+  const ctxE = new THREE.LineSegments(v3dEdgesForBoxes(ctxBlocks), ctxEdgeMat); ctxE.renderOrder = 2; S.add(ctxE);
   v3d.themeMats.ctxFill = ctxMat; v3d.themeMats.ctxEdge = ctxEdgeMat;
 
-  // Toggleable Roof Truss Wireframe (spans DC2 + Road + DC1 apron)
-  v3d.roofGroup = new THREE.Group();
-  const rSheet = new THREE.Mesh(
-    new THREE.BoxGeometry(114, 0.18, 64),
-    new THREE.MeshBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.05, depthWrite: false })
-  );
-  rSheet.position.set(10, 10.2, -14); v3d.roofGroup.add(rSheet);
-  const rLines = [];
-  for (let x = -46; x <= 66; x += 12) rLines.push(x, 10.3, -46, x, 10.3, 18);
-  for (let z = -46; z <= 18; z += 10) rLines.push(-46, 10.3, z, 66, 10.3, z);
-  const rGeo = new THREE.BufferGeometry(); rGeo.setAttribute("position", new THREE.Float32BufferAttribute(rLines, 3));
-  v3d.roofGroup.add(new THREE.LineSegments(rGeo, new THREE.LineBasicMaterial({ color: DC.lg, transparent: true, opacity: 0.28 })));
-  v3d.roofGroup.visible = v3d.roofVisible;
-  S.add(v3d.roofGroup);
-
-  // Dynamic Queue InstancedMeshes (glowing translucent cubes — live Line Balancing!)
-  const bMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.68, depthWrite: false });
+  // Dynamic Queue InstancedMesh (frustumCulled = false, renderOrder = 5!)
+  const bMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, depthWrite: false });
   v3d.boxInst = new THREE.InstancedMesh(_v3dBOX, bMat, MAX_STACK_BOXES);
+  v3d.boxInst.frustumCulled = false; v3d.boxInst.renderOrder = 5;
   v3d.boxInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   v3d.boxInst.setColorAt(0, new THREE.Color(DC.greenT));
   v3d.boxInst.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -7192,47 +7759,61 @@ function v3dBuildComplex() {
   v3d.beamGroup = new THREE.Group(); S.add(v3d.beamGroup);
 }
 
-/* ---------- Build All Rounded-Arc Vehicle Paths & Fleet (Items 2, 4, 5, 6, 9!) ---------- */
+/* ---------- Build Rounded-Arc Paths & Fleet (Items 2 & 5!) ---------- */
 function v3dBuildFleet() {
   const S = v3d.scene;
   v3d.vehiclePickTargets = [];
 
-  // 1) MILK RUN PATH (DC1 apron -> cross road straight North at x=-31.5 -> D16 / ST-08 inside DC2 -> Consolidate -> back!)
+  // 1) MILK RUN PATH
   v3d.paths.mrSmart = v3dRoundedPath([
-    [  4.0, 0.08,  23.8],
-    [ -15.0, 0.08, 23.8],
-    [ -15.0, 0.08, 16.5],
-    [ -31.5, 0.08, 16.5],
-    [ -31.5, 0.08, -11.4], // Straight into DC2 Door 16 right beside ST-08!
-    [  -6.0, 0.08, -11.4],
-    [  -6.0, 0.08, -14.2],
-    [ -27.5, 0.08, -14.2],
-    [ -27.5, 0.08, -11.4],
-    [ -31.5, 0.08, -11.4],
-    [ -31.5, 0.08,  16.5],
-    [   4.0, 0.08,  16.5]
+    [  4.0, 0.08,  23.8], [-15.0, 0.08,  23.8], [-15.0, 0.08,  16.5], [-31.5, 0.08,  16.5],
+    [-31.5, 0.08, -11.4], [ -6.0, 0.08, -11.4], [ -6.0, 0.08, -14.2], [-27.5, 0.08, -14.2],
+    [-27.5, 0.08, -11.4], [-31.5, 0.08, -11.4], [-31.5, 0.08,  16.5], [  4.0, 0.08,  16.5]
   ], 1.8, true);
-
   v3d.paths.mrPaper = v3dRoundedPath([
-    [-57.0, 0.08,  22.5],
-    [-57.0, 0.08,  16.5],
-    [-31.5, 0.08,  16.5],
-    [-31.5, 0.08, -11.4],
-    [ -6.0, 0.08, -11.4],
-    [ -6.0, 0.08, -14.2],
-    [-27.5, 0.08, -14.2],
-    [-31.5, 0.08, -11.4],
-    [-31.5, 0.08,  16.5],
-    [-57.0, 0.08,  16.5]
+    [-77.0, 0.08,  31.4], [-72.0, 0.08,  26.8], [-64.0, 0.08,  24.0], [-64.0, 0.08,  16.5],
+    [-31.5, 0.08,  16.5], [-31.5, 0.08, -11.4], [ -6.0, 0.08, -11.4], [ -6.0, 0.08, -14.2],
+    [-27.5, 0.08, -14.2], [-31.5, 0.08, -11.4], [-31.5, 0.08,  16.5], [-64.0, 0.08,  16.5],
+    [-64.0, 0.08,  25.5], [-74.0, 0.08,  27.5]
   ], 1.8, true);
 
-  const mrTex = v3dMakeFlowStripeTex("#35c27a");
-  mrTex.repeat.set(22, 1);
+  // Dedicated Fitting Floor-1 Pickers (Paper Desk -> Big Racks / Miniload -> จัดของ -> (รอ)!)
+  const fitPickerLoops = [
+    // Picker 1: กระดาษ -> ชั้นวางของใหญ่ aisle -> จัดของ -> (รอ) -> back to กระดาษ
+    v3dRoundedPath([
+      [-70.0, 0.08, 25.0], [-73.8, 0.08, 27.5], [-73.8, 0.08, 43.0],
+      [-73.8, 0.08, 36.8], [-68.0, 0.08, 35.8], [-68.0, 0.08, 32.0],
+      [-77.0, 0.08, 31.4], [-72.2, 0.08, 27.0]
+    ], 1.1, true),
+    // Picker 2: กระดาษ -> Miniload Auto port -> จัดของ -> (รอ) -> back to กระดาษ
+    v3dRoundedPath([
+      [-69.0, 0.08, 24.8], [-62.0, 0.08, 25.8], [-55.7, 0.08, 25.8],
+      [-62.0, 0.08, 30.8], [-68.0, 0.08, 32.0], [-76.5, 0.08, 31.4],
+      [-72.0, 0.08, 26.8]
+    ], 1.1, true),
+    // Picker 3: กระดาษ -> ชั้นวางของใหญ่ east aisle -> จัดของ -> (รอ)
+    v3dRoundedPath([
+      [-70.0, 0.08, 25.0], [-66.5, 0.08, 27.0], [-66.5, 0.08, 42.5],
+      [-66.5, 0.08, 36.6], [-68.0, 0.08, 32.0], [-76.8, 0.08, 32.0],
+      [-72.0, 0.08, 27.0]
+    ], 1.1, true)
+  ];
+  v3d.fitPickers = fitPickerLoops.map((path, pi) => {
+    const mesh = v3dMakeDCPickerCart();
+    S.add(mesh);
+    return { mesh, path, phase: pi * 0.33 };
+  });
+
+  // Always-visible Fitting Shuttle Forklift running from (รอ) -> DC2 Door 16!
+  v3d.fitShuttle = v3dMakeDCForklift(DC.red, true, null);
+  S.add(v3d.fitShuttle);
+
+  const mrTex = v3dMakeFlowStripeTex("#35c27a"); mrTex.repeat.set(22, 1);
   const mrTube = new THREE.Mesh(
     new THREE.TubeGeometry(v3d.paths.mrSmart, 220, 0.14, 5, true),
     new THREE.MeshBasicMaterial({ map: mrTex, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })
   );
-  S.add(mrTube);
+  mrTube.renderOrder = 2; S.add(mrTube);
   v3d.mrFloorTex = mrTex;
 
   const pinsWrap = document.getElementById("v3d-pins");
@@ -7241,183 +7822,192 @@ function v3dBuildFleet() {
     const f = v3dMakeDCForklift(DC.orange, true, { type: "mr", idx: i, id: `MR-${i + 1}` });
     f.visible = false; S.add(f); v3d.milkRunForks.push(f);
     if (pinsWrap) {
-      const el = document.createElement("div");
-      el.className = "v3d-pin is-fork";
+      const el = document.createElement("div"); el.className = "v3d-pin is-fork";
       el.innerHTML = `<div class="p-pill">MR-${i + 1}</div><div class="p-stem"></div>`;
       el.style.display = "none"; pinsWrap.appendChild(el); v3d.forkPinEls.push(el);
     }
   }
 
-  // 2) DC1 FORKLIFTS (Item 2 — GUARANTEED STRICTLY IN CLEAR AISLES, ZERO RACK CLIPPING!)
-  const dc1Routes = [
-    [DC1_AISLES_X[1], DC1_AISLES_X[3]],  // -22 & -6
-    [DC1_AISLES_X[3], DC1_AISLES_X[5]],  //  -6 & +10
-    [DC1_AISLES_X[6], DC1_AISLES_X[8]],  // +18 & +34
-    [DC1_AISLES_X[8], DC1_AISLES_X[10]]  // +34 & +50
+  // 2) DC1 REACH TRUCKS — FRONT-IN -> PICK -> REVERSE STRAIGHT BACK OUT TO FRONT! (Item 2!)
+  const dc1Specs = [
+    { aisleX: DC1_AISLES_X[1],  stageX: -14, pickZ: 38.5, initS: "enter",   p: 0.30 }, // aisle -22
+    { aisleX: DC1_AISLES_X[4],  stageX:   6, pickZ: 35.5, initS: "reverse", p: 0.40 }, // aisle +2
+    { aisleX: DC1_AISLES_X[7],  stageX:  22, pickZ: 40.0, initS: "pick",    p: 0.50 }, // aisle +26
+    { aisleX: DC1_AISLES_X[9],  stageX:  38, pickZ: 36.5, initS: "drop",    p: 0.25 }  // aisle +42
   ];
-  v3d.paths.dc1 = dc1Routes.map(([ax1, ax2]) => v3dRoundedPath([
-    [ax1, 0.08, DC1_CROSS_F_Z],
-    [ax1, 0.08, DC1_CROSS_B_Z],
-    [ax2, 0.08, DC1_CROSS_B_Z],
-    [ax2, 0.08, DC1_CROSS_F_Z]
-  ], 1.6, true));
-  v3d.dc1Forks = [];
-  for (let i = 0; i < 4; i++) {
-    const f = v3dMakeDCForklift(DC.blueT, false, null);
-    f.userData.rot = 0;
-    f.visible = false; S.add(f); v3d.dc1Forks.push(f);
-  }
+  v3d.dc1States = dc1Specs.map((sp, i) => {
+    const mesh = v3dMakeDCForklift(DC.blueT, false, null);
+    mesh.visible = false; S.add(mesh);
+    // Enter aisle smoothly from front staging line -> front cross-aisle -> deep into clear aisle!
+    const enterPath = v3dRoundedPath([
+      [sp.stageX, 0.08, 22.4],
+      [sp.stageX, 0.08, DC1_FRONT_Z],
+      [sp.aisleX, 0.08, DC1_FRONT_Z],
+      [sp.aisleX, 0.08, sp.pickZ]
+    ], 1.5, false);
+    // Reverse straight back out North to front cross-aisle (NEVER loops behind back wall!)
+    const revPath = new THREE.CurvePath();
+    revPath.add(new THREE.LineCurve3(
+      new THREE.Vector3(sp.aisleX, 0.08, sp.pickZ),
+      new THREE.Vector3(sp.aisleX, 0.08, DC1_FRONT_Z)
+    ));
+    // Return along front cross-aisle to drop pallet at front sorting zone!
+    const dropPath = v3dRoundedPath([
+      [sp.aisleX, 0.08, DC1_FRONT_Z],
+      [sp.stageX, 0.08, DC1_FRONT_Z],
+      [sp.stageX, 0.08, 22.4]
+    ], 1.5, false);
+    return { idx: i, mesh, sp, enterPath, revPath, dropPath, state: sp.initS, prog: sp.p };
+  });
 
-  // 3) DC2 INTERIOR PICK UP FORKLIFTS (3 visible forklifts running clear cross-aisle z=-34.2!)
-  const puRoutes = [
-    [-26, -6], [-4, 16], [14, 28]
-  ];
-  v3d.paths.dc2Pick = puRoutes.map(([x1, x2]) => v3dRoundedPath([
-    [x1, 0.08, -34.2], [x2, 0.08, -34.2],
-    [x2, 0.08, -39.0], [x1, 0.08, -39.0]
+  // 3) DC2 INTERIOR PICK UP FORKLIFTS (3 lively forklifts in clear cross-aisle z = -34.2)
+  v3d.paths.dc2Pick = [[-26, -6], [-4, 16], [14, 28]].map(([x1, x2]) => v3dRoundedPath([
+    [x1, 0.08, -34.2], [x2, 0.08, -34.2], [x2, 0.08, -39.0], [x1, 0.08, -39.0]
   ], 1.5, true));
   v3d.dc2PickForks = [];
   for (let i = 0; i < 3; i++) {
-    const f = v3dMakeDCForklift(DC.cyan, true, null);
-    f.userData.rot = 0; S.add(f); v3d.dc2PickForks.push(f);
+    const f = v3dMakeDCForklift(DC.cyan, true, null); S.add(f); v3d.dc2PickForks.push(f);
   }
 
-  // 4) DC2 FRONT DOCK LOADING FORKLIFTS (4 forklifts shuttling T28–T48 / East Racks <-> parallel trucks!)
-  v3d.paths.dc2Load = V3D_DOCK_BAYS.map((bay, i) => v3dRoundedPath([
-    [bay.x - 1.5, 0.08, -14.2],
-    [bay.x - 1.5, 0.08,  -9.1],
-    [bay.x + 2.2, 0.08,  -9.1],
-    [bay.x + 2.2, 0.08, -14.2]
+  // 4) DC2 FRONT DOCK LOADING FORKLIFTS (3 forklifts matching 3 parallel bays!)
+  v3d.paths.dc2Load = V3D_DOCK_BAYS.map(bay => v3dRoundedPath([
+    [bay.x - 1.5, 0.08, -14.2], [bay.x - 1.5, 0.08, -9.1],
+    [bay.x + 2.2, 0.08,  -9.1], [bay.x + 2.2, 0.08, -14.2]
   ], 1.2, true));
   v3d.dc2LoadForks = [];
-  for (let i = 0; i < 4; i++) {
-    const f = v3dMakeDCForklift(DC.pink, true, null);
-    f.userData.rot = 0; f.visible = false; S.add(f); v3d.dc2LoadForks.push(f);
+  for (let i = 0; i < V3D_DOCK_BAYS.length; i++) {
+    const f = v3dMakeDCForklift(DC.pink, true, null); f.visible = false; S.add(f); v3d.dc2LoadForks.push(f);
   }
 
-  // 5) DELIVERY TRUCKS: Single East Gate IN (Left/DC1 z=+9.4) -> West U-Turn (R=7.6m!) ->
-  //    Parallel Dock Bay (z=-5.9, tight beside DC2!) -> Smooth S-merge -> Weighbridge (x=56, z=-0.6) ->
-  //    OUT (Right/DC2 z=-0.6) past Center Guardhouse! (Items 4, 5, 9, 12!)
+  // 5) 3 DELIVERY TRUCKS (Item 5: 3 bays only + weigh on Middle-Road Weighbridge at x=-3.0, z=+3.6!)
   v3d.truckStates = []; v3d.truckPinEls = [];
   V3D_DOCK_BAYS.forEach((bay, i) => {
     const mesh = v3dMakeDCTruck({ type: "truck", idx: i, id: `TRK-0${i + 1}`, bay: bay.id });
-    mesh.userData.rot = Math.PI / 2;
-    S.add(mesh);
+    mesh.userData.rot = Math.PI / 2; S.add(mesh);
 
-    // Precompute exact smooth tangent-continuous segments for this truck's assigned parallel bay!
-    // IN -> U-turn -> Parallel Bay
+    // All trucks enter DC1 side -> roll directly over DC1-side Weighbridge (-3, +12.1) -> West U-turn -> Parallel Bay -> Exit East (-1.2)!
     const arrivePath = v3dRoundedPath([
-      [104, 0.08,  9.4],
-      [-28, 0.08,  9.4],
-      [-37, 0.08,  1.7], // wide rounded turnaround well inside west yard!
-      [-28, 0.08, -5.9],
-      [bay.x, 0.08, -5.9]
-    ], 6.4, false);
-
-    // Parallel Bay -> gentle diagonal merge to Outbound lane -> Weighbridge -> Guardhouse -> OUT!
+      [132, 0.08, 10.6], [16, 0.08, 10.6], [7, 0.08, 12.1], [-13, 0.08, 12.1],
+      [-28, 0.08, 10.2], [-37, 0.08, 2.0], [-28, 0.08, -5.9], [bay.x, 0.08, -5.9]
+    ], 5.2, false);
     const exitPath = v3dRoundedPath([
-      [bay.x, 0.08, -5.9],
-      [Math.min(43, bay.x + 8), 0.08, -5.9],
-      [48, 0.08, -0.6],
-      [56, 0.08, -0.6], // Weighbridge!
-      [78, 0.08, -0.6], // Past DC2 side of Center Guardhouse!
-      [104, 0.08, -0.6]
-    ], 5.6, false);
+      [bay.x, 0.08, -5.9], [bay.x + 9, 0.08, -5.9], [bay.x + 19, 0.08, -1.2], [104, 0.08, -1.2], [132, 0.08, -1.2]
+    ], 5.2, false);
 
     const initStates = [
-      { s: "loading",  p: 0.35 },
-      { s: "loading",  p: 0.72 },
-      { s: "arriving", p: 0.42 },
-      { s: "exiting",  p: 0.34 }
+      { s: "loading",  p: 0.45 },
+      { s: "loading",  p: 0.78 },
+      { s: "arriving", p: 0.35 }
     ];
     const st = {
-      idx: i, id: `TRK-0${i + 1}`, bay, mesh,
-      arrivePath, exitPath,
-      state: initStates[i].s,
-      prog: initStates[i].p,
-      rot: Math.PI / 2,
-      loadTotal: 6 + (i % 3) * 2
+      idx: i, id: `TRK-0${i + 1}`, bay, mesh, arrivePath, exitPath,
+      state: initStates[i].s, prog: initStates[i].p, loadTotal: 6 + (i % 3) * 2
     };
     v3d.truckStates.push(st);
     if (pinsWrap) {
-      const el = document.createElement("div");
-      el.className = "v3d-pin is-truck";
+      const el = document.createElement("div"); el.className = "v3d-pin is-truck";
       el.innerHTML = `<div class="p-pill"><div class="t-top"><b>${st.id}</b><span>${bay.short}</span></div><div class="t-bar"><b style="width:0%"></b></div></div><div class="p-stem"></div>`;
       el.style.display = "none"; pinsWrap.appendChild(el); v3d.truckPinEls.push(el);
     }
   });
 
-  // 6) EXTERNAL PICKUP TRUCKS (Item 6: strictly OUTSIDE North wall of DC2, reversing tail-first into slots!)
+  // 6) EXTERNAL PICKUP TRUCKS (Outside North DC2 wall z = -48.0, reversing tail-first into bays!)
   v3d.parkedPickups = [];
   [0, 2, 4, 7].forEach(slotIdx => {
     const sl = V3D_PICKUP_SLOTS[slotIdx];
     const pk = v3dMakeDCPickup();
-    pk.position.set(sl.x, 0.05, sl.slotZ);
-    pk.rotation.y = Math.PI; // Facing North (-Z) outward, tail bed flush to DC2 North wall (+Z)!
-    S.add(pk);
+    pk.position.set(sl.x, 0.05, sl.slotZ); pk.rotation.y = Math.PI; S.add(pk);
     v3d.parkedPickups.push(pk);
   });
 
-  // 2 animated pickups performing TRUE reverse-parking maneuvers on smooth arcs!
   v3d.pickupStates = [1, 5].map((slotIdx, ai) => {
     const sl = V3D_PICKUP_SLOTS[slotIdx];
-    const mesh = v3dMakeDCPickup();
-    S.add(mesh);
-    // Forward drive in from East along north exterior road, passing just west of slot
-    const driveIn = v3dRoundedPath([
-      [73.5, 0.05, -62.2],
-      [sl.x - 9.0, 0.05, -62.2]
-    ], 3.0, false);
-    // Smooth arc used IN REVERSE (backing South +Z tail-first into slotZ!)
-    // Start tangent West -> tail curves smoothly down into slotZ facing North (-Z)!
+    const mesh = v3dMakeDCPickup(); S.add(mesh);
+    const driveIn = v3dRoundedPath([[96.5, 0.05, -62.2], [sl.x - 9.0, 0.05, -62.2]], 3.0, false);
     const revArc = new THREE.CurvePath();
     revArc.add(new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(sl.x - 9.0, 0.05, -62.2),
-      new THREE.Vector3(sl.x, 0.05, -62.2),
-      new THREE.Vector3(sl.x, 0.05, sl.slotZ)
+      new THREE.Vector3(sl.x - 9.0, 0.05, -62.2), new THREE.Vector3(sl.x, 0.05, -62.2), new THREE.Vector3(sl.x, 0.05, sl.slotZ)
     ));
-    // Forward pull-out arc (nose drives out North, curves East toward East connector!)
     const driveOut = new THREE.CurvePath();
     driveOut.add(new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(sl.x, 0.05, sl.slotZ),
-      new THREE.Vector3(sl.x, 0.05, -62.2),
-      new THREE.Vector3(sl.x + 9.0, 0.05, -62.2)
+      new THREE.Vector3(sl.x, 0.05, sl.slotZ), new THREE.Vector3(sl.x, 0.05, -62.2), new THREE.Vector3(sl.x + 9.0, 0.05, -62.2)
     ));
-    driveOut.add(new THREE.LineCurve3(
-      new THREE.Vector3(sl.x + 9.0, 0.05, -62.2),
-      new THREE.Vector3(73.5, 0.05, -62.2)
-    ));
-    return { mesh, sl, driveIn, revArc, driveOut, state: ai === 0 ? "reversing" : "loading", prog: 0.25, rot: -Math.PI / 2 };
+    driveOut.add(new THREE.LineCurve3(new THREE.Vector3(sl.x + 9.0, 0.05, -62.2), new THREE.Vector3(96.5, 0.05, -62.2)));
+    return { mesh, sl, driveIn, revArc, driveOut, state: ai === 0 ? "reversing" : "loading", prog: 0.25 };
   });
+
+  // 7) EASTER EGG: ป้าอ้อย (Pa Aoi) — Walks & Sweeps across 1F, Staircase, and 2F of Main Office!
+  v3d.paAoi = v3dMakePaAoi();
+  const OX = 78.0, OZ = -16.0;
+  v3d.paAoi.position.set(OX - 0.3, 0.02, OZ + 5.2);
+  S.add(v3d.paAoi);
+  if (pinsWrap) {
+    const aEl = document.createElement("div"); aEl.className = "v3d-pin is-aoi";
+    aEl.innerHTML = `<div class="p-pill">ป้าอ้อย · 1F</div><div class="p-stem"></div>`;
+    aEl.style.display = "none"; pinsWrap.appendChild(aEl);
+    v3d.paAoiPinEl = aEl;
+  }
+  const wp = (lx, ly, lz) => [OX + lx, ly, OZ + lz];
+  v3d.paAoiRoute = [
+    { type: "sweep", at: wp(-0.3, 0.02,  5.2), yaw:  0.0,  dur: 3.4, floor: "1F", status: "1F · กวาดหน้าโต๊ะ Info" },
+    { type: "walk",  a:  wp(-0.3, 0.02,  5.2), b: wp(-4.2, 0.02,  2.4), dur: 2.2, floor: "1F", status: "1F · เดินไปหน้าห้องพยาบาล" },
+    { type: "sweep", at: wp(-4.2, 0.02,  2.4), yaw: -1.4,  dur: 3.0, floor: "1F", status: "1F · กวาดหน้าห้องพยาบาล (AID)" },
+    { type: "walk",  a:  wp(-4.2, 0.02,  2.4), b: wp(-3.2, 0.02, -0.6), dur: 1.8, floor: "1F", status: "1F · เดินไปโซน DCX / HR" },
+    { type: "walk",  a:  wp(-3.2, 0.02, -0.6), b: wp( 2.2, 0.02, -0.6), dur: 2.6, floor: "1F", status: "1F · เดินตรวจหน้าห้อง HR & Safety" },
+    { type: "sweep", at: wp( 2.2, 0.02, -0.6), yaw:  3.1,  dur: 2.8, floor: "1F", status: "1F · กวาดหน้าห้อง HR & Safety" },
+    { type: "walk",  a:  wp( 2.2, 0.02, -0.6), b: wp( 5.2, 0.02,  2.4), dur: 2.2, floor: "1F", status: "1F · เดินไปทางขึ้นบันได" },
+    { type: "walk",  a:  wp( 5.2, 0.02,  2.4), b: wp(10.6, 2.18,  2.4), dur: 2.8, floor: "1F→2F", status: "กำลังเดินขึ้นบันไดไปชั้น 2" },
+    { type: "walk",  a:  wp(10.6, 2.18,  2.4), b: wp(10.6, 2.18,  5.2), dur: 1.5, floor: "1F→2F", status: "ชานพักบันได Office" },
+    { type: "walk",  a:  wp(10.6, 2.18,  5.2), b: wp( 4.8, 4.35,  5.2), dur: 2.8, floor: "1F→2F", status: "กำลังเดินขึ้นบันไดไปชั้น 2" },
+    { type: "walk",  a:  wp( 4.8, 4.35,  5.2), b: wp(-0.4, 4.35,  3.2), dur: 2.4, floor: "2F", status: "2F · เดินไปโต๊ะเตี้ยชั้น 2" },
+    { type: "sweep", at: wp(-0.4, 4.35,  3.2), yaw:  0.0,  dur: 3.0, floor: "2F", status: "2F · เช็ดกวาดโซนโต๊ะเตี้ย" },
+    { type: "walk",  a:  wp(-0.4, 4.35,  3.2), b: wp( 2.0, 4.35, -0.2), dur: 1.8, floor: "2F", status: "2F · แวะห้อง Logistics Dev" },
+    { type: "walk",  a:  wp( 2.0, 4.35, -0.2), b: wp( 2.0, 4.35, -4.0), dur: 1.8, floor: "2F", status: "2F · เดินเข้าห้อง Logistics Dev" },
+    { type: "sweep", at: wp( 2.0, 4.35, -4.0), yaw: -1.2,  dur: 3.6, floor: "2F", status: "2F · ทำความสะอาดห้อง Logistics Dev" },
+    { type: "walk",  a:  wp( 2.0, 4.35, -4.0), b: wp( 2.0, 4.35, -0.2), dur: 1.6, floor: "2F", status: "2F · ออกจากห้อง Logistics Dev" },
+    { type: "walk",  a:  wp( 2.0, 4.35, -0.2), b: wp(-3.5, 4.35, -0.2), dur: 2.4, floor: "2F", status: "2F · ผ่านหน้าห้อง K' Kanok" },
+    { type: "sweep", at: wp(-3.5, 4.35, -0.2), yaw:  3.1,  dur: 2.4, floor: "2F", status: "2F · กวาดหน้าห้อง K' Kanok" },
+    { type: "walk",  a:  wp(-3.5, 4.35, -0.2), b: wp(-7.0, 4.35,  2.2), dur: 2.0, floor: "2F", status: "2F · เดินเข้าห้องประชุมใหญ่" },
+    { type: "walk",  a:  wp(-7.0, 4.35,  2.2), b: wp(-7.0, 4.35, -3.5), dur: 2.5, floor: "2F", status: "2F · เดินตรวจในห้องประชุม" },
+    { type: "sweep", at: wp(-7.0, 4.35, -3.5), yaw: -1.5,  dur: 3.2, floor: "2F", status: "2F · กวาดห้องประชุมใหญ่" },
+    { type: "walk",  a:  wp(-7.0, 4.35, -3.5), b: wp(-7.0, 4.35,  2.2), dur: 2.2, floor: "2F", status: "2F · เดินออกจากห้องประชุม" },
+    { type: "walk",  a:  wp(-7.0, 4.35,  2.2), b: wp( 6.2, 4.35,  0.2), dur: 4.5, floor: "2F", status: "2F · เดินไปโซนห้องน้ำ" },
+    { type: "sweep", at: wp( 6.2, 4.35,  0.2), yaw:  3.1,  dur: 2.4, floor: "2F", status: "2F · ดูแลความสะอาดหน้าห้องน้ำ" },
+    { type: "walk",  a:  wp( 6.2, 4.35,  0.2), b: wp( 4.8, 4.35,  5.2), dur: 2.2, floor: "2F", status: "2F · เดินไปทางลงบันได" },
+    { type: "walk",  a:  wp( 4.8, 4.35,  5.2), b: wp(10.6, 2.18,  5.2), dur: 2.8, floor: "2F→1F", status: "กำลังเดินลงบันไดมาชั้น 1" },
+    { type: "walk",  a:  wp(10.6, 2.18,  5.2), b: wp(10.6, 2.18,  2.4), dur: 1.5, floor: "2F→1F", status: "ชานพักบันได Office" },
+    { type: "walk",  a:  wp(10.6, 2.18,  2.4), b: wp( 5.2, 0.02,  2.4), dur: 2.8, floor: "2F→1F", status: "กำลังเดินลงบันไดมาชั้น 1" },
+    { type: "walk",  a:  wp( 5.2, 0.02,  2.4), b: wp(-0.3, 0.02,  5.2), dur: 2.4, floor: "1F", status: "1F · กลับไปหน้าโต๊ะ Info" }
+  ];
 }
 
 function v3dBuildGhostAndRing() {
   const S = v3d.scene;
-  v3d.ghostMesh = v3dGlass(5.5, 2.2, 4.5, DC.pink, 0.28, 0xffffff, 0.95, 1.1, true);
+  v3d.ghostMesh = v3dGlass(5.5, 2.2, 4.5, DC.pink, 0.30, 0xffffff, 0.95, 1.1, true, null, 7);
   v3d.ghostMesh.visible = false; S.add(v3d.ghostMesh);
 
   v3d.selRing = new THREE.Mesh(
     new THREE.RingGeometry(3.2, 3.8, 36),
     new THREE.MeshBasicMaterial({ color: DC.pink, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
   );
-  v3d.selRing.rotation.x = -Math.PI / 2; v3d.selRing.position.y = 0.22; v3d.selRing.visible = false;
+  v3d.selRing.rotation.x = -Math.PI / 2; v3d.selRing.position.y = 0.22; v3d.selRing.renderOrder = 6; v3d.selRing.visible = false;
   S.add(v3d.selRing);
 }
 
 function v3dBuildStaticZonePins() {
-  const container = document.getElementById("v3d-pins");
-  if (!container) return;
+  const container = document.getElementById("v3d-pins"); if (!container) return;
   [
     { text: "DC2 Outbound", zone: "dc2",     x:  10, y: 11.4, z: -26 },
     { text: "DC1",          zone: "dc1",     x:  10, y: 11.2, z:  35 },
-    { text: "Fitting",      zone: "fitting", x: -62, y: 10.2, z:  31 },
+    { text: "Fitting 1F · Paper + Miniload", zone: "fitting", x: -66, y: 10.6, z: 34 },
+    { text: "Miniload Auto", zone: "fitting", x: -55.7, y: 5.4, z: 36.5 },
     { text: "Pick Up Exterior", zone: "pickup", x: 4, y: 4.4, z: -55 },
     { text: "Consolidate T28–T48", zone: "consol", x: -3, y: 5.8, z: -23 },
-    { text: "Gatehouse",    zone: "gate",    x:  78, y:  6.4, z:  4.2 },
-    { text: "Weighbridge",  zone: "gate",    x:  56, y:  4.2, z: -0.6 }
+    { text: "Weighbridge",  zone: "scale",   x: V3D_SCALE_POS.x, y: 3.4, z: V3D_SCALE_POS.z },
+    { text: "Gatehouse",    zone: "gate",    x: 104, y:  6.4, z:  4.2 },
+    { text: "Main Office 2F", zone: "office", x: 78, y: 10.2, z: -16 }
   ].forEach(d => {
-    const el = document.createElement("div");
-    el.className = "v3d-pin is-zone";
+    const el = document.createElement("div"); el.className = "v3d-pin is-zone";
     el.innerHTML = `<div class="p-pill">${d.text}</div><div class="p-stem"></div>`;
     container.appendChild(el);
     v3d.zonePinEls.push({ el, zone: d.zone, pos: new THREE.Vector3(d.x, d.y, d.z) });
@@ -7439,7 +8029,7 @@ function v3dApplyGhosting() {
   const selSt = v3d.selId ? state.stations.find(s => s.id === v3d.selId) : null;
   const activeGhost = v3d.ghostEnabled && (fz !== "all" || !!selSt);
 
-  let brightZones = new Set(["dc2", "dc1", "fitting", "consol", "dock", "pickup", "cs", "gate"]);
+  let brightZones = new Set(["dc2", "dc1", "fitting", "consol", "dock", "pickup", "cs", "scale", "gate", "office"]);
   if (activeGhost) {
     brightZones = new Set();
     if (fz === "dc2") ["dc2", "consol", "dock", "pickup", "cs"].forEach(z => brightZones.add(z));
@@ -7460,8 +8050,14 @@ function v3dApplyGhosting() {
   Object.keys(v3d.zoneMats).forEach(z => {
     const lit = !activeGhost || brightZones.has(z);
     v3d.zoneMats[z].forEach(rec => {
-      if (rec.isFloor) rec.mat.color.setHex(lit ? (dark ? rec.darkHex : rec.lightHex) : mutedFloor);
-      else rec.mat.opacity = lit ? rec.baseOp : Math.min(rec.baseOp, 0.12);
+      if (rec.isFloor) {
+        rec.mat.color.setHex(lit ? (dark ? rec.darkHex : rec.lightHex) : mutedFloor);
+      } else {
+        if (rec.lightHex !== rec.darkHex) {
+          rec.mat.color.setHex(dark ? rec.darkHex : rec.lightHex);
+        }
+        rec.mat.opacity = lit ? rec.baseOp : Math.min(rec.baseOp, 0.14);
+      }
     });
   });
 
@@ -7479,11 +8075,10 @@ function v3dApplyGhosting() {
   v3d.zonePinEls.forEach(zp => zp.el.classList.toggle("ghosted", activeGhost && !brightZones.has(zp.zone)));
 }
 
-/* ---------- Sync Live Stations, Flow Tubes & Glowing Info Beams ---------- */
+/* ---------- Sync Live Stations (Supports Elevated 2nd-Floor CS Planning y = 3.85!) ---------- */
 function v3dSyncStations() {
   if (!v3d.scene) return;
-  const S = v3d.scene;
-  const pinsWrap = document.getElementById("v3d-pins");
+  const S = v3d.scene, pinsWrap = document.getElementById("v3d-pins");
 
   Object.keys(v3d.stationMeshes).forEach(id => {
     S.remove(v3d.stationMeshes[id].group);
@@ -7496,40 +8091,39 @@ function v3dSyncStations() {
     const kind = pos.kind || v3dGuessKind(s);
     const zone = pos.zone || v3dZoneOfXZ(pos.x, pos.z);
     const km = V3D_KIND_META[kind] || V3D_KIND_META.sort;
-    const isAct = isStationActive(s);
-    const isStop = isStationStopped(s);
+    const isAct = isStationActive(s), isStop = isStationStopped(s);
 
-    const g = new THREE.Group(); g.position.set(pos.x, 0, pos.z);
-    const pw = (s.id === "ST-09") ? 53.0 : (s.id === "ST-11" ? 7.8 : 4.8);
-    const pd = (s.id === "ST-09") ? 14.5 : 4.2;
+    const g = new THREE.Group(); g.position.set(pos.x, pos.y || 0, pos.z);
+    const is2F = (pos.y || 0) > 1.0;
+    const pw = (s.id === "ST-09") ? 53.0 : (is2F ? 4.4 : (s.id === "ST-11" ? 7.8 : 4.8));
+    const pd = (s.id === "ST-09") ? 14.5 : (is2F ? 3.0 : 4.2);
     const padColor = !isAct ? DC.dg : (isStop ? DC.red : km.color);
 
     const pad = new THREE.Mesh(
       new THREE.PlaneGeometry(pw, pd),
-      new THREE.MeshBasicMaterial({ color: padColor, transparent: true, opacity: isAct ? (s.id === "ST-09" ? 0.06 : 0.16) : 0.04, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+      new THREE.MeshBasicMaterial({ color: padColor, transparent: true, opacity: isAct ? (s.id === "ST-09" ? 0.06 : 0.22) : 0.04, side: THREE.DoubleSide, depthWrite: false })
     );
-    pad.rotation.x = -Math.PI / 2; pad.position.y = 0.08; pad.userData.stationId = s.id; g.add(pad);
+    pad.rotation.x = -Math.PI / 2; pad.position.y = 0.09; pad.renderOrder = 5; pad.userData.stationId = s.id; g.add(pad);
 
     const border = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(pw, 0.22, pd)),
-      new THREE.LineBasicMaterial({ color: padColor, transparent: true, opacity: isAct ? 0.85 : 0.20, depthWrite: false })
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(pw, 0.20, pd)),
+      new THREE.LineBasicMaterial({ color: padColor, transparent: true, opacity: isAct ? 0.90 : 0.20, depthWrite: false })
     );
-    border.position.y = 0.11; g.add(border);
+    border.position.y = 0.11; border.renderOrder = 6; g.add(border);
 
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.6, 5.0, pd + 0.6), new THREE.MeshBasicMaterial({ visible: false }));
-    hit.position.y = 2.5; hit.userData.stationId = s.id; g.add(hit);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.6, 4.0, pd + 0.6), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.y = 2.0; hit.userData.stationId = s.id; g.add(hit);
     v3d.pickTargets.push(hit);
 
     const bMat = new THREE.MeshBasicMaterial({ color: isStop ? DC.red : DC.greenT, transparent: true, opacity: isAct ? 0.92 : 0.14 });
-    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 12), bMat);
-    beacon.position.set(0, s.id === "ST-09" ? 4.4 : 4.0, 0); g.add(beacon);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), bMat);
+    beacon.position.set(0, is2F ? 2.4 : (s.id === "ST-09" ? 4.4 : 4.0), 0); beacon.renderOrder = 6; g.add(beacon);
 
     S.add(g);
     v3d.stationMeshes[s.id] = { group: g, pad, border, beacon, bMat, pw, pd, kind, zone, pos, isAct, ghosted: false };
 
     if (pinsWrap) {
-      const el = document.createElement("div");
-      el.className = "v3d-pin";
+      const el = document.createElement("div"); el.className = "v3d-pin";
       el.innerHTML = `<div class="p-pill"></div><div class="p-stem"></div><div class="p-dot"></div>`;
       pinsWrap.appendChild(el); v3d.pinEls[s.id] = el;
     }
@@ -7540,35 +8134,35 @@ function v3dSyncStations() {
   getEffectiveEdges().filter(e => e.visualState === "active" || e.visualState === "bypass").forEach(e => {
     const a = v3d.stationMeshes[e.from], b = v3d.stationMeshes[e.to];
     if (!a || !b) return;
-    const p1 = new THREE.Vector3(a.pos.x, 0.24, a.pos.z);
-    const p2 = new THREE.Vector3(b.pos.x, 0.24, b.pos.z);
+    const p1 = new THREE.Vector3(a.pos.x, (a.pos.y || 0) + 0.24, a.pos.z);
+    const p2 = new THREE.Vector3(b.pos.x, (b.pos.y || 0) + 0.24, b.pos.z);
     if (e.type === "info") {
       const mid = p1.clone().add(p2).multiplyScalar(0.5);
-      mid.y = Math.min(18, 5.5 + p1.distanceTo(p2) * 0.18);
-      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(p1.x, 2.2, p1.z), mid, new THREE.Vector3(p2.x, 2.2, p2.z));
-      v3d.beamGroup.add(new THREE.Line(
+      mid.y = Math.min(20, Math.max(p1.y, p2.y) + 4.5 + p1.distanceTo(p2) * 0.15);
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(p1.x, p1.y + 1.6, p1.z), mid, new THREE.Vector3(p2.x, p2.y + 1.6, p2.z));
+      const ln = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(curve.getPoints(28)),
-        new THREE.LineBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.36 })
-      ));
+        new THREE.LineBasicMaterial({ color: DC.blueT, transparent: true, opacity: 0.36, depthWrite: false })
+      );
+      ln.renderOrder = 5; v3d.beamGroup.add(ln);
       const ptsGeo = new THREE.BufferGeometry();
       ptsGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(4 * 3), 3));
-      const pts = new THREE.Points(ptsGeo, new THREE.PointsMaterial({ color: DC.blueT, size: 1.0, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending }));
-      v3d.beamGroup.add(pts);
+      const pts = new THREE.Points(ptsGeo, new THREE.PointsMaterial({ color: DC.blueT, size: 1.0, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+      pts.renderOrder = 6; v3d.beamGroup.add(pts);
       v3d.beams.push({ curve, pts });
     } else {
       const hexStr = e.type === "kanban" ? "#35c27a" : (e.visualState === "bypass" ? "#94a3b8" : "#ed0100");
       const tex = v3dMakeFlowStripeTex(hexStr);
       tex.repeat.set(Math.max(4, Math.round(p1.distanceTo(p2) / 4)), 1);
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: e.visualState === "bypass" ? 0.24 : 0.65, depthWrite: false, blending: THREE.AdditiveBlending });
-      v3d.pipeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(p1, p2), 8, 0.16, 6, false), mat));
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(p1, p2), 8, 0.16, 6, false), mat);
+      tube.renderOrder = 4; v3d.pipeGroup.add(tube);
       v3d.flowPipeMeshes.push({ tex, mat, dstId: e.to });
     }
   });
   v3d.pipeGroup.visible = v3d.showPipes;
   v3d.beamGroup.visible = v3d.showPipes;
-  v3dApplyGhosting();
-  v3dOnSimTick();
-  v3dRenderInspector();
+  v3dApplyGhosting(); v3dOnSimTick(); v3dRenderInspector();
 }
 
 const _v3dDummy = typeof THREE !== "undefined" ? new THREE.Object3D() : null;
@@ -7582,14 +8176,13 @@ function v3dOnSimTick() {
 
   state.stations.forEach(s => {
     const sm = v3d.stationMeshes[s.id]; if (!sm) return;
-    const isAct = isStationActive(s);
-    const isStop = isStationStopped(s);
+    const isAct = isStationActive(s), isStop = isStationStopped(s);
     const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [], busy: [] };
-    const qRaw = !isAct ? 0 : (scrubSnap
+    let qRaw = !isAct ? 0 : (scrubSnap
       ? (scrubSnap.q[s.id] || 0)
       : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((acc, j) => acc + (j.qty || 0), 0), sim.avgWaveDO || 100));
-    const qInt = Math.round(qRaw);
-    const wipLim = Number(s.wip) || 0;
+    if (s.id === "ST-09" && v3d.testWip) qRaw = Math.max(qRaw, (Number(s.wip) || 12) + 8);
+    const qInt = Math.round(qRaw), wipLim = Number(s.wip) || 0;
     const isOver = isAct && wipLim > 0 && qRaw > wipLim;
     const isWarn = isAct && !isOver && wipLim > 0 && qRaw >= wipLim * 0.7;
     if (s.id === "ST-09" && (isOver || isStop)) v3d.wipAlert = true;
@@ -7600,24 +8193,23 @@ function v3dOnSimTick() {
     else if (isWarn) stHex = DC.orange;
     else if (s.id === bnId && (analytics.maxUtil || 0) > 0.95) stHex = DC.pink;
 
-    const opScale = sm.ghosted ? 0.22 : 1.0;
+    const opScale = sm.ghosted ? 0.24 : 1.0;
     sm.pad.material.color.setHex(stHex);
-    sm.pad.material.opacity = (!isAct ? 0.03 : (s.id === "ST-09" ? (isOver ? 0.14 : 0.06) : (isStop || isOver ? 0.28 : 0.14))) * opScale;
+    sm.pad.material.opacity = (!isAct ? 0.03 : (s.id === "ST-09" ? (isOver ? 0.16 : 0.06) : (isStop || isOver ? 0.34 : 0.20))) * opScale;
     sm.border.material.color.setHex(stHex);
-    sm.border.material.opacity = (isAct ? 0.85 : 0.18) * opScale;
+    sm.border.material.opacity = (isAct ? 0.90 : 0.18) * opScale;
     sm.bMat.color.setHex(!isAct ? DC.dg : (isStop || isOver ? DC.red : (isWarn ? DC.orange : DC.greenT)));
     sm.bMat.opacity = (isAct ? 0.92 : 0.12) * opScale;
 
     if (isAct && qRaw > 0.15) {
+      const baseY = sm.pos.y || 0;
       if (s.id === "ST-09") {
-        // Fill T28–T48 yellow lanes from z=-25.2 toward RED WIP line z=-15.5, spilling out past -15.5!
         const visualCnt = Math.min(88, Math.max(1, Math.round(qRaw * 2.4)));
         const lanes = 11, perLaneSafe = 5;
         const wipSlots = Math.max(11, Math.min(55, wipLim > 0 ? Math.round(wipLim * 2.4) : 33));
         for (let k = 0; k < visualCnt && bi < MAX_STACK_BOXES; k++) {
           const lane = k % lanes, depthIdx = Math.floor(k / lanes);
-          const ox = -27.0 + lane * 4.8;
-          const oz = -24.8 + depthIdx * 1.9;
+          const ox = -27.0 + lane * 4.8, oz = -24.8 + depthIdx * 1.9;
           const isSpill = (depthIdx >= perLaneSafe) || (k >= wipSlots);
           const boxHex = isSpill ? DC.red : (isWarn ? DC.orange : DC.greenT);
           const layers = (k % 3 === 0) ? 2 : 1;
@@ -7625,26 +8217,22 @@ function v3dOnSimTick() {
             _v3dDummy.position.set(ox, 0.56 + lv * 0.92, oz);
             _v3dDummy.rotation.set(0, 0, 0); _v3dDummy.scale.set(1.48, 0.82, 1.24); _v3dDummy.updateMatrix();
             v3d.boxInst.setMatrixAt(bi, _v3dDummy.matrix);
-            v3d.boxInst.setColorAt(bi, _v3dColor.setHex(boxHex));
-            bi++;
+            v3d.boxInst.setColorAt(bi, _v3dColor.setHex(boxHex)); bi++;
           }
         }
       } else {
-        const visualCnt = Math.min(48, Math.max(1, Math.round(qRaw)));
-        const cols = Math.max(2, Math.floor(sm.pw / 1.45));
-        const rows = Math.max(2, Math.floor(sm.pd / 1.45));
+        const visualCnt = Math.min(baseY > 1 ? 12 : 48, Math.max(1, Math.round(qRaw)));
+        const cols = Math.max(2, Math.floor(sm.pw / 1.45)), rows = Math.max(2, Math.floor(sm.pd / 1.45));
         const perLayer = cols * rows;
         for (let k = 0; k < visualCnt && bi < MAX_STACK_BOXES; k++) {
           const layer = Math.floor(k / perLayer), rem = k % perLayer;
           const c = rem % cols, r = Math.floor(rem / cols);
-          const ox = sm.pos.x + (c - (cols - 1) / 2) * 1.28;
-          const oz = sm.pos.z + (r - (rows - 1) / 2) * 1.28;
-          _v3dDummy.position.set(ox, 0.48 + layer * 0.86, oz);
-          _v3dDummy.rotation.set(0, 0, 0); _v3dDummy.scale.set(1.12, 0.76, 1.12); _v3dDummy.updateMatrix();
+          const ox = sm.pos.x + (c - (cols - 1) / 2) * 1.22, oz = sm.pos.z + (r - (rows - 1) / 2) * 1.15;
+          _v3dDummy.position.set(ox, baseY + 0.48 + layer * 0.78, oz);
+          _v3dDummy.rotation.set(0, 0, 0); _v3dDummy.scale.set(1.0, 0.70, 1.0); _v3dDummy.updateMatrix();
           v3d.boxInst.setMatrixAt(bi, _v3dDummy.matrix);
           const boxHex = (wipLim > 0 && k >= wipLim) ? DC.red : (isWarn ? DC.orange : DC.greenT);
-          v3d.boxInst.setColorAt(bi, _v3dColor.setHex(boxHex));
-          bi++;
+          v3d.boxInst.setColorAt(bi, _v3dColor.setHex(boxHex)); bi++;
         }
       }
     }
@@ -7668,10 +8256,14 @@ function v3dOnSimTick() {
   v3d.boxInst.count = bi;
   v3d.boxInst.instanceMatrix.needsUpdate = true;
   if (v3d.boxInst.instanceColor) v3d.boxInst.instanceColor.needsUpdate = true;
-  if (v3d.inspTab === "detail" || v3d.selId) v3dRenderInspector();
+  const mrStTick = state.stations.find(x => x.id === "ST-08");
+  const mrNValEl = document.getElementById("v3d-mr-n-val");
+  if (mrNValEl && mrStTick) {
+    mrNValEl.textContent = String(Math.min(8, Math.max(1, (lb.nOv && lb.nOv["ST-08"] != null) ? lb.nOv["ST-08"] : (Number(mrStTick.n) || 4))));
+  }
+  if (v3d.selId) v3dRenderInspector();
 }
 
-/* ---------- Smooth Rounded Path Follower (true steering heading + optional reverse!) ---------- */
 function v3dSteerOnPath(obj, curve, uRaw, reverse = false, smoothAlpha = 0.24) {
   const u = Math.max(0, Math.min(1, uRaw));
   const pt = curve.getPointAt(u);
@@ -7693,8 +8285,9 @@ function v3dAnimateFleet(dt) {
   const t = v3d.animTime;
   const isPaper = state.scenario.includes("สายกระดาษ");
   const darkNow = isDarkTheme();
+  const dtSim = dt * (activeRun ? Math.min(2.6, Math.max(0.65, spdFactor * 0.65)) : 0.32);
 
-  // Animated flow pipes with live WIP back-pressure!
+  // Flow pipes with live WIP back-pressure
   const pipeStep = dt * (activeRun ? 1.7 : 0.6);
   const scrubP = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
   if (v3d.mrFloorTex) v3d.mrFloorTex.offset.x -= pipeStep * 0.9;
@@ -7723,13 +8316,37 @@ function v3dAnimateFleet(dt) {
     }
   }
 
-  // 1) Milk Run Forklifts (ST-08) — live fleet matches N!
+  // 0) Fitting Floor-1 Pickers, Miniload Auto Cranes & Fitting->DC2 Shuttle!
+  if (v3d.fitOutTex) v3d.fitOutTex.offset.x -= pipeStep * 0.95;
+  const botsOn = !!v3d.showBots;
+  v3d.fitPickers.forEach(fp => {
+    fp.mesh.visible = botsOn; if (!botsOn) return;
+    const u = ((t * 0.095 + fp.phase) % 1 + 1) % 1;
+    v3dSteerOnPath(fp.mesh, fp.path, u, false, 0.28);
+    if (fp.mesh.userData.load) fp.mesh.userData.load.visible = (u >= 0.25 && u <= 0.85);
+  });
+  v3d.fitCranes.forEach(cr => {
+    cr.visible = botsOn; if (!botsOn) return;
+    const ph = t * 0.55 + cr.userData.phase;
+    cr.position.z = 37.4 + Math.sin(ph) * 8.0;
+    if (cr.userData.shuttle) cr.userData.shuttle.position.y = 2.2 + Math.cos(ph * 1.7) * 1.5;
+  });
+  if (v3d.fitShuttle) {
+    v3d.fitShuttle.visible = botsOn;
+    if (botsOn) {
+      const u = ((t * 0.068 + 0.12) % 1 + 1) % 1;
+      v3dSteerOnPath(v3d.fitShuttle, v3d.paths.mrPaper, u, false, 0.24);
+      if (v3d.fitShuttle.userData.load) v3d.fitShuttle.userData.load.visible = u < 0.52;
+    }
+  }
+
+  // 1) Milk Run Forklifts (ST-08)
   const mrSt = state.stations.find(x => x.id === "ST-08");
   const mrAct = mrSt && isStationActive(mrSt) && !isStationStopped(mrSt);
   const mrN = mrSt ? Math.min(8, Math.max(1, (lb.nOv && lb.nOv["ST-08"] != null) ? lb.nOv["ST-08"] : (Number(mrSt.n) || 4))) : 4;
   const mrPath = isPaper ? v3d.paths.mrPaper : v3d.paths.mrSmart;
   v3d.milkRunForks.forEach((f, i) => {
-    f.visible = i < mrN; if (!f.visible) return;
+    f.visible = botsOn && (i < mrN); if (!f.visible) return;
     const u = (((mrAct ? t * 0.075 : 0.16) + i / mrN) % 1 + 1) % 1;
     v3dSteerOnPath(f, mrPath, u, false, 0.25);
     const carrying = u < 0.56;
@@ -7737,32 +8354,55 @@ function v3dAnimateFleet(dt) {
     f.userData.carrying = carrying;
   });
 
-  // 2) DC1 Forklifts inside GUARANTEED CLEAR AISLES (Item 2!)
+  // 2) DC1 Reach Trucks — FRONT-IN -> PICK -> REVERSE STRAIGHT BACK OUT TO FRONT!
   const st05 = state.stations.find(x => x.id === "ST-05");
   const n05 = st05 && isStationActive(st05) && !isStationStopped(st05) ? Math.min(4, Math.max(1, (lb.nOv && lb.nOv["ST-05"] != null) ? lb.nOv["ST-05"] : (Number(st05.n) || 4))) : 0;
-  v3d.dc1Forks.forEach((f, i) => {
-    f.visible = i < n05; if (!f.visible) return;
-    const u = ((t * 0.11 + i * 0.27) % 1 + 1) % 1;
-    v3dSteerOnPath(f, v3d.paths.dc1[i], u, false, 0.26);
-    if (f.userData.load) f.userData.load.visible = u < 0.5;
+  v3d.dc1States.forEach((ds, i) => {
+    ds.mesh.visible = botsOn && (i < n05); if (!ds.mesh.visible) return;
+    const dur = ds.state === "pick" ? 2.4 : (ds.state === "enter" ? 5.2 : (ds.state === "reverse" ? 3.8 : 3.2));
+    ds.prog += dtSim / dur;
+    if (ds.prog >= 1) {
+      ds.prog = 0;
+      if (ds.state === "enter") ds.state = "pick";
+      else if (ds.state === "pick") ds.state = "reverse";
+      else if (ds.state === "reverse") ds.state = "drop";
+      else ds.state = "enter";
+    }
+    const p = ds.prog, easeK = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    if (ds.state === "enter") {
+      v3dSteerOnPath(ds.mesh, ds.enterPath, easeK, false, 0.28);
+      if (ds.mesh.userData.load) ds.mesh.userData.load.visible = false;
+    } else if (ds.state === "pick") {
+      ds.mesh.position.set(ds.sp.aisleX, 0.08, ds.sp.pickZ);
+      ds.mesh.rotation.y = 0;
+      if (ds.mesh.userData.load) ds.mesh.userData.load.visible = p > 0.45;
+    } else if (ds.state === "reverse") {
+      v3dSteerOnPath(ds.mesh, ds.revPath, easeK, true, 0.30);
+      if (ds.mesh.userData.load) ds.mesh.userData.load.visible = true;
+    } else {
+      v3dSteerOnPath(ds.mesh, ds.dropPath, easeK, false, 0.28);
+      if (ds.mesh.userData.load) ds.mesh.userData.load.visible = p < 0.85;
+    }
   });
 
-  // 3) DC2 Interior Pick Up Forklifts (Item 6 — ALWAYS lively inside DC2!)
+  // 3) DC2 Interior Pick Up Forklifts
   v3d.dc2PickForks.forEach((f, i) => {
+    f.visible = botsOn; if (!botsOn) return;
     const u = ((t * 0.12 + i * 0.34) % 1 + 1) % 1;
     v3dSteerOnPath(f, v3d.paths.dc2Pick[i], u, false, 0.26);
     if (f.userData.load) f.userData.load.visible = u < 0.55;
   });
 
-  // 4) Delivery Trucks — Single Gate IN (Left/DC1) -> Smooth U-Turn -> PARALLEL Dock -> Weighbridge -> OUT (Right/DC2)!
+  // 4) 3 Delivery Trucks + DC1-side Weighbridge edge highlight (NO floating canopy!)
   let anyWeighing = false;
   const st12 = state.stations.find(x => x.id === "ST-12");
   const st12Act = st12 && isStationActive(st12) && !isStationStopped(st12);
-  const dtSim = dt * (activeRun ? Math.min(2.6, Math.max(0.65, spdFactor * 0.65)) : 0.32);
-
   v3d.truckStates.forEach((ts, i) => {
     const m = ts.mesh;
-    const dur = ts.state === "loading" ? (st12Act ? 14.0 : 40.0) : (ts.state === "arriving" ? 13.5 : 10.5);
+    m.visible = botsOn;
+    const fk = v3d.dc2LoadForks[i];
+    if (!botsOn) { if (fk) fk.visible = false; return; }
+    const dur = ts.state === "loading" ? (st12Act ? 14.0 : 40.0) : (ts.state === "arriving" ? 14.5 : 11.0);
     ts.prog += dtSim / dur;
     if (ts.prog >= 1) {
       ts.prog = 0;
@@ -7771,39 +8411,36 @@ function v3dAnimateFleet(dt) {
       else ts.state = "arriving";
     }
     const p = ts.prog;
-    if (ts.state === "arriving") {
-      v3dSteerOnPath(m, ts.arrivePath, p, false, 0.18);
-    } else if (ts.state === "loading") {
+    if (ts.state === "arriving") v3dSteerOnPath(m, ts.arrivePath, p, false, 0.18);
+    else if (ts.state === "loading") {
       m.position.set(ts.bay.x, 0.05, ts.bay.z);
       m.userData.rot = v3dStepAngle(m.userData.rot != null ? m.userData.rot : Math.PI / 2, Math.PI / 2, 0.2);
       m.rotation.y = m.userData.rot;
-    } else {
-      // Smooth exit through Weighbridge (x=56, z=-0.6) -> past North/DC2 side of Guardhouse!
-      v3dSteerOnPath(m, ts.exitPath, p, false, 0.18);
-      if (Math.abs(m.position.x - 56.0) < 8.5 && m.position.z > -2.5 && m.position.z < 1.5) anyWeighing = true;
-    }
+    } else v3dSteerOnPath(m, ts.exitPath, p, false, 0.18);
+
+    if (Math.abs(m.position.x - V3D_SCALE_POS.x) < 8.8 && Math.abs(m.position.z - V3D_SCALE_POS.z) < 2.2) anyWeighing = true;
     if (m.userData.hl) m.userData.hl.visible = darkNow;
     if (m.userData.loadPulse) m.userData.loadPulse.visible = (ts.state === "loading" && Math.sin(t * 3 + i) > 0);
 
-    // DC2 Loading Forklift shuttles beside this bay while truck is parallel-parked!
-    const fk = v3d.dc2LoadForks[i];
     if (fk) {
       fk.visible = (ts.state === "loading" && st12Act);
       if (fk.visible) {
-        const fu = ((t * 0.24 + i * 0.25) % 1 + 1) % 1;
+        const fu = ((t * 0.24 + i * 0.30) % 1 + 1) % 1;
         v3dSteerOnPath(fk, v3d.paths.dc2Load[i], fu, false, 0.28);
         if (fk.userData.load) fk.userData.load.visible = fu < 0.55;
       }
     }
   });
 
-  if (v3d.weighGlow) {
-    v3d.weighGlow.material.color.setHex(anyWeighing ? DC.greenT : DC.blueT);
-    v3d.weighGlow.material.opacity = anyWeighing ? 0.42 : 0.09;
+  if (v3d.weighDeck && v3d.weighDeck.userData.edge) {
+    v3d.weighDeck.userData.edge.material.color.setHex(anyWeighing ? DC.greenT : DC.blueT);
+    v3d.weighDeck.userData.fill.material.color.setHex(anyWeighing ? DC.green : DC.blueM);
   }
 
-  // 5) External North Pickup Trucks (smooth forward drive -> TRUE reverse arc into slot -> dwell -> forward exit!)
+  // 5) External North Pickup Trucks (Reverse-parking!)
+  v3d.parkedPickups.forEach(pk => { pk.visible = botsOn; });
   v3d.pickupStates.forEach(ps => {
+    ps.mesh.visible = botsOn; if (!botsOn) return;
     const dur = ps.state === "loading" ? 8.0 : (ps.state === "reversing" ? 5.5 : 8.5);
     ps.prog += dtSim / dur;
     if (ps.prog >= 1) {
@@ -7813,22 +8450,13 @@ function v3dAnimateFleet(dt) {
       else if (ps.state === "loading") ps.state = "out";
       else ps.state = "in";
     }
-    const p = ps.prog;
-    const easeK = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-    if (ps.state === "in") {
-      v3dSteerOnPath(ps.mesh, ps.driveIn, easeK, false, 0.26);
-    } else if (ps.state === "reversing") {
-      // REAL REVERSE PARKING: tail backs cleanly South (+Z) into DC2 north wall while nose swings North (-Z)!
-      v3dSteerOnPath(ps.mesh, ps.revArc, easeK, true, 0.22);
-    } else if (ps.state === "loading") {
-      ps.mesh.position.set(ps.sl.x, 0.05, ps.sl.slotZ);
-      ps.mesh.rotation.y = Math.PI;
-    } else {
-      v3dSteerOnPath(ps.mesh, ps.driveOut, easeK, false, 0.24);
-    }
+    const p = ps.prog, easeK = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    if (ps.state === "in") v3dSteerOnPath(ps.mesh, ps.driveIn, easeK, false, 0.26);
+    else if (ps.state === "reversing") v3dSteerOnPath(ps.mesh, ps.revArc, easeK, true, 0.22);
+    else if (ps.state === "loading") { ps.mesh.position.set(ps.sl.x, 0.05, ps.sl.slotZ); ps.mesh.rotation.y = Math.PI; }
+    else v3dSteerOnPath(ps.mesh, ps.driveOut, easeK, false, 0.24);
   });
 
-  // Info Light Beam travelling particles
   if (v3d.beamGroup && v3d.beamGroup.visible) {
     v3d.beams.forEach((bm, bi) => {
       const attr = bm.pts.geometry.attributes.position;
@@ -7841,11 +8469,73 @@ function v3dAnimateFleet(dt) {
     });
   }
 
+  // 6) EASTER EGG: ป้าอ้อย (Always alive & sweeping happily inside Main Office!)
+  if (v3d.paAoi && v3d.paAoiRoute && v3d.paAoiRoute.length) {
+    const st = v3d.paAoiState;
+    const seg = v3d.paAoiRoute[st.segIdx];
+    const dtAoi = dt * (activeRun ? 1.15 : 0.85);
+    st.prog += dtAoi / seg.dur;
+    if (st.prog >= 1) {
+      st.prog = 0;
+      st.segIdx = (st.segIdx + 1) % v3d.paAoiRoute.length;
+    }
+    const cur = v3d.paAoiRoute[st.segIdx];
+    st.status = cur.status;
+    st.floor = cur.floor;
+    const u = st.prog;
+    const ud = v3d.paAoi.userData;
+    const nowS = performance.now() * 0.001;
+
+    if (cur.type === "walk") {
+      const x = cur.a[0] + (cur.b[0] - cur.a[0]) * u;
+      const y = cur.a[1] + (cur.b[1] - cur.a[1]) * u;
+      const z = cur.a[2] + (cur.b[2] - cur.a[2]) * u;
+      v3d.paAoi.position.set(x, y, z);
+      const dx = cur.b[0] - cur.a[0], dz = cur.b[2] - cur.a[2];
+      if (Math.hypot(dx, dz) > 0.02) {
+        ud.rot = v3dStepAngle(ud.rot, Math.atan2(dx, dz), 0.22);
+        v3d.paAoi.rotation.y = ud.rot;
+      }
+      // Cute waddle-walk animation!
+      const w = Math.sin(nowS * 9.0);
+      ud.legL.rotation.x = w * 0.42;
+      ud.legR.rotation.x = -w * 0.42;
+      ud.body.position.y = 0.94 + Math.abs(w) * 0.065;
+      ud.body.rotation.z = w * 0.08;
+      ud.armR.rotation.x = -w * 0.18;
+      ud.armR.rotation.z = 0;
+      ud.armL.rotation.x = w * 0.15;
+      ud.head.rotation.y = Math.sin(nowS * 2.2) * 0.18;
+      if (ud.sparkles) ud.sparkles.visible = false;
+    } else {
+      // Cute energetic sweeping animation!
+      v3d.paAoi.position.set(cur.at[0], cur.at[1], cur.at[2]);
+      ud.rot = v3dStepAngle(ud.rot, cur.yaw + Math.sin(nowS * 2.2) * 0.25, 0.14);
+      v3d.paAoi.rotation.y = ud.rot;
+      const sw = Math.sin(nowS * 7.5);
+      ud.legL.rotation.x = 0; ud.legR.rotation.x = 0;
+      ud.body.position.y = 0.94 + Math.abs(sw) * 0.04;
+      ud.body.rotation.z = sw * 0.11;
+      ud.armR.rotation.z = sw * 0.42;
+      ud.armR.rotation.x = -0.22 + Math.cos(nowS * 7.5) * 0.14;
+      ud.armL.rotation.x = -0.15 - sw * 0.10;
+      ud.head.rotation.y = sw * 0.22;
+      if (ud.sparkles) {
+        ud.sparkles.visible = true;
+        ud.sparkles.children.forEach((sp, si) => {
+          sp.rotation.y = nowS * 4 + si;
+          const sc = 0.65 + 0.55 * Math.abs(Math.sin(nowS * 5.5 + si * 1.4));
+          sp.scale.set(sc, sc, sc);
+        });
+      }
+    }
+  }
+
   if (v3d.selRing) {
     const sm = v3d.selId ? v3d.stationMeshes[v3d.selId] : null;
     v3d.selRing.visible = !!sm;
     if (sm) {
-      v3d.selRing.position.set(sm.pos.x, 0.22, sm.pos.z);
+      v3d.selRing.position.set(sm.pos.x, (sm.pos.y || 0) + 0.22, sm.pos.z);
       const s = 1 + Math.sin(performance.now() * 0.006) * 0.06;
       v3d.selRing.scale.set(s, s, 1);
     }
@@ -7856,10 +8546,14 @@ function v3dAnimateFleet(dt) {
 function v3dUpdateCamera(dt) {
   if (v3d.followVehicle) {
     const fv = v3d.followVehicle;
-    const obj = fv.type === "mr" ? v3d.milkRunForks[fv.idx] : (v3d.truckStates[fv.idx] && v3d.truckStates[fv.idx].mesh);
+    const obj = fv.type === "pa_aoi"
+      ? v3d.paAoi
+      : (fv.type === "mr" ? v3d.milkRunForks[fv.idx] : (v3d.truckStates[fv.idx] && v3d.truckStates[fv.idx].mesh));
     if (obj && obj.visible) {
-      v3d.goal.tx = obj.position.x; v3d.goal.tz = obj.position.z;
-      v3d.goal.r = Math.min(v3d.goal.r, 34);
+      v3d.goal.tx = obj.position.x;
+      v3d.goal.ty = fv.type === "pa_aoi" ? (obj.position.y + 1.0) : 0;
+      v3d.goal.tz = obj.position.z;
+      v3d.goal.r = Math.min(v3d.goal.r, fv.type === "pa_aoi" ? 18 : 34);
     } else v3dStopFollow();
   }
   const k = 1 - Math.exp(-dt * (v3d.followVehicle ? 7.5 : 5.5));
@@ -7897,12 +8591,13 @@ function v3dUpdatePins() {
     if (!el || !sm || v3d.labelMode === 0 || (!sm.isAct && v3d.selId !== id)) {
       if (el) el.style.display = "none"; return;
     }
-    place(el, _tmpV3.set(sm.pos.x, 4.2, sm.pos.z));
+    const yOff = (sm.pos.y || 0) > 1 ? 2.6 : 4.2;
+    place(el, _tmpV3.set(sm.pos.x, (sm.pos.y || 0) + yOff, sm.pos.z));
   });
   v3d.truckStates.forEach((ts, i) => {
     const el = v3d.truckPinEls[i];
-    if (!el || v3d.labelMode === 0) { if (el) el.style.display = "none"; return; }
-    const isWeigh = ts.state === "exiting" && Math.abs(ts.mesh.position.x - 56.0) < 9.5;
+    if (!el || !v3d.showBots || v3d.labelMode === 0) { if (el) el.style.display = "none"; return; }
+    const isWeigh = Math.abs(ts.mesh.position.x - V3D_SCALE_POS.x) < 9.2 && Math.abs(ts.mesh.position.z - V3D_SCALE_POS.z) < 2.2;
     if (ts.state !== "loading" && !isWeigh && !(v3d.followVehicle && v3d.followVehicle.type === "truck" && v3d.followVehicle.idx === i)) {
       el.style.display = "none"; return;
     }
@@ -7928,13 +8623,22 @@ function v3dUpdatePins() {
     el.querySelector(".p-pill").textContent = `MR-${i + 1}${f.userData.carrying ? " · LOAD" : ""}`;
     place(el, _tmpV3.set(f.position.x, 2.7, f.position.z));
   });
+  if (v3d.paAoi && v3d.paAoiPinEl) {
+    const folAoi = v3d.followVehicle && v3d.followVehicle.type === "pa_aoi";
+    const showAoiPin = v3d.labelMode > 0 && (folAoi || v3d.focusZone === "office" || v3d.labelMode === 2);
+    if (!showAoiPin) { v3d.paAoiPinEl.style.display = "none"; }
+    else {
+      v3d.paAoiPinEl.querySelector(".p-pill").textContent = `ป้าอ้อย · ${v3d.paAoiState.floor}`;
+      place(v3d.paAoiPinEl, _tmpV3.set(v3d.paAoi.position.x, v3d.paAoi.position.y + 2.05, v3d.paAoi.position.z));
+    }
+  }
 }
 
-/* ---------- Live Radar Minimap (Matches New Full-Length DC1 & North Pickup Yard!) ---------- */
+/* ---------- Live Radar Minimap ---------- */
 function v3dInitMinimap() {
   const cv = document.getElementById("v3d-mm-canvas"); if (!cv) return;
   let dragging = false;
-  const wx0 = -80, ww = 198, wz0 = -76, wd = 136;
+  const wx0 = -88, ww = 236, wz0 = -76, wd = 136;
   const jumpAt = (cx, cy) => {
     const r = cv.getBoundingClientRect();
     const u = Math.max(0, Math.min(1, (cx - r.left) / r.width));
@@ -7953,46 +8657,53 @@ function v3dDrawMinimap() {
   if (!cv || v3d.mmCollapsed) return;
   const ctx = cv.getContext("2d");
   const W = cv.width, H = cv.height, dark = isDarkTheme();
-  const wx0 = -80, ww = 198, wz0 = -76, wd = 136;
+  const wx0 = -88, ww = 236, wz0 = -76, wd = 136;
   const mx = x => ((x - wx0) / ww) * W, mz = z => ((z - wz0) / wd) * H;
   const mw = w => (w / ww) * W, md = d => (d / wd) * H;
 
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = dark ? "#1a1918" : "#f1f5f9"; ctx.fillRect(0, 0, W, H);
 
-  // Roads (single East gate + North exterior pickup yard!)
   ctx.fillStyle = dark ? "#2a2927" : "#cbd5e1";
-  ctx.fillRect(mx(-50), mz(-8), mw(156), md(22));
-  ctx.fillRect(mx(97), mz(-76), mw(18), md(136));
-  ctx.fillRect(mx(-49), mz(-65.5), mw(128), md(17.5));
+  ctx.fillRect(mx(-82), mz(-8), mw(210), md(22));
+  ctx.fillRect(mx(125), mz(-76), mw(18), md(136));
+  ctx.fillRect(mx(-49), mz(-65.5), mw(151), md(17.5));
 
   const box = (x, z, w, d, f, s) => {
     ctx.fillStyle = f; ctx.fillRect(mx(x), mz(z), mw(w), md(d));
     ctx.strokeStyle = s; ctx.lineWidth = 1; ctx.strokeRect(mx(x), mz(z), mw(w), md(d));
   };
-  // DC2, Consolidate, CS, DC1 (FULL 112m!), Fitting, Guardhouse, Weighbridge
   box(-46, -48, 112, 40, dark ? "rgba(111,149,232,0.12)" : "rgba(23,60,136,0.10)", dark ? "#6f95e8" : "#173c88");
   box(-29.4, -30.5, 52.8, 15, v3d.wipAlert ? "rgba(237,1,0,0.40)" : "rgba(240,100,33,0.18)", v3d.wipAlert ? "#ed0100" : "#f06421");
-  box(-46, -16, 12, 8, "rgba(43,86,184,0.38)", "#6f95e8");
+  box(-46, -15.8, 11.8, 7.8, "rgba(43,86,184,0.42)", "#6f95e8");
+  // Main 2-Story Office on East side of DC2!
+  box(66, -24, 24, 16, dark ? "rgba(56,189,248,0.20)" : "rgba(23,60,136,0.16)", "#38bdf8");
   box(-46, 19, 112, 30.5, dark ? "rgba(53,194,122,0.12)" : "rgba(0,151,69,0.10)", dark ? "#35c27a" : "#009745");
-  box(-74, 19, 24, 24, dark ? "rgba(220,224,225,0.08)" : "rgba(100,116,139,0.14)", "#94a3b8");
-  box(48, -2.5, 16, 3.8, "#173c88", "#6f95e8");
-  box(75.6, 2.6, 4.8, 3.2, "#ed0100", "#ff6b64");
+  box(-82, 19, 32, 30, dark ? "rgba(240,100,33,0.10)" : "rgba(240,100,33,0.10)", "#f06421");
+  box(-60.5, 27.5, 9.5, 19.5, dark ? "rgba(56,189,248,0.22)" : "rgba(23,60,136,0.16)", "#38bdf8");
+  box(V3D_SCALE_POS.x - 8, V3D_SCALE_POS.z - 1.8, 16, 3.6, "#173c88", "#6f95e8");
+  box(101.6, 2.6, 4.8, 3.2, "#ed0100", "#ff6b64");
 
   ctx.font = "600 8px Pretendard, Kanit, sans-serif"; ctx.textAlign = "center";
   ctx.fillStyle = dark ? "rgba(220,224,225,0.72)" : "rgba(30,41,59,0.72)";
   ctx.fillText("PICK UP", mx(4), mz(-56));
   ctx.fillText("DC2", mx(10), mz(-37));
+  ctx.fillText("OFFICE", mx(78), mz(-14));
+  ctx.fillText("SCALE", mx(V3D_SCALE_POS.x), mz(V3D_SCALE_POS.z - 3));
   ctx.fillText("DC1", mx(10), mz(36));
-  ctx.fillText("GATE", mx(78), mz(1.2));
+  ctx.fillText("GATE", mx(104), mz(1.2));
+  if (v3d.paAoi) {
+    ctx.fillStyle = "#f472b6";
+    ctx.beginPath(); ctx.arc(mx(v3d.paAoi.position.x), mz(v3d.paAoi.position.z), 2.8, 0, Math.PI * 2); ctx.fill();
+  }
 
-  // Fleet dots
-  ctx.fillStyle = "#f06421";
-  v3d.milkRunForks.forEach(f => { if (f.visible) { ctx.beginPath(); ctx.arc(mx(f.position.x), mz(f.position.z), 2.1, 0, Math.PI * 2); ctx.fill(); } });
-  ctx.fillStyle = dark ? "#dce0e1" : "#173c88";
-  v3d.truckStates.forEach(ts => ctx.fillRect(mx(ts.mesh.position.x) - 3, mz(ts.mesh.position.z) - 1.2, 6, 2.4));
+  if (v3d.showBots) {
+    ctx.fillStyle = "#f06421";
+    v3d.milkRunForks.forEach(f => { if (f.visible) { ctx.beginPath(); ctx.arc(mx(f.position.x), mz(f.position.z), 2.1, 0, Math.PI * 2); ctx.fill(); } });
+    ctx.fillStyle = dark ? "#dce0e1" : "#173c88";
+    v3d.truckStates.forEach(ts => ctx.fillRect(mx(ts.mesh.position.x) - 3, mz(ts.mesh.position.z) - 1.2, 6, 2.4));
+  }
 
-  // Station health dots
   const scrubSnap = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
   const blink = Math.sin(performance.now() * 0.01) > 0;
   state.stations.forEach(s => {
@@ -8006,7 +8717,6 @@ function v3dDrawMinimap() {
     ctx.beginPath(); ctx.arc(mx(sm.pos.x), mz(sm.pos.z), (isStop || over) ? (blink ? 3.8 : 2.6) : 2.2, 0, Math.PI * 2); ctx.fill();
   });
 
-  // Camera reticle
   const cx = mx(v3d.cam.tx), cz = mz(v3d.cam.tz);
   const vr = Math.max(8, mw(v3d.cam.r * 0.62));
   ctx.strokeStyle = dark ? "#6f95e8" : "#ea0772"; ctx.lineWidth = 1.4;
@@ -8031,7 +8741,7 @@ function v3dLoop(now) {
   v3dUpdatePins();
   v3dDrawMinimap();
   v3d.inspTimer += dt;
-  if (v3d.inspTimer > 0.5 && v3d.inspOpen && v3d.inspTab === "overview") { v3d.inspTimer = 0; v3dRenderInspector(); }
+  if (v3d.inspTimer > 0.5 && v3d.inspOpen && true) { v3d.inspTimer = 0; v3dRenderInspector(); }
 }
 
 function v3dResize() {
@@ -8042,7 +8752,6 @@ function v3dResize() {
   v3d.camera.aspect = w / h; v3d.camera.updateProjectionMatrix();
 }
 
-/* ---------- Digital City Dark (#21201e) <-> Architectural Blueprint Light ---------- */
 function sync3DTheme(dark) {
   if (!v3d.scene || !v3d.renderer) return;
   const bg = dark ? DC.black : 0xeef1f5;
@@ -8056,10 +8765,9 @@ function sync3DTheme(dark) {
   if (tm.curbLine)  { tm.curbLine.color.setHex(dark ? DC.lg : 0x64748b); tm.curbLine.opacity = dark ? 0.26 : 0.45; }
   if (tm.ctxFill)   { tm.ctxFill.color.setHex(dark ? DC.dg : 0x94a3b8); tm.ctxFill.opacity = dark ? 0.07 : 0.08; }
   if (tm.ctxEdge)   { tm.ctxEdge.color.setHex(dark ? DC.lg : 0x64748b); tm.ctxEdge.opacity = dark ? 0.12 : 0.20; }
-  if (tm.stockEdge) { tm.stockEdge.color.setHex(dark ? DC.lg : 0x334155); tm.stockEdge.opacity = dark ? 0.24 : 0.30; }
-  if (tm.stockFill) tm.stockFill.opacity = dark ? 0.34 : 0.44;
+  if (tm.stockEdge) { tm.stockEdge.color.setHex(dark ? DC.lg : 0x334155); tm.stockEdge.opacity = dark ? 0.28 : 0.34; }
+  if (tm.stockFill) tm.stockFill.opacity = dark ? 0.42 : 0.50;
 
-  // Wireframe vehicles stay sharp in both modes!
   v3d.truckStates.forEach(ts => {
     const m = ts.mesh;
     if (m.userData.bodyMat) m.userData.bodyMat.color.setHex(dark ? DC.lg : DC.blue);
@@ -8069,15 +8777,10 @@ function sync3DTheme(dark) {
     if (m.userData.wheelMat) m.userData.wheelMat.color.setHex(dark ? DC.lg : 0x1e293b);
   });
 
-  v3d.wireSigns.forEach(ws => {
-    ws.mat.color.setHex(dark ? ws.darkHex : ws.lightHex);
-  });
+  v3d.wireSigns.forEach(ws => ws.mat.color.setHex(dark ? ws.darkHex : ws.lightHex));
 
   const cityBtn = document.getElementById("v3d-btn-city");
-  if (cityBtn) {
-    cityBtn.textContent = dark ? "City Dark" : "Blueprint";
-    cityBtn.classList.toggle("active", dark);
-  }
+  if (cityBtn) { cityBtn.textContent = dark ? "City Dark" : "Blueprint"; cityBtn.classList.toggle("active", dark); }
   v3dApplyGhosting();
 }
 
@@ -8089,8 +8792,7 @@ function v3dOnEnter() {
 
 /* ---------- 360° Orbit, Pan, Zoom & Vehicle/Station Pick ---------- */
 function v3dInitControls() {
-  const cv = v3d.canvas;
-  const ptrs = new Map();
+  const cv = v3d.canvas, ptrs = new Map();
   let lastPinch = 0, lastMid = null, downPos = null, dragMoved = false, isPan = false;
   cv.addEventListener("contextmenu", e => e.preventDefault());
   cv.addEventListener("pointerdown", e => {
@@ -8100,8 +8802,7 @@ function v3dInitControls() {
     else if (ptrs.size === 2) {
       const a = Array.from(ptrs.values());
       lastPinch = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
-      lastMid = { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 };
-      dragMoved = true;
+      lastMid = { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; dragMoved = true;
     }
   });
   cv.addEventListener("pointermove", e => {
@@ -8149,7 +8850,7 @@ function v3dInitControls() {
 
 function v3dPanBy(dx, dy) {
   const s = v3d.cam.r * 0.0014, az = v3d.cam.az;
-  v3d.goal.tx = Math.max(-110, Math.min(125, v3d.goal.tx - (dx * Math.cos(az) + dy * Math.sin(az)) * s));
+  v3d.goal.tx = Math.max(-125, Math.min(155, v3d.goal.tx - (dx * Math.cos(az) + dy * Math.sin(az)) * s));
   v3d.goal.tz = Math.max(-90, Math.min(90, v3d.goal.tz - (-dx * Math.sin(az) + dy * Math.cos(az)) * s));
 }
 
@@ -8188,7 +8889,7 @@ function v3dHandleFloorClick(cx, cy) {
     const s = state.stations.find(x => x.id === v3d.selId);
     if (s) {
       const x = Math.round(pt.x), z = Math.round(pt.z);
-      v3dPosMap[s.id] = { x, z, kind: (v3dPosMap[s.id] && v3dPosMap[s.id].kind) || v3dGuessKind(s), zone: v3dZoneOfXZ(x, z) };
+      v3dPosMap[s.id] = { x, y: 0, z, kind: (v3dPosMap[s.id] && v3dPosMap[s.id].kind) || v3dGuessKind(s), zone: v3dZoneOfXZ(x, z) };
       v3dSaveLayout(); v3dSyncStations(); toast("ย้ายตำแหน่ง " + s.id + " แล้ว");
     }
     v3dCancelMode(); return;
@@ -8206,13 +8907,12 @@ function v3dHandleFloorClick(cx, cy) {
   if (veh) { v3dFollow(veh.type, veh.idx); return; }
   const hitId = v3dRaycastStation(cx, cy);
   v3d.selId = hitId;
-  if (hitId) { v3dStopFollow(true); v3d.inspTab = "detail"; v3dToggleInspector(true); }
+  if (hitId) { v3dStopFollow(true); v3dToggleInspector(true); }
   v3dApplyGhosting(); v3dOnSimTick(); v3dRenderInspector();
 }
 
 function v3dFocusZone(zone) {
-  v3dStopFollow(true);
-  v3d.focusZone = zone;
+  v3dStopFollow(true); v3d.focusZone = zone;
   if (zone === "all") v3d.selId = null;
   else if (v3d.selId) {
     const sm = v3d.stationMeshes[v3d.selId];
@@ -8226,14 +8926,23 @@ function v3dFocusZone(zone) {
 }
 
 function v3dFollow(type, idx) {
-  const id = type === "mr" ? `MR-${idx + 1}` : `TRK-0${idx + 1}`;
+  const id = type === "pa_aoi" ? "ป้าอ้อย" : (type === "mr" ? `MR-${idx + 1}` : `TRK-0${idx + 1}`);
   v3d.followVehicle = { type, idx, id }; v3d.selId = null;
+  if (type === "pa_aoi") {
+    v3d.focusZone = "office";
+    document.querySelectorAll("[data-v3d-focus]").forEach(b => b.classList.toggle("active", b.dataset.v3dFocus === "office"));
+    v3d.goal.r = 16; v3d.goal.el = 0.42;
+  }
   const pill = document.getElementById("v3d-follow-pill"), txt = document.getElementById("v3d-follow-txt");
-  if (pill && txt) { pill.hidden = false; txt.textContent = type === "mr" ? `Following Forklift ${id}` : `Following Truck ${id}`; }
-  v3d.inspTab = "detail"; v3dToggleInspector(true); v3dApplyGhosting(); v3dRenderInspector();
+  if (pill && txt) {
+    pill.hidden = false;
+    txt.textContent = type === "pa_aoi" ? "Following ป้าอ้อย (แม่บ้าน Office)" : (type === "mr" ? `Following Forklift ${id}` : `Following Truck ${id}`);
+  }
+  v3dToggleInspector(true); v3dApplyGhosting(); v3dRenderInspector();
 }
 function v3dStopFollow(silent = false) {
   v3d.followVehicle = null;
+  v3d.goal.ty = 0;
   const pill = document.getElementById("v3d-follow-pill"); if (pill) pill.hidden = true;
   if (!silent) v3dRenderInspector();
 }
@@ -8256,11 +8965,6 @@ function v3dResetCamera() {
   document.getElementById("v3d-btn-top").classList.remove("active");
   v3dStopFollow(true); v3dFocusZone("all");
 }
-function v3dToggleRoof() {
-  v3d.roofVisible = !v3d.roofVisible;
-  if (v3d.roofGroup) v3d.roofGroup.visible = v3d.roofVisible;
-  document.getElementById("v3d-btn-roof").classList.toggle("active", v3d.roofVisible);
-}
 function v3dCycleLabels() {
   v3d.labelMode = (v3d.labelMode + 1) % 3;
   const btn = document.getElementById("v3d-btn-lbl");
@@ -8274,151 +8978,186 @@ function v3dTogglePipes() {
   if (v3d.beamGroup) v3d.beamGroup.visible = v3d.showPipes;
   document.getElementById("v3d-btn-pipes").classList.toggle("active", v3d.showPipes);
 }
+function v3dToggleFit2F() {
+  v3d.fit2FVisible = !v3d.fit2FVisible;
+  if (v3d.fit2FGroup) v3d.fit2FGroup.visible = v3d.fit2FVisible;
+  const b = document.getElementById("v3d-btn-fit2f");
+  if (b) b.classList.toggle("active", v3d.fit2FVisible);
+}
+function v3dToggleOff2F() {
+  v3d.off2FVisible = !v3d.off2FVisible;
+  if (v3d.off2FGroup) v3d.off2FGroup.visible = v3d.off2FVisible;
+  const b = document.getElementById("v3d-btn-off2f");
+  if (b) b.classList.toggle("active", v3d.off2FVisible);
+}
+function v3dToggleBots() {
+  v3d.showBots = !v3d.showBots;
+  if (!v3d.showBots && v3d.followVehicle && v3d.followVehicle.type !== "pa_aoi") v3dStopFollow(true);
+  const b = document.getElementById("v3d-btn-bots");
+  if (b) {
+    b.classList.toggle("active", v3d.showBots);
+    b.textContent = v3d.showBots ? "Bots: ON" : "Bots: OFF";
+  }
+  v3dRenderInspector();
+  toast(v3d.showBots ? "เปิดรถและ Bot วิ่งอัตโนมัติในฉาก 3D แล้ว" : "เคลียร์รถและ Bot ออกจากฉาก 3D แล้ว (ฉากโล่ง)");
+}
+function v3dNudgeMilkRun(delta) {
+  lbNudge("ST-08", delta);
+  if (v3d.inited) { v3dOnSimTick(); v3dRenderInspector(); }
+}
+function v3dToggleTestWip() {
+  v3d.testWip = !v3d.testWip;
+  const b = document.getElementById("btn-v3d-wip");
+  if (b) b.classList.toggle("active", v3d.testWip);
+  if (v3d.inited) { v3dOnSimTick(); v3dRenderInspector(); }
+  toast(v3d.testWip ? "ทดสอบ WIP Overflow ที่ T28–T48 (ST-09) — กดอีกครั้งเพื่อปิด" : "ปิดการทดสอบ WIP Overflow แล้ว");
+}
 function v3dFocusStation(id) {
   const sm = v3d.stationMeshes[id]; if (!sm) return;
   v3dStopFollow(true); v3d.selId = id;
   v3d.goal.tx = sm.pos.x; v3d.goal.tz = sm.pos.z;
-  v3d.goal.r = id === "ST-09" ? 48 : 36;
-  v3d.inspTab = "detail"; v3dToggleInspector(true);
+  v3d.goal.r = id === "ST-09" ? 48 : 34;
+  v3dToggleInspector(true);
   v3dApplyGhosting(); v3dOnSimTick(); v3dRenderInspector();
 }
 
-/* ---------- Inspector Panel ---------- */
+/* ---------- Bays & Fleet Panel (Single Clean Panel — No Empty Inspector Tab!) ---------- */
 function v3dToggleInspector(open) {
   v3d.inspOpen = typeof open === "boolean" ? open : !v3d.inspOpen;
   document.getElementById("v3d-insp").classList.toggle("collapsed", !v3d.inspOpen);
   document.getElementById("v3d-insp-toggle").classList.toggle("show", !v3d.inspOpen);
 }
-function v3dSetInspTab(tab) {
-  v3d.inspTab = tab;
-  document.getElementById("v3d-itab-overview").classList.toggle("active", tab === "overview");
-  document.getElementById("v3d-itab-detail").classList.toggle("active", tab === "detail");
-  v3dRenderInspector();
-}
+function v3dSetInspTab() { v3dRenderInspector(); }
 function v3dRenderSelCard() { v3dRenderInspector(); }
 
 function v3dRenderInspector() {
   const body = document.getElementById("v3d-insp-body");
   if (!body || !v3d.inited) return;
-  document.getElementById("v3d-itab-overview").classList.toggle("active", v3d.inspTab === "overview");
-  document.getElementById("v3d-itab-detail").classList.toggle("active", v3d.inspTab === "detail");
 
-  if (v3d.inspTab === "overview") {
-    const lbl = { arriving: "Entering via DC1 side", loading: "Parallel Dock Loading", exiting: "Exit via Weighbridge" };
-    const docksHtml = v3d.truckStates.map((ts, i) => {
-      const pct = Math.round(ts.prog * 100);
-      return `<button class="v3d-irow" onclick="v3dFollow('truck',${i})">
-        <div class="ir-l">
-          <div class="ir-t">${ts.id} · ${ts.bay.short}</div>
-          <div class="ir-s">${lbl[ts.state] || ts.state}</div>
-          <div class="v3d-ir-bar"><i style="width:${pct}%;background:${ts.state==='exiting'?'#6f95e8':'#35c27a'}"></i></div>
-        </div>
-        <span class="ir-b">${pct}%</span>
-      </button>`;
-    }).join("");
-
-    const scrubSnap = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
-    const ranked = state.stations.filter(isStationActive).map(s => {
-      const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [] };
-      const qRaw = scrubSnap ? (scrubSnap.q[s.id] || 0) : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
-      const wip = Number(s.wip) || 0, util = (analytics.stations[s.id] && analytics.stations[s.id].util) || 0;
-      const isStop = isStationStopped(s), over = wip > 0 && qRaw > wip, warn = !over && wip > 0 && qRaw >= wip * 0.7;
-      return { s, qRaw, wip, util, isStop, over, warn, score: isStop ? 999 : (wip > 0 ? qRaw / wip : util) };
-    }).sort((a, b) => b.score - a.score).slice(0, 5);
-
-    const bnHtml = ranked.map(it => `<button class="v3d-irow ${it.isStop||it.over?'crit':(it.warn?'warn':'')}" onclick="v3dFocusStation('${it.s.id}')">
-      <div class="ir-l">
-        <div class="ir-t">${esc(it.s.id)} ${it.isStop ? "· STOP" : (it.over ? "· OVER WIP" : "")}</div>
-        <div class="ir-s">Util ${Math.round(it.util * 100)}% · ${esc(it.s.dept || "")}</div>
-      </div>
-      <span class="ir-b">${Math.round(it.qRaw)}${it.wip > 0 ? "/" + it.wip : ""}</span>
-    </button>`).join("");
-
-    const mrVis = v3d.milkRunForks.map((f, i) => ({ f, i })).filter(x => x.f.visible);
-    const mrHtml = mrVis.map(x => `<button class="v3d-irow" onclick="v3dFollow('mr',${x.i})">
-      <div class="ir-l"><div class="ir-t">MR-${x.i + 1} · Forklift</div><div class="ir-s">${x.f.userData.carrying ? "Carrying pallet to DC2" : "Returning to DC1"}</div></div>
-      <span class="ir-b">Track</span>
-    </button>`).join("");
-
-    body.innerHTML = `
-      <div class="v3d-isec-lbl"><span>DC2 Parallel Bays</span><span>${v3d.truckStates.filter(x=>x.state==='loading').length}/4 Loading</span></div>
-      <div class="v3d-ilist">${docksHtml}</div>
-      <div class="v3d-isec-lbl" style="margin-top:4px;"><span>Queue Watchlist</span><span>Click to Zoom</span></div>
-      <div class="v3d-ilist">${bnHtml}</div>
-      <div class="v3d-isec-lbl" style="margin-top:4px;"><span>Milk Run Fleet (ST-08)</span><span>${mrVis.length} Active</span></div>
-      <div class="v3d-ilist">${mrHtml}</div>
-    `;
-    return;
-  }
-
+  let topCardHtml = "";
   if (v3d.followVehicle) {
-    const fv = v3d.followVehicle, isMr = fv.type === "mr";
-    const fObj = isMr ? v3d.milkRunForks[fv.idx] : null, ts = !isMr ? v3d.truckStates[fv.idx] : null;
-    body.innerHTML = `
-      <div class="v3d-sc-hdr">
-        <span class="st-id ${isMr ? 'grp-mr' : 'grp-ship'}">${fv.id}</span>
-        <span class="v3d-sc-title">${isMr ? "Milk Run Forklift" : "Delivery Truck"}</span>
-      </div>
-      <div class="v3d-kv-list">
-        <div class="v3d-kv"><span>Status</span><b>${isMr ? (fObj && fObj.userData.carrying ? "Loaded → DC2" : "Empty → DC1") : (ts ? ts.state.toUpperCase() : "-")}</b></div>
-        ${!isMr && ts ? `<div class="v3d-kv"><span>Assigned Bay</span><b>${ts.bay.id}</b></div>` : ""}
-        ${!isMr && ts ? `<div class="v3d-kv"><span>Progress</span><b>${Math.round(ts.prog * 100)}%</b></div>` : ""}
-      </div>
-      <button class="btn btn-primary btn-sm" style="width:100%;" onclick="v3dStopFollow()">Release Camera</button>
-    `;
-    return;
+    const fv = v3d.followVehicle, isMr = fv.type === "mr", isAoi = fv.type === "pa_aoi";
+    const fObj = isMr ? v3d.milkRunForks[fv.idx] : null, ts = (!isMr && !isAoi) ? v3d.truckStates[fv.idx] : null;
+    const statusTxt = isAoi
+      ? (v3d.paAoiState ? v3d.paAoiState.status : "ทำความสะอาด Office")
+      : (isMr ? (fObj && fObj.userData.carrying ? "Loaded → DC2" : "Empty → DC1") : (ts ? ts.state.toUpperCase() + " (" + Math.round(ts.prog * 100) + "%)" : "-"));
+    topCardHtml = `
+      <div style="padding:8px 9px;border-radius:10px;background:${isAoi ? 'rgba(240,100,33,0.14)' : 'rgba(23,60,136,0.12)'};border:1px solid ${isAoi ? 'rgba(244,114,182,0.55)' : 'rgba(111,149,232,0.35)'};display:flex;flex-direction:column;gap:6px;">
+        <div class="v3d-sc-hdr">
+          <span class="st-id ${isAoi ? 'grp-src' : (isMr ? 'grp-mr' : 'grp-ship')}">${fv.id}</span>
+          <span class="v3d-sc-title">${isAoi ? "แม่บ้านดูแล Office 2F" : (isMr ? "Milk Run Forklift" : (ts ? ts.bay.id : "Truck"))}</span>
+          <button class="btn btn-sm" onclick="v3dStopFollow()">Release</button>
+        </div>
+        <div class="v3d-kv"><span>Status</span><b>${statusTxt}</b></div>
+      </div>`;
+  } else if (v3d.selId) {
+    const s = state.stations.find(x => x.id === v3d.selId);
+    if (s) {
+      const m = analytics.stations[s.id] || { util: 0, n: s.n || 1, te: 0 };
+      const scrubSnap = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
+      const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [] };
+      let qRaw = scrubSnap ? (scrubSnap.q[s.id] || 0) : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
+      if (s.id === "ST-09" && v3d.testWip) qRaw = Math.max(qRaw, (Number(s.wip) || 12) + 8);
+      const wip = Number(s.wip) || 0, curN = (lb.nOv && lb.nOv[s.id] != null) ? lb.nOv[s.id] : (Number(s.n) || 1);
+      const swCls = s.manualOn === "ใช้งาน" ? "on" : (s.manualOn === "หยุด" ? "stop" : "off");
+      const swTxt = s.manualOn === "ใช้งาน" ? "ON" : (s.manualOn === "หยุด" ? "STOP" : "OFF");
+      topCardHtml = `
+        <div style="padding:8px 9px;border-radius:10px;background:rgba(234,7,114,0.08);border:1px solid rgba(234,7,114,0.35);display:flex;flex-direction:column;gap:6px;">
+          <div class="v3d-sc-hdr">
+            <span class="st-id ${getDbrBadgeCls(s.dbrGroup)}">${esc(s.id)}</span>
+            <span class="v3d-sc-title">${esc(s.dept || s.dbrGroup)}</span>
+            <button class="sw-btn ${swCls}" onclick="toggleStationOn('${s.id}'); v3dOnSimTick(); v3dRenderInspector();">${swTxt}</button>
+          </div>
+          <div class="v3d-sc-desc">${esc(s.desc || "")}</div>
+          <div class="v3d-sc-stats">
+            <div class="v3d-sc-stat"><small>Queue (${esc(s.uom || "")})</small><b>${Math.round(qRaw)}${wip > 0 ? "/" + wip : ""}</b></div>
+            <div class="v3d-sc-stat"><small>te (min)</small><b>${m.te ? m.te.toFixed(1) : "-"}</b></div>
+            <div class="v3d-sc-stat"><small>Util</small><b>${Math.round((m.util || 0) * 100)}%</b></div>
+          </div>
+          <div class="v3d-sc-row">
+            <span style="font-size:10.5px;font-weight:500;">Resources (N)</span>
+            <span class="v3d-sc-n">
+              <button onclick="lbNudge('${s.id}',-1); v3dOnSimTick(); v3dRenderInspector();">−</button>
+              <b>${curN}</b>
+              <button onclick="lbNudge('${s.id}',1); v3dOnSimTick(); v3dRenderInspector();">+</button>
+            </span>
+          </div>
+          <div class="v3d-kv-list">
+            <div class="v3d-kv"><span>Owner</span><b>${esc(s.accountable || "-")}</b></div>
+            <div class="v3d-kv"><span>Operator</span><b>${esc(s.operator || "-")}</b></div>
+            <div class="v3d-kv"><span>Yield</span><b>${s.yield ? (s.yield * 100).toFixed(1) + "%" : "100%"}</b></div>
+          </div>
+          <div class="v3d-sc-acts">
+            <button class="btn btn-light btn-sm" onclick="openStationDrawer('${s.id}')">Edit</button>
+            <button class="btn btn-light btn-sm" onclick="v3dStartMove('${s.id}')">Move</button>
+            <button class="btn btn-light btn-sm" onclick="v3dStartConnect('${s.id}')">Connect</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteStation('${s.id}')">Delete</button>
+          </div>
+          <button class="btn btn-light btn-sm" style="width:100%;" onclick="v3d.selId=null; v3dApplyGhosting(); v3dOnSimTick(); v3dRenderInspector();">Clear Selection</button>
+        </div>`;
+    } else {
+      v3d.selId = null;
+    }
   }
 
-  if (!v3d.selId) {
-    body.innerHTML = `<div class="v3d-sc-desc" style="padding:18px 6px;text-align:center;">
-      Click any <b>Station</b> or <b>Truck / Forklift</b><br>to inspect, adjust N, move or link pipes.
-      <div style="margin-top:12px;"><button class="btn btn-light btn-sm" onclick="v3dSetInspTab('overview')">Back to Bays & Queue</button></div>
-    </div>`;
-    return;
-  }
+  const lbl = { arriving: "Entering via DC1 Scale", loading: "Parallel Dock Loading", exiting: "Exiting East Gate" };
+  const docksHtml = !v3d.showBots
+    ? `<div style="font-size:10.5px;color:var(--text-muted);padding:6px 4px;">Bots cleared — click <b>Bots: OFF</b> above to restore fleet.</div>`
+    : v3d.truckStates.map((ts, i) => {
+        const pct = Math.round(ts.prog * 100);
+        return `<button class="v3d-irow" onclick="v3dFollow('truck',${i})">
+          <div class="ir-l">
+            <div class="ir-t">${ts.id} · ${ts.bay.short}</div>
+            <div class="ir-s">${lbl[ts.state] || ts.state}</div>
+            <div class="v3d-ir-bar"><i style="width:${pct}%;background:${ts.state==='exiting'?'#6f95e8':'#35c27a'}"></i></div>
+          </div>
+          <span class="ir-b">${pct}%</span>
+        </button>`;
+      }).join("");
 
-  const s = state.stations.find(x => x.id === v3d.selId);
-  if (!s) { v3d.selId = null; v3dRenderInspector(); return; }
-  const m = analytics.stations[s.id] || { util: 0, n: s.n || 1, te: 0 };
   const scrubSnap = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
-  const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [] };
-  const qRaw = scrubSnap ? (scrubSnap.q[s.id] || 0) : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
-  const wip = Number(s.wip) || 0, curN = (lb.nOv && lb.nOv[s.id] != null) ? lb.nOv[s.id] : (Number(s.n) || 1);
-  const swCls = s.manualOn === "ใช้งาน" ? "on" : (s.manualOn === "หยุด" ? "stop" : "off");
-  const swTxt = s.manualOn === "ใช้งาน" ? "ON" : (s.manualOn === "หยุด" ? "STOP" : "OFF");
+  const ranked = state.stations.filter(isStationActive).map(s => {
+    const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [] };
+    let qRaw = scrubSnap ? (scrubSnap.q[s.id] || 0) : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
+    if (s.id === "ST-09" && v3d.testWip) qRaw = Math.max(qRaw, (Number(s.wip) || 12) + 8);
+    const wip = Number(s.wip) || 0, util = (analytics.stations[s.id] && analytics.stations[s.id].util) || 0;
+    const isStop = isStationStopped(s), over = wip > 0 && qRaw > wip, warn = !over && wip > 0 && qRaw >= wip * 0.7;
+    return { s, qRaw, wip, util, isStop, over, warn, score: isStop ? 999 : (wip > 0 ? qRaw / wip : util) };
+  }).sort((a, b) => b.score - a.score).slice(0, 5);
+
+  const bnHtml = ranked.map(it => `<button class="v3d-irow ${it.isStop||it.over?'crit':(it.warn?'warn':'')}" onclick="v3dFocusStation('${it.s.id}')">
+    <div class="ir-l">
+      <div class="ir-t">${esc(it.s.id)} ${it.isStop ? "· STOP" : (it.over ? "· OVER WIP" : "")}</div>
+      <div class="ir-s">Util ${Math.round(it.util * 100)}% · ${esc(it.s.dept || "")}</div>
+    </div>
+    <span class="ir-b">${Math.round(it.qRaw)}${it.wip > 0 ? "/" + it.wip : ""}</span>
+  </button>`).join("");
+
+  const mrVis = v3d.milkRunForks.map((f, i) => ({ f, i })).filter(x => x.f.visible);
+  const mrHtml = !v3d.showBots
+    ? ""
+    : mrVis.map(x => `<button class="v3d-irow" onclick="v3dFollow('mr',${x.i})">
+        <div class="ir-l"><div class="ir-t">MR-${x.i + 1} · Forklift</div><div class="ir-s">${x.f.userData.carrying ? "Carrying pallet to DC2" : "Returning to DC1"}</div></div>
+        <span class="ir-b">Track</span>
+      </button>`).join("");
 
   body.innerHTML = `
-    <div class="v3d-sc-hdr">
-      <span class="st-id ${getDbrBadgeCls(s.dbrGroup)}">${esc(s.id)}</span>
-      <span class="v3d-sc-title">${esc(s.dept || s.dbrGroup)}</span>
-      <button class="sw-btn ${swCls}" onclick="toggleStationOn('${s.id}'); v3dOnSimTick(); v3dRenderInspector();">${swTxt}</button>
+    ${topCardHtml}
+    <div class="v3d-isec-lbl"><span>DC2 Parallel Bays (3)</span><span>${v3d.showBots ? v3d.truckStates.filter(x=>x.state==='loading').length + '/3 Loading' : 'Cleared'}</span></div>
+    <div class="v3d-ilist">${docksHtml}</div>
+    <div class="v3d-isec-lbl" style="margin-top:4px;"><span>Queue Watchlist</span><span>Click to Zoom</span></div>
+    <div class="v3d-ilist">${bnHtml}</div>
+    ${v3d.showBots ? `<div class="v3d-isec-lbl" style="margin-top:4px;"><span>Milk Run Fleet (ST-08)</span><span>${mrVis.length} Active</span></div><div class="v3d-ilist">${mrHtml}</div>` : ""}
+    <div class="v3d-isec-lbl" style="margin-top:6px;"><span>Office Easter Egg</span><span>${v3d.paAoiState ? v3d.paAoiState.floor : "1F"}</span></div>
+    <div class="v3d-ilist">
+      <button class="v3d-irow" style="border-color:rgba(240,100,33,0.45);" onclick="v3dFollow('pa_aoi',0)">
+        <div class="ir-l">
+          <div class="ir-t">ป้าอ้อย · แม่บ้าน Office</div>
+          <div class="ir-s">${v3d.paAoiState ? v3d.paAoiState.status : "ทำความสะอาด Office"}</div>
+        </div>
+        <span class="ir-b" style="background:#f06421;color:#fff;border-color:#f06421;">Track</span>
+      </button>
     </div>
-    <div class="v3d-sc-desc">${esc(s.desc)}</div>
-    <div class="v3d-sc-stats">
-      <div class="v3d-sc-stat"><small>Queue (${esc(s.uom)})</small><b>${Math.round(qRaw)}${wip > 0 ? "/" + wip : ""}</b></div>
-      <div class="v3d-sc-stat"><small>te (min)</small><b>${m.te ? m.te.toFixed(1) : "-"}</b></div>
-      <div class="v3d-sc-stat"><small>Util</small><b>${Math.round((m.util || 0) * 100)}%</b></div>
-    </div>
-    <div class="v3d-sc-row">
-      <span style="font-size:11px;font-weight:500;">Resources (N)</span>
-      <span class="v3d-sc-n">
-        <button onclick="lbNudge('${s.id}',-1); v3dOnSimTick(); v3dRenderInspector();">−</button>
-        <b>${curN}</b>
-        <button onclick="lbNudge('${s.id}',1); v3dOnSimTick(); v3dRenderInspector();">+</button>
-      </span>
-    </div>
-    <div class="v3d-kv-list">
-      <div class="v3d-kv"><span>Owner</span><b>${esc(s.accountable || "-")}</b></div>
-      <div class="v3d-kv"><span>Operator</span><b>${esc(s.operator || "-")}</b></div>
-      <div class="v3d-kv"><span>Yield</span><b>${s.yield ? (s.yield * 100).toFixed(1) + "%" : "100%"}</b></div>
-    </div>
-    <div class="v3d-sc-acts">
-      <button class="btn btn-light btn-sm" onclick="openStationDrawer('${s.id}')">Edit</button>
-      <button class="btn btn-light btn-sm" onclick="v3dStartMove('${s.id}')">Move</button>
-      <button class="btn btn-light btn-sm" onclick="v3dStartConnect('${s.id}')">Connect</button>
-      <button class="btn btn-danger btn-sm" onclick="deleteStation('${s.id}')">Delete</button>
-    </div>
-    <button class="btn btn-light btn-sm" style="width:100%;" onclick="v3d.selId=null; v3dApplyGhosting(); v3dOnSimTick(); v3dSetInspTab('overview');">Clear Selection</button>
   `;
 }
 
@@ -8461,7 +9200,7 @@ function v3dSpawnStationAt(kind, x, z) {
   while (state.stations.some(s => s.id === newId)) { idx++; newId = "ST-" + String(idx).padStart(2, "0"); }
   const km = V3D_KIND_META[kind] || V3D_KIND_META.sort;
   const zone = v3dZoneOfXZ(x, z);
-  const zoneName = zone === "fitting" ? "Fitting" : (zone === "dc1" ? "DC1" : "DC2-Outbound");
+  const zoneName = zone === "office" ? "Main Office" : (zone === "fitting" ? "Fitting" : (zone === "dc1" ? "DC1" : "DC2-Outbound"));
   state.stations.push({
     id: newId, manualOn: "ใช้งาน", scenTag: "ทุกทางเลือก", dbrGroup: km.dbr,
     dept: zoneName, desc: `${km.label} (${zoneName})`,
@@ -8472,7 +9211,7 @@ function v3dSpawnStationAt(kind, x, z) {
     asme: kind === "move" ? "T (เคลื่อนย้าย)" : "O (ปฏิบัติงาน)", va: "NNVA",
     transferQty: 1, transferUom: km.uom, systemGroup: zoneName
   });
-  v3dPosMap[newId] = { x, z, kind, zone }; v3dSaveLayout();
+  v3dPosMap[newId] = { x, y: 0, z, kind, zone }; v3dSaveLayout();
   v3d.selId = newId; v3d.inspTab = "detail";
   resetAndRefreshSim(true);
   toast(`วางสถานี ${newId} (${km.label}) แล้ว`);
