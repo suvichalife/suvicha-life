@@ -866,6 +866,19 @@
   #app.compact .pill-bars { height: 30px; }
   #app.compact .pill-bars i { width: 7px; }
   #app.compact .control-ribbon { padding: 5px 12px; }
+  /* iPad / short screens: keep KPI cards and controls on ONE swipeable row each so the 3D / canvas gets the space */
+  #app.compact .bento-strip {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  }
+  #app.compact .bento-strip::-webkit-scrollbar { display: none; }
+  #app.compact .bento-strip > .bento-card { flex: 0 0 auto; min-width: 210px; }
+  #app.compact .control-ribbon {
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; justify-content: flex-start;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  }
+  #app.compact .control-ribbon::-webkit-scrollbar { display: none; }
+  #app.compact .control-ribbon > *, #app.compact .ribbon-grp { flex-shrink: 0; flex-wrap: nowrap; }
   #app.compact .asme-ribbon { padding: 5px 12px; }
 
   /* =====================================================================
