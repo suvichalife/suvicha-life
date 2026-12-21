@@ -1795,10 +1795,8 @@
           <button class="v3d-pbtn ghost-on" id="v3d-btn-ghost" onclick="v3dToggleGhost()" title="หรี่โซนอื่นลงเมื่อซูมเข้าหรือเลือกสถานี">Ghost</button>
           <button class="v3d-pbtn active" id="v3d-btn-lbl" onclick="v3dCycleLabels()" title="สลับป้ายหัวหมุด: Short / Full / Hide">Label: Short</button>
           <button class="v3d-pbtn active" id="v3d-btn-pipes" onclick="v3dTogglePipes()" title="แสดง/ซ่อนเส้นเชื่อมไหล">Flow</button>
-          <button class="v3d-pbtn active" id="v3d-btn-fit2f" onclick="v3dToggleFit2F()" title="เปิด/ปิดชั้น 2 ของคลัง Fitting เพื่อดูการทำงานชั้น 1 ชัดๆ">Fit 2F</button>
-          <button class="v3d-pbtn active" id="v3d-btn-off2f" onclick="v3dToggleOff2F()" title="เปิด/ปิดชั้น 2 ของอาคาร Office เพื่อดูชั้น 1 ชัดๆ">Off 2F</button>
+          <button class="v3d-pbtn active" id="v3d-btn-2nd" onclick="v3dToggle2nd()" title="เปิด/ปิดชั้น 2 ทั้งหมด (Fitting และ Main Office) เพื่อดูชั้น 1 ชัดๆ">2ND: ON</button>
           <button class="v3d-pbtn active" id="v3d-btn-bots" onclick="v3dToggleBots()" title="เคลียร์ / เปิดรถและ Bot ที่วิ่งอัตโนมัติในฉาก 3D">Bots: ON</button>
-          <button class="v3d-pbtn" id="v3d-btn-city" onclick="v3dToggleCityTone()" title="สลับโทน Digital City (#21201e) / Blueprint Light">City Dark</button>
           <button class="v3d-pbtn" onclick="v3dResetCamera()" title="รีเซ็ตมุมกล้อง">⌖</button>
         </div>
       </div>
@@ -8979,6 +8977,14 @@ function v3dTogglePipes() {
   if (v3d.pipeGroup) v3d.pipeGroup.visible = v3d.showPipes;
   if (v3d.beamGroup) v3d.beamGroup.visible = v3d.showPipes;
   document.getElementById("v3d-btn-pipes").classList.toggle("active", v3d.showPipes);
+}
+function v3dToggle2nd() {
+  const on = !(v3d.fit2FVisible && v3d.off2FVisible);
+  v3d.fit2FVisible = on; v3d.off2FVisible = on;
+  if (v3d.fit2FGroup) v3d.fit2FGroup.visible = on;
+  if (v3d.off2FGroup) v3d.off2FGroup.visible = on;
+  const b = document.getElementById("v3d-btn-2nd");
+  if (b) { b.textContent = on ? "2ND: ON" : "2ND: OFF"; b.classList.toggle("active", on); }
 }
 function v3dToggleFit2F() {
   v3d.fit2FVisible = !v3d.fit2FVisible;
