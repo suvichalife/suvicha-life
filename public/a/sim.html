@@ -450,7 +450,7 @@
   .dock-clock {
     font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums;
     letter-spacing: 0.4px; color: #FFFFFF; min-width: 54px; text-align: center;
-    padding: 0 4px;
+    padding: 0 4px; white-space: nowrap; flex: 0 0 auto;
   }
   .dock-sep { width: 1px; height: 22px; background: rgba(255,255,255,0.14); flex-shrink: 0; }
 
@@ -6316,7 +6316,7 @@ const V3D_KIND_META = {
 };
 
 const V3D_CAM_PRESETS = {
-  all:     { tx:  18,  tz:  -2,   r: 142, az: -0.24, el: 0.62, label: "Overview" },
+  all:     { tx:  30,  tz: -10,   r: 135, az:  2.10, el: 0.62, label: "Overview" },
   dc2:     { tx:  10,  tz: -28,   r:  84, az: -0.18, el: 0.56, label: "DC2 Outbound" },
   consol:  { tx:  -3,  tz: -23,   r:  46, az: -0.06, el: 0.54, label: "T28–T48" },
   dock:    { tx:   2,  tz:  -7,   r:  58, az: -0.10, el: 0.42, label: "3 Parallel Bays" },
@@ -6518,8 +6518,8 @@ const v3d = {
   buildKind: null,
   connectSrcId: null,
   ghostMesh: null,
-  cam:  { tx: 18, ty: 0, tz: -2, r: 142, az: -0.24, el: 0.62 },
-  goal: { tx: 18, ty: 0, tz: -2, r: 142, az: -0.24, el: 0.62 },
+  cam:  { tx: 30, ty: 0, tz: -10, r: 135, az: 2.1, el: 0.62 },
+  goal: { tx: 30, ty: 0, tz: -10, r: 135, az: 2.1, el: 0.62 },
   stationMeshes: {},
   pipeGroup: null,
   beamGroup: null,
@@ -7184,23 +7184,23 @@ function v3dBuildComplex() {
   addFloorLabel("เก็บของ", OX + 8.8, OZ - 2.6, 4.8, 1.4, 0x334155, DC.lg, "office", 34, 600);
 
   // 1F -> 2F Front-Right 2-Flight Switchback Staircase (บันไดขวามือ, lx=+5.4..+11.6, lz=+1.4..+7.6)
-  // Flight 1 (inner z=+2.4): climbs RIGHT (+X) from lx=+5.9 -> +9.5 (y=0.35..2.10)
+  // Flight 1 (hugging the front wall, z=+7.0): climbs RIGHT (+X) from lx=+5.9 -> +9.5 (y=0.35..2.10)
   for (let st = 0; st < 6; st++) {
     const s1 = v3dGlass(0.68, 0.14, 1.85, DC.lg, 0.38, DC.white, 0.90, 0.35 + st * 0.35, false, "office", 5);
-    s1.position.set(5.9 + st * 0.72, 0, 2.4); offGrp.add(s1);
+    s1.position.set(5.9 + st * 0.72, 0, 7.0); offGrp.add(s1);
   }
-  // Mid-Landing on far right (lx=+10.8, y=2.10, lz=+1.4..+6.4)
-  const offLand = v3dGlass(1.8, 0.18, 5.0, DC.blueT, 0.36, DC.white, 0.92, 2.10, false, "office", 5);
-  offLand.position.set(10.8, 0, 3.8); offGrp.add(offLand);
+  // Mid-Landing on far right (lx=+10.8, y=2.10, lz=+4.2..+7.95, joins both flights and the front wall)
+  const offLand = v3dGlass(1.8, 0.18, 3.75, DC.blueT, 0.36, DC.white, 0.92, 2.10, false, "office", 5);
+  offLand.position.set(10.8, 0, 6.075); offGrp.add(offLand);
   // Flight 2 (front z=+5.2): climbs LEFT (-X) from lx=+9.5 -> +5.9 (y=2.45..4.20) onto 2F!
   for (let st = 0; st < 6; st++) {
     const s2 = v3dGlass(0.68, 0.14, 1.85, DC.blueT, 0.42, DC.white, 0.94, 2.45 + st * 0.35, false, "office", 5);
     s2.position.set(9.5 - st * 0.72, 0, 5.2); offGrp.add(s2);
   }
   const offRailPts = [
-    5.5, 1.2, 1.5,  9.9, 3.0, 1.5,   5.5, 1.2, 3.3,  9.9, 3.0, 3.3,
+    5.5, 1.2, 7.9,  9.9, 3.0, 7.9,   5.5, 1.2, 6.1,  9.9, 3.0, 6.1,
     9.9, 3.0, 4.3,  5.5, 5.1, 4.3,   9.9, 3.0, 6.1,  5.5, 5.1, 6.1,
-    11.6, 3.0, 1.5, 11.6, 3.0, 6.1
+    11.6, 3.0, 4.3, 11.6, 3.0, 7.9
   ];
   const orGeo = new THREE.BufferGeometry(); orGeo.setAttribute("position", new THREE.Float32BufferAttribute(offRailPts, 3));
   const orMat = new THREE.LineBasicMaterial({ color: DC.cyan, transparent: true, opacity: 0.85, depthWrite: false });
@@ -7955,9 +7955,9 @@ function v3dBuildFleet() {
     { type: "walk",  a:  wp(-4.2, 0.02,  2.4), b: wp(-3.2, 0.02, -0.6), dur: 1.8, floor: "1F", status: "1F · เดินไปโซน DCX / HR" },
     { type: "walk",  a:  wp(-3.2, 0.02, -0.6), b: wp( 2.2, 0.02, -0.6), dur: 2.6, floor: "1F", status: "1F · เดินตรวจหน้าห้อง HR & Safety" },
     { type: "sweep", at: wp( 2.2, 0.02, -0.6), yaw:  3.1,  dur: 2.8, floor: "1F", status: "1F · กวาดหน้าห้อง HR & Safety" },
-    { type: "walk",  a:  wp( 2.2, 0.02, -0.6), b: wp( 5.2, 0.02,  2.4), dur: 2.2, floor: "1F", status: "1F · เดินไปทางขึ้นบันได" },
-    { type: "walk",  a:  wp( 5.2, 0.02,  2.4), b: wp(10.6, 2.18,  2.4), dur: 2.8, floor: "1F→2F", status: "กำลังเดินขึ้นบันไดไปชั้น 2" },
-    { type: "walk",  a:  wp(10.6, 2.18,  2.4), b: wp(10.6, 2.18,  5.2), dur: 1.5, floor: "1F→2F", status: "ชานพักบันได Office" },
+    { type: "walk",  a:  wp( 2.2, 0.02, -0.6), b: wp( 5.2, 0.02,  7.0), dur: 2.2, floor: "1F", status: "1F · เดินไปทางขึ้นบันได" },
+    { type: "walk",  a:  wp( 5.2, 0.02,  7.0), b: wp(10.6, 2.18,  7.0), dur: 2.8, floor: "1F→2F", status: "กำลังเดินขึ้นบันไดไปชั้น 2" },
+    { type: "walk",  a:  wp(10.6, 2.18,  7.0), b: wp(10.6, 2.18,  5.2), dur: 1.5, floor: "1F→2F", status: "ชานพักบันได Office" },
     { type: "walk",  a:  wp(10.6, 2.18,  5.2), b: wp( 4.8, 4.35,  5.2), dur: 2.8, floor: "1F→2F", status: "กำลังเดินขึ้นบันไดไปชั้น 2" },
     { type: "walk",  a:  wp( 4.8, 4.35,  5.2), b: wp(-0.4, 4.35,  3.2), dur: 2.4, floor: "2F", status: "2F · เดินไปโต๊ะเตี้ยชั้น 2" },
     { type: "sweep", at: wp(-0.4, 4.35,  3.2), yaw:  0.0,  dur: 3.0, floor: "2F", status: "2F · เช็ดกวาดโซนโต๊ะเตี้ย" },
@@ -7975,9 +7975,9 @@ function v3dBuildFleet() {
     { type: "sweep", at: wp( 6.2, 4.35,  0.2), yaw:  3.1,  dur: 2.4, floor: "2F", status: "2F · ดูแลความสะอาดหน้าห้องน้ำ" },
     { type: "walk",  a:  wp( 6.2, 4.35,  0.2), b: wp( 4.8, 4.35,  5.2), dur: 2.2, floor: "2F", status: "2F · เดินไปทางลงบันได" },
     { type: "walk",  a:  wp( 4.8, 4.35,  5.2), b: wp(10.6, 2.18,  5.2), dur: 2.8, floor: "2F→1F", status: "กำลังเดินลงบันไดมาชั้น 1" },
-    { type: "walk",  a:  wp(10.6, 2.18,  5.2), b: wp(10.6, 2.18,  2.4), dur: 1.5, floor: "2F→1F", status: "ชานพักบันได Office" },
-    { type: "walk",  a:  wp(10.6, 2.18,  2.4), b: wp( 5.2, 0.02,  2.4), dur: 2.8, floor: "2F→1F", status: "กำลังเดินลงบันไดมาชั้น 1" },
-    { type: "walk",  a:  wp( 5.2, 0.02,  2.4), b: wp(-0.3, 0.02,  5.2), dur: 2.4, floor: "1F", status: "1F · กลับไปหน้าโต๊ะ Info" }
+    { type: "walk",  a:  wp(10.6, 2.18,  5.2), b: wp(10.6, 2.18,  7.0), dur: 1.5, floor: "2F→1F", status: "ชานพักบันได Office" },
+    { type: "walk",  a:  wp(10.6, 2.18,  7.0), b: wp( 5.2, 0.02,  7.0), dur: 2.8, floor: "2F→1F", status: "กำลังเดินลงบันไดมาชั้น 1" },
+    { type: "walk",  a:  wp( 5.2, 0.02,  7.0), b: wp(-0.3, 0.02,  5.2), dur: 2.4, floor: "1F", status: "1F · กลับไปหน้าโต๊ะ Info" }
   ];
 }
 
@@ -8787,7 +8787,9 @@ function sync3DTheme(dark) {
 function v3dOnEnter() {
   if (!v3d.inited && !v3d.failed) v3dInit();
   if (!v3d.inited) return;
+  setThemeMode("dark", true);
   v3dResize(); v3dSyncStations(); sync3DTheme(isDarkTheme()); v3dOnSimTick();
+  renderEdgesSVG(); updateStatusCards();
 }
 
 /* ---------- 360° Orbit, Pan, Zoom & Vehicle/Station Pick ---------- */
