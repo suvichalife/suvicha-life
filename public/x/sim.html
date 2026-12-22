@@ -1326,6 +1326,20 @@
   .bn-byp-btn.off { background: var(--bt-blue); color: #fff; border-color: var(--bt-blue); }
 
   /* Chapter 5: Interactive 4-Pillar Visualizers + ASME X-Ray Studio */
+  .hj-wrap { margin: 0; }
+  .hj-lbl { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-muted); margin-bottom: 7px; }
+  .hj-lbl b { color: var(--bt-blue); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .hj-blocks { display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; }
+  .hj-blk {
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted);
+    border-radius: 9px; padding: 8px 0; font-family: var(--font); font-size: 11.5px; font-weight: 800;
+    font-variant-numeric: tabular-nums; cursor: pointer; transition: all 0.3s var(--apple);
+  }
+  .hj-blk:hover { border-color: var(--border-strong); color: var(--text); transform: translateY(-1px); }
+  .hj-blk:active { transform: scale(0.95); }
+  .hj-blk.active { border-color: var(--bt-blue); background: #EBF1FB; color: var(--bt-blue); }
+  #app.dark .hj-blk.active { background: rgba(110,168,255,0.18); color: #8ABEFF; border-color: #6EA8FF; }
+  @media (max-width: 520px) { .hj-blocks { grid-template-columns: repeat(6, 1fr); } }
   .pillar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
   @media (max-width: 720px) { .pillar-grid { grid-template-columns: repeat(2, 1fr); } }
   .pillar-btn {
@@ -7284,7 +7298,7 @@ window.addEventListener("load", () => updateNavPill(true));
   const wrap = (name, ids) => {
     const f = window[name];
     if (typeof f !== "function") return;
-    window[name] = function () { const r = f.apply(this, arguments); ids.forEach(swap); return r; };
+    window[name] = function () { const r = f.apply(this, arguments); if (!window.__manNoSwap) ids.forEach(swap); return r; };
   };
   wrap("manSelectHotspot", ["man-hs-detail"]);
   wrap("manSelectAndon", ["man-andon-action"]);
@@ -11106,9 +11120,11 @@ function manSelectPillar(idx) {
           <text x="300" y="${yCap - 4}" text-anchor="end" font-size="9" font-weight="800" fill="#D21244">กำลังรับ DC2 (~115)</text>
           ${barsSvg}
         </svg>
-        <div class="slider-row" style="margin:0;">
-          <label><span>ไม่เกลี่ย (0%) ถึง เกลี่ยสม่ำเสมอ (100%)</span><b>${lv}%</b></label>
-          <input type="range" min="0" max="100" step="10" value="${lv}" oninput="manState.pilHeijunka=Number(this.value); manSelectPillar(0);">
+        <div class="hj-wrap">
+          <div class="hj-lbl"><span>ระดับการเกลี่ย: ไม่เกลี่ย (0%) ถึง เกลี่ยสม่ำเสมอ (100%)</span><b>${lv}%</b></div>
+          <div class="hj-blocks" role="group" aria-label="ระดับการเกลี่ยเวฟ">
+            ${[0,10,20,30,40,50,60,70,80,90,100].map(n => `<button type="button" class="hj-blk ${lv === n ? 'active' : ''}" onclick="window.__manNoSwap=true; manState.pilHeijunka=${n}; manSelectPillar(0); window.__manNoSwap=false;">${n}</button>`).join("")}
+          </div>
         </div>
       </div>`;
   } else if (idx === 1) {
@@ -11796,7 +11812,8 @@ function man3dStart() {
   man3d.lastTs = performance.now();
   const loop = ts => {
     if (!man3d.running || activeTab() !== "manual") { man3d.running = false; return; }
-    const dt = Math.min(0.08, (ts - (man3d.lastTs || ts)) / 1000);
+    // first rAF timestamp can be earlier than performance.now() at start -> never let dt go negative
+    const dt = Math.max(0, Math.min(0.08, (ts - (man3d.lastTs || ts)) / 1000));
     man3d.lastTs = ts;
     man3d.t += dt;
 
@@ -11856,7 +11873,7 @@ function man3dStart() {
 
     // Animate Flow Pulses along Campus Route
     man3d.pulses.forEach(p => {
-      const prog = ((man3d.t * 0.18 + p.offset) % 1) * (p.pts.length - 1);
+      const prog = ((((man3d.t * 0.18 + p.offset) % 1) + 1) % 1) * (p.pts.length - 1);
       const idx = Math.min(p.pts.length - 2, Math.floor(prog));
       const frac = prog - idx;
       p.mesh.position.lerpVectors(p.pts[idx], p.pts[idx + 1], frac);
