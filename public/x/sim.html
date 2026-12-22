@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<title>Outbound Flow & Mini Plant Sim Studio · v18 (Smart Station ID + Anti-Duplicate + Auto-Sort)</title>
+<title>Outbound Flow & Mini Plant Sim Studio · v19 (Interactive PPC Guide + Digital City 3D)</title>
 <style>
   /* Typography: Pretendard (Latin/Digits) + Kanit (Thai) — crisp Apple geometric feel */
   @font-face{font-family:'PretendardLat';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
@@ -1072,12 +1072,268 @@
   }
   .wave-badge-btn:hover { background: #DCE7FA !important; }
 
-  /* Manual Tab */
-  .manual-grid { display: grid; grid-template-columns: 240px 1fr; gap: 16px; max-width: 1200px; margin: 0 auto; }
-  @media (max-width: 820px) { .manual-grid { grid-template-columns: 1fr; } }
-  .toc-box { position: sticky; top: 0; align-self: start; background: #FFFFFF; border: 1px solid var(--border); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); }
-  .toc-link { display: block; padding: 8px 10px; border-radius: 10px; color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 12px; margin-bottom: 3px; cursor: pointer; transition: 0.15s; }
-  .toc-link:hover { background: var(--surface-2); color: var(--bt-blue); }
+
+  /* ===== INTERACTIVE PPC MANUAL STUDIO (Tab 3) ===== */
+  .manual-grid { display: grid; grid-template-columns: 248px 1fr; gap: 18px; max-width: 1280px; margin: 0 auto; align-items: start; }
+  @media (max-width: 900px) { .manual-grid { grid-template-columns: 1fr; } }
+  .toc-box {
+    position: sticky; top: 0; align-self: start;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 14px; box-shadow: var(--shadow);
+  }
+  .toc-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .toc-prog-track { height: 4px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+  .toc-prog-fill { height: 100%; width: 16%; background: linear-gradient(90deg, var(--bt-blue), var(--bt-pink), var(--bt-orange)); border-radius: 99px; transition: width 0.25s ease; }
+  .toc-link {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px;
+    color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 12px;
+    margin-bottom: 3px; cursor: pointer; transition: all 0.18s var(--spring);
+  }
+  .toc-link i { width: 7px; height: 7px; border-radius: 99px; background: var(--border-strong); flex-shrink: 0; transition: 0.2s; }
+  .toc-link:hover { background: var(--surface-2); color: var(--text); }
+  .toc-link.active { background: #EBF1FB; color: var(--bt-blue); font-weight: 800; }
+  .toc-link.active i { background: var(--bt-blue); box-shadow: 0 0 0 3px rgba(22,60,135,0.18); }
+  #app.dark .toc-link.active { background: rgba(110,168,255,0.16); color: #8ABEFF; }
+  #app.dark .toc-link.active i { background: #6EA8FF; }
+
+  .man-hero {
+    position: relative; overflow: hidden; border-radius: 22px; padding: 20px 22px;
+    background: var(--obsidian); color: #FFFFFF; margin-bottom: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.22);
+  }
+  .man-hero::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3.5px;
+    background: linear-gradient(90deg, var(--bt-orange), var(--bt-pink), var(--bt-red-bright), var(--bt-blue), var(--bt-green));
+  }
+  .man-hero::after {
+    content: ""; position: absolute; right: -40px; bottom: -60px; width: 260px; height: 180px;
+    border-radius: 50%; filter: blur(42px); opacity: 0.35; pointer-events: none;
+    background: radial-gradient(circle, var(--bt-pink), var(--bt-blue) 60%, transparent 80%);
+  }
+  .man-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; position: relative; z-index: 2; }
+  .man-hero h1 { margin: 0 0 6px 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+  .man-hero p { margin: 0; font-size: 12.5px; color: rgba(255,255,255,0.74); line-height: 1.55; max-width: 640px; }
+  .man-live-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; position: relative; z-index: 2; }
+  @media (max-width: 720px) { .man-live-row { grid-template-columns: repeat(2, 1fr); } }
+  .man-live-chip {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px; padding: 8px 11px;
+  }
+  .man-live-chip small { display: block; font-size: 10px; color: rgba(255,255,255,0.58); font-weight: 600; }
+  .man-live-chip b { font-size: 13.5px; font-weight: 800; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+
+  .man-sec-hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+  .man-sec-hdr h2 { margin: 0; font-size: 16.5px; font-weight: 800; border: none; padding: 0; display: flex; align-items: center; gap: 8px; }
+  .man-badge-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 9px; font-size: 12px; font-weight: 800;
+    background: var(--obsidian); color: #fff; flex-shrink: 0;
+  }
+  #app.dark .man-badge-num { background: #2E2E3A; color: #8ABEFF; }
+  .man-lead { font-size: 12.5px; color: var(--text-muted); line-height: 1.65; margin: 0 0 12px 0; }
+
+  /* Interactive Sandbox Box */
+  .man-lab {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; margin: 12px 0;
+  }
+  .man-lab-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .man-lab-title { font-size: 13px; font-weight: 800; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+  .man-pill-tag { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #FCE8F3; color: var(--bt-pink); }
+  #app.dark .man-pill-tag { background: rgba(233,8,114,0.22); color: #FF6BB0; }
+
+  /* Chapter 1: Interactive Anatomy Card */
+  .anat-grid { display: grid; grid-template-columns: 310px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 780px) { .anat-grid { grid-template-columns: 1fr; } }
+  .anat-stage { position: relative; padding: 46px 12px 12px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 16px; }
+  .anat-card {
+    position: relative; width: 100%; background: var(--surface); border: 1.5px solid var(--border-strong);
+    border-radius: 16px; padding: 10px; box-shadow: var(--shadow); transition: all 0.25s var(--spring);
+  }
+  .anat-card.is-off { opacity: 0.48; border-style: dashed; }
+  .anat-card.is-stop { border-color: var(--bt-red); box-shadow: 0 0 0 3px rgba(210,18,68,0.16); }
+  .anat-tray {
+    position: absolute; left: 16px; right: 16px; top: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #FFF9EE; border: 1px solid rgba(255,149,0,0.45); border-radius: 10px;
+    padding: 5px 9px; font-size: 11px; font-weight: 800; color: var(--text);
+  }
+  #app.dark .anat-tray { background: rgba(45,32,12,0.92); }
+  .anat-tray.is-stop { background: #FFF0F3; border-color: rgba(210,18,68,0.55); }
+  #app.dark .anat-tray.is-stop { background: rgba(50,14,24,0.92); }
+  .hs-dot {
+    position: absolute; width: 22px; height: 22px; border-radius: 99px;
+    border: 2px solid #fff; background: var(--bt-blue); color: #fff;
+    font-size: 11px; font-weight: 800; cursor: pointer; z-index: 8;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(22,60,135,0.4); transition: transform 0.2s var(--spring), background 0.2s;
+  }
+  .hs-dot:hover { transform: scale(1.14); }
+  .hs-dot.active { background: var(--bt-pink); transform: scale(1.18); box-shadow: 0 0 0 5px rgba(233,8,114,0.24); }
+  .anat-info-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px 15px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .anat-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .anat-tab {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+    padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: var(--font);
+  }
+  .anat-tab.active { background: var(--bt-pink); color: #fff; border-color: var(--bt-pink); }
+
+  /* Sync Flow Steps */
+  .sync-flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  @media (max-width: 720px) { .sync-flow { grid-template-columns: 1fr; } }
+  .sync-step-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 11px 13px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .sync-step-card b { font-size: 12.5px; color: var(--text); }
+  .sync-step-card span { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+
+  /* Chapter 2: Push vs Wave Race */
+  .race-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .race-grid { grid-template-columns: 1fr; } }
+  .race-lane {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .race-lane.crit { border-color: rgba(210,18,68,0.55); box-shadow: 0 0 0 3px rgba(210,18,68,0.10); }
+  .race-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: end; height: 106px; padding-top: 14px; position: relative; }
+  .race-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; position: relative; }
+  .race-bar-wrap { width: 100%; max-width: 44px; height: 74px; background: var(--surface-2); border-radius: 8px; position: relative; overflow: hidden; display: flex; align-items: flex-end; }
+  .race-bar-fill { width: 100%; border-radius: 6px 6px 0 0; transition: height 0.16s linear, background 0.2s; }
+  .race-wip-line { position: absolute; left: 0; right: 0; height: 2px; background: var(--bt-red); z-index: 3; }
+  .race-col small { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+  .race-col b { font-size: 10.5px; font-variant-numeric: tabular-nums; }
+
+  /* Andon Interactive Traffic Light */
+  .andon-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  @media (max-width: 680px) { .andon-pills { grid-template-columns: 1fr; } }
+  .andon-opt {
+    border: 1.5px solid var(--border); background: var(--surface); border-radius: 13px;
+    padding: 10px 12px; text-align: left; cursor: pointer; font-family: var(--font);
+    transition: all 0.18s var(--spring);
+  }
+  .andon-opt:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .andon-opt.active.ok { border-color: var(--apple-green); background: var(--apple-green-bg); }
+  .andon-opt.active.warn { border-color: var(--apple-amber); background: var(--apple-amber-bg); }
+  .andon-opt.active.bad { border-color: var(--bt-red); background: var(--red-bg); }
+
+  /* Chapter 3: 4 Formula Labs */
+  .lab-tabs { display: flex; gap: 4px; flex-wrap: wrap; background: rgba(118,118,128,0.11); padding: 3px; border-radius: 11px; margin-bottom: 12px; }
+  .lab-tab {
+    flex: 1 1 130px; border: none; background: transparent; color: var(--text-muted);
+    padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: var(--font); transition: 0.18s;
+  }
+  .lab-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  #app.dark .lab-tab.active { background: #2C2C35; color: #fff; }
+  .lab-pane { display: none; }
+  .lab-pane.active { display: block; }
+  .lab-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; align-items: center; }
+  @media (max-width: 780px) { .lab-split { grid-template-columns: 1fr; } }
+  .slider-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 9px; }
+  .slider-row label { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+  .slider-row label b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--bt-blue); cursor: pointer; }
+  .vis-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .big-metric { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; color: var(--text); line-height: 1.1; }
+
+  /* Funnel Visual */
+  .funnel-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .funnel-lbl { width: 92px; font-size: 11px; font-weight: 700; color: var(--text-muted); flex-shrink: 0; }
+  .funnel-bar-bg { flex: 1; height: 22px; background: var(--surface-2); border-radius: 8px; overflow: hidden; }
+  .funnel-bar-in { height: 100%; border-radius: 8px; display: flex; align-items: center; padding: 0 8px; font-size: 11px; font-weight: 800; color: #fff; transition: width 0.25s var(--spring); white-space: nowrap; }
+
+  /* DBR Gantt Bars */
+  .dbr-gantt-row { display: grid; grid-template-columns: 126px 1fr 96px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 11px; }
+  @media (max-width: 640px) { .dbr-gantt-row { grid-template-columns: 94px 1fr 78px; font-size: 10px; } }
+  .dbr-track { position: relative; height: 20px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+  .dbr-work { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; background: var(--bt-blue); }
+  .dbr-buf { position: absolute; top: 2px; bottom: 2px; border-radius: 0 4px 4px 0; background: repeating-linear-gradient(45deg, #FF9500, #FF9500 4px, #FFB84D 4px, #FFB84D 8px); opacity: 0.9; }
+
+  /* Chapter 4: Bottleneck Bar Chart */
+  .bn-bar-row { display: grid; grid-template-columns: 74px 1fr 62px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 11.5px; }
+  .bn-track { position: relative; height: 18px; background: var(--surface-2); border-radius: 7px; overflow: hidden; }
+  .bn-fill { height: 100%; border-radius: 7px; transition: width 0.3s var(--spring), background 0.2s; }
+  .bn-100 { position: absolute; top: 0; bottom: 0; left: 66.66%; width: 2px; background: var(--bt-red); opacity: 0.7; }
+
+  /* Chapter 5: 4 Pillars + ASME Decoder */
+  .pillar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 720px) { .pillar-grid { grid-template-columns: repeat(2, 1fr); } }
+  .pillar-btn {
+    border: 1.5px solid var(--border); background: var(--surface); border-radius: 13px;
+    padding: 10px; text-align: left; cursor: pointer; font-family: var(--font);
+    transition: all 0.18s var(--spring);
+  }
+  .pillar-btn b { display: block; font-size: 12px; color: var(--text); margin-bottom: 2px; }
+  .pillar-btn span { font-size: 10.5px; color: var(--text-muted); }
+  .pillar-btn.active { border-color: var(--bt-blue); background: #EBF1FB; }
+  #app.dark .pillar-btn.active { background: rgba(110,168,255,0.16); border-color: #6EA8FF; }
+
+  .asme-dec-grid { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .asme-dec-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+    border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface);
+    color: var(--text); font-family: var(--font); font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .asme-dec-btn.active { border-color: var(--bt-pink); background: #FCE8F3; color: var(--bt-pink); }
+  #app.dark .asme-dec-btn.active { background: rgba(233,8,114,0.22); color: #FF85C0; }
+
+  /* Chapter 6: 3D Cheat-sheet + Catchball Checklist + Quiz */
+  .cheat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cheat-grid { grid-template-columns: 1fr; } }
+  .cheat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px;
+  }
+  .kbd-tag {
+    display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800;
+    background: var(--obsidian); color: #fff; margin-bottom: 5px;
+  }
+  #app.dark .kbd-tag { background: #2E2E3A; color: #8ABEFF; }
+
+  .catch-list { display: flex; flex-direction: column; gap: 6px; }
+  .catch-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    cursor: pointer; transition: 0.16s;
+  }
+  .catch-item:hover { border-color: var(--bt-blue); }
+  .catch-item.done { opacity: 0.62; }
+  .catch-item.done .catch-q { text-decoration: line-through; }
+  .catch-item input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--apple-green); flex-shrink: 0; cursor: pointer; }
+  .catch-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 3px; align-items: center; }
+  .catch-owner { font-size: 10px; font-weight: 800; padding: 1.5px 7px; border-radius: 99px; background: #EBF1FB; color: var(--bt-blue); }
+  #app.dark .catch-owner { background: rgba(110,168,255,0.16); color: #8ABEFF; }
+  .catch-cell { font-size: 10px; font-weight: 700; color: var(--text-light); }
+  .catch-q { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.45; }
+
+  .quiz-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 9px;
+  }
+  .quiz-q { font-size: 12.5px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+  .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  @media (max-width: 680px) { .quiz-opts { grid-template-columns: 1fr; } }
+  .quiz-opt {
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 10px; padding: 8px 10px; text-align: left; font-family: var(--font);
+    font-size: 11.5px; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--bt-blue); }
+  .quiz-opt.correct { background: var(--apple-green-bg); border-color: var(--apple-green); color: var(--bt-green); font-weight: 800; }
+  .quiz-opt.wrong { background: var(--red-bg); border-color: var(--bt-red); color: var(--bt-red); }
+  .quiz-fb { margin-top: 8px; font-size: 11.5px; line-height: 1.5; padding: 7px 10px; border-radius: 9px; background: var(--surface-2); color: var(--text-muted); display: none; }
+  .quiz-fb.show { display: block; }
+
   .formula-box { background: var(--surface-2); border-left: 4px solid var(--bt-blue); padding: 11px 14px; border-radius: 0 12px 12px 0; margin: 8px 0; font-size: 12.5px; color: var(--text); font-weight: 600; }
   .manual-sec h2 { margin: 0 0 8px 0; font-size: 16px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
   .manual-sec h4 { margin: 12px 0 5px 0; font-size: 13px; color: var(--bt-blue); }
@@ -2002,63 +2258,406 @@
     </div>
   </section>
 
-  <!-- TAB 3: PPC MANUAL & GUIDE -->
+  <!-- TAB 3: INTERACTIVE PPC STUDIO & FIELD GUIDE -->
   <section id="view-manual" class="view-pane">
-    <div class="scroll-page">
+    <div class="scroll-page" id="manual-scroll">
       <div class="manual-grid">
+        <!-- Sticky Left TOC -->
         <aside class="toc-box">
-          <div style="font-weight:800; margin-bottom:8px; color:var(--text);">สารบัญคู่มือ</div>
-          <a class="toc-link" onclick="scrollManual('sec-1')">บทที่ 1: วิธีใช้และเชื่อมต่อ Google Sheets</a>
-          <a class="toc-link" onclick="scrollManual('sec-2')">บทที่ 2: ความหมายตัวแปรและสัญญาณงานกอง</a>
-          <a class="toc-link" onclick="scrollManual('sec-3')">บทที่ 3: สูตรคำนวณ PPC พร้อมตัวอย่างจริง</a>
-          <a class="toc-link" onclick="scrollManual('sec-4')">บทที่ 4: กระบวนการคิด End-to-End PPC</a>
+          <div class="toc-hdr">
+            <span style="font-weight:800; font-size:13px; color:var(--text);">คู่มือ PPC แบบเล่นได้</span>
+            <span id="man-toc-pct" style="font-size:10.5px; font-weight:800; color:var(--bt-blue);">1/6</span>
+          </div>
+          <div class="toc-prog-track"><div class="toc-prog-fill" id="man-toc-fill"></div></div>
+          <a class="toc-link active" data-sec="sec-1" onclick="scrollManual('sec-1')"><i></i><span>1. รู้จักหน้าจอใน 60 วิ</span></a>
+          <a class="toc-link" data-sec="sec-2" onclick="scrollManual('sec-2')"><i></i><span>2. Push vs Wave &amp; WIP</span></a>
+          <a class="toc-link" data-sec="sec-3" onclick="scrollManual('sec-3')"><i></i><span>3. ห้องทดลองสูตร PPC</span></a>
+          <a class="toc-link" data-sec="sec-4" onclick="scrollManual('sec-4')"><i></i><span>4. เกมปลดคอขวด As-Is/To-Be</span></a>
+          <a class="toc-link" data-sec="sec-5" onclick="scrollManual('sec-5')"><i></i><span>5. 4 เสาหลัก &amp; ASME/VA</span></a>
+          <a class="toc-link" data-sec="sec-6" onclick="scrollManual('sec-6')"><i></i><span>6. ลัด 3D + เช็กลิสต์ + ควิซ</span></a>
+
+          <div style="border-top:1px solid var(--border); margin-top:10px; padding-top:10px; display:flex; flex-direction:column; gap:6px;">
+            <div style="font-size:10.5px; font-weight:800; color:var(--text-light);">ทางลัดทดลองของจริง</div>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="openCanvasWithLb(true)">เปิดผัง 2D (Line Balance)</button>
+            <button class="btn btn-light btn-sm" style="width:100%;" onclick="switchTab('view3d')">เปิดมุมมอง 3D Digital City</button>
+            <button class="btn btn-light btn-sm" style="width:100%;" onclick="switchTab('waves')">ตั้งค่าเวฟ 18 สาขา</button>
+          </div>
         </aside>
 
+        <!-- Main Interactive Content Column -->
         <div>
+          <!-- OBSIDIAN LIVE HERO BANNER -->
+          <div class="man-hero">
+            <div class="man-hero-top">
+              <div>
+                <div style="display:inline-flex;align-items:center;gap:6px;margin-bottom:6px;">
+                  <span class="tag-pill dark">Interactive Field Guide</span>
+                  <span class="tag-pill ok" id="man-hero-sync">Live Data Linked</span>
+                </div>
+                <h1>คู่มือ PPC &amp; Outbound Studio — อ่านสนุก เล่นลองสูตรได้ทันที</h1>
+                <p>เข้าใจวิธีคุมคิวกอง (WIP Limit), ปล่อยเวฟ 18 สาขา, อ่านสัญญาณ Andon และลองปรับตัวแปร PERT / Yield / DBR แบบเห็นภาพสดๆ โดยไม่ไปทับข้อมูลจริงของคุณ</p>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-accent btn-sm" onclick="scrollManual('sec-2')">ลองแข่ง Push vs Wave</button>
+                <button class="btn btn-light btn-sm" onclick="scrollManual('sec-3')" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.2);">เปิดห้องทดลองสูตร</button>
+              </div>
+            </div>
+            <div class="man-live-row" id="man-live-hero"></div>
+          </div>
+
+          <!-- CHAPTER 1: INTERACTIVE CARD ANATOMY + 2-WAY SYNC -->
           <article id="sec-1" class="panel-card manual-sec">
-            <h2>บทที่ 1: วิธีใช้โปรแกรมและการเชื่อมต่อ Google Sheets แบบ 2 ทาง</h2>
-            <h4>1.1 การแก้ไขผังและสถานีงานบนหน้าจอ</h4>
-            <ul>
-              <li><strong>แก้ไขคุณสมบัติสถานีทันที:</strong> กดปุ่ม <strong>3 จุด (...)</strong> มุมบนขวาของกล่องสถานี เพื่อแก้ชื่อ ผู้รับผิดชอบ ผู้ปฏิบัติงาน จำนวนคน/รถ เวลาปกติ (tm) เวลา PERT ค่า Yield ขอบเขต WIP Limit ชุดส่งต่อ (Col AA:AB) และสัดส่วนงานไหลผ่าน (%)</li>
-              <li><strong>สวิตช์ ON / BYPASS / STOP:</strong> แตะสวิตช์ทรงแคปซูลบนหัวกล่องเพื่อสลับเปิดใช้งานปกติ (เขียว), ข้ามสถานีชั่วคราว (เทา), หรือจำลองสถานีหยุดทำงานเพื่อดูคิวกอง (แดง)</li>
-              <li><strong>โหมด Line Balance & ASME:</strong> กดปุ่มบนแถบควบคุมเพื่อเปิดกองสี่เหลี่ยมงานบนหัวกล่อง ปุ่มปรับคน +/− ชั่วคราว และแถบเลื่อนเวลาบน Dynamic Island ด้านล่าง</li>
-            </ul>
-            <h4>1.2 ขั้นตอนผูกกับ Google Sheets (ทำครั้งเดียว ใช้งานได้ทั้งคอมและ iPad)</h4>
-            <ol>
-              <li>เปิด Google Sheets ไฟล์โมเดลแล้วไปที่เมนู <strong>Extensions -> Apps Script</strong> วางโค้ดจากไฟล์ <strong>DC_Outbound_Flow_AppsScript_v5.js</strong> แล้วกด <strong>Deploy -> Manage deployments -> New version</strong></li>
-              <li>คัดลอก Web App URL (ลงท้ายด้วย <code>/exec</code>) มากรอกในปุ่ม <strong>ตั้งค่า</strong> มุมบนขวา จากนั้นใช้ปุ่ม <strong>ดึง Sheet</strong> และ <strong>บันทึก Sheet</strong> (ระบบจะล็อกไม่ให้เขียนทับ Sheet จนกว่าจะดึงข้อมูลล่าสุดมาก่อน)</li>
-            </ol>
+            <div class="man-sec-hdr">
+              <h2><span class="man-badge-num">1</span>รู้จักหน้าจอ &amp; แกะกล่องสถานีใน 60 วินาที</h2>
+              <button class="btn btn-light btn-sm" onclick="switchTab('canvas')">ลองบนผังจริง</button>
+            </div>
+            <p class="man-lead">ทุกกล่องสถานีบนผังคือ “เครื่องวัดชีพจร” ของจุดทำงานนั้น ลองกดที่<strong>จุดหมายเลข 1–6</strong> หรือกด<strong>สวิตช์ ON / OFF / STOP</strong> บนกล่องจำลองด้านล่างเพื่อดูความหมายแบบไม่ต้องท่องจำ</p>
+
+            <div class="man-lab">
+              <div class="man-lab-hdr">
+                <span class="man-lab-title">Interactive Anatomy · คลิกจุด 1–6 หรือแตะสวิตช์จำลอง</span>
+                <span class="man-pill-tag">กดเล่นได้จริง</span>
+              </div>
+              <div class="anat-grid">
+                <div class="anat-stage">
+                  <div class="anat-tray" id="man-demo-tray">
+                    <span id="man-demo-tray-txt">คิว 9/10 พาเลท · ~12น.</span>
+                    <span class="tag-pill warn" id="man-demo-tray-badge">≥ 70%</span>
+                  </div>
+                  <button class="hs-dot" style="top:1px; right:10px;" data-hs="1" onclick="manSelectHotspot(1)">1</button>
+
+                  <div class="anat-card" id="man-demo-card">
+                    <button class="hs-dot" style="top:-9px; left:6px;" data-hs="2" onclick="manSelectHotspot(2)">2</button>
+                    <button class="hs-dot" style="top:-9px; right:36px;" data-hs="3" onclick="manSelectHotspot(3)">3</button>
+                    <button class="hs-dot" style="top:-9px; right:-8px;" data-hs="4" onclick="manSelectHotspot(4)">4</button>
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span class="st-id grp-src">ST-05</span>
+                        <span style="font-size:10.5px;font-weight:700;color:var(--text-muted);">2-คลังต้นทาง</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:5px;">
+                        <button class="sw-btn on" id="man-demo-sw" onclick="manDemoSwitch()">ON</button>
+                        <button class="dots-btn" onclick="manSelectHotspot(4)" title="แก้ไขสถานี">•••</button>
+                      </div>
+                    </div>
+                    <div style="background:var(--surface-2);border-radius:10px;padding:7px 9px;font-size:11px;font-weight:600;line-height:1.4;margin-bottom:7px;">
+                      โฟล์กลิฟต์/Reach Truck หยิบพาเลทลง Station พิมพ์สติกเกอร์
+                      <div style="font-size:10px;color:var(--text-muted);margin-top:4px;border-top:1px solid var(--border);padding-top:3px;">
+                        <b>ผู้ดูแล:</b> พี่ปอนด์ · <b>ผู้ทำ:</b> คนขับ Reach Truck
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;font-size:10px;">
+                      <span class="spec-pill">พาเลท</span>
+                      <span class="spec-pill">N=4</span>
+                      <span class="spec-pill">te=5.2น.</span>
+                      <span class="spec-pill accent-transfer">ส่ง 1 พาเลท</span>
+                    </div>
+                    <div style="position:relative;margin-bottom:6px;">
+                      <button class="hs-dot" style="top:-10px; left:46%;" data-hs="5" onclick="manSelectHotspot(5)">5</button>
+                      <div id="man-demo-ticks"></div>
+                    </div>
+                    <div style="position:relative;display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--bt-blue);">
+                      <span>DBR: 13:40 - 14:25</span>
+                      <span style="color:var(--text-light);">30 น./เวฟ</span>
+                      <button class="hs-dot" style="bottom:-14px; left:24px;" data-hs="6" onclick="manSelectHotspot(6)">6</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="anat-info-box">
+                  <div class="anat-tabs" id="man-hs-tabs">
+                    <button class="anat-tab active" data-hs="1" onclick="manSelectHotspot(1)">1. ถาดคิว &amp; WIP</button>
+                    <button class="anat-tab" data-hs="2" onclick="manSelectHotspot(2)">2. รหัส &amp; กลุ่ม</button>
+                    <button class="anat-tab" data-hs="3" onclick="manSelectHotspot(3)">3. ON/OFF/STOP</button>
+                    <button class="anat-tab" data-hs="4" onclick="manSelectHotspot(4)">4. ปุ่ม 3 จุด</button>
+                    <button class="anat-tab" data-hs="5" onclick="manSelectHotspot(5)">5. แถบโหลดงาน</button>
+                    <button class="anat-tab" data-hs="6" onclick="manSelectHotspot(6)">6. เวลา DBR</button>
+                  </div>
+                  <div id="man-hs-detail" style="font-size:12.5px;line-height:1.6;color:var(--text-muted);"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sync-flow">
+              <div class="sync-step-card">
+                <span class="tag-pill blue" style="align-self:flex-start;">Step 1 · ดึงก่อนเสมอ</span>
+                <b>Pull-Before-Push Guard</b>
+                <span>เปิดเว็บมาให้กด <b>ดึง Sheet</b> ก่อน ระบบจะล็อกไม่ให้เผลอเขียนทับตัวเลขจริงใน Google Sheet จนกว่าจะดึงข้อมูลล่าสุดมาแล้ว</span>
+              </div>
+              <div class="sync-step-card">
+                <span class="tag-pill ok" style="align-self:flex-start;">Step 2 · แก้และจำลอง</span>
+                <b>Smart ID + กันซ้ำอัตโนมัติ</b>
+                <span>กด <b>+ สถานี</b> จะไล่เลขว่าง (เช่น <code>ST-14</code>) ห้ามตั้งรหัสหรือชื่อซ้ำ และจัดเรียงอัตโนมัติทั้ง 2D/3D และตอนเซฟขึ้น Sheet</span>
+              </div>
+              <div class="sync-step-card">
+                <span class="tag-pill warn" style="align-self:flex-start;">Step 3 · บันทึกสูตรไม่พัง</span>
+                <b>2-Way Sync (Apps Script v5)</b>
+                <span>กด <b>บันทึก Sheet</b> จะอัปเดตเฉพาะช่อง Input และแผนเวฟ 1–24 โดยไม่ทับคอลัมน์สูตรคำนวณในชีต <button class="btn btn-light btn-sm" style="margin-top:6px;" onclick="openSyncModal()">เปิดตั้งค่า Sheet</button></span>
+              </div>
+            </div>
           </article>
 
+          <!-- CHAPTER 2: PUSH VS WAVE RACE & WIP / ANDON -->
           <article id="sec-2" class="panel-card manual-sec">
-            <h2>บทที่ 2: ความหมายตัวแปรและวิธีสังเกตจุดที่งานกำลังกอง (Congestion Visibility)</h2>
-            <ul>
-              <li><strong>หน่วยวัด (UOM) & หน่วยส่งต่อ (Transfer UOM):</strong> UOM บอกว่าเวลา tm/to/tp เป็นนาทีต่อหน่วยไหน ส่วน Transfer UOM (Col AA:AB) บอกว่าสถานีนี้สะสมครบกี่หน่วยค่อยส่งต่อสถานีถัดไป</li>
-              <li><strong>จำนวนสถานีคู่ขนาน (N):</strong> จำนวนคน โต๊ะตรวจ หรือรถโฟล์กลิฟต์ที่ทำงานพร้อมกันได้ในสถานีนั้น</li>
-              <li><strong>WIP Limit (เส้นแดง):</strong> จำนวนงานรอคิวสูงสุดที่ยอมรับได้หน้าสถานี คิวถึง 70% จะขึ้นสีเหลือง และเกินเส้นแดงจะขึ้นสีแดงพร้อมแจ้งเตือนบน Hero Card</li>
-            </ul>
+            <div class="man-sec-hdr">
+              <h2><span class="man-badge-num">2</span>ทำไมงานถึงกอง? — ดูเทียบ Push ทีเดียว vs Wave / Pull สดๆ</h2>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-accent btn-sm" id="man-race-btn" onclick="manRaceToggle()">เริ่มแข่ง Push vs Wave</button>
+                <button class="btn btn-light btn-sm" onclick="manRaceReset()">รีเซ็ต</button>
+              </div>
+            </div>
+            <p class="man-lead">หลายคนสงสัยว่า “ปล่อยงาน 500 DO ทีเดียวตอนเช้า (Push) กับซอยปล่อยทีละ 100 DO (Wave) ยอดรวมก็เท่ากัน แล้วต่างกันตรงไหน?” กดปุ่ม <b>เริ่มแข่ง</b> แล้วสังเกต<b>เส้นแดง WIP Limit</b> ที่หน้าคอขวด DC2 ครับ</p>
+
+            <div class="man-lab">
+              <div class="man-lab-hdr">
+                <span class="man-lab-title">Mini-Simulation · ความต่างของกองงาน (WIP) ระหว่าง Push กับ Wave</span>
+                <span style="display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--text-muted);">
+                  <span>เวลาจำลอง: <b id="man-race-clock" style="color:var(--text);">07:00</b></span>
+                  <span>· เส้นแดง WIP: <b id="man-race-wip-lbl" style="color:var(--bt-red);">12</b></span>
+                  <input type="range" id="man-race-wip" min="6" max="20" value="12" style="width:86px;accent-color:var(--bt-red);" oninput="manRaceSetWip(this.value)">
+                </span>
+              </div>
+              <div class="race-grid">
+                <div class="race-lane" id="man-lane-push">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <b style="font-size:12.5px;">แบบ Push (ปล่อย 500 DO รวดเดียว)</b>
+                    <span class="tag-pill bad" id="man-push-badge">รอเริ่ม</span>
+                  </div>
+                  <div class="race-bars" id="man-push-bars"></div>
+                  <div style="font-size:11px;color:var(--text-muted);" id="man-push-note">คลังต้นทางรีบจัดของลงมาพร้อมกัน ทำให้ทะลักหน้า DC2 จนรถติด ล้นเส้นแดง!</div>
+                </div>
+                <div class="race-lane" id="man-lane-wave">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <b style="font-size:12.5px;">แบบ Wave / Pull (ซอย 5 เวฟ เวฟละ 100 DO)</b>
+                    <span class="tag-pill ok" id="man-wave-badge">รอเริ่ม</span>
+                  </div>
+                  <div class="race-bars" id="man-wave-bars"></div>
+                  <div style="font-size:11px;color:var(--text-muted);" id="man-wave-note">ปล่อยงานเป็นจังหวะตามกำลัง DC2 ทำให้ไหลลื่น ไม่ล้นช่องวาง T28–T48</div>
+                </div>
+              </div>
+            </div>
+
+            <h4 style="margin-top:12px;">สัญญาณไฟ Andon ที่ต้องรู้ (คลิกเพื่อดูวิธีรับมือหน้างาน)</h4>
+            <div class="andon-pills">
+              <button class="andon-opt active ok" data-an="ok" onclick="manSelectAndon('ok')">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="status-dot ok"></span><b>สีเขียว · ปกติ (&lt; 70% WIP)</b></div>
+                <div style="font-size:11px;color:var(--text-muted);">งานไหลสม่ำเสมอ ยังมีพื้นที่พักหน้าสถานีเหลือเฟือ</div>
+              </button>
+              <button class="andon-opt warn" data-an="warn" onclick="manSelectAndon('warn')">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="status-dot warn"></span><b>สีเหลือง · เฝ้าระวัง (70–99% WIP)</b></div>
+                <div style="font-size:11px;color:var(--text-muted);">คิวเริ่มก่อตัว หัวหน้างานเตรียมเช็กจุดคอขวด</div>
+              </button>
+              <button class="andon-opt bad" data-an="bad" onclick="manSelectAndon('bad')">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="status-dot bad"></span><b>สีแดง · ล้นเส้นแดง / STOP (≥ 100%)</b></div>
+                <div style="font-size:11px;color:var(--text-muted);">ท่ออั้น Back-Pressure! ต้องสั่งมาตรการทันที</div>
+              </button>
+            </div>
+            <div class="formula-box" id="man-andon-action" style="margin-top:8px;"></div>
           </article>
 
+          <!-- CHAPTER 3: INTERACTIVE PPC FORMULA LAB -->
           <article id="sec-3" class="panel-card manual-sec">
-            <h2>บทที่ 3: สูตรคำนวณทางวิศวกรรม PPC พร้อมตัวอย่างจริง</h2>
-            <h4>1. เวลาคาดหวังตามหลัก PERT</h4>
-            <div class="formula-box">te = (to + 4 * tm + tp) / 6</div>
-            <h4>2. ปริมาณงานปล่อยจริงเผื่อความสูญเสียจากคุณภาพ (Capacity with Yield Loss)</h4>
-            <div class="formula-box">Cumulative Yield (Y) = (1 - d1) * (1 - d2) * ... * (1 - dn)<br>Gross Input = Daily Good Output / Y</div>
-            <h4>3. กำลังการผลิตที่มีประสิทธิผลและอัตราใช้งาน (Effective Capacity & Utilization)</h4>
-            <div class="formula-box">Effective Capacity = (60 * N / te) * (1 / (1 + Cushion)) * Yield_station<br>Utilization (%) = Station Demand / Effective Capacity</div>
-            <h4>4. การจัดตารางเวลาถอยหลัง DBR (Backward Scheduling)</h4>
-            <div class="formula-box">Latest Start (LS) = Latest Finish (LF) - (Max Stage Processing Time + Buffer)</div>
+            <div class="man-sec-hdr">
+              <h2><span class="man-badge-num">3</span>ห้องทดลองสูตรวิศวกรรม PPC (เลื่อนสไลเดอร์แล้วเห็นคำตอบทันที)</h2>
+              <button class="btn btn-light btn-sm" onclick="openParamsDrawer()">แก้พารามิเตอร์กลางจริง</button>
+            </div>
+            <p class="man-lead">ไม่ต้องมานั่งจำสูตรแห้งๆ เลือกแท็บด้านล่างแล้วลองลากสไลเดอร์เพื่อดูว่าเวลา <b>PERT</b>, <b>Yield สะสม</b>, <b>กำลังผลิต (Effective Cap)</b> และ <b>DBR Rope</b> ทำงานอย่างไรกับงานจริงของคลัง</p>
+
+            <div class="lab-tabs">
+              <button class="lab-tab active" data-lab="pert" onclick="manSelectLab('pert')">1. เวลา PERT (te)</button>
+              <button class="lab-tab" data-lab="yield" onclick="manSelectLab('yield')">2. Yield &amp; ยอดปล่อยเข้า</button>
+              <button class="lab-tab" data-lab="cap" onclick="manSelectLab('cap')">3. กำลังผลิต &amp; หาคน (N)</button>
+              <button class="lab-tab" data-lab="dbr" onclick="manSelectLab('dbr')">4. DBR ถอยหลังเส้นตาย</button>
+            </div>
+
+            <!-- LAB 1: PERT -->
+            <div class="lab-pane active" id="man-lab-pert">
+              <div class="man-lab">
+                <div class="man-lab-hdr">
+                  <span class="man-lab-title">te = (to + 4·tm + tp) ÷ 6</span>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button class="btn btn-light btn-sm" onclick="manPertPreset(3,5,8,'ST-05 หยิบพาเลท DC1')">ST-05 หยิบพาเลท</button>
+                    <button class="btn btn-light btn-sm" onclick="manPertPreset(15,25,40,'ST-09 คอนโซล DC2')">ST-09 คอนโซล</button>
+                    <button class="btn btn-light btn-sm" onclick="manPertPreset(25,40,65,'ST-11 ปั้นซ้ำ As-Is')">ST-11 ปั้นซ้ำ</button>
+                  </div>
+                </div>
+                <div class="lab-split">
+                  <div>
+                    <div class="slider-row"><label><span>เร็วสุด (to · Optimistic)</span><b id="mp-to-v">15 น.</b></label><input type="range" id="mp-to" min="1" max="50" step="0.5" value="15" oninput="manUpdatePert()"></div>
+                    <div class="slider-row"><label><span>เวลาปกติ (tm · Most Likely ×4)</span><b id="mp-tm-v">25 น.</b></label><input type="range" id="mp-tm" min="1" max="60" step="0.5" value="25" oninput="manUpdatePert()"></div>
+                    <div class="slider-row"><label><span>ช้าสุด (tp · Pessimistic)</span><b id="mp-tp-v">40 น.</b></label><input type="range" id="mp-tp" min="2" max="90" step="0.5" value="40" oninput="manUpdatePert()"></div>
+                    <div style="font-size:11.5px;color:var(--text-muted);line-height:1.55;">
+                      <b>ทำไมต้องคูณ 4 ที่ tm?</b> เพราะเวลาหน้างานไม่ได้คงที่เสมอไป ถ้าเฉลี่ยธรรมดาจะโดนเคสติดขัดนานๆ (tp) ดึงจนเพี้ยน สูตร PERT จึงให้น้ำหนักเวลาปกติ 4 เท่า เพื่อได้ค่าคาดหวังที่แม่นยำที่สุด
+                    </div>
+                  </div>
+                  <div class="vis-card">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                      <span style="font-size:11px;font-weight:700;color:var(--text-muted);" id="mp-preset-lbl">ST-09 คอนโซล DC2</span>
+                      <span style="font-size:11px;font-weight:700;color:var(--bt-pink);" id="mp-sd">SD ±4.2 น.</span>
+                    </div>
+                    <div class="big-metric" id="mp-te-out">25.8 นาที</div>
+                    <svg id="mp-svg" viewBox="0 0 320 118" style="width:100%;height:118px;"></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAB 2: YIELD CASCADE -->
+            <div class="lab-pane" id="man-lab-yield">
+              <div class="man-lab">
+                <div class="man-lab-hdr">
+                  <span class="man-lab-title">Gross Input = เป้า Good Output ÷ Cumulative Yield</span>
+                  <button class="btn btn-light btn-sm" onclick="manLoadLiveYield()">ดึงค่าจริงจากโมเดลปัจจุบัน</button>
+                </div>
+                <div class="lab-split">
+                  <div>
+                    <div class="slider-row"><label><span>เป้าของดีส่งออก (Good DO/วัน)</span><b id="my-good-v">500 DO</b></label><input type="range" id="my-good" min="100" max="1200" step="10" value="500" oninput="manUpdateYield()"></div>
+                    <div class="slider-row"><label><span>Yield เฉลี่ยต่อสถานี (%)</span><b id="my-y-v">98.5%</b></label><input type="range" id="my-y" min="92" max="100" step="0.1" value="98.5" oninput="manUpdateYield()"></div>
+                    <div class="slider-row"><label><span>จำนวนสถานีที่ผ่าน (จุด)</span><b id="my-k-v">13 สถานี</b></label><input type="range" id="my-k" min="1" max="20" step="1" value="13" oninput="manUpdateYield()"></div>
+                    <div style="font-size:11.5px;color:var(--text-muted);line-height:1.55;">
+                      <b>เอฟเฟกต์ลูกโซ่:</b> แม้แต่ละจุดพลาดแค่ 1.5% (Yield 98.5%) แต่พอผ่าน 13 สถานีติดกัน Yield สะสมจะเหลือแค่ ~82% ทำให้ต้องปล่อยงานต้นน้ำเผื่อความสูญเสียเพิ่มขึ้นเกือบ 100 DO!
+                    </div>
+                  </div>
+                  <div class="vis-card">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                      <span style="font-size:11px;font-weight:700;color:var(--text-muted);">Yield สะสมตลอดสาย</span>
+                      <span class="tag-pill warn" id="my-cum-pill">82.2%</span>
+                    </div>
+                    <div class="big-metric" id="my-gross-out">ต้องปล่อยเข้า 608 DO</div>
+                    <div id="my-funnel" style="margin-top:6px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAB 3: CAPACITY & UTILIZATION -->
+            <div class="lab-pane" id="man-lab-cap">
+              <div class="man-lab">
+                <div class="man-lab-hdr">
+                  <span class="man-lab-title">Effective Cap = (60 × N ÷ te) × (1 ÷ (1 + Cushion))</span>
+                  <span class="tag-pill blue" id="mc-nreq-pill">แนะนำ N ≥ 3</span>
+                </div>
+                <div class="lab-split">
+                  <div>
+                    <div class="slider-row"><label><span>จำนวนคน / รถคู่ขนาน (N)</span><b id="mc-n-v">2 คน/คัน</b></label><input type="range" id="mc-n" min="1" max="10" step="1" value="2" oninput="manUpdateCap()"></div>
+                    <div class="slider-row"><label><span>เวลาทำต่อ 1 หน่วย (te)</span><b id="mc-te-v">25 น.</b></label><input type="range" id="mc-te" min="2" max="60" step="1" value="25" oninput="manUpdateCap()"></div>
+                    <div class="slider-row"><label><span>เผื่อพัก/อุปสรรค Cushion (%)</span><b id="mc-cush-v">20%</b></label><input type="range" id="mc-cush" min="0" max="40" step="5" value="20" oninput="manUpdateCap()"></div>
+                    <div class="slider-row"><label><span>งานไหลเข้าจริง (Demand/ชม.)</span><b id="mc-dem-v">4.5 หน่วย/ชม.</b></label><input type="range" id="mc-dem" min="0.5" max="15" step="0.5" value="4.5" oninput="manUpdateCap()"></div>
+                  </div>
+                  <div class="vis-card" style="align-items:center;text-align:center;">
+                    <div style="display:flex;align-items:center;gap:16px;justify-content:center;width:100%;">
+                      <div id="mc-ring"></div>
+                      <div style="text-align:left;">
+                        <div style="font-size:11px;font-weight:700;color:var(--text-muted);">กำลังผลิตสุทธิ (Effective Cap)</div>
+                        <div class="big-metric" id="mc-cap-out">4.0 /ชม.</div>
+                        <div style="font-size:11.5px;font-weight:700;margin-top:4px;" id="mc-status-txt"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAB 4: DBR BACKWARD SCHEDULING -->
+            <div class="lab-pane" id="man-lab-dbr">
+              <div class="man-lab">
+                <div class="man-lab-hdr">
+                  <span class="man-lab-title">DBR Backward Scheduling · ลากเปลี่ยนเวลาเส้นตาย (ข้อมูลจริงจากโมเดลของคุณ!)</span>
+                  <span style="font-size:12px;font-weight:800;color:var(--bt-pink);">เส้นตายจำลอง: <b id="md-cut-lbl">16:00</b></span>
+                </div>
+                <div class="slider-row" style="max-width:420px;">
+                  <input type="range" id="md-cut" min="780" max="1140" step="15" value="960" oninput="manUpdateDbr()" style="accent-color:var(--bt-pink);">
+                </div>
+                <div class="vis-card" id="md-gantt"></div>
+              </div>
+            </div>
           </article>
 
+          <!-- CHAPTER 4: INTERACTIVE BOTTLENECK CHALLENGE -->
           <article id="sec-4" class="panel-card manual-sec">
-            <h2>บทที่ 4: กระบวนการคิด End-to-End PPC สำหรับงานสต็อกสาขา 18 สาขา</h2>
-            <ol>
-              <li><strong>Heijunka & Small-Bucket Wave Release:</strong> ซอยการปล่อยงานเป็นเวฟสม่ำเสมอแทนการปล่อยทีเดียวแบบ Push</li>
-              <li><strong>จัดลำดับสาขาด้วยกฎ DDATE:</strong> ปล่อยสาขาสายไกลที่รถออกก่อนในเวฟแรกๆ เพื่อไม่ให้งานยึดช่องวาง DC2</li>
-              <li><strong>TOC Drum-Buffer-Rope (DBR) & Move Kanban:</strong> ใช้สถานีคอขวดเคาะจังหวะความเร็วและคุมพื้นที่พักหน้าคอขวดไม่ให้เกินเส้นแดง WIP</li>
-              <li><strong>Shop Floor I/O Control & Catchball:</strong> ติดตามคิวเข้า–ออกและโยกคน Floating Labor เสริมจุดคอขวดทันทีที่เกิดสัญญาณ Andon</li>
-            </ol>
+            <div class="man-sec-hdr">
+              <h2><span class="man-badge-num">4</span>เกมปลดคอขวด 30 วินาที: ลองตัดจุดซ้ำซ้อน ST-11 (As-Is เป็น To-Be)</h2>
+              <button class="btn btn-teal btn-sm" onclick="manApplyToBeAndGo()">ลองรัน To-Be บนผังจริง</button>
+            </div>
+            <p class="man-lead">นี่คือกราฟโหลดงานจริงของสถานีที่เปิดอยู่ในโมเดลของคุณตอนนี้ แท่งที่เลย<b>เส้นแดง 100%</b> คือคอขวดที่ทำให้งานกอง! ลองกดสวิตช์ทดลองด้านล่างดูว่าแค่ตัด <code>ST-11</code> หรือเสริมคน 1 คน สายงานจะโล่งขึ้นแค่ไหน</p>
+
+            <div class="man-lab">
+              <div class="man-lab-hdr">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <label class="chk-pill"><input type="checkbox" id="man-bn-cut11" onchange="manRenderBnLab()"> ตัดจุดปั้นพาเลทซ้ำ (ปิด ST-11)</label>
+                  <label class="chk-pill"><input type="checkbox" id="man-bn-addn" onchange="manRenderBnLab()"> โยก Floating Labor (+1 คนให้คอขวด)</label>
+                </div>
+                <span class="tag-pill ok" id="man-bn-result">-</span>
+              </div>
+              <div class="vis-card" id="man-bn-bars"></div>
+            </div>
+          </article>
+
+          <!-- CHAPTER 5: 4 PILLARS + ASME/VA DECODER -->
+          <article id="sec-5" class="panel-card manual-sec">
+            <div class="man-sec-hdr">
+              <h2><span class="man-badge-num">5</span>4 เสาหลัก End-to-End PPC &amp; ตัวถอดรหัส ASME / VA</h2>
+              <button class="btn btn-light btn-sm" onclick="switchTab('canvas'); if(!state.simConfig.asmeMode) toggleAsmeMode();">เปิดโหมด ASME บนผังจริง</button>
+            </div>
+
+            <div class="pillar-grid">
+              <button class="pillar-btn active" data-pil="0" onclick="manSelectPillar(0)"><b>1. Heijunka Wave</b><span>ซอยเวฟปล่อยสม่ำเสมอ</span></button>
+              <button class="pillar-btn" data-pil="1" onclick="manSelectPillar(1)"><b>2. กฎ DDATE 18 สาขา</b><span>สายไกลออกก่อน + DTF</span></button>
+              <button class="pillar-btn" data-pil="2" onclick="manSelectPillar(2)"><b>3. DBR &amp; Milk Run</b><span>คุมคอขวด + สแกน 2 จุด</span></button>
+              <button class="pillar-btn" data-pil="3" onclick="manSelectPillar(3)"><b>4. I/O Control</b><span>ตรวจคิวรายชม. + โยกคน</span></button>
+            </div>
+            <div class="vis-card" id="man-pillar-body" style="margin-bottom:14px;"></div>
+
+            <h4 style="margin-top:6px;">ตัวถอดรหัสสัญลักษณ์ ASME &amp; สัดส่วนคุณค่า (VA / NNVA / NVA) จากโมเดลจริงของคุณ</h4>
+            <div class="asme-dec-grid" id="man-asme-btns"></div>
+            <div class="vis-card" id="man-asme-detail"></div>
+          </article>
+
+          <!-- CHAPTER 6: 3D CHEAT-SHEET + FRIDAY CATCHBALL CHECKLIST + QUICK QUIZ -->
+          <article id="sec-6" class="panel-card manual-sec">
+            <div class="man-sec-hdr">
+              <h2><span class="man-badge-num">6</span>คู่มือลัด 3D Digital City · เช็กลิสต์เก็บข้อมูล · ควิซทบทวน</h2>
+              <button class="btn btn-light btn-sm" onclick="switchTab('view3d')">ไปลองมุมมอง 3D</button>
+            </div>
+
+            <div class="cheat-grid">
+              <div class="cheat-card">
+                <span class="kbd-tag">หมุน &amp; ซูม 360°</span>
+                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">ลากซ้าย/1 นิ้วเพื่อหมุน · คลิกขวา/2 นิ้วเพื่อเลื่อน · ปุ่มโซนด้านบนบินกล้องเข้า <b>DC2, DC1, Fitting, Office</b> ทันที</div>
+              </div>
+              <div class="cheat-card">
+                <span class="kbd-tag">กดคลิกติดตาม (Track)</span>
+                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">คลิก <b>สถานี</b> เพื่อเปิด Inspector · คลิก <b>รถบรรทุก / Milk Run / ป้าอ้อย</b> ในตึก Office เพื่อบินกล้องตามติดแบบสดๆ</div>
+              </div>
+              <div class="cheat-card">
+                <span class="kbd-tag">ปุ่มทดสอบสดใน 3D</span>
+                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;"><b>2ND: ON</b> ซ่อนชั้น 2 ดูชั้น 1 · <b>MR N −/+</b> เพิ่ม/ลดรถ Milk Run สดๆ · <b>Test WIP</b> จำลองพาเลทล้นเส้นแดง T28–T48</div>
+              </div>
+            </div>
+
+            <div class="man-lab">
+              <div class="man-lab-hdr">
+                <span class="man-lab-title">เช็กลิสต์เก็บข้อมูลหน้างาน (Friday Catchball · 9 ข้อจริงจากชีต 5)</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="tag-pill ok" id="man-catch-pct">0 / 9 เก็บแล้ว</span>
+                  <button class="btn btn-light btn-sm" onclick="manResetCatch()">ล้างติ๊ก</button>
+                </div>
+              </div>
+              <div class="toc-prog-track" style="height:6px;margin-bottom:10px;"><div class="toc-prog-fill" id="man-catch-bar" style="width:0%;"></div></div>
+              <div class="catch-list" id="man-catch-list"></div>
+            </div>
+
+            <div class="man-lab" style="margin-bottom:0;">
+              <div class="man-lab-hdr">
+                <span class="man-lab-title">ทบทวนความเข้าใจ 3 ข้อ (Mini PPC Quiz)</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="tag-pill blue" id="man-quiz-score">คะแนน 0 / 3</span>
+                  <button class="btn btn-light btn-sm" onclick="manResetQuiz()">ทำใหม่</button>
+                </div>
+              </div>
+              <div id="man-quiz-box"></div>
+            </div>
           </article>
         </div>
       </div>
@@ -2297,6 +2896,7 @@ function applyTheme(dark, silent = false) {
   if (!silent) {
     renderEdgesSVG();
     updateStatusCards();
+    if (typeof manualOnThemeChange === "function" && activeTab() === "manual") manualOnThemeChange();
   }
 }
 function setThemeMode(mode, silent = false) {
@@ -6354,6 +6954,8 @@ function switchTab(tab) {
     if (typeof v3dOnEnter === "function") v3dOnEnter();
   }
   if (tab === "waves") renderWavesTab();
+  if (tab === "manual" && typeof manualOnEnter === "function") manualOnEnter();
+  if (tab !== "manual" && typeof manRaceStop === "function") manRaceStop();
   if (tab !== "canvas" && tab !== "view3d") { lbStop(); if (sim.running) toggleSim(); }
   updatePlayButton(); updateStatusCards();
   updateNavPill(); playTabEnter(tab);
@@ -6434,6 +7036,7 @@ window.addEventListener("load", () => updateNavPill(true));
 function scrollManual(id) {
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (typeof manSetActiveToc === "function") manSetActiveToc(id);
 }
 function parseOptNum(v) {
   if (v === "" || v === null || v === undefined) return null;
@@ -9473,6 +10076,637 @@ function v3dSpawnStationAt(kind, x, z) {
   }
   resetAndRefreshSim(true);
   toast(`วางสถานี ${newId} (${km.label}) และจัดเรียงแล้ว`);
+}
+
+
+
+/* ============================================================================
+ * 13. INTERACTIVE PPC STUDIO MANUAL ENGINE (Tab 3)
+ * ============================================================================ */
+const MAN_CATCH_KEY = "dc_outbound_catchball_v1";
+const MAN_HOTSPOTS = {
+  1: { title: "1. ถาดกองงาน & เส้นแดง WIP Limit", body: "แสดงจำนวนงานที่กำลังรอคิวอยู่หน้าสถานีนี้แบบสดๆ เส้นตั้งสีแดงคือ <b>WIP Limit</b> (ความจุช่องวางสูงสุดที่รับได้) ถ้าคิวถึง 70% ถาดจะเปลี่ยนเป็นสีเหลือง และถ้าทะลุเส้นแดงจะขึ้นป้าย <b>ล้น +X</b> พร้อมแจ้งเตือน Andon แดงบน Hero Card ด้านบน" },
+  2: { title: "2. รหัสสถานี & กลุ่มช่วง DBR", body: "สีของป้ายรหัสจะแยกตามช่วงงาน (น้ำเงิน=Planning, ส้ม=คลังต้นทาง, ชมพู=Milk Run, เขียว=DC2 Consolidate, แดง=โหลดส่งออก) เวลาเพิ่มสถานีใหม่ ระบบจะไล่เลขว่างให้เอง (เช่น ST-14) และล็อกห้ามตั้งรหัสหรือชื่อซ้ำ" },
+  3: { title: "3. สวิตช์ 3 สถานะ (ON / OFF / STOP)", body: "<b>ON (เขียว):</b> ทำงานตามปกติ · <b>OFF (เทา · BYPASS):</b> ตัดข้อนี้ออกชั่วคราว เส้นงานจะวาดข้ามไปสถานีถัดไปทันที (เหมาะลองแผน To-Be เช่น ตัด ST-11) · <b>STOP (แดง):</b> จำลองจุดเสีย/ขาดคน งานจะวิ่งมากองสะสมหน้าสถานีนี้ไม่ไปต่อ ลองแตะสวิตช์บนกล่องจำลองซ้ายมือได้เลย!" },
+  4: { title: "4. ปุ่ม 3 จุด (...) แก้ไขครบทุกตัวแปร", body: "กดเพื่อเปิดแผงข้างสำหรับแก้ไขผู้รับผิดชอบ (Accountable), ผู้ปฏิบัติงาน (Operator), จำนวนคน/รถ (N), เวลา 3 ค่า PERT (to/tm/tp), Yield%, WIP Limit, ชุดส่งต่อ (Col AA:AB) รวมถึงลบสถานี" },
+  5: { title: "5. แถบ Telemetry 16 ขีด (โหลดงาน)", body: "บอกอัตราการใช้งานของสถานี (Utilization %) แบบหน้าปัดดิจิทัล เขียว = กำลังดี (<85%), เหลือง = ตึงตัว (85–100%), แดงเต็มแถบ = เกินกำลังผลิต (>100% เป็นคอขวดของสายงาน!)" },
+  6: { title: "6. กรอบเวลา DBR (Latest Start – Finish)", body: "คำนวณถอยหลังจากเวลาเส้นตายปล่อยรถ (เช่น 16:00 น.) หักเวลาทำงานและ Buffer เผื่อคิวออก ทำให้รู้ทันทีว่าช่วงงานนี้ <b>ต้องเริ่มช้าสุดกี่โมง</b> รถถึงจะออกทันเวลา" }
+};
+const MAN_ANDON_INFO = {
+  ok:   "มาตรการเมื่อสีเขียว: ปล่อยงานตามจังหวะเวฟ (Heijunka) ต่อไปได้ตามปกติ หากเวฟไหนยอดจริงต่ำกว่าโควตา ให้ใช้กติกา Pull-Forward ดึงงานเวฟถัดไปมาเติมให้สายงานไม่ว่าง",
+  warn: "มาตรการเมื่อสีเหลือง (70–99% WIP): หัวหน้าโซนเดินตรวจหน้างานทันที เช็กว่ามีเอกสารค้าง, รถโฟล์กลิฟต์รอคิว หรือยิงสแกน 2 จุดติดขัดหรือไม่ เพื่อแก้ก่อนล้นเส้นแดง",
+  bad:  "มาตรการเมื่อสีแดง (ล้น WIP หรือ STOP): ใช้ระบบ Catchball แจ้งหัวหน้าคลัง โยกคน Floating Labor (+1 N) เข้าช่วยจุดคอขวดทันที และชะลอการปล่อยงานต้นน้ำ (Rope) ชั่วคราวจนกว่าคิวจะลดต่ำกว่าเส้นแดง"
+};
+const MAN_PILLARS = [
+  { title: "1. Heijunka & Small-Bucket Wave Release", sub: "ซอยการปล่อยงานเป็นคลื่นสม่ำเสมอแทนการปล่อย Push รวดเดียว", points: ["แทนที่จะปล่อย 500 DO ทีเดียวตอน 07:00 น. ให้ซอยเป็น 5–8 เวฟ (ช่วงละ 30–60 นาที) ตามจังหวะที่ DC2 รับไหว", "ช่วยลดกองงานหน้าสถานี (WIP) ลดความสับสนในการหาพาเลท และทำให้รู้ตัวตั้งแต่นาทีแรกที่เวฟ 1 เริ่มช้ากว่าแผน", "ตั้งค่าและทดสอบจำนวนเวฟ 1–24 เวฟพร้อมข้ามพักเที่ยงได้ที่แท็บ 'แผนเวฟ 18 สาขา'"] },
+  { title: "2. จัดลำดับ 18 สาขาด้วยกฎ DDATE + DTF", sub: "สาขาสายไกลที่รถออกก่อน ต้องถูกปล่อยในเวฟแรกๆ เสมอ", points: ["เรียงคิวปล่อยงานตามเส้นตายรถออก: สายไกล ตจว. (Wave 1) ตามด้วย สายกลาง/ปริมณฑล (Wave 2) ตามด้วย กทม. (Wave 3–4) ตามด้วย สาขาเสริม (Wave 5)", "ป้องกันปัญหาของสาขาใกล้เสร็จก่อนแล้วมายึดพื้นที่ช่องวาง T28–T48 จนของสาขาสายไกลไม่มีที่วาง", "กำหนดเวลาปิดรอบ (DTF) รายชั่วโมง หากยอดสาขาในเวฟไหนน้อยกว่าโควตา ให้ใช้ Pull-Forward ดึงเวฟถัดไปมาเติม"] },
+  { title: "3. TOC Drum-Buffer-Rope (DBR) & Move Kanban", sub: "ใช้สถานีคอขวดเคาะจังหวะความเร็วทั้งสายงาน", points: ["Drum (กลอง): สถานีคอขวดคือตัวกำหนดความเร็วสูงสุดของทั้งระบบ เร่งสถานีอื่นให้เร็วกว่าคอขวดมีแต่ทำให้ของกองหน้าคอขวด", "Buffer (กันชน): กันเวลาและช่องพัก (WIP Limit) หน้าคอขวดไม่ให้คอขวดว่างงาน แต่ไม่ปล่อยจนล้นเส้นแดง", "Rope & Move Kanban: เมื่อต้นทางปั้นพาเลทสร้าง SU จะยิงสัญญาณเรียก Milk Run (ST-08) วิ่งย้ายพร้อมสแกน 2 จุด (SU + Location)"] },
+  { title: "4. Shop Floor I/O Control & Catchball", sub: "คุมยอดเข้า–ออกรายชั่วโมงและสื่อสารหน้างานแบบ 2 ทาง", points: ["เปรียบเทียบ Planned vs Actual Input/Output รายชั่วโมง (ชีต 4_IO_Control_KPI) เพื่อจับสัญญาณงานค้างตั้งแต่ต้นวัน", "เมื่อคิวแตะเกณฑ์ Andon แดง ให้โยกกำลังคนสำรอง (Floating Labor) เข้าเสริมจุดคอขวดทันที", "เก็บค่าเวลาจริง (to, tm, tp) และความสูญเสีย (Yield) จากหน้างานผ่านวง Catchball เพื่อปรับโมเดลให้แม่นขึ้นทุกสัปดาห์"] }
+];
+const MAN_ASME_INFO = {
+  O: { name: "O · Operation (ปฏิบัติงาน)", desc: "ขั้นตอนที่ลงมือแปรสภาพ จัดหยิบ ตัดเศษ คอนโซล หรือสร้างเอกสารโดยตรง มักเป็นจุดหลักที่สร้างคุณค่า (VA) หรือจำเป็นตามระบบ (NNVA) — ยกเว้นการทำซ้ำ เช่น ST-11 ปั้นพาเลทซ้ำ ซึ่งเป็น NVA (Waste)" },
+  I: { name: "I · Inspection (ตรวจสอบ)", desc: "ขั้นตอนตรวจนับความถูกต้องเทียบใบ DO/TO เช่น เช็กเกอร์ต้นทาง (ST-07 / ST-06P) เป็นงาน NNVA ที่จำเป็นเพื่อคุม Yield แต่ไม่ควรตรวจซ้ำหลายรอบ" },
+  T: { name: "T · Transport (เคลื่อนย้าย)", desc: "การเคลื่อนย้ายสินค้าระหว่างคลัง เช่น รถ Milk Run (ST-08) และโฟล์กลิฟต์โหลดขึ้นรถ (ST-12) ยิ่งระยะทางสั้นและลดการวิ่งรถเปล่าได้มากเท่าไร ยิ่งลดต้นทุนเวลา" },
+  D: { name: "D · Delay (รอคอย / Buffer)", desc: "เวลารอคิวหน้าสถานีและ Buffer ระหว่างช่วง DBR เป็นความสูญเปล่าด้านเวลา (Waiting Waste) ที่ซ่อนอยู่ การเปิดโหมด ASME จะโชว์ป้าย D บนท่อให้เห็นชัด" },
+  S: { name: "S · Storage (จัดเก็บ)", desc: "การเก็บสินค้าเข้าชั้นวางหรือพักรอค้างคืน เช่น เศษทอนที่เก็บคืนช่องเดิม (Confirm Keep)" }
+};
+const MAN_CATCH_ITEMS = [
+  { no: 1, owner: "ทุกฝ่ายร่วมกัน", topic: "หน่วยวัดกลาง (Common UOM)", cell: "ชีต 2: I6–I8", q: "ตกลงหน่วยกลางที่ใช้คุยกันทั้งสาย (DO / พาเลท / Shipment) และอัตราแปลงเฉลี่ย (กี่ DO/Shipment, กี่พาเลท/DO)?" },
+  { no: 2, owner: "พี่ปอนด์ (คลัง)", topic: "กำลังการผลิตคลัง DC1", cell: "ชีต 1: L17–L21", q: "ใน 1 ชม. คลัง DC1 มีรถ Reach Truck กี่คัน พนักงานคัดแยก/เช็กเกอร์กี่คน และจัดได้จริงกี่พาเลท/ชม./คัน?" },
+  { no: 3, owner: "พี่ปอนด์ (คลัง)", topic: "เวลาปกติ / PERT 3 ค่า", cell: "ชีต 1: M17–O21", q: "การหยิบ คัดแยกจ่าย–ทอน และเช็กสร้าง SU ต่อ 1 พาเลท ปกติใช้เวลากี่นาที (tm)? สัดส่วนงานตัดเศษคือกี่ %?" },
+  { no: 4, owner: "พี่อานนท์ (Milk Run)", topic: "รอบวิ่ง & สแกน 2 จุด", cell: "ชีต 1: L22–O22", q: "รถ Milk Run มีกี่คัน รอบวิ่งไป–กลับรวมสแกน 2 จุดกี่นาทีต่อเที่ยว และปัญหาสแกนไม่ครบ 100% เกิดจากอะไร?" },
+  { no: 5, owner: "พี่อ้อย (Planning)", topic: "ความเร็วตัดบิล & เวฟ 1", cell: "ชีต 1: I14–O15", q: "ช่วง 07:00–08:00 น. ทีมตัด DO/TO Manual ได้ชม.ละกี่ DO? ใครพิมพ์ใบสรุปใบเบิก? RP Run ปิดยอดกี่โมง?" },
+  { no: 6, owner: "พี่พล (CS / ขนส่ง)", topic: "ยอด 18 สาขา & เส้นตาย", cell: "ชีต 3: B6–G23", q: "ยืนยันรายชื่อจริง 18 สาขา ยอดเฉลี่ยรายวัน และลำดับเวลาปล่อยรถแต่ละสาย (สายไกล / กลาง / กทม.)" },
+  { no: 7, owner: "พี่วัฒน์ & พี่เซฟ (DC2)", topic: "คอขวด DC2 & ปั้นพาเลท", cell: "ชีต 1: L23–O27", q: "ที่ DC2 ใช้เวลาคอนโซล แลกใบ Trip ปั้นพาเลท และโหลดกี่นาที/Shipment? ตกลงเหลือเจ้าเดียวปั้นพาเลทได้หรือไม่?" },
+  { no: 8, owner: "พี่พล & พี่ปอนด์", topic: "ค่า Yield & ข้อยกเว้น", cell: "ชีต 1: Q12–Q27", q: "อัตราความผิดพลาด (หยิบผิด ขาด แตก) แต่ละจุดคือกี่ %? งาน Fitting ที่สร้าง Shipment ล่วงหน้าไม่ได้วางไว้ช่วงไหน?" },
+  { no: 9, owner: "เจ้านาย & ทุกฝ่าย", topic: "ข้อตกลง Pilot Run", cell: "ชีต 3 & ชีต 4", q: "ยืนยันวันเริ่มทดลองรัน กติกา DTF รายชั่วโมง Pull-Forward ดึงงานมาเติม และคนบันทึกตาราง I/O Control" }
+];
+const MAN_QUIZ = [
+  {
+    q: "1. ถ้าหน้าสถานี ST-09 (DC2 Consolidate) คิวล้นเส้นแดง WIP Limit เป็นสีแดง การเพิ่มคนตรง ST-02B (ฝ่าย Planning ต้นน้ำ) จะช่วยแก้ปัญหาได้ไหม?",
+    opts: ["ช่วยได้ งานจะได้เข้าเร็วขึ้น", "ไม่ช่วย! แถมทำให้ของมากองหน้า ST-09 หนักกว่าเดิม"],
+    ans: 1,
+    fb: "ถูกต้องตามหลัก TOC! การเร่งสถานีที่อยู่ก่อนคอขวดไม่ได้เพิ่มยอดส่งออก แต่จะยิ่งดันของไปกองล้นหน้าคอขวด (ST-09) ต้องแก้ที่ตัวคอขวดหรือลดความซ้ำซ้อนหลังคอขวดแทน"
+  },
+  {
+    q: "2. ถ้าต้องการส่งออกของดี (Good Output) 500 DO/วัน แต่สายงานมี Yield สะสม 90% ต้นน้ำควรปล่อยงานเข้า (Gross Input) ประมาณกี่ DO?",
+    opts: ["ประมาณ 556 DO (500 ÷ 0.90)", "ปล่อย 500 DO เท่าเดิมพอ"],
+    ans: 0,
+    fb: "เยี่ยมมาก! สูตร Gross Input = Good Output ÷ Cumulative Yield = 500 ÷ 0.90 ≈ 556 DO เพื่อเผื่อความสูญเสียระหว่างทางให้เหลือของดีครบ 500 DO"
+  },
+  {
+    q: "3. บนกล่องสถานี ถ้าอยากทดลอง 'ตัดขั้นตอน ST-11 ออก' เพื่อเทียบแผน To-Be ควรแตะสวิตช์เป็นโหมดไหน?",
+    opts: ["OFF (BYPASS ข้ามสถานี)", "STOP (หยุดทำงาน)"],
+    ans: 0,
+    fb: "เป๊ะเลย! OFF (BYPASS) จะข้ามขั้นตอนนี้ไปเลยเหมือนไม่มีในกระบวนการ ส่วน STOP คือจำลองสถานีเสีย/ไม่มีคนทำ ซึ่งงานจะมากองค้างติดอยู่ที่หน้าสถานีนั้น"
+  }
+];
+
+const manState = {
+  inited: false,
+  demoMode: "on",
+  raceRunning: false,
+  raceTimer: null,
+  raceT: 0,
+  raceWip: 12,
+  pushQ: [0, 0, 0, 0],
+  waveQ: [0, 0, 0, 0],
+  pushPeak: 0,
+  wavePeak: 0,
+  pushDone: 0,
+  waveDone: 0,
+  asmeKey: "O",
+  quizPicked: {},
+  catchDone: (function() { try { return JSON.parse(localStorage.getItem(MAN_CATCH_KEY) || "{}") || {}; } catch (_) { return {}; } })()
+};
+
+function manualInit() {
+  if (manState.inited) return;
+  manState.inited = true;
+  manSelectHotspot(1);
+  manRenderDemoCard();
+  manSelectAndon("ok");
+  manRaceReset();
+  manUpdatePert();
+  manUpdateYield();
+  manUpdateCap();
+  manSelectPillar(0);
+  manRenderAsmeDecoder();
+  manRenderCatchball();
+  manRenderQuiz();
+
+  const sc = document.getElementById("manual-scroll");
+  if (sc) {
+    sc.addEventListener("scroll", () => {
+      const ids = ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"];
+      const top = sc.getBoundingClientRect().top + 110;
+      let cur = ids[0];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= top) cur = id;
+      });
+      manSetActiveToc(cur);
+    }, { passive: true });
+  }
+}
+
+function manualOnEnter() {
+  manualInit();
+  manRefreshLive();
+}
+function manualOnThemeChange() {
+  if (!manState.inited) return;
+  manUpdatePert();
+  manUpdateCap();
+  manUpdateDbr();
+}
+
+function manSetActiveToc(id) {
+  const ids = ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"];
+  const idx = Math.max(0, ids.indexOf(id));
+  document.querySelectorAll(".toc-link[data-sec]").forEach(a => a.classList.toggle("active", a.dataset.sec === id));
+  const fill = document.getElementById("man-toc-fill");
+  const lbl  = document.getElementById("man-toc-pct");
+  if (fill) fill.style.width = Math.round(((idx + 1) / ids.length) * 100) + "%";
+  if (lbl) lbl.textContent = (idx + 1) + "/" + ids.length;
+}
+
+function manRefreshLive() {
+  recomputeAnalytics(true);
+  ensureTimelineReady(true);
+  // Hero live metrics from real model
+  const hero = document.getElementById("man-live-hero");
+  if (hero) {
+    const finStr = (lb.res && lb.res.doneAll) ? fmtSimTime(lb.res.finishMin) : "เกินเส้นตาย";
+    const scShort = String(state.scenario || "").split("(")[0].trim();
+    hero.innerHTML = `
+      <div class="man-live-chip"><small>ทางเลือกปัจจุบัน</small><b style="font-size:12px;">${esc(scShort)}</b></div>
+      <div class="man-live-chip"><small>คอขวดหลักตอนนี้</small><b style="color:${analytics.maxUtil > 1 ? '#FF6B93' : '#5BE37F'}">${esc(analytics.bottleneckId || "-")} (${Math.round((analytics.maxUtil || 0)*100)}%)</b></div>
+      <div class="man-live-chip"><small>Yield สะสม / ปล่อยเข้า</small><b>${(analytics.cumYield*100).toFixed(1)}% · ${planGrossTotal()} DO</b></div>
+      <div class="man-live-chip"><small>คาดเสร็จทั้งสาย (เป้า ${fmtMin(state.params.cutoffMinutes || 960)})</small><b>${esc(finStr)}</b></div>
+    `;
+  }
+  const syncTag = document.getElementById("man-hero-sync");
+  if (syncTag) {
+    syncTag.textContent = sheetPulled ? "ซิงก์ Google Sheet แล้ว" : ("โหลดข้อมูลสด · " + analytics.activeCount + " สถานี");
+  }
+  const cutEl = document.getElementById("md-cut");
+  if (cutEl) cutEl.value = Math.max(780, Math.min(1140, Number(state.params.cutoffMinutes) || 960));
+  manUpdateDbr();
+  manRenderBnLab();
+  manRenderAsmeDecoder();
+}
+
+/* --- Chapter 1: Interactive Anatomy Card --- */
+function manSelectHotspot(num) {
+  document.querySelectorAll(".hs-dot[data-hs]").forEach(b => b.classList.toggle("active", Number(b.dataset.hs) === num));
+  document.querySelectorAll(".anat-tab[data-hs]").forEach(b => b.classList.toggle("active", Number(b.dataset.hs) === num));
+  const info = MAN_HOTSPOTS[num];
+  const box = document.getElementById("man-hs-detail");
+  if (box && info) {
+    box.innerHTML = `<div style="font-size:13.5px;font-weight:800;color:var(--text);margin-bottom:5px;">${info.title}</div><div>${info.body}</div>`;
+  }
+}
+function manDemoSwitch() {
+  manState.demoMode = manState.demoMode === "on" ? "off" : (manState.demoMode === "off" ? "stop" : "on");
+  manRenderDemoCard();
+  manSelectHotspot(3);
+}
+function manRenderDemoCard() {
+  const m = manState.demoMode;
+  const card = document.getElementById("man-demo-card");
+  const sw = document.getElementById("man-demo-sw");
+  const tray = document.getElementById("man-demo-tray");
+  const trayTxt = document.getElementById("man-demo-tray-txt");
+  const trayBadge = document.getElementById("man-demo-tray-badge");
+  const ticks = document.getElementById("man-demo-ticks");
+  if (!card || !sw) return;
+  card.className = "anat-card" + (m === "off" ? " is-off" : (m === "stop" ? " is-stop" : ""));
+  sw.className = "sw-btn " + m;
+  sw.textContent = m === "on" ? "ON" : (m === "off" ? "OFF" : "STOP");
+  if (tray) {
+    tray.style.opacity = m === "off" ? "0.28" : "1";
+    tray.className = "anat-tray" + (m === "stop" ? " is-stop" : "");
+  }
+  if (trayTxt) trayTxt.textContent = m === "stop" ? "คิว 18/10 พาเลท · งานค้าง!" : (m === "off" ? "ข้ามสถานีนี้ (Bypass)" : "คิว 8/10 พาเลท · ~10น.");
+  if (trayBadge) {
+    trayBadge.className = "tag-pill " + (m === "stop" ? "bad" : (m === "off" ? "blue" : "warn"));
+    trayBadge.textContent = m === "stop" ? "ล้น +8!" : (m === "off" ? "BYPASS" : "≥ 70%");
+  }
+  if (ticks) ticks.innerHTML = renderTelemetryTicks(m === "stop" ? 100 : (m === "off" ? 0 : 78), m === "stop" ? "crit" : "warn");
+}
+
+/* --- Chapter 2: Push vs Wave Animated Race --- */
+function manRaceSetWip(v) {
+  manState.raceWip = Number(v) || 12;
+  const lbl = document.getElementById("man-race-wip-lbl");
+  if (lbl) lbl.textContent = manState.raceWip;
+  manRaceRender();
+}
+function manRaceReset() {
+  manRaceStop();
+  manState.raceT = 0;
+  manState.pushQ = [0, 0, 0, 0];
+  manState.waveQ = [0, 0, 0, 0];
+  manState.pushPeak = 0;
+  manState.wavePeak = 0;
+  manState.pushDone = 0;
+  manState.waveDone = 0;
+  manRaceRender();
+}
+function manRaceStop() {
+  manState.raceRunning = false;
+  clearInterval(manState.raceTimer);
+  manState.raceTimer = null;
+  const btn = document.getElementById("man-race-btn");
+  if (btn) btn.textContent = "เริ่มแข่ง Push vs Wave";
+}
+function manRaceToggle() {
+  if (manState.raceRunning) { manRaceStop(); return; }
+  if (manState.raceT >= 120) manRaceReset();
+  manState.raceRunning = true;
+  const btn = document.getElementById("man-race-btn");
+  if (btn) btn.textContent = "หยุดชั่วคราว";
+  manState.raceTimer = setInterval(() => {
+    manState.raceT += 2;
+    const t = manState.raceT;
+    // Push dumps 45 units at t=2; Wave releases 9 units every 20 ticks (5 waves)
+    if (t === 2) manState.pushQ[0] += 45;
+    if (t === 2 || t === 22 || t === 42 || t === 62 || t === 82) manState.waveQ[0] += 9;
+
+    // 4 stages speeds: Planning(2.0), DC1(1.35), MilkRun(1.15), DC2 Bottleneck(0.62)
+    const caps = [2.0, 1.35, 1.15, 0.62];
+    const stepLine = (q, isPush) => {
+      for (let i = 3; i >= 0; i--) {
+        const move = Math.min(q[i], caps[i]);
+        q[i] -= move;
+        if (i === 3) {
+          if (isPush) manState.pushDone += move; else manState.waveDone += move;
+        } else {
+          q[i + 1] += move;
+        }
+      }
+    };
+    stepLine(manState.pushQ, true);
+    stepLine(manState.waveQ, false);
+    manState.pushPeak = Math.max(manState.pushPeak, ...manState.pushQ);
+    manState.wavePeak = Math.max(manState.wavePeak, ...manState.waveQ);
+    manRaceRender();
+    if (manState.raceT >= 120) manRaceStop();
+  }, 110);
+}
+function manRaceRender() {
+  const wip = manState.raceWip;
+  const clk = document.getElementById("man-race-clock");
+  if (clk) clk.textContent = fmtMin(420 + manState.raceT * 4);
+
+  const renderCols = (elId, qArr, badgeId, laneId, peak, done) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const names = ["Plan", "DC1", "MR", "DC2"];
+    const maxScale = Math.max(28, wip * 1.8);
+    const lineBottom = Math.min(92, (wip / maxScale) * 100);
+    let overAny = false;
+    el.innerHTML = qArr.map((v, i) => {
+      const pct = Math.min(100, (v / maxScale) * 100);
+      const isOver = v > wip;
+      const isWarn = !isOver && v >= wip * 0.7;
+      if (isOver) overAny = true;
+      const col = isOver ? "var(--bt-red)" : (isWarn ? "var(--apple-amber)" : "var(--apple-green)");
+      return `<div class="race-col">
+        <b style="color:${isOver ? 'var(--bt-red)' : 'var(--text)'}">${Math.round(v)}</b>
+        <div class="race-bar-wrap">
+          <div class="race-wip-line" style="bottom:${lineBottom.toFixed(1)}%;"></div>
+          <div class="race-bar-fill" style="height:${pct.toFixed(1)}%;background:${col};"></div>
+        </div>
+        <small>${names[i]}</small>
+      </div>`;
+    }).join("");
+    const lane = document.getElementById(laneId);
+    if (lane) lane.classList.toggle("crit", overAny);
+    const bd = document.getElementById(badgeId);
+    if (bd) {
+      if (manState.raceT === 0) { bd.className = "tag-pill blue"; bd.textContent = "พร้อมแข่ง"; }
+      else if (overAny) { bd.className = "tag-pill bad"; bd.textContent = "Andon แดง · พีค " + Math.round(peak); }
+      else { bd.className = "tag-pill ok"; bd.textContent = "ไม่ล้น · พีค " + Math.round(peak) + " · ออก " + Math.round(done); }
+    }
+  };
+  renderCols("man-push-bars", manState.pushQ, "man-push-badge", "man-lane-push", manState.pushPeak, manState.pushDone);
+  renderCols("man-wave-bars", manState.waveQ, "man-wave-badge", "man-lane-wave", manState.wavePeak, manState.waveDone);
+}
+function manSelectAndon(level) {
+  document.querySelectorAll(".andon-opt[data-an]").forEach(b => b.classList.toggle("active", b.dataset.an === level));
+  const box = document.getElementById("man-andon-action");
+  if (box) box.textContent = MAN_ANDON_INFO[level] || "";
+}
+
+/* --- Chapter 3: 4 Interactive Formula Labs --- */
+function manSelectLab(key) {
+  document.querySelectorAll(".lab-tab[data-lab]").forEach(b => b.classList.toggle("active", b.dataset.lab === key));
+  document.querySelectorAll(".lab-pane").forEach(p => p.classList.toggle("active", p.id === "man-lab-" + key));
+  if (key === "dbr") manUpdateDbr();
+}
+
+function manPertPreset(to, tm, tp, lbl) {
+  document.getElementById("mp-to").value = to;
+  document.getElementById("mp-tm").value = tm;
+  document.getElementById("mp-tp").value = tp;
+  const el = document.getElementById("mp-preset-lbl");
+  if (el) el.textContent = lbl;
+  manUpdatePert();
+}
+function manUpdatePert() {
+  let to = Number(document.getElementById("mp-to").value);
+  let tm = Number(document.getElementById("mp-tm").value);
+  let tp = Number(document.getElementById("mp-tp").value);
+  if (tm < to) { tm = to; document.getElementById("mp-tm").value = tm; }
+  if (tp < tm) { tp = tm; document.getElementById("mp-tp").value = tp; }
+  const te = (to + 4 * tm + tp) / 6;
+  const sd = (tp - to) / 6;
+  document.getElementById("mp-to-v").textContent = to.toFixed(1) + " น.";
+  document.getElementById("mp-tm-v").textContent = tm.toFixed(1) + " น.";
+  document.getElementById("mp-tp-v").textContent = tp.toFixed(1) + " น.";
+  document.getElementById("mp-te-out").textContent = te.toFixed(1) + " นาที";
+  document.getElementById("mp-sd").textContent = "ความผันผวน SD ±" + sd.toFixed(1) + " น.";
+
+  const svg = document.getElementById("mp-svg");
+  if (!svg) return;
+  const minX = Math.max(0, to - 4), maxX = Math.max(tp + 4, minX + 10);
+  const mapX = v => 22 + ((v - minX) / (maxX - minX)) * 276;
+  const xO = mapX(to), xM = mapX(tm), xP = mapX(tp), xE = mapX(te);
+  const dk = isDarkTheme();
+  const cAxis = dk ? "#3A3A46" : "#D1D1D6";
+  const cTxt  = dk ? "#A1A1AA" : "#63636A";
+  const cBlue = dk ? "#6EA8FF" : "#163C87";
+  svg.innerHTML = `
+    <line x1="18" y1="94" x2="302" y2="94" stroke="${cAxis}" stroke-width="1.5"/>
+    <polygon points="${xO},94 ${xM},20 ${xP},94" fill="${cBlue}" fill-opacity="0.18" stroke="${cBlue}" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="${xM}" y1="20" x2="${xM}" y2="94" stroke="${cBlue}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
+    <line x1="${xE}" y1="12" x2="${xE}" y2="94" stroke="#E90872" stroke-width="2.5"/>
+    <circle cx="${xE}" cy="12" r="4.5" fill="#E90872"/>
+    <text x="${xE}" y="9" dx="8" font-size="10" font-weight="800" fill="#E90872">te=${te.toFixed(1)}</text>
+    <text x="${xO}" y="109" text-anchor="middle" font-size="9.5" font-weight="700" fill="${cTxt}">to:${to}</text>
+    <text x="${xM}" y="109" text-anchor="middle" font-size="9.5" font-weight="800" fill="${cBlue}">tm:${tm}</text>
+    <text x="${xP}" y="109" text-anchor="middle" font-size="9.5" font-weight="700" fill="${cTxt}">tp:${tp}</text>
+  `;
+}
+
+function manLoadLiveYield() {
+  recomputeAnalytics(true);
+  const good = Math.max(100, Math.min(1200, Math.round(planNetTotal())));
+  const k = Math.max(1, Math.min(20, analytics.activeCount || 13));
+  const avgY = Math.pow(Math.max(0.4, analytics.cumYield || 0.85), 1 / k) * 100;
+  document.getElementById("my-good").value = good;
+  document.getElementById("my-k").value = k;
+  document.getElementById("my-y").value = Math.max(92, Math.min(100, avgY)).toFixed(1);
+  manUpdateYield();
+  toast("ดึงค่า Good Output และ Yield จริงจากโมเดลปัจจุบันแล้ว");
+}
+function manUpdateYield() {
+  const good = Number(document.getElementById("my-good").value) || 500;
+  const yPer = (Number(document.getElementById("my-y").value) || 98.5) / 100;
+  const k = Number(document.getElementById("my-k").value) || 13;
+  const cumY = Math.pow(yPer, k);
+  const gross = Math.round(good / Math.max(0.01, cumY));
+  const loss = Math.max(0, gross - good);
+
+  document.getElementById("my-good-v").textContent = good + " DO";
+  document.getElementById("my-y-v").textContent = (yPer * 100).toFixed(1) + "%";
+  document.getElementById("my-k-v").textContent = k + " สถานี";
+  document.getElementById("my-cum-pill").textContent = "CumY " + (cumY * 100).toFixed(1) + "%";
+  document.getElementById("my-gross-out").textContent = "ต้องปล่อยเข้า " + gross + " DO";
+
+  const goodPct = Math.round((good / Math.max(1, gross)) * 100);
+  const lossPct = Math.max(8, 100 - goodPct);
+  const fnl = document.getElementById("my-funnel");
+  if (fnl) {
+    fnl.innerHTML = `
+      <div class="funnel-row"><span class="funnel-lbl">ปล่อยเข้าต้นน้ำ</span><div class="funnel-bar-bg"><div class="funnel-bar-in" style="width:100%;background:var(--bt-blue);">${gross} DO (100%)</div></div></div>
+      <div class="funnel-row"><span class="funnel-lbl">เผื่อเสีย/แก้</span><div class="funnel-bar-bg"><div class="funnel-bar-in" style="width:${lossPct}%;background:var(--bt-red);">−${loss} DO</div></div></div>
+      <div class="funnel-row"><span class="funnel-lbl">ของดีส่งออก</span><div class="funnel-bar-bg"><div class="funnel-bar-in" style="width:${goodPct}%;background:var(--apple-green);">${good} DO (${goodPct}%)</div></div></div>
+    `;
+  }
+}
+
+function manUpdateCap() {
+  const n = Number(document.getElementById("mc-n").value) || 2;
+  const te = Number(document.getElementById("mc-te").value) || 25;
+  const cush = (Number(document.getElementById("mc-cush").value) || 20) / 100;
+  const dem = Number(document.getElementById("mc-dem").value) || 4.5;
+  const cap = (60 * n / te) * (1 / (1 + cush));
+  const util = cap > 0 ? (dem / cap) * 100 : 0;
+  const nReq = Math.ceil((dem * te * (1 + cush)) / 60);
+
+  document.getElementById("mc-n-v").textContent = n + " คน/คัน";
+  document.getElementById("mc-te-v").textContent = te + " น.";
+  document.getElementById("mc-cush-v").textContent = Math.round(cush * 100) + "%";
+  document.getElementById("mc-dem-v").textContent = dem.toFixed(1) + " หน่วย/ชม.";
+  document.getElementById("mc-cap-out").textContent = cap.toFixed(2) + " /ชม.";
+  document.getElementById("mc-nreq-pill").textContent = "แนะนำ N ≥ " + nReq;
+
+  const col = util > 100 ? "#D21244" : (util > 85 ? "#FF9500" : "#34C759");
+  const ring = document.getElementById("mc-ring");
+  if (ring) ring.innerHTML = renderRingGauge(Math.min(100, util), col);
+  const st = document.getElementById("mc-status-txt");
+  if (st) {
+    st.style.color = col;
+    st.textContent = util > 100
+      ? `โหลด ${Math.round(util)}% — คอขวด! ควรเพิ่มคนเป็นอย่างน้อย N=${nReq}`
+      : (util > 85 ? `โหลด ${Math.round(util)}% — ตึงตัว เฝ้าระวังคิวสะสม` : `โหลด ${Math.round(util)}% — สมดุล ทำทันสบายๆ`);
+  }
+}
+
+function manUpdateDbr() {
+  const cutEl = document.getElementById("md-cut");
+  const cutMin = cutEl ? Number(cutEl.value) : (Number(state.params.cutoffMinutes) || 960);
+  const lbl = document.getElementById("md-cut-lbl");
+  if (lbl) lbl.textContent = fmtMin(cutMin);
+
+  const gantt = document.getElementById("md-gantt");
+  if (!gantt) return;
+  const origCut = Number(state.params.cutoffMinutes) || 960;
+  const shift = cutMin - origCut;
+  const rows = DBR_STAGES.map(g => {
+    const d = analytics.dbrTimes[g] || { ls: cutMin - 30, lf: cutMin, dur: 20, buf: 10 };
+    return { g, ls: d.ls + shift, lf: d.lf + shift, dur: d.dur, buf: d.buf };
+  });
+  const minT = Math.min(...rows.map(r => r.ls)) - 15;
+  const span = Math.max(60, cutMin - minT + 10);
+  const pct = m => Math.max(0, Math.min(100, ((m - minT) / span) * 100));
+
+  let html = `<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">
+    <span>เริ่มปล่อยเวฟช้าสุด (LS ช่วงที่ 1): <b style="color:var(--bt-blue);">${fmtMin(rows[0].ls)} น.</b></span>
+    <span>สีน้ำเงิน = เวลาทำ · ลายส้ม = Buffer DBR</span>
+  </div>`;
+  rows.forEach(r => {
+    const l = pct(r.ls);
+    const wWork = Math.max(1.5, pct(r.ls + r.dur) - l);
+    const wBuf  = Math.max(0, pct(r.lf) - pct(r.ls + r.dur));
+    html += `<div class="dbr-gantt-row">
+      <span style="font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.g)}</span>
+      <div class="dbr-track">
+        <div class="dbr-work" style="left:${l.toFixed(1)}%;width:${wWork.toFixed(1)}%;"></div>
+        ${wBuf > 0.2 ? `<div class="dbr-buf" style="left:${(l + wWork).toFixed(1)}%;width:${wBuf.toFixed(1)}%;"></div>` : ""}
+      </div>
+      <span style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text-muted);">${fmtMin(r.ls)}–${fmtMin(r.lf)}</span>
+    </div>`;
+  });
+  gantt.innerHTML = html;
+}
+
+/* --- Chapter 4: Interactive Bottleneck Bar Chart --- */
+function manRenderBnLab() {
+  const box = document.getElementById("man-bn-bars");
+  const resEl = document.getElementById("man-bn-result");
+  if (!box) return;
+  const cut11 = !!(document.getElementById("man-bn-cut11") && document.getElementById("man-bn-cut11").checked);
+  const addN  = !!(document.getElementById("man-bn-addn") && document.getElementById("man-bn-addn").checked);
+
+  let items = state.stations.filter(isStationActive).map(s => {
+    const a = analytics.stations[s.id] || { util: 0, n: s.n || 1 };
+    return { id: s.id, dept: s.dept || "", util: a.util || 0, n: a.n || 1, skipped: (cut11 && s.id === "ST-11") };
+  });
+  const activeOnly = items.filter(x => !x.skipped);
+  if (addN && activeOnly.length) {
+    const top = activeOnly.reduce((best, x) => x.util > best.util ? x : best, activeOnly[0]);
+    top.util = top.util * (top.n / (top.n + 1));
+    top.boosted = true;
+  }
+  const ranked = items.slice().sort((a, b) => (b.skipped ? -1 : b.util) - (a.skipped ? -1 : a.util)).slice(0, 7);
+  const maxActive = activeOnly.reduce((m, x) => Math.max(m, x.util), 0);
+
+  if (resEl) {
+    const pct = Math.round(maxActive * 100);
+    resEl.className = "tag-pill " + (pct > 100 ? "bad" : (pct > 85 ? "warn" : "ok"));
+    resEl.textContent = pct > 100 ? ("ยังอั้นที่ " + pct + "% · ลองติ๊กเพิ่ม!") : ("ปลดคอขวดสำเร็จ! สูงสุดเหลือ " + pct + "%");
+  }
+
+  box.innerHTML = ranked.map(it => {
+    const pct = Math.round(it.util * 100);
+    const barW = it.skipped ? 0 : Math.min(100, (pct / 150) * 100);
+    const col = pct > 100 ? "var(--bt-red)" : (pct > 85 ? "var(--apple-amber)" : "var(--apple-green)");
+    return `<div class="bn-bar-row" style="${it.skipped ? 'opacity:0.42;' : ''}">
+      <strong style="color:${pct > 100 && !it.skipped ? 'var(--bt-red)' : 'var(--text)'}">${esc(it.id)}${it.boosted ? ' (+1)' : ''}</strong>
+      <div class="bn-track">
+        <div class="bn-100" title="เส้นแดง 100% กำลังผลิต"></div>
+        <div class="bn-fill" style="width:${barW.toFixed(1)}%;background:${col};"></div>
+      </div>
+      <span style="text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:${it.skipped ? 'var(--text-light)' : col}">${it.skipped ? 'BYPASS' : pct + '%'}</span>
+    </div>`;
+  }).join("") + `<div style="font-size:10.5px;color:var(--text-light);margin-top:4px;">เส้นตั้งสีแดง = 100% กำลังผลิต (แท่งที่ทะลุขวาคือจุดคอขวดที่ทำให้งานกอง)</div>`;
+}
+function manApplyToBeAndGo() {
+  const sc = "ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)";
+  const sel = document.getElementById("scenario-select");
+  if (sel) sel.value = sc;
+  onScenarioChange(sc);
+  openCanvasWithLb(true);
+  toast("สลับเป็นทางเลือก To-Be (ตัด ST-11) บนผัง Line Balance แล้ว!");
+}
+
+/* --- Chapter 5: 4 Pillars + ASME Decoder --- */
+function manSelectPillar(idx) {
+  document.querySelectorAll(".pillar-btn[data-pil]").forEach(b => b.classList.toggle("active", Number(b.dataset.pil) === idx));
+  const p = MAN_PILLARS[idx] || MAN_PILLARS[0];
+  const box = document.getElementById("man-pillar-body");
+  if (!box) return;
+  box.innerHTML = `
+    <div style="font-size:14px;font-weight:800;color:var(--text);">${p.title}</div>
+    <div style="font-size:11.5px;font-weight:700;color:var(--bt-blue);margin-bottom:4px;">${p.sub}</div>
+    <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--text-muted);line-height:1.65;">
+      ${p.points.map(pt => `<li>${pt}</li>`).join("")}
+    </ul>
+  `;
+}
+function manSelectAsme(code) {
+  manState.asmeKey = code;
+  manRenderAsmeDecoder();
+}
+function manRenderAsmeDecoder() {
+  const btns = document.getElementById("man-asme-btns");
+  const det  = document.getElementById("man-asme-detail");
+  if (!btns || !det) return;
+  const cur = calcAsmeSummary(false, null);
+  btns.innerHTML = ["O", "I", "T", "D", "S"].map(c => `
+    <button class="asme-dec-btn ${manState.asmeKey === c ? 'active' : ''}" onclick="manSelectAsme('${c}')">
+      ${asmeSvg(c, 14)}<span>${c} · ${asmeShortName(c)} (${cur.asmeCnt[c] || 0})</span>
+    </button>
+  `).join("");
+
+  const info = MAN_ASME_INFO[manState.asmeKey] || MAN_ASME_INFO.O;
+  det.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;">
+      ${asmeSvg(manState.asmeKey, 18)}
+      <b style="font-size:13px;color:var(--text);">${info.name}</b>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);line-height:1.55;">${info.desc}</div>
+    <div style="margin-top:6px;padding-top:8px;border-top:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:5px;">
+        <span style="color:var(--bt-green);">VA ${cur.vaPct.toFixed(1)}%</span>
+        <span style="color:var(--amber);">NNVA ${cur.nnvaPct.toFixed(1)}%</span>
+        <span style="color:var(--bt-red);">NVA (Waste) ${cur.nvaPct.toFixed(1)}%</span>
+        <span style="color:var(--text-light);">Delay ${cur.bufPct.toFixed(1)}%</span>
+      </div>
+      <div class="asme-stack-bar" style="height:12px;">
+        <div class="asme-stack-seg" style="width:${cur.vaPct.toFixed(1)}%;background:#16a34a;"></div>
+        <div class="asme-stack-seg" style="width:${cur.nnvaPct.toFixed(1)}%;background:#f59e0b;"></div>
+        <div class="asme-stack-seg" style="width:${cur.nvaPct.toFixed(1)}%;background:#d21244;"></div>
+        <div class="asme-stack-seg" style="width:${cur.bufPct.toFixed(1)}%;background:#94a3b8;"></div>
+      </div>
+    </div>
+  `;
+}
+
+/* --- Chapter 6: Catchball Checklist + Quiz --- */
+function manToggleCatch(no) {
+  manState.catchDone[no] = !manState.catchDone[no];
+  try { localStorage.setItem(MAN_CATCH_KEY, JSON.stringify(manState.catchDone)); } catch (_) {}
+  manRenderCatchball();
+}
+function manResetCatch() {
+  manState.catchDone = {};
+  try { localStorage.removeItem(MAN_CATCH_KEY); } catch (_) {}
+  manRenderCatchball();
+  toast("รีเซ็ตเช็กลิสต์เก็บข้อมูลหน้างานแล้ว");
+}
+function manRenderCatchball() {
+  const list = document.getElementById("man-catch-list");
+  if (!list) return;
+  let doneCnt = 0;
+  list.innerHTML = MAN_CATCH_ITEMS.map(it => {
+    const done = !!manState.catchDone[it.no];
+    if (done) doneCnt++;
+    return `<label class="catch-item ${done ? 'done' : ''}">
+      <input type="checkbox" ${done ? 'checked' : ''} onchange="manToggleCatch(${it.no})">
+      <div style="flex:1;min-width:0;">
+        <div class="catch-meta">
+          <span class="catch-owner">${esc(it.owner)}</span>
+          <b style="font-size:11.5px;color:var(--text);">${esc(it.topic)}</b>
+          <span class="catch-cell">(${esc(it.cell)})</span>
+        </div>
+        <div class="catch-q">${esc(it.q)}</div>
+      </div>
+    </label>`;
+  }).join("");
+  const pctEl = document.getElementById("man-catch-pct");
+  const barEl = document.getElementById("man-catch-bar");
+  if (pctEl) pctEl.textContent = `${doneCnt} / ${MAN_CATCH_ITEMS.length} เก็บแล้ว`;
+  if (barEl) barEl.style.width = Math.round((doneCnt / MAN_CATCH_ITEMS.length) * 100) + "%";
+}
+
+function manAnswerQuiz(qIdx, optIdx) {
+  manState.quizPicked[qIdx] = optIdx;
+  manRenderQuiz();
+}
+function manResetQuiz() {
+  manState.quizPicked = {};
+  manRenderQuiz();
+}
+function manRenderQuiz() {
+  const box = document.getElementById("man-quiz-box");
+  if (!box) return;
+  let score = 0;
+  box.innerHTML = MAN_QUIZ.map((q, qi) => {
+    const pick = manState.quizPicked[qi];
+    const answered = pick !== undefined;
+    if (answered && pick === q.ans) score++;
+    return `<div class="quiz-card">
+      <div class="quiz-q">${esc(q.q)}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((opt, oi) => {
+          let cls = "";
+          if (answered) {
+            if (oi === q.ans) cls = "correct";
+            else if (oi === pick) cls = "wrong";
+          }
+          return `<button class="quiz-opt ${cls}" ${answered ? 'disabled' : ''} onclick="manAnswerQuiz(${qi},${oi})">${esc(opt)}</button>`;
+        }).join("")}
+      </div>
+      <div class="quiz-fb ${answered ? 'show' : ''}">${answered ? (pick === q.ans ? "ถูกต้อง: " : "ข้อสังเกต: ") + esc(q.fb) : ""}</div>
+    </div>`;
+  }).join("");
+  const scEl = document.getElementById("man-quiz-score");
+  if (scEl) scEl.textContent = `คะแนน ${score} / ${MAN_QUIZ.length}`;
 }
 
 

@@ -106,9 +106,9 @@ export default function Nav() {
                   กิจกรรมแนะแนว
                 </Link>
                 <div className="mx-5 border-t" style={{ borderColor: "var(--gray)" }} />
-                {/* plain <a>: /a/ is a static page in public/ (passcode gate), shown as "X" in the menu */}
+                {/* plain <a>: /x/ is a static page in public/ (passcode gate), shown as "X" in the menu */}
                 <a
-                  href="/a/"
+                  href="/x/"
                   onClick={() => setOpen(false)}
                   className="font-body block px-5 pb-3 pt-3 text-[23px] font-bold leading-snug text-ink transition-opacity duration-300 hover:opacity-50"
                 >
