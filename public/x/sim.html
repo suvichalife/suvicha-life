@@ -1291,6 +1291,7 @@
   .bn-f-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); }
   .bn-seg { display: inline-flex; flex-wrap: wrap; background: rgba(118,118,128,0.11); padding: 2px; border-radius: 10px; gap: 2px; }
   .bn-seg button { border: none; background: transparent; padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--text-muted); cursor: pointer; font-family: var(--font); transition: all 0.3s var(--apple); }
+  .bn-seg.is-off { opacity: 0.4; pointer-events: none; }
   .bn-seg button:hover:not(.active) { color: var(--text); }
   .bn-seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
   #app.dark .bn-seg { background: rgba(255,255,255,0.07); }
@@ -11138,8 +11139,11 @@ function manRenderBnLab() {
   const sortMode = manState.bnSort || "util", showMode = manState.bnShow || "top8";
   const idKey = id => { const m = /^([A-Z]+)-?(\d+)([A-Z0-9]*)$/.exec(String(id).toUpperCase()); return m ? [m[1], parseInt(m[2], 10), m[3] || ""] : ["ZZZ", 9999, String(id)]; };
   let ranked = items.slice();
-  if (sortMode === "util") ranked.sort((a, b) => (b.skipped ? -1 : b.util) - (a.skipped ? -1 : a.util));
-  else if (sortMode === "dur") ranked.sort((a, b) => (b.skipped ? -1 : b.dur) - (a.skipped ? -1 : a.dur));
+  const dirAsc = manState.bnDir === "asc";
+  // bypassed stations always sink to the bottom, whatever the direction
+  const byVal = key => (a, b) => (a.skipped !== b.skipped) ? (a.skipped ? 1 : -1) : (dirAsc ? a[key] - b[key] : b[key] - a[key]);
+  if (sortMode === "util") ranked.sort(byVal("util"));
+  else if (sortMode === "dur") ranked.sort(byVal("dur"));
   else ranked.sort((a, b) => { const x = idKey(a.id), y = idKey(b.id); return x[0].localeCompare(y[0]) || (x[1] - y[1]) || x[2].localeCompare(y[2]); });
   const totalRows = ranked.length;
   if (showMode !== "all") ranked = ranked.slice(0, 8);
@@ -11147,9 +11151,13 @@ function manRenderBnLab() {
   const filterBar = `<div class="bn-filter">
       <span class="bn-f-lbl">เรียงตาม</span>
       <div class="bn-seg" role="group" aria-label="เรียงลำดับสถานี">
-        ${segBtn("manBnSetSort", "util", sortMode, "ภาระงาน % (มาก ไป น้อย)")}
-        ${segBtn("manBnSetSort", "dur", sortMode, "เวลา น./เวฟ (มาก ไป น้อย)")}
-        ${segBtn("manBnSetSort", "id", sortMode, "ลำดับสถานี (ปิดการเรียง)")}
+        ${segBtn("manBnSetSort", "util", sortMode, "ภาระงาน %")}
+        ${segBtn("manBnSetSort", "dur", sortMode, "เวลา น./เวฟ")}
+        ${segBtn("manBnSetSort", "id", sortMode, "ลำดับสถานี")}
+      </div>
+      <div class="bn-seg ${sortMode === 'id' ? 'is-off' : ''}" role="group" aria-label="ทิศทางการเรียง">
+        ${segBtn("manBnSetDir", "desc", dirAsc ? "asc" : "desc", "มาก ไป น้อย")}
+        ${segBtn("manBnSetDir", "asc", dirAsc ? "asc" : "desc", "น้อย ไป มาก")}
       </div>
       <span class="bn-f-lbl">แสดง</span>
       <div class="bn-seg" role="group" aria-label="จำนวนสถานีที่แสดง">
@@ -11191,6 +11199,7 @@ function manRenderBnLab() {
 }
 
 function manBnSetSort(k) { manState.bnSort = k; manRenderBnLab(); }
+function manBnSetDir(k) { manState.bnDir = k; manRenderBnLab(); }
 function manBnSetShow(k) { manState.bnShow = k; manRenderBnLab(); }
 
 function manApplyToBeAndGo() {
