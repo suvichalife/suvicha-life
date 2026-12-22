@@ -106,31 +106,22 @@ export default function Nav() {
                   กิจกรรมแนะแนว
                 </Link>
                 <div className="mx-5 border-t" style={{ borderColor: "var(--gray)" }} />
-                {/* plain <a>: /x/ is a static page in public/ (passcode gate) */}
+                {/* plain <a>: /a/ is a static page in public/ (passcode gate) */}
                 <a
-                  href="/x/"
+                  href="/a/"
                   onClick={() => setOpen(false)}
                   className="font-body block px-5 pb-3 pt-3 text-[23px] font-bold leading-snug text-ink transition-opacity duration-300 hover:opacity-50"
                 >
-                  X
+                  A
                 </a>
                 <div className="mx-5 border-t" style={{ borderColor: "var(--gray)" }} />
                 {/* plain <a>: /z/ is a static page in public/ (passcode gate) */}
                 <a
                   href="/z/"
                   onClick={() => setOpen(false)}
-                  className="font-body block px-5 pb-3 pt-3 text-[23px] font-bold leading-snug text-ink transition-opacity duration-300 hover:opacity-50"
-                >
-                  Z
-                </a>
-                <div className="mx-5 border-t" style={{ borderColor: "var(--gray)" }} />
-                {/* plain <a>: /a/ is a static page in public/ (passcode gate) */}
-                <a
-                  href="/a/"
-                  onClick={() => setOpen(false)}
                   className="font-body block px-5 pb-5 pt-3 text-[23px] font-bold leading-snug text-ink transition-opacity duration-300 hover:opacity-50"
                 >
-                  A
+                  Z
                 </a>
               </div>
             </div>
