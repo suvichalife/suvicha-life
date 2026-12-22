@@ -1147,7 +1147,7 @@
   #app.dark .man-pill-tag { background: rgba(110,168,255,0.18); color: #8ABEFF; }
 
   /* Chapter 1: Interactive Anatomy Card */
-  .anat-grid { display: grid; grid-template-columns: 310px 1fr; gap: 16px; align-items: start; }
+  .anat-grid { display: grid; grid-template-columns: 310px 1fr; gap: 16px; align-items: stretch; }
   @media (max-width: 780px) { .anat-grid { grid-template-columns: 1fr; } }
   .anat-stage { position: relative; padding: 46px 12px 12px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 16px; }
   .anat-card {
@@ -1200,15 +1200,15 @@
   @media (max-width: 720px) { .race-grid { grid-template-columns: 1fr; } }
   .race-lane {
     background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
-    display: flex; flex-direction: column; gap: 8px;
+    display: flex; flex-direction: column; gap: 12px;
   }
   .race-lane.crit { border-color: rgba(210,18,68,0.55); box-shadow: 0 0 0 3px rgba(210,18,68,0.10); }
-  .race-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: end; height: 106px; padding-top: 14px; position: relative; }
+  .race-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: end; height: 138px; padding-top: 14px; margin-bottom: 4px; position: relative; }
   .race-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; position: relative; }
   .race-bar-wrap { width: 100%; max-width: 44px; height: 74px; background: var(--surface-2); border-radius: 8px; position: relative; overflow: hidden; display: flex; align-items: flex-end; }
   .race-bar-fill { width: 100%; border-radius: 6px 6px 0 0; transition: height 0.16s linear, background 0.2s; }
   .race-wip-line { position: absolute; left: 0; right: 0; height: 2px; background: var(--bt-red); z-index: 3; }
-  .race-col small { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+  .race-col small { font-size: 10px; font-weight: 700; color: var(--text-muted); margin-top: 6px; line-height: 1.3; }
   .race-col b { font-size: 10.5px; font-variant-numeric: tabular-nums; }
 
   /* Andon Status Selector */
@@ -1219,6 +1219,9 @@
     padding: 10px 12px; text-align: left; cursor: pointer; font-family: var(--font);
     transition: all 0.18s var(--spring);
   }
+  .andon-opt { color: var(--text); }
+  .andon-opt b { color: var(--text); }
+  #app.dark .andon-opt, #app.dark .andon-opt b { color: #F5F5F7; }
   .andon-opt:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
   .andon-opt.active.ok { border-color: var(--apple-green); background: var(--apple-green-bg); }
   .andon-opt.active.warn { border-color: var(--apple-amber); background: var(--apple-amber-bg); }
@@ -1254,6 +1257,17 @@
   .funnel-bar-in { height: 100%; border-radius: 8px; display: flex; align-items: center; padding: 0 8px; font-size: 11px; font-weight: 800; color: #fff; transition: width 0.25s var(--spring); white-space: nowrap; }
 
   /* DBR Gantt Bars */
+  .dbr-hdr { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+  .dbr-chart { position: relative; }
+  .dbr-cut-overlay { position: absolute; top: 0; bottom: 0; left: 134px; right: 104px; pointer-events: none; }
+  @media (max-width: 640px) { .dbr-cut-overlay { left: 102px; right: 86px; } }
+  .dbr-cut-handle { position: absolute; top: -4px; bottom: -4px; width: 26px; margin-left: -13px; cursor: ew-resize; pointer-events: auto; touch-action: none; display: flex; justify-content: center; transition: left 0.3s var(--apple); z-index: 4; }
+  .dbr-cut-handle i { display: block; width: 0; height: 100%; border-left: 2px dashed var(--bt-red); }
+  .dbr-cut-handle em { position: absolute; top: -17px; font-style: normal; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: var(--bt-red); color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 2px 8px rgba(210,18,68,0.35); }
+  .dbr-cut-handle::after { content: ""; position: absolute; top: 50%; width: 12px; height: 28px; margin-top: -14px; border-radius: 99px; background: var(--bt-red); box-shadow: 0 2px 8px rgba(210,18,68,0.4); opacity: 0.92; }
+  .dbr-hint { font-size: 10.5px; color: var(--text-muted); margin-top: 6px; }
+  #md-gantt .dbr-work, #md-gantt .dbr-buf { transition: left 0.3s var(--apple), width 0.3s var(--apple); }
+  #md-gantt.dragging .dbr-work, #md-gantt.dragging .dbr-buf, #md-gantt.dragging .dbr-cut-handle { transition: none; }
   .dbr-gantt-row { display: grid; grid-template-columns: 126px 1fr 96px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 11px; }
   @media (max-width: 640px) { .dbr-gantt-row { grid-template-columns: 94px 1fr 78px; font-size: 10px; } }
   .dbr-track { position: relative; height: 20px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
@@ -2681,6 +2695,7 @@
                     <button class="btn btn-light btn-sm" onclick="manPertPreset(3,5,8,'ST-05 หยิบพาเลท DC1')">ST-05 หยิบพาเลท</button>
                     <button class="btn btn-light btn-sm" onclick="manPertPreset(15,25,40,'ST-09 คอนโซล DC2')">ST-09 คอนโซล</button>
                     <button class="btn btn-light btn-sm" onclick="manPertPreset(25,40,65,'ST-11 ปั้นซ้ำ As-Is')">ST-11 ปั้นซ้ำ</button>
+                    <button class="btn btn-light btn-sm" onclick="manLabReset('pert')">คืนค่าเริ่มต้น</button>
                   </div>
                 </div>
                 <div class="lab-split">
@@ -2709,7 +2724,10 @@
               <div class="man-lab">
                 <div class="man-lab-hdr">
                   <span class="man-lab-title">Gross Input = Good Output ÷ Cumulative Yield</span>
-                  <button class="btn btn-light btn-sm" onclick="manLoadLiveYield()">ดึงค่าจากโมเดลปัจจุบัน</button>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button class="btn btn-light btn-sm" onclick="manLoadLiveYield()">ดึงค่าจากโมเดลปัจจุบัน</button>
+                    <button class="btn btn-light btn-sm" onclick="manLabReset('yield')">คืนค่าเริ่มต้น</button>
+                  </div>
                 </div>
                 <div class="lab-split">
                   <div>
@@ -2737,7 +2755,10 @@
               <div class="man-lab">
                 <div class="man-lab-hdr">
                   <span class="man-lab-title">Effective Cap = (60 × N ÷ te) × (1 ÷ (1 + Cushion))</span>
-                  <span class="tag-pill blue" id="mc-nreq-pill">แนะนำ N ≥ 3</span>
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <span class="tag-pill blue" id="mc-nreq-pill">แนะนำ N ≥ 3</span>
+                    <button class="btn btn-light btn-sm" onclick="manLabReset('cap')">คืนค่าเริ่มต้น</button>
+                  </div>
                 </div>
                 <div class="lab-split">
                   <div>
@@ -2765,7 +2786,10 @@
               <div class="man-lab">
                 <div class="man-lab-hdr">
                   <span class="man-lab-title">การจัดตารางเวลาถอยหลัง (DBR Backward Scheduling)</span>
-                  <span style="font-size:12px;font-weight:800;color:var(--bt-blue);">เวลาเส้นตาย: <b id="md-cut-lbl">16:00</b></span>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <span style="font-size:12px;font-weight:800;color:var(--bt-blue);">เวลาเส้นตาย: <b id="md-cut-lbl">16:00</b></span>
+                    <button class="btn btn-light btn-sm" onclick="manLabReset('dbr')">คืนค่าเริ่มต้น</button>
+                  </div>
                 </div>
                 <div class="slider-row" style="max-width:420px;">
                   <input type="range" id="md-cut" min="780" max="1140" step="15" value="960" oninput="manUpdateDbr()" style="accent-color:var(--bt-blue);">
@@ -10426,7 +10450,7 @@ const MAN_ASME_INFO = {
   S: { name: "S · Storage (การจัดเก็บ)", desc: "การจัดเก็บสินค้าเข้าตำแหน่งชั้นวางหรือพักรอ เช่น การนำเศษจากการตัดทอนกลับคืนช่องจัดเก็บ (Confirm Keep)" }
 };
 const MAN_3D_ZONES = [
-  { key: "all",     label: "ภาพรวมทั้งหมด (Overview)", stations: "ทุกสถานี (ST-01 – ST-13)",      cam: { tx: 0.4, tz: 0.2, r: 29, az: 0.62, el: 0.56 }, desc: "ภาพรวมผังคลังสินค้าทั้งโครงการ แสดงความเชื่อมโยงระหว่างคลังต้นทางฝั่งใต้ (DC1, Fitting), ถนนขนส่งกลาง, ตาชั่งน้ำหนัก และคลังจ่ายออกฝั่งเหนือ (DC2, CS Planning 2F)" },
+  { key: "all",     label: "ภาพรวมทั้งหมด (Overview)", stations: "ทุกสถานี (ST-01 – ST-13)",      cam: { tx: 0.4, tz: 0.2, r: 31, az: 2.1, el: 0.62 }, desc: "ภาพรวมผังคลังสินค้าทั้งโครงการ แสดงความเชื่อมโยงระหว่างคลังต้นทางฝั่งใต้ (DC1, Fitting), ถนนขนส่งกลาง, ตาชั่งน้ำหนัก และคลังจ่ายออกฝั่งเหนือ (DC2, CS Planning 2F)" },
   { key: "dc1",     label: "DC1 (คลังต้นทาง)",         stations: "ST-04, ST-05, ST-06, ST-07",   cam: { tx: 2.2, tz: 6.2, r: 17, az: 0.35, el: 0.54 }, desc: "พื้นที่คลังสินค้าหลัก 12 แถวชั้นวาง พร้อมช่องทางเดินรถ Reach Truck แบบเข้าทางด้านหน้าและถอยออก รวมถึงจุดคัดแยกจ่าย–ทอนและจุดสร้าง SU เรียก Milk Run" },
   { key: "fitting", label: "Fitting (คลัง 2 ชั้น)",     stations: "ST-05P, ST-06P",               cam: { tx: -9.8, tz: 6.2, r: 15, az: 0.48, el: 0.50 }, desc: "คลังสายกระดาษและ Miniload 2 ชั้น รองรับการเดินหยิบ ตรวจสอบ แพ็กสินค้า และจุดพักรอส่งต่อไปยัง DC2 (ทดลองกดปุ่ม 2ND: ON ด้านบนเพื่อเปิด/ปิดชั้น 2 ได้)" },
   { key: "consol",  label: "DC2 · ลาน T28–T48",        stations: "ST-09",                        cam: { tx: 0.4, tz: -6.8, r: 15, az: -0.22, el: 0.54 }, desc: "พื้นที่พักรวมสินค้า (Consolidate) ตามเลข Shipment พร้อมเส้นแดงแสดงขีดจำกัด WIP Limit (ทดลองกดปุ่ม Test WIP ด้านบนเพื่อดูสัญญาณเตือนคิวล้น)" },
@@ -10493,6 +10517,9 @@ function manualInit() {
 
 function manualOnEnter() {
   manualInit();
+  manInitDbrDrag();
+  if (isDarkTheme()) withThemeReveal(() => setThemeMode("light", false), document.querySelector('.nav-tab[data-tab="manual"]'));
+  else setThemeMode("light", true);
   manInitNumberTween();
   manInitReveal();
   manRefreshLive();
@@ -10812,32 +10839,88 @@ function manUpdateDbr() {
   if (!gantt) return;
   const origCut = Number(state.params.cutoffMinutes) || 960;
   const shift = cutMin - origCut;
-  const rows = DBR_STAGES.map(g => {
-    const d = analytics.dbrTimes[g] || { ls: cutMin - 30, lf: cutMin, dur: 20, buf: 10 };
-    return { g, ls: d.ls + shift, lf: d.lf + shift, dur: d.dur, buf: d.buf };
+  const base = DBR_STAGES.map(g => {
+    const d = analytics.dbrTimes[g] || { ls: origCut - 30, lf: origCut, dur: 20, buf: 10 };
+    return { g, ls: d.ls, lf: d.lf, dur: d.dur, buf: d.buf };
   });
-  const minT = Math.min(...rows.map(r => r.ls)) - 15;
-  const span = Math.max(60, cutMin - minT + 10);
-  const pct = m => Math.max(0, Math.min(100, ((m - minT) / span) * 100));
+  // fixed time axis (so the deadline line and the bars really move when the cutoff changes)
+  const axMin = Math.min(...base.map(r => r.ls)) + (780 - origCut) - 15;
+  const axMax = 1140 + 10;
+  const span = Math.max(60, axMax - axMin);
+  manState.dbrAxis = { min: axMin, span };
+  const pct = m => Math.max(0, Math.min(100, ((m - axMin) / span) * 100));
+  const rows = base.map(r => ({ g: r.g, ls: r.ls + shift, lf: r.lf + shift, dur: r.dur }));
 
-  let html = `<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">
-    <span>กำหนดเริ่มงานช้าที่สุด (Latest Start ช่วงที่ 1): <b style="color:var(--bt-blue);">${fmtMin(rows[0].ls)} น.</b></span>
-    <span>สีน้ำเงิน = เวลาปฏิบัติงาน · ลายส้ม = Buffer DBR</span>
-  </div>`;
-  rows.forEach(r => {
+  const key = base.map(r => r.g).join("|");
+  if (gantt.dataset.built !== key) {
+    gantt.dataset.built = key;
+    gantt.innerHTML = `<div class="dbr-hdr">
+        <span>กำหนดเริ่มงานช้าที่สุด (Latest Start ช่วงที่ 1): <b style="color:var(--bt-blue);" id="md-ls1"></b></span>
+        <span>สีน้ำเงิน = เวลาปฏิบัติงาน · ลายส้ม = Buffer DBR</span>
+      </div>
+      <div class="dbr-chart">
+        ${rows.map((r, i) => `<div class="dbr-gantt-row">
+          <span style="font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.g)}</span>
+          <div class="dbr-track"><div class="dbr-work" id="md-w${i}"></div><div class="dbr-buf" id="md-b${i}"></div></div>
+          <span id="md-t${i}" style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text-muted);"></span>
+        </div>`).join("")}
+        <div class="dbr-cut-overlay"><div class="dbr-cut-handle" id="md-cut-handle" title="ลากเพื่อเลื่อนเวลาเส้นตาย"><em id="md-cut-tag"></em><i></i></div></div>
+      </div>
+      <div class="dbr-hint">ลากเส้นประสีแดงซ้าย-ขวา เพื่อเลื่อนเวลาเส้นตาย (ทีละ 15 นาที) แล้วดูเวลาเริ่มงานของแต่ละช่วงขยับตาม</div>`;
+  }
+  const ls1 = document.getElementById("md-ls1");
+  if (ls1) ls1.textContent = fmtMin(rows[0].ls) + " น.";
+  rows.forEach((r, i) => {
     const l = pct(r.ls);
     const wWork = Math.max(1.5, pct(r.ls + r.dur) - l);
-    const wBuf  = Math.max(0, pct(r.lf) - pct(r.ls + r.dur));
-    html += `<div class="dbr-gantt-row">
-      <span style="font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.g)}</span>
-      <div class="dbr-track">
-        <div class="dbr-work" style="left:${l.toFixed(1)}%;width:${wWork.toFixed(1)}%;"></div>
-        ${wBuf > 0.2 ? `<div class="dbr-buf" style="left:${(l + wWork).toFixed(1)}%;width:${wBuf.toFixed(1)}%;"></div>` : ""}
-      </div>
-      <span style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text-muted);">${fmtMin(r.ls)}–${fmtMin(r.lf)}</span>
-    </div>`;
+    const wBuf = Math.max(0, pct(r.lf) - pct(r.ls + r.dur));
+    const w = document.getElementById("md-w" + i), b = document.getElementById("md-b" + i), t = document.getElementById("md-t" + i);
+    if (w) { w.style.left = l.toFixed(2) + "%"; w.style.width = wWork.toFixed(2) + "%"; }
+    if (b) { b.style.left = (l + wWork).toFixed(2) + "%"; b.style.width = wBuf.toFixed(2) + "%"; b.style.display = wBuf > 0.2 ? "" : "none"; }
+    if (t) t.textContent = fmtMin(r.ls) + "–" + fmtMin(r.lf);
   });
-  gantt.innerHTML = html;
+  const h = document.getElementById("md-cut-handle"), tag = document.getElementById("md-cut-tag");
+  if (h) h.style.left = pct(cutMin).toFixed(2) + "%";
+  if (tag) tag.textContent = fmtMin(cutMin);
+}
+function manInitDbrDrag() {
+  if (manInitDbrDrag.done) return;
+  const gantt = document.getElementById("md-gantt");
+  if (!gantt) return;
+  manInitDbrDrag.done = true;
+  let drag = false;
+  gantt.addEventListener("pointerdown", e => {
+    if (!e.target.closest(".dbr-cut-handle")) return;
+    drag = true; gantt.classList.add("dragging"); e.preventDefault();
+  });
+  window.addEventListener("pointermove", e => {
+    if (!drag || !manState.dbrAxis) return;
+    const ov = gantt.querySelector(".dbr-cut-overlay");
+    if (!ov) return;
+    const r = ov.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+    const m = Math.max(780, Math.min(1140, Math.round((manState.dbrAxis.min + frac * manState.dbrAxis.span) / 15) * 15));
+    const cut = document.getElementById("md-cut");
+    if (cut && Number(cut.value) !== m) { cut.value = m; manUpdateDbr(); }
+  });
+  const end = () => { if (!drag) return; drag = false; gantt.classList.remove("dragging"); };
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
+}
+/* reset every slider of one formula lab back to its starting value */
+function manLabReset(key) {
+  const pane = document.getElementById("man-lab-" + key);
+  if (!pane) return;
+  pane.querySelectorAll('input[type="range"]').forEach(inp => {
+    inp.value = key === "dbr" ? Math.max(780, Math.min(1140, Number(state.params.cutoffMinutes) || 960)) : inp.defaultValue;
+  });
+  if (key === "pert") {
+    const el = document.getElementById("mp-preset-lbl"); if (el) el.textContent = "ST-09 คอนโซล DC2";
+    manUpdatePert();
+  } else if (key === "yield") manUpdateYield();
+  else if (key === "cap") manUpdateCap();
+  else if (key === "dbr") manUpdateDbr();
+  if (typeof toast === "function") toast("คืนค่าเริ่มต้นของห้องทดลองนี้แล้ว");
 }
 
 /* --- Chapter 4: Interactive Yamazumi & TOC Throughput Workbench --- */
@@ -11446,8 +11529,8 @@ const man3d = {
   testWip: false,
   autoOrbit: true,
   topView: false,
-  cam:  { tx: 0.4, tz: 0.2, r: 29, az: 0.62, el: 0.56 },
-  goal: { tx: 0.4, tz: 0.2, r: 29, az: 0.62, el: 0.56 },
+  cam:  { tx: 0.4, tz: 0.2, r: 31, az: 2.1, el: 0.62 },
+  goal: { tx: 0.4, tz: 0.2, r: 31, az: 2.1, el: 0.62 },
   drag: null,
   raycaster: null
 };
@@ -11924,7 +12007,8 @@ function manSelect3dZone(key) {
     man3d.goal.r  = cur.cam.r;
     man3d.goal.az = cur.cam.az;
     man3d.goal.el = man3d.topView ? 1.50 : cur.cam.el;
-    if (key !== "all" && man3d.autoOrbit) man3dToggleOrbit(false);
+    // the overview keeps its fixed oblique angle (like the main 3D view), so stop the auto-orbit for every zone
+    if (man3d.autoOrbit) man3dToggleOrbit(false);
   }
   const tag = document.getElementById("man-3d-status-tag");
   if (tag) tag.textContent = cur ? cur.label : "ภาพรวม";
