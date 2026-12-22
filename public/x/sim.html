@@ -2204,6 +2204,84 @@
   .snap-tbl th { text-align: left; padding: 7px 8px; background: var(--surface-2); color: var(--text-muted); font-size: 10.5px; border-bottom: 1px solid var(--border); }
   .snap-tbl td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 
+
+  /* =====================================================================
+   * 13. 3D TEMPLATE EMPTY PLACEHOLDER (Multi-Project Ready)
+   * ===================================================================== */
+  #v3d-empty-template {
+    display: none; position: absolute; inset: 0; z-index: 25;
+    align-items: center; justify-content: center; padding: 28px 20px;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(22, 60, 135, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(22, 60, 135, 0.055) 1px, transparent 1px);
+    background-size: 32px 32px;
+    overflow-y: auto;
+  }
+  #app.dark #v3d-empty-template {
+    background-color: #141418;
+    background-image:
+      linear-gradient(rgba(110, 168, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(110, 168, 255, 0.07) 1px, transparent 1px);
+  }
+  #app.v3d-empty-mode #v3d-empty-template { display: flex; }
+  #app.v3d-empty-mode #v3d-canvas,
+  #app.v3d-empty-mode #v3d-pins,
+  #app.v3d-empty-mode #v3d-wrap .v3d-topbar-left,
+  #app.v3d-empty-mode #v3d-follow-pill,
+  #app.v3d-empty-mode #v3d-minimap,
+  #app.v3d-empty-mode #v3d-wrap .v3d-legend,
+  #app.v3d-empty-mode #v3d-insp-toggle,
+  #app.v3d-empty-mode #v3d-insp,
+  #app.v3d-empty-mode #v3d-build-bar,
+  #app.v3d-empty-mode #v3d-mode-banner,
+  #app.v3d-empty-mode #v3d-wrap::after { display: none !important; }
+  #app[data-tab="view3d"].v3d-empty-mode #dynamic-dock { display: none !important; }
+
+  .v3d-tpl-card {
+    position: relative; width: 100%; max-width: 580px;
+    background: var(--surface-glass);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid var(--border-strong); border-radius: 24px;
+    padding: 28px 28px 24px; box-shadow: var(--shadow-lg);
+    text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  #app.dark .v3d-tpl-card {
+    background: rgba(24, 24, 30, 0.88);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  .v3d-tpl-icon {
+    width: 62px; height: 62px; border-radius: 18px;
+    background: #EBF1FB; color: var(--bt-blue);
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 0 1px rgba(22, 60, 135, 0.16);
+  }
+  #app.dark .v3d-tpl-icon {
+    background: rgba(110, 168, 255, 0.14); color: #8ABEFF;
+    box-shadow: inset 0 0 0 1px rgba(110, 168, 255, 0.28);
+  }
+  .v3d-tpl-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.2px; }
+  .v3d-tpl-sub { margin: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.65; max-width: 470px; }
+  .v3d-tpl-stats {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-top: 2px;
+  }
+  @media (max-width: 520px) { .v3d-tpl-stats { grid-template-columns: 1fr; } }
+  .v3d-tpl-stat {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 13px; padding: 10px 10px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .v3d-tpl-stat small { font-size: 10px; font-weight: 700; color: var(--text-light); }
+  .v3d-tpl-stat b { font-size: 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .v3d-tpl-chips {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 100%;
+  }
+  .v3d-tpl-actions {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px;
+  }
+
 </style>
 </head>
 <body>
@@ -2400,6 +2478,11 @@
           <div style="font-size:17px;font-weight:600;margin-bottom:6px;">ไม่สามารถเปิดภาพ 3 มิติได้</div>
           <div style="font-size:12.5px;color:var(--text-muted);line-height:1.6;">เบราว์เซอร์นี้อาจไม่รองรับ WebGL หรือไม่สามารถโหลด Three.js จากอินเทอร์เน็ตได้<br>ยังใช้งานแท็บแผนผังจำลอง 2D และแผนเวฟได้ตามปกติครับ</div>
         </div>
+      </div>
+
+      <!-- 3D Scene Template / Empty Placeholder (for projects with scene3dKey = "none") -->
+      <div id="v3d-empty-template">
+        <div class="v3d-tpl-card" id="v3d-tpl-card-body"></div>
       </div>
 
       <!-- Top-Left: Click-to-Zoom Zone Presets + Digital City Controls (NO Roof button!) -->
@@ -3249,7 +3332,7 @@
           <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--text-muted); cursor:pointer;">
             <input type="checkbox" class="apple-chk" id="np-has-waves"> เปิดใช้ตารางแผนเวฟสาขา
           </label>
-          <span style="font-size:11.5px; color:var(--text-muted);">มุมมอง 3 มิติ: <b>ปิดไว้ก่อน (none)</b> — สามารถส่งออกโครงสร้างไปสร้างฉาก 3D ภายหลังได้</span>
+          <span style="font-size:11.5px; color:var(--text-muted);">มุมมอง 3 มิติ: <b>แสดงหน้า Template รอติดตั้งฉาก (none)</b> — กดคัดลอกโครงสร้างจากแท็บ 3D ไปสร้างฉากภายหลังได้</span>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
           <button class="btn btn-light" onclick="switchProjectModalTab('list')">ยกเลิก</button>
@@ -4914,7 +4997,8 @@ function renderAll() {
   applyViewTransform();
   updateKPIBar();
   renderWavesTab();
-  if (typeof v3dSyncStations === "function" && v3d.inited) v3dSyncStations();
+  if (typeof hasActive3dScene === "function" && !hasActive3dScene()) { if (typeof render3dEmptyTemplate === "function") render3dEmptyTemplate(); }
+  else if (typeof v3dSyncStations === "function" && v3d.inited) v3dSyncStations();
 }
 
 function renderNodes() {
@@ -7646,17 +7730,14 @@ function switchTab(tab) {
     clampView(); applyViewTransform();
     document.getElementById("sim-clock").textContent = fmtSimTime(lb.scrubbing ? (lb.t0 + lb.idx) : sim.simMin);
   }
-  if (tab === "view3d" && !hasActive3dScene()) {
-    toast("โปรเจกต์นี้ยังไม่มีแบบจำลอง 3 มิติ — ใช้งานแผนผัง 2D ได้เต็มรูปแบบ");
-    tab = "canvas";
-    document.getElementById("app").dataset.tab = tab;
-    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-    document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === "view-" + tab));
-  }
   if (tab === "view3d") {
     ensureTimelineReady(true);
     document.getElementById("sim-clock").textContent = fmtSimTime(lb.scrubbing ? (lb.t0 + lb.idx) : sim.simMin);
-    if (typeof v3dOnEnter === "function") v3dOnEnter();
+    if (hasActive3dScene()) {
+      if (typeof v3dOnEnter === "function") v3dOnEnter();
+    } else {
+      if (typeof render3dEmptyTemplate === "function") render3dEmptyTemplate();
+    }
   }
   if (tab === "waves") renderWavesTab();
   if (tab === "manual" && typeof manualOnEnter === "function") manualOnEnter();
@@ -10351,7 +10432,7 @@ function v3dToggleMinimap() {
 
 function v3dLoop(now) {
   v3d.rafId = requestAnimationFrame(v3dLoop);
-  if (document.hidden || activeTab() !== "view3d" || !v3d.renderer) { v3d.lastTs = now; return; }
+  if (document.hidden || activeTab() !== "view3d" || !v3d.renderer || (typeof hasActive3dScene === "function" && !hasActive3dScene())) { v3d.lastTs = now; return; }
   const dt = Math.min(0.08, (now - (v3d.lastTs || now)) / 1000);
   v3d.lastTs = now;
   v3dUpdateCamera(dt);
@@ -10404,6 +10485,10 @@ function sync3DTheme(dark) {
 }
 
 function v3dOnEnter() {
+  if (typeof hasActive3dScene === "function" && !hasActive3dScene()) {
+    if (typeof render3dEmptyTemplate === "function") render3dEmptyTemplate();
+    return;
+  }
   if (!v3d.inited && !v3d.failed) v3dInit();
   if (!v3d.inited) return;
   if (!isDarkTheme()) withThemeReveal(() => setThemeMode("dark", false), document.querySelector('.nav-tab[data-tab="view3d"]'));
@@ -12631,12 +12716,89 @@ function hasActive3dScene() {
   return key && key !== "none";
 }
 
+function render3dEmptyTemplate() {
+  const box = document.getElementById("v3d-tpl-card-body");
+  if (!box) return;
+  const meta = mpGetActiveMeta();
+  const actSt = (state.stations || []).filter(isStationActive);
+  const totSt = (state.stations || []).length;
+  const edgeCnt = (state.edges || []).length;
+  const stages = getProjectStages();
+  const sampleChips = actSt.slice(0, 12).map(s => `<span class="spec-pill">${esc(s.id)}</span>`).join("")
+    + (actSt.length > 12 ? `<span class="spec-pill">+${actSt.length - 12} สถานี</span>` : "");
+
+  box.innerHTML = `
+    <div class="v3d-tpl-icon" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L3 7l9 5 9-5-9-5z"/>
+        <path d="M3 17l9 5 9-5"/>
+        <path d="M3 12l9 5 9-5"/>
+      </svg>
+    </div>
+    <span class="tag-pill warn">3D Template · ยังไม่มีแบบจำลอง 3 มิติ</span>
+    <h3 class="v3d-tpl-title">${esc(meta.projectId)}: ${esc(meta.projectName)}</h3>
+    <p class="v3d-tpl-sub">
+      พื้นที่นี้ถูกเตรียมไว้เป็นแม่แบบสำหรับเสียบฉาก 3 มิติของโปรเจกต์นี้โดยเฉพาะ (<code>scene3dKey: none</code>)
+      ระหว่างนี้สามารถออกแบบผัง 2D ปรับสมดุลสายงาน และจำลองเวฟได้เต็มรูปแบบ เมื่อพร้อมสร้างฉาก 3D สามารถกดคัดลอกโครงสร้างด้านล่างเพื่อส่งไปขึ้นโมเดลได้ทันที
+    </p>
+    <div class="v3d-tpl-stats">
+      <div class="v3d-tpl-stat">
+        <small>สถานีที่เปิดใช้ / ทั้งหมด</small>
+        <b>${actSt.length} / ${totSt} สถานี</b>
+      </div>
+      <div class="v3d-tpl-stat">
+        <small>เส้นเชื่อมกระบวนการ</small>
+        <b>${edgeCnt} เส้น</b>
+      </div>
+      <div class="v3d-tpl-stat">
+        <small>ช่วงกระบวนการ (Stages)</small>
+        <b>${stages.length} ช่วง</b>
+      </div>
+    </div>
+    ${sampleChips ? `<div class="v3d-tpl-chips">${sampleChips}</div>` : ""}
+    <div class="v3d-tpl-actions">
+      <button class="btn btn-primary" onclick="switchTab('canvas')">กลับไปแผนผัง 2D</button>
+      <button class="btn btn-teal" onclick="v3dCopyBlueprintFor3D()">คัดลอกโครงสร้างผังเพื่อสร้างฉาก 3D</button>
+      <button class="btn btn-light" onclick="exportJsonFile()">ดาวน์โหลด .json</button>
+    </div>
+  `;
+}
+
+async function v3dCopyBlueprintFor3D() {
+  const meta = mpGetActiveMeta();
+  const summary = {
+    projectId: meta.projectId,
+    projectName: meta.projectName,
+    processType: meta.processType || "Custom",
+    primaryUom: meta.primaryUom || "DO",
+    stages: getProjectStages(),
+    stations: (state.stations || []).map(s => ({
+      id: s.id, masterId: s.masterId || "", stage: s.dbrGroup, dept: s.dept,
+      desc: s.desc, uom: s.uom, n: s.n, tm: s.tm, wip: s.wip
+    })),
+    edges: (state.edges || []).map(e => ({ from: e.from, to: e.to, type: e.type, label: e.label }))
+  };
+  const txt = "สร้างฉาก 3D สำหรับโปรเจกต์ " + meta.projectId + " (" + meta.projectName + ") จากโครงสร้างนี้:\n" + JSON.stringify(summary, null, 2);
+  try {
+    await navigator.clipboard.writeText(txt);
+    toast("คัดลอกโครงสร้างผัง " + meta.projectId + " แล้ว — นำไปวางเพื่อสั่งสร้างฉาก 3D ได้เลย");
+  } catch (_) {
+    exportJsonFile();
+    toast("เบราว์เซอร์ไม่รองรับการคัดลอกอัตโนมัติ — ดาวน์โหลดเป็นไฟล์ .json แทนแล้ว");
+  }
+}
+
 function syncProjectCapabilities() {
   const has3d = hasActive3dScene();
+  const appEl = document.getElementById("app");
+  if (appEl) appEl.classList.toggle("v3d-empty-mode", !has3d);
+  // คงแท็บ "มุมมอง 3D" ไว้เสมอทุกโปรเจกต์ (ไม่ลบ/ไม่ซ่อน)
   const tab3d = document.querySelector('.nav-tab[data-tab="view3d"]');
-  if (tab3d) tab3d.style.display = has3d ? "" : "none";
-  if (!has3d && activeTab() === "view3d") {
-    switchTab("canvas");
+  if (tab3d) tab3d.style.display = "";
+  if (!has3d) {
+    render3dEmptyTemplate();
+  } else if (activeTab() === "view3d" && typeof v3dOnEnter === "function") {
+    v3dOnEnter();
   }
   const dot = document.getElementById("proj-active-dot");
   if (dot) dot.style.background = has3d ? "var(--bt-blue)" : "var(--bt-orange)";
