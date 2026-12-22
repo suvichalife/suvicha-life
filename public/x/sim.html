@@ -11060,7 +11060,8 @@ function manRenderBnLab() {
   // 2. Render Animated Fluid-Constriction Pipe SVG (Top 6 sequential bottleneck-prone stages)
   if (svgEl) {
     const dk = isDarkTheme();
-    const pipeNodes = items.filter(it => !it.skipped && it.baseUtil > 0.05).slice(0, 6);
+    // show EVERY active station along the flow (bypassed ones appear as an open, greyed section)
+    const pipeNodes = items.slice();
     const Np = Math.max(1, pipeNodes.length);
     const segW = 720 / Np;
     const midY = 50;
@@ -11068,21 +11069,22 @@ function manRenderBnLab() {
     pipeNodes.forEach((it, idx) => {
       const cx = 20 + segW * (idx + 0.5);
       // Narrower radius when utilization is high (visual fluid constriction!)
-      const r = Math.max(9, Math.min(28, 30 - Math.min(1.5, it.util) * 14.5));
+      const r = it.skipped ? 28 : Math.max(9, Math.min(28, 30 - Math.min(1.5, it.util) * 14.5));
       const xL = 20 + segW * idx + 8;
       const xR = 20 + segW * (idx + 1) - 8;
       topPts.push([xL, midY - r], [cx, midY - r], [xR, midY - r]);
       botPts.push([xL, midY + r], [cx, midY + r], [xR, midY + r]);
 
       const isBn = it.id === simBnId;
-      const col = it.util > 1 ? "#D21244" : (it.util > 0.85 ? "#FF9500" : "#34C759");
+      const col = it.skipped ? "#9A9DA3" : (it.util > 1 ? "#D21244" : (it.util > 0.85 ? "#FF9500" : "#34C759"));
+      const fs = Np > 9 ? 8.6 : (Np > 7 ? 9.6 : 10.5);
       const txtCol = dk ? "#F5F5F7" : "#141417";
       const subCol = dk ? "#A1A1AA" : "#63636A";
       labelsSvg += `
         <line x1="${cx.toFixed(1)}" y1="${(midY - r - 3).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(midY + r + 3).toFixed(1)}" stroke="${col}" stroke-width="${isBn ? 2.4 : 1.2}" stroke-dasharray="${isBn ? '' : '3 3'}" opacity="${isBn ? 0.95 : 0.45}"/>
         <circle cx="${cx.toFixed(1)}" cy="${midY}" r="${isBn ? 5.5 : 3.5}" fill="${col}"/>
-        <text x="${cx.toFixed(1)}" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="${isBn ? col : txtCol}">${esc(it.id)}${isBn ? ' *' : ''}</text>
-        <text x="${cx.toFixed(1)}" y="96" text-anchor="middle" font-size="10" font-weight="800" fill="${it.util > 1 ? col : subCol}">${Math.round(it.util * 100)}%</text>
+        <text x="${cx.toFixed(1)}" y="14" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${isBn ? col : txtCol}">${esc(it.id)}${isBn ? ' *' : ''}</text>
+        <text x="${cx.toFixed(1)}" y="96" text-anchor="middle" font-size="${Np > 9 ? 8.6 : 10}" font-weight="800" fill="${it.util > 1 ? col : subCol}">${it.skipped ? 'ข้าม' : Math.round(it.util * 100) + '%'}</text>
       `;
     });
 
