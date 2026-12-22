@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<title>Outbound Flow & Mini Plant Sim Studio · v22 (Interactive PPC Manual + 3D Preview Box)</title>
+<title>Outbound Flow & Mini Plant Sim Studio · v23 (Multi-Project + Master Library + Scenario Builder + DB)</title>
 <style>
   /* Typography: Pretendard (Latin/Digits) + Kanit (Thai) — crisp Apple geometric feel */
   @font-face{font-family:'PretendardLat';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027;}
@@ -2109,6 +2109,92 @@
   }
   .v3d-mode-banner[hidden] { display: none; }
 
+
+  /* =====================================================================
+   * 12. MULTI-PROJECT, MASTER STATION LIBRARY, SCENARIO BUILDER & DB STUDIO
+   * ===================================================================== */
+  .proj-switcher {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 11px; padding: 2px 3px 2px 7px;
+  }
+  .proj-dot {
+    width: 7px; height: 7px; border-radius: 99px; background: var(--bt-blue); flex-shrink: 0;
+  }
+  .proj-sel {
+    border: none !important; background: transparent !important; box-shadow: none !important;
+    padding: 3px 6px 3px 2px !important; max-width: 175px !important; font-size: 11.5px !important; font-weight: 800 !important;
+  }
+  .proj-add-btn {
+    width: 24px; height: 24px; border-radius: 8px; border: none;
+    background: var(--obsidian); color: #fff; font-size: 14px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: 0.16s var(--spring); flex-shrink: 0;
+  }
+  .proj-add-btn:hover { background: var(--bt-blue); transform: scale(1.05); }
+  #app.dark .proj-switcher { background: #18181E; border-color: rgba(255,255,255,0.12); }
+  #app.dark .proj-add-btn { background: #2E2E3A; color: #8ABEFF; }
+  #app.dark .proj-add-btn:hover { background: #3B82F6; color: #fff; }
+  #app.compact .proj-sel { max-width: 120px !important; }
+
+  .modal-box.wide { width: 760px; }
+  .mp-tabs {
+    display: inline-flex; gap: 3px; background: rgba(118,118,128,0.11);
+    padding: 3px; border-radius: 11px; margin-bottom: 10px; align-self: flex-start;
+  }
+  .mp-tab {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 6px 12px; border-radius: 8px; font-family: var(--font);
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.16s;
+  }
+  .mp-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  #app.dark .mp-tab.active { background: #2C2C35; color: #fff; }
+  .mp-pane { display: none; flex-direction: column; gap: 11px; }
+  .mp-pane.active { display: flex; }
+
+  .mp-list { display: flex; flex-direction: column; gap: 7px; }
+  .mp-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 10px 12px; transition: 0.16s;
+  }
+  .mp-card.active { border-color: var(--bt-blue); background: #EBF1FB; }
+  #app.dark .mp-card.active { background: rgba(110,168,255,0.14); border-color: #6EA8FF; }
+  .mp-card.archived { opacity: 0.55; border-style: dashed; }
+  .mp-card-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .mp-card-t { font-size: 12.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mp-card-s { font-size: 11px; color: var(--text-muted); line-height: 1.45; }
+  .mp-card-r { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex-shrink: 0; }
+
+  .st-tag-cloud { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .st-chip-btn {
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted);
+    padding: 4px 8px; border-radius: 8px; font-family: var(--font); font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: 0.14s; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .st-chip-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .st-chip-btn.on { border-color: var(--bt-blue); background: #EBF1FB; color: var(--bt-blue); }
+  .st-chip-btn.stop { border-color: var(--bt-red); background: var(--red-bg); color: var(--bt-red); }
+  #app.dark .st-chip-btn.on { background: rgba(110,168,255,0.18); color: #8ABEFF; border-color: #6EA8FF; }
+  #app.dark .st-chip-btn.stop { background: rgba(210,18,68,0.22); color: #FF6B93; border-color: #FF6B93; }
+
+  .master-badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 1.5px 6px;
+    border-radius: 6px; font-size: 9.5px; font-weight: 800;
+    background: #EBF1FB; color: var(--bt-blue);
+  }
+  #app.dark .master-badge { background: rgba(110,168,255,0.18); color: #8ABEFF; }
+  .ov-badge {
+    display: inline-flex; align-items: center; gap: 3px; padding: 1.5px 6px;
+    border-radius: 6px; font-size: 9.5px; font-weight: 800;
+    background: #FCE8F3; color: var(--bt-pink);
+  }
+  #app.dark .ov-badge { background: rgba(233,8,114,0.22); color: #FF85C0; }
+
+  .snap-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .snap-tbl th { text-align: left; padding: 7px 8px; background: var(--surface-2); color: var(--text-muted); font-size: 10.5px; border-bottom: 1px solid var(--border); }
+  .snap-tbl td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+
 </style>
 </head>
 <body>
@@ -2124,7 +2210,12 @@
         <i style="background:var(--bt-green);"></i>
       </div>
       <div class="brand-title">Outbound Studio <span class="brand-sub">· Mini Plant</span></div>
-      <button id="sync-status-btn" class="sync-pill" onclick="openSyncModal()" title="คลิกเพื่อตั้งค่าการเชื่อม Google Sheets">
+      <div class="proj-switcher" title="สลับโปรเจกต์ หรือสร้างโปรเจกต์ใหม่">
+        <span class="proj-dot" id="proj-active-dot"></span>
+        <select id="project-select" class="sel proj-sel" onchange="onProjectSelectChange(this.value)"></select>
+        <button class="proj-add-btn" onclick="openProjectModal('create')" title="จัดการ / สร้างโปรเจกต์ใหม่">+</button>
+      </div>
+      <button id="sync-status-btn" class="sync-pill" onclick="openSyncModal()" title="คลิกเพื่อตั้งค่าการเชื่อม Google Sheets และ Database">
         <span class="sync-dot"></span>
         <span id="sync-status-text">ยังไม่เชื่อม Google Sheet</span>
       </button>
@@ -2175,12 +2266,10 @@
   <!-- 3. CLEAN SINGLE-ROW CONTROL RIBBON -->
   <div class="control-ribbon" id="sim-bar">
     <div class="ribbon-grp">
-      <select id="scenario-select" class="sel" onchange="onScenarioChange(this.value)">
-        <option value="ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)">ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)</option>
-        <option value="ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)">ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)</option>
-        <option value="ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)">ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)</option>
-        <option value="กำหนดเอง (Custom เปิด/ปิดทีละสถานี)">กำหนดเอง (Custom เปิด/ปิดทีละสถานี)</option>
-      </select>
+      <div style="display:inline-flex;align-items:center;gap:4px;">
+        <select id="scenario-select" class="sel" onchange="onScenarioChange(this.value)"></select>
+        <button class="btn btn-light btn-sm" onclick="openScenarioModal()" title="เพิ่ม / แก้ไขทางเลือก (พิมพ์รหัส ST ดึงสถานีและตั้งค่า Override ได้)">จัดการทางเลือก</button>
+      </div>
 
       <div class="seg-group" title="โหมดปล่อยออเดอร์">
         <button class="seg-btn active" id="btn-rel-wave" onclick="setReleaseMode('wave')">Wave / Pull</button>
@@ -2974,7 +3063,8 @@
     <button class="seg-btn active" id="btn-mode-move" onclick="setCanvasMode('move')">ย้าย</button>
     <button class="seg-btn" id="btn-mode-connect" onclick="setCanvasMode('connect')">เชื่อมเส้น</button>
   </div>
-  <button class="dock-icon-btn only-2d" onclick="addNewStation()" title="เพิ่มสถานีใหม่">+ สถานี</button>
+  <button class="dock-icon-btn only-2d" onclick="addNewStation()" title="สร้างสถานีใหม่ในโปรเจกต์นี้">+ สถานี</button>
+  <button class="dock-icon-btn only-2d" onclick="openLibraryModal()" title="ดึงสถานีจากคลังสถานีกลาง (M1_Master_Stations) มาใช้ในโปรเจกต์นี้">คลังสถานี</button>
   <span class="dock-sep only-3d"></span>
   <div class="only-3d" style="align-items:center;gap:5px;padding:0 4px;" title="ทดลองเพิ่ม/ลดจำนวนรถ Milk Run (ST-08) แบบสดๆ">
     <span style="font-size:10.5px;font-weight:600;color:rgba(255,255,255,0.68);white-space:nowrap;">MR N</span>
@@ -2999,34 +3089,241 @@
   <div id="drawer-foot" class="drawer-foot"></div>
 </aside>
 
-<!-- GOOGLE SHEETS SYNC SETTINGS MODAL -->
+<!-- GOOGLE SHEETS SYNC & DATABASE STUDIO MODAL -->
 <div id="sync-modal" class="modal-wrap" onclick="if(event.target===this) closeSyncModal()">
-  <div class="modal-box">
+  <div class="modal-box wide">
     <div class="drawer-hdr">
-      <h3>เชื่อมต่อ Google Sheets (2-Way Sync)</h3>
+      <h3>เชื่อมต่อ Google Sheets (Active Memory &amp; Database v6)</h3>
       <button class="btn btn-sm" onclick="closeSyncModal()">ปิด</button>
     </div>
     <div id="sync-last-error" style="display:none; margin:10px 18px 0; padding:9px 12px; border-radius:12px; background:var(--red-bg); border:1px solid rgba(210,18,68,0.3); color:var(--bt-red); font-size:12px; font-weight:600; word-break:break-word;"></div>
     <div class="drawer-body">
-      <div class="fld">
-        <label>Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
-        <input type="url" id="inp-gas-url" placeholder="https://script.google.com/macros/s/...../exec">
+      <div class="mp-tabs">
+        <button class="mp-tab active" data-smtab="mem" onclick="switchSyncModalTab('mem')">1. เชื่อมต่อ Memory (แท็บ 1–9)</button>
+        <button class="mp-tab" data-smtab="db" onclick="switchSyncModalTab('db')">2. Database &amp; ประวัติ Snapshot</button>
       </div>
-      <div class="fld">
-        <label>API Secret Token (ต้องตรงกับค่า API_SECRET ใน Apps Script)</label>
-        <input type="text" id="inp-gas-token" placeholder="API_SECRET">
+
+      <!-- TAB 1: MEMORY SYNC -->
+      <div class="mp-pane active" id="sm-pane-mem">
+        <div class="fld">
+          <label>Google Apps Script Web App URL (ลงท้ายด้วย /exec — ใช้ URL เดียวสำหรับทุกโปรเจกต์)</label>
+          <input type="url" id="inp-gas-url" placeholder="https://script.google.com/macros/s/...../exec">
+        </div>
+        <div class="fld">
+          <label>API Secret Token (ต้องตรงกับค่า API_SECRET ใน Apps Script v6)</label>
+          <input type="text" id="inp-gas-token" placeholder="API_SECRET">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary" onclick="saveSyncConfigAndPull()">บันทึกตั้งค่า &amp; ดึงข้อมูลจาก Sheet</button>
+          <button class="btn btn-teal" onclick="saveSyncConfigAndPush()">บันทึกตั้งค่า &amp; ส่งข้อมูลขึ้น Sheet</button>
+          <span class="tag-pill blue" id="sync-backend-ver">Apps Script: รอเชื่อมต่อ</span>
+        </div>
+        <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:4px;">
+          <div style="font-size:11.5px; font-weight:700; margin-bottom:7px; color:var(--text-muted);">สำรองและกู้คืนโปรเจกต์ปัจจุบัน (Local JSON Backup)</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-light btn-sm" onclick="exportJsonFile()">ดาวน์โหลด .json</button>
+            <button class="btn btn-light btn-sm" onclick="document.getElementById('file-json-imp').click()">เปิดไฟล์ .json</button>
+            <button class="btn btn-danger btn-sm" onclick="resetToDefault()">รีเซ็ตค่าตั้งต้น</button>
+            <input type="file" id="file-json-imp" accept=".json" style="display:none" onchange="importJsonFile(event)">
+          </div>
+        </div>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="saveSyncConfigAndPull()">บันทึกตั้งค่า & ดึงข้อมูลจาก Sheet</button>
-        <button class="btn btn-teal" onclick="saveSyncConfigAndPush()">บันทึกตั้งค่า & ส่งข้อมูลขึ้น Sheet</button>
+
+      <!-- TAB 2: DATABASE & SNAPSHOTS -->
+      <div class="mp-pane" id="sm-pane-db">
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:12.5px; font-weight:800; color:var(--text);">บันทึกจาก Memory ลง Database ทันที (Manual Commit)</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="db-commit-note" placeholder="ระบุหมายเหตุรอบนี้ เช่น ปรับแผนเวฟก่อนประชุมวันศุกร์" style="flex:1; min-width:200px; padding:7px 11px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); font-family:var(--font); font-size:12px;">
+            <button class="btn btn-teal" onclick="commitSnapshotNow()">บันทึกลง DB_Snapshots ทันที</button>
+          </div>
+        </div>
+
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:9px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:12.5px; font-weight:800; color:var(--text);">ตั้งเวลาดึงข้อมูลจาก Memory ลง Database อัตโนมัติ (Schedule Policy)</span>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--text-muted); cursor:pointer;">
+              <span>เปิด Auto-Commit</span>
+              <input type="checkbox" class="apple-chk" id="db-pol-en" checked>
+            </label>
+          </div>
+          <div class="fld-row3">
+            <div class="fld"><label>โหมดตั้งเวลา</label>
+              <select id="db-pol-mode">
+                <option value="DAILY">รายวัน (DAILY)</option>
+                <option value="HOURLY">ทุก N ชั่วโมง (HOURLY)</option>
+                <option value="EVERY_N_DAYS">ทุก N วัน (EVERY_N_DAYS)</option>
+              </select>
+            </div>
+            <div class="fld"><label>เวลา / ความถี่ (เช่น 18:00 หรือ 3)</label><input id="db-pol-val" value="18:00"></div>
+            <div class="fld"><label>เก็บ Auto ล่าสุด (รอบ)</label><input type="number" min="5" max="200" id="db-pol-ret" value="30"></div>
+          </div>
+          <div class="fld">
+            <label>External_DB_Sheet_ID (เว้นว่าง = เก็บในไฟล์เดียว · กรอก ID ไฟล์แยกเมื่อต้องการแยกไฟล์ Database)</label>
+            <input id="db-pol-ext" placeholder="เว้นว่างไว้เพื่อเก็บในแท็บ DB_Snapshots ของไฟล์ปัจจุบัน">
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="btn btn-primary btn-sm" onclick="saveDbPolicyToSheet()">บันทึก Policy &amp; ตั้งเวลา Trigger</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12px; font-weight:800; color:var(--text);">ประวัติ Snapshot ล่าสุด</span>
+            <button class="btn btn-light btn-sm" onclick="refreshSnapshotsList()">รีเฟรชประวัติ</button>
+          </div>
+          <div id="db-snap-list" style="max-height:210px; overflow-y:auto; border:1px solid var(--border); border-radius:12px; background:var(--surface);"></div>
+        </div>
       </div>
-      <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:4px;">
-        <div style="font-size:11.5px; font-weight:700; margin-bottom:7px; color:var(--text-muted);">สำรองและกู้คืนโปรเจกต์ (Local JSON Backup)</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-light btn-sm" onclick="exportJsonFile()">ดาวน์โหลด .json</button>
-          <button class="btn btn-light btn-sm" onclick="document.getElementById('file-json-imp').click()">เปิดไฟล์ .json</button>
-          <button class="btn btn-danger btn-sm" onclick="resetToDefault()">รีเซ็ตค่าตั้งต้น</button>
-          <input type="file" id="file-json-imp" accept=".json" style="display:none" onchange="importJsonFile(event)">
+    </div>
+  </div>
+</div>
+
+<!-- MULTI-PROJECT MANAGER & CREATE PROJECT MODAL -->
+<div id="project-modal" class="modal-wrap" onclick="if(event.target===this) closeProjectModal()">
+  <div class="modal-box wide">
+    <div class="drawer-hdr">
+      <h3>จัดการโปรเจกต์ (Multi-Project Workspace)</h3>
+      <button class="btn btn-sm" onclick="closeProjectModal()">ปิด</button>
+    </div>
+    <div class="drawer-body">
+      <div class="mp-tabs">
+        <button class="mp-tab active" data-ptab="list" onclick="switchProjectModalTab('list')">โปรเจกต์ทั้งหมด</button>
+        <button class="mp-tab" data-ptab="create" onclick="switchProjectModalTab('create')">+ สร้างโปรเจกต์ใหม่</button>
+      </div>
+
+      <div class="mp-pane active" id="pm-pane-list">
+        <div class="mp-list" id="pm-project-list"></div>
+      </div>
+
+      <div class="mp-pane" id="pm-pane-create">
+        <div class="fld-row2">
+          <div class="fld"><label>ชื่อโปรเจกต์ใหม่</label><input id="np-name" placeholder="เช่น คลัง Fitting Inbound หรือ DC6 Outbound"></div>
+          <div class="fld"><label>ประเภทกระบวนการ</label>
+            <select id="np-type">
+              <option value="Outbound">Outbound (ขาจ่ายออก)</option>
+              <option value="Inbound">Inbound (ขารับเข้า)</option>
+              <option value="Packing">Packing / Kitting</option>
+              <option value="Cross-Dock">Cross-Dock / Milk Run</option>
+              <option value="Custom">กระบวนการทั่วไป (Custom)</option>
+            </select>
+          </div>
+        </div>
+        <div class="fld-row3">
+          <div class="fld"><label>จุดเริ่มต้น</label>
+            <select id="np-mode" onchange="document.getElementById('np-clone-wrap').style.display=(this.value==='clone'?'flex':'none')">
+              <option value="blank">หน้าเปล่า (Blank · 2 สถานีเริ่มต้น)</option>
+              <option value="clone">คัดลอกโครงสร้างจากโปรเจกต์ที่มีอยู่</option>
+            </select>
+          </div>
+          <div class="fld"><label>หน่วยหลัก (Primary UOM)</label>
+            <select id="np-uom">
+              <option value="DO">DO</option>
+              <option value="กล่อง">กล่อง</option>
+              <option value="พาเลท">พาเลท</option>
+              <option value="PO">PO</option>
+              <option value="Shipment">Shipment</option>
+              <option value="รายการ">รายการ</option>
+            </select>
+          </div>
+          <div class="fld"><label>เป้ายอดงาน / วัน</label><input type="number" min="1" id="np-vol" value="200"></div>
+        </div>
+        <div class="fld" id="np-clone-wrap" style="display:none;">
+          <label>เลือกโปรเจกต์ต้นแบบที่ต้องการคัดลอก</label>
+          <select id="np-clone-src"></select>
+        </div>
+        <div class="fld">
+          <label>ชื่อช่วงกระบวนการ (Stages คั่นด้วยจุลภาค — กำหนดเองได้ไม่จำกัด)</label>
+          <input id="np-stages" value="1-รับงาน, 2-ปฏิบัติการ, 3-ตรวจสอบ, 4-ส่งมอบ">
+        </div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:var(--surface-2); padding:9px 12px; border-radius:12px; border:1px solid var(--border);">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" class="apple-chk" id="np-has-waves"> เปิดใช้ตารางแผนเวฟสาขา
+          </label>
+          <span style="font-size:11.5px; color:var(--text-muted);">มุมมอง 3 มิติ: <b>ปิดไว้ก่อน (none)</b> — สามารถส่งออกโครงสร้างไปสร้างฉาก 3D ภายหลังได้</span>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="btn btn-light" onclick="switchProjectModalTab('list')">ยกเลิก</button>
+          <button class="btn btn-primary" onclick="submitCreateProject()">สร้างโปรเจกต์และเปิดใช้งาน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MASTER STATION LIBRARY MODAL (M1_Master_Stations) -->
+<div id="library-modal" class="modal-wrap" onclick="if(event.target===this) closeLibraryModal()">
+  <div class="modal-box wide">
+    <div class="drawer-hdr">
+      <h3>คลังสถานีกลาง (Master Station Library · M1)</h3>
+      <button class="btn btn-sm" onclick="closeLibraryModal()">ปิด</button>
+    </div>
+    <div class="drawer-body">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="lib-search" placeholder="ค้นหาด้วยรหัสเดิม (เช่น ST-08), รหัสกลาง (WC-11), ชื่อขั้นตอน หรือผู้ดูแล..." oninput="renderLibraryList()" style="flex:1; min-width:220px; padding:8px 11px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); color:var(--text); font-family:var(--font); font-size:12px;">
+        <button class="btn btn-light btn-sm" onclick="syncLinkedStationsFromMaster()" title="ดึงค่ามาตรฐานล่าสุดจากคลังกลางมาอัปเดตสถานีที่เชื่อมแบบ Linked ในโปรเจกต์ปัจจุบัน">ซิงก์ค่ากลางเข้าสถานีที่เชื่อมอยู่</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-muted); line-height:1.5;">
+        การดึงสถานีเดิมมาใช้ในโปรเจกต์ใหม่จะออกเลขลำดับ <code>ST-xx</code> ใหม่ตามโปรเจกต์ปัจจุบันโดยอัตโนมัติ (ไม่ชนเลขเดิม) โดยยังผูกอ้างอิง <code>Master_ID</code> ไว้สามารถปรับค่าทับเฉพาะโปรเจกต์ได้
+      </div>
+      <div class="mp-list" id="lib-list" style="max-height:52vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA-DRIVEN SCENARIO BUILDER MODAL (Type ST + Overrides) -->
+<div id="scenario-modal" class="modal-wrap" onclick="if(event.target===this) closeScenarioModal()">
+  <div class="modal-box wide">
+    <div class="drawer-hdr">
+      <h3>จัดการทางเลือก (Scenario Builder · พิมพ์รหัส ST ดึงสถานี)</h3>
+      <button class="btn btn-sm" onclick="closeScenarioModal()">ปิด</button>
+    </div>
+    <div class="drawer-body">
+      <div style="display:grid; grid-template-columns: 230px 1fr; gap:14px; align-items:start;" id="sc-builder-grid">
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <button class="btn btn-primary btn-sm" style="width:100%;" onclick="scNewDraft()">+ สร้างทางเลือกใหม่</button>
+          <div class="mp-list" id="sc-list" style="max-height:56vh; overflow-y:auto;"></div>
+        </div>
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:10px;" id="sc-editor">
+          <div class="fld-row2">
+            <div class="fld"><label>ชื่อทางเลือก</label><input id="sc-ed-name" placeholder="เช่น ทางเลือก 4: เพิ่มรถ Milk Run + ตัด ST-11"></div>
+            <div class="fld"><label>ขอบเขต / กลุ่มงาน</label><input id="sc-ed-scope" placeholder="เช่น DC1 + DC2"></div>
+          </div>
+          <div class="fld-row2">
+            <div class="fld"><label>วิธีเลือกสถานี</label>
+              <select id="sc-ed-mode" onchange="scRenderStationPicker()">
+                <option value="INCLUDE">เลือกเฉพาะสถานีที่พิมพ์ (INCLUDE)</option>
+                <option value="EXCLUDE">เปิดทั้งหมดแล้วตัดออก (EXCLUDE)</option>
+              </select>
+            </div>
+            <div class="fld"><label>เป้ายอดงานเฉพาะทางเลือก (0 = ใช้ค่าโปรเจกต์)</label><input type="number" min="0" id="sc-ed-vol" value="0"></div>
+          </div>
+          <div class="fld">
+            <label id="sc-ed-list-lbl">รหัสสถานีที่เปิดใช้งาน (พิมพ์ ST คั่นด้วยจุลภาค เช่น ST-01, ST-05, ST-08 หรือคลิกเลือกด้านล่าง)</label>
+            <input id="sc-ed-list" placeholder="ST-01, ST-02B, ST-05, ST-08, ST-09..." oninput="scRenderStationPicker()">
+            <div class="st-tag-cloud" id="sc-ed-chips"></div>
+          </div>
+          <div class="fld">
+            <label>สถานีที่จำลองหยุดทำงานชั่วคราว (STOP · คั่นด้วยจุลภาค)</label>
+            <input id="sc-ed-stop" placeholder="เช่น ST-09 (เว้นว่างถ้าไม่มี)">
+          </div>
+          <div class="fld">
+            <label>ปรับค่าเฉพาะทางเลือก (Overrides รูปแบบ ST-08:N=4,tm=4; ST-09:N=3)</label>
+            <input id="sc-ed-ov" placeholder="เช่น ST-08:N=4; ST-12:tm=15">
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; align-items:center;">
+              <select id="sc-ov-st" style="width:120px; padding:5px 7px;"></select>
+              <input type="number" id="sc-ov-n" placeholder="N" style="width:66px; padding:5px 7px;" min="1">
+              <input type="number" step="0.5" id="sc-ov-tm" placeholder="tm(น.)" style="width:76px; padding:5px 7px;" min="0.1">
+              <button class="btn btn-light btn-sm" type="button" onclick="scAppendOverride()">+ แทรก Override</button>
+            </div>
+          </div>
+          <div class="fld"><label>คำอธิบายทางเลือก</label><input id="sc-ed-desc" placeholder="อธิบายสมมติฐานของทางเลือกนี้"></div>
+          <div style="display:flex; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px solid var(--border);">
+            <button class="btn btn-danger btn-sm" id="sc-ed-del-btn" onclick="scDeleteCurrent()">ลบทางเลือกนี้</button>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-teal btn-sm" onclick="scSaveCurrent(true)">บันทึกและเปิดใช้งาน</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -3094,6 +3391,9 @@ const DBR_STAGES = [
 ];
 const WAVE_COLORS = ["#163C87", "#079646", "#EF6421", "#E90872", "#D21244", "#141417"];
 
+// ต้องประกาศก่อน loadLocalState() ไม่งั้นโหลดข้อมูลที่บันทึกไว้ไม่สำเร็จแล้วกลับไปใช้ค่าตั้งต้น
+const DEFAULT_ASME_MAP = {};
+DEFAULT_DATA.stations.forEach(s => { DEFAULT_ASME_MAP[s.id] = { asme: s.asme || "", va: s.va || "" }; });
 let state = loadLocalState();
 let syncCfg = loadSyncCfg();
 let canvasMode = "move"; // 'move' | 'connect'
@@ -3876,8 +4176,6 @@ const ASME_OPTIONS = [
   "S (จัดเก็บ)"
 ];
 const VA_OPTIONS = ["VA", "NNVA", "NVA"];
-const DEFAULT_ASME_MAP = {};
-DEFAULT_DATA.stations.forEach(s => { DEFAULT_ASME_MAP[s.id] = { asme: s.asme || "", va: s.va || "" }; });
 
 function parseAsmeCode(raw) {
   const s = String(raw || "").trim();
@@ -3981,7 +4279,7 @@ function calcAsmeSummary(useBaselineAsIs = false, nOverrideMap = null) {
 
   // Inter-stage Delay buffers (D) from DBR buffers for active stages
   let bufferMin = 0;
-  DBR_STAGES.forEach((g, idx) => {
+  getProjectStages().forEach((g, idx) => {
     if (activeStages.has(g)) bufferMin += (Number((p.dbrBuffers || [])[idx]) || 0);
   });
   asmeMin.D += bufferMin;
@@ -4124,6 +4422,7 @@ function loadLocalState() {
 }
 function saveLocalState(triggerSync = false) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  if (typeof mpPersistActiveState === "function") mpPersistActiveState();
   if (triggerSync && autoSyncEnabled && syncCfg.url) {
     clearTimeout(autoSyncTimer);
     setSyncBadge("syncing", "รอ Auto-Sync...");
@@ -4146,10 +4445,79 @@ function saveSyncCfg() {
  * ============================================================================ */
 /* STOP = station stays in the flow but does not work (breakdown / no staff): work piles up in front of it.
    Stored as manualOn = "หยุด" (the value the Google Sheet dropdown uses). BYPASS = manualOn "ปิดไว้" (step removed). */
-function isStationStopped(s) { return !!s && s.manualOn === "หยุด" && isStationActive(s); }
+function getProjectStages() {
+  const m = state && state.projectMeta;
+  if (m && Array.isArray(m.stages) && m.stages.length) return m.stages;
+  return DBR_STAGES;
+}
+function getActiveScenarioObj() {
+  if (!state || !Array.isArray(state.scenarios)) return null;
+  return state.scenarios.find(x => x && x.name === state.scenario) || null;
+}
+function parseCsvCodes(raw) {
+  return String(raw || "").split(/[,;\n]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+}
+function parseScenarioOverrides(raw) {
+  const map = {};
+  String(raw || "").split(/[;\n]+/).forEach(chunk => {
+    const c = chunk.trim();
+    if (!c || c.indexOf(":") === -1) return;
+    const parts = c.split(":");
+    const sid = parts[0].trim().toUpperCase();
+    const rest = parts.slice(1).join(":");
+    if (!sid) return;
+    const obj = map[sid] || (map[sid] = {});
+    rest.split(",").forEach(kv => {
+      const m = /^([a-zA-Z]+)\s*=\s*(-?\d+(?:\.\d+)?)$/.exec(kv.trim());
+      if (!m) return;
+      const k = m[1].toLowerCase(), v = Number(m[2]);
+      if (k === "n") obj.n = Math.max(1, Math.round(v));
+      else if (k === "tm") obj.tm = v;
+      else if (k === "to") obj.to = v;
+      else if (k === "tp") obj.tp = v;
+      else if (k === "wip") obj.wip = Math.max(0, Math.round(v));
+      else if (k === "yield" || k === "y") obj.yield = v > 1.5 ? v / 100 : v;
+    });
+  });
+  return map;
+}
+function getStationScenarioOverride(sid) {
+  const scObj = getActiveScenarioObj();
+  if (!scObj || !scObj.overrides) return null;
+  const ovMap = parseScenarioOverrides(scObj.overrides);
+  return ovMap[String(sid || "").trim().toUpperCase()] || null;
+}
+function isStationStopped(s) {
+  if (!s || !isStationActive(s)) return false;
+  if (s.manualOn === "หยุด") return true;
+  const scObj = getActiveScenarioObj();
+  if (scObj && scObj.stoppedStations) {
+    const stops = parseCsvCodes(scObj.stoppedStations);
+    if (stops.includes(String(s.id || "").trim().toUpperCase())) return true;
+  }
+  return false;
+}
 function isStationActive(s) {
   if (!s || !s.desc || s.manualOn === "ปิดไว้") return false;
   const sc = state.scenario;
+  const scObj = getActiveScenarioObj();
+  const sidUp = String(s.id || "").trim().toUpperCase();
+
+  // Data-driven Scenario Rules (P4_Scenarios / Custom Scenarios)
+  if (scObj) {
+    const rm = String(scObj.ruleMode || "").toUpperCase();
+    const incList = parseCsvCodes(scObj.stationList);
+    const offList = parseCsvCodes(scObj.offStations);
+    if (rm === "INCLUDE" && incList.length > 0) {
+      return incList.includes(sidUp);
+    }
+    if (offList.length > 0 && offList.includes(sidUp)) {
+      return false;
+    }
+    if (rm === "EXCLUDE") return true;
+  }
+
+  // Backward-compatible legacy 4 scenarios
   if (sc === "กำหนดเอง (Custom เปิด/ปิดทีละสถานี)") return true;
   if (s.scenTag === "ทุกทางเลือก") return true;
   if (sc === "ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)") {
@@ -4161,13 +4529,17 @@ function isStationActive(s) {
   if (sc === "ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)") {
     return s.scenTag === "เฉพาะสายกระดาษ" || s.scenTag === "เฉพาะทางเลือก As-Is";
   }
-  return false;
+  return true;
 }
 
 function calcStationTe(s) {
-  const tm = Number(s.tm);
-  const to = s.to !== null && s.to !== "" && !isNaN(Number(s.to)) ? Number(s.to) : null;
-  const tp = s.tp !== null && s.tp !== "" && !isNaN(Number(s.tp)) ? Number(s.tp) : null;
+  const ov = getStationScenarioOverride(s.id);
+  const tm = Number((ov && ov.tm != null) ? ov.tm : s.tm);
+  const toRaw = (ov && ov.to != null) ? ov.to : s.to;
+  const tpRaw = (ov && ov.tp != null) ? ov.tp : s.tp;
+  const to = toRaw !== null && toRaw !== "" && !isNaN(Number(toRaw)) ? Number(toRaw) : null;
+  const tp = tpRaw !== null && tpRaw !== "" && !isNaN(Number(tpRaw)) ? Number(tpRaw) : null;
+  if (ov && ov.tm != null && ov.to == null && ov.tp == null) return tm > 0 ? tm : 0;
   if (to !== null && tp !== null && !isNaN(tm)) return (to + 4 * tm + tp) / 6;
   return !isNaN(tm) && tm > 0 ? tm : 0;
 }
@@ -4194,15 +4566,19 @@ function recomputeAnalytics(silent = false) {
 
   const map = {};
   let maxUtil = 0, bnId = null;
+  const stageList = getProjectStages();
   const stageMaxDur = {};
-  DBR_STAGES.forEach(g => stageMaxDur[g] = 0);
+  stageList.forEach(g => stageMaxDur[g] = 0);
 
   state.stations.forEach(s => {
     const active = isStationActive(s);
     const te = active ? calcStationTe(s) : 0;
-    const nEff = (typeof lb !== "undefined" && lb && lb.nOv && lb.nOv[s.id] != null) ? lb.nOv[s.id] : (Number(s.n) || 1);
+    const scOv = getStationScenarioOverride(s.id);
+    const baseNSc = (scOv && scOv.n != null) ? scOv.n : (Number(s.n) || 1);
+    const nEff = (typeof lb !== "undefined" && lb && lb.nOv && lb.nOv[s.id] != null) ? lb.nOv[s.id] : baseNSc;
     const n = active ? nEff : 0;
-    const y = (s.yield !== null && s.yield !== "" && !isNaN(Number(s.yield))) ? Number(s.yield) : 1;
+    const yRaw = (scOv && scOv.yield != null) ? scOv.yield : s.yield;
+    const y = (yRaw !== null && yRaw !== "" && !isNaN(Number(yRaw))) ? Number(yRaw) : 1;
     const fshare = (s.flowShare !== null && s.flowShare !== "" && !isNaN(Number(s.flowShare))) ? Number(s.flowShare) : 1;
 
     let baseDem = bWave;
@@ -4229,8 +4605,8 @@ function recomputeAnalytics(silent = false) {
   // Backward DBR Scheduling from cutoffMinutes
   const dbrTimes = {};
   let curLF = Number(p.cutoffMinutes) || 960;
-  for (let i = DBR_STAGES.length - 1; i >= 0; i--) {
-    const g = DBR_STAGES[i];
+  for (let i = stageList.length - 1; i >= 0; i--) {
+    const g = stageList[i];
     const dur = stageMaxDur[g] || 0;
     const hasActive = state.stations.some(s => isStationActive(s) && s.dbrGroup === g);
     const buf = hasActive ? (Number((p.dbrBuffers || [])[i]) || 0) : 0;
@@ -4674,6 +5050,8 @@ function renderNodes() {
           <span class="spec-pill">Y=${s.yield ? (s.yield*100).toFixed(1) : "100"}%</span>
           <span class="spec-pill accent-transfer" title="ชุดส่งต่อของสถานี (Col AA:AB)">ส่ง ${s.transferQty || 1} ${esc(s.transferUom || s.uom)}</span>
           ${fsharePct < 100 ? `<span class="spec-pill" style="background:#FCE8F3;color:var(--bt-pink);">${fsharePct}%</span>` : ""}
+          ${s.masterId ? `<span class="master-badge" title="เชื่อมคลังสถานีกลาง ${esc(s.masterId)}">${esc(s.masterId)}</span>` : ""}
+          ${getStationScenarioOverride(s.id) ? `<span class="ov-badge" title="ปรับค่าเฉพาะทางเลือกนี้">Override</span>` : ""}
         </div>
         <div class="cv-lb-whatif" onclick="event.stopPropagation()">
           <span>ทดลองคน/รถ${isNEdited ? '<span class="edited-star"> *</span>' : ""}</span>
@@ -4801,8 +5179,9 @@ function renderEdgesSVG() {
     }
     // โหมด ASME: แสดงป้าย D (รอคอย/Buffer) บนท่อที่ข้ามช่วง DBR
     if (!isDim && state.simConfig.asmeMode) {
-      const fIdx = DBR_STAGES.indexOf(fn.dbrGroup);
-      const tIdx = DBR_STAGES.indexOf(tn.dbrGroup);
+      const stgL = getProjectStages();
+      const fIdx = stgL.indexOf(fn.dbrGroup);
+      const tIdx = stgL.indexOf(tn.dbrGroup);
       if (fIdx >= 0 && tIdx > fIdx) {
         const bufMin = Number((state.params.dbrBuffers || [])[fIdx]) || 0;
         if (bufMin > 0) {
@@ -5307,16 +5686,17 @@ function buildSimEnv(totalOverride) {
   order.forEach(id => {
     const s = nodeMap[id];
     const m = analytics.stations[id] || { active: true, te: calcStationTe(s), n: Number(s.n) || 1, y: Number(s.yield) || 1 };
+    const scOvEnv = getStationScenarioOverride(id);
     meta[id] = {
       s,
       te: m.te,
-      to: s.to,
-      tm: Number(s.tm) || m.te,
-      tp: s.tp,
+      to: (scOvEnv && scOvEnv.to != null) ? scOvEnv.to : s.to,
+      tm: Number((scOvEnv && scOvEnv.tm != null) ? scOvEnv.tm : s.tm) || m.te,
+      tp: (scOvEnv && scOvEnv.tp != null) ? scOvEnv.tp : s.tp,
       n: Math.max(1, m.n || 1),
       y: m.y || 1,
       uom: s.uom || "DO",
-      wip: Number(s.wip) || 0,
+      wip: Number((scOvEnv && scOvEnv.wip != null) ? scOvEnv.wip : s.wip) || 0,
       stopped: isStationStopped(s),
       batchDO: getStationTransferBatchDO(s, avgWaveDO)
     };
@@ -5600,6 +5980,12 @@ function updateAndonTracker() {
  * ============================================================================ */
 function onScenarioChange(val) {
   state.scenario = val;
+  const scObj = getActiveScenarioObj();
+  if (scObj && Number(scObj.dailyDOOverride) > 0 && Math.abs(Number(scObj.dailyDOOverride) - Number(state.params.dailyDO)) > 0.5) {
+    state.params.dailyDO = Math.round(Number(scObj.dailyDOOverride));
+    fitQuotasToDaily(state.waves, state.params.dailyDO);
+  }
+  if (typeof syncProjectCapabilities === "function") syncProjectCapabilities();
   lbMarkManual(false);
   lb.lastGross = undefined;
   resetAndRefreshSim(true);
@@ -5761,8 +6147,8 @@ function validateStationDrawerInputs(oldId) {
 }
 
 function addNewStation() {
-  if (state.stations.length >= 25) {
-    toast("ครบจำนวนสูงสุด 25 สถานีที่รองรับในชีต Excel v3 แล้ว (หากต้องการขยายเป็น 50+ สถานี แจ้งปรับโครงสร้างได้เลย)");
+  if (state.stations.length >= 60) {
+    toast("ครบจำนวนสูงสุด 60 สถานีต่อโปรเจกต์แล้ว");
     return;
   }
   const newId = getNextAvailableStationId();
@@ -5863,6 +6249,10 @@ function openStationDrawer(id) {
   document.getElementById("drawer-title").textContent = "แก้ไขสถานี: " + s.id;
   document.getElementById("drawer-body").innerHTML = `
     <div id="ed-dup-warn" style="display:none; padding:8px 11px; border-radius:10px; background:var(--red-bg); border:1px solid rgba(210,18,68,0.35); color:var(--bt-red); font-size:11.5px; font-weight:700;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:11px;">
+      <span>${s.masterId ? ('<span class="master-badge">เชื่อมคลังกลาง: ' + esc(s.masterId) + '</span>') : '<span style="color:var(--text-muted);font-weight:600;">สถานีเฉพาะโปรเจกต์ (ยังไม่อยู่ในคลังกลาง)</span>'}</span>
+      <button type="button" class="btn btn-light btn-sm" style="padding:3px 8px;font-size:10.5px;" onclick="promoteStationToMaster('${esc(s.id)}')">บันทึกเข้าคลังกลาง (M1)</button>
+    </div>
     <div class="fld-row2">
       <div class="fld"><label>รหัสสถานี (ห้ามซ้ำ)</label><input id="ed-id" value="${esc(s.id)}" oninput="validateStationDrawerInputs('${esc(s.id)}')"></div>
       <div class="fld"><label>เปิด/ปิด (Bypass)</label>
@@ -5879,9 +6269,9 @@ function openStationDrawer(id) {
           ${["ทุกทางเลือก","เฉพาะสาย DC Smart","เฉพาะสายกระดาษ","เฉพาะทางเลือก As-Is","เฉพาะทางเลือก To-Be"].map(o=>`<option ${s.scenTag===o?"selected":""}>${o}</option>`).join("")}
         </select>
       </div>
-      <div class="fld"><label>กลุ่มช่วง DBR</label>
+      <div class="fld"><label>กลุ่มช่วงกระบวนการ (Stage)</label>
         <select id="ed-dbr">
-          ${DBR_STAGES.map(o=>`<option ${s.dbrGroup===o?"selected":""}>${o}</option>`).join("")}
+          ${getProjectStages().map(o=>`<option ${s.dbrGroup===o?"selected":""}>${esc(o)}</option>`).join("")}
         </select>
       </div>
     </div>
@@ -5901,7 +6291,7 @@ function openStationDrawer(id) {
     <div class="fld-row3">
       <div class="fld"><label>หน่วยวัด (UOM)</label>
         <select id="ed-uom">
-          ${["รอบเวฟ","DO","TO","พาเลท","Shipment","รายการ"].map(o=>`<option ${s.uom===o?"selected":""}>${o}</option>`).join("")}
+          ${["รอบเวฟ","DO","TO","พาเลท","Shipment","รายการ","กล่อง","PO","ชิ้น"].map(o=>`<option ${s.uom===o?"selected":""}>${o}</option>`).join("")}
         </select>
       </div>
       <div class="fld"><label>จำนวนคน/รถ (N)</label><input type="number" step="1" min="1" id="ed-n" value="${s.n ?? 1}"></div>
@@ -6111,7 +6501,7 @@ function openParamsDrawer() {
     </div>
     <div style="font-size:11.5px; font-weight:700; color:#555b61; margin-top:4px;">เวลา Buffer เผื่อคิวของแต่ละช่วง DBR (นาที)</div>
     <div class="fld-row3">
-      ${DBR_STAGES.map((g, i) => `<div class="fld"><label>${g}</label><input type="number" id="gp-buf-${i}" value="${(p.dbrBuffers||[])[i] ?? 10}"></div>`).join("")}
+      ${getProjectStages().map((g, i) => `<div class="fld"><label>${esc(g)}</label><input type="number" id="gp-buf-${i}" value="${(p.dbrBuffers||[])[i] ?? 10}"></div>`).join("")}
     </div>
   `;
   document.getElementById("drawer-foot").innerHTML = `
@@ -6161,7 +6551,7 @@ function saveParamsDrawer() {
   state.simConfig.itemPerTo = Math.max(0.1, Number(document.getElementById("gp-itemto").value) || 1);
   p.mrCycleMin = Number(document.getElementById("gp-mrc").value) || 5;
   p.mrPalPerTrip = Number(document.getElementById("gp-mrp").value) || 1;
-  p.dbrBuffers = DBR_STAGES.map((_, i) => {
+  p.dbrBuffers = getProjectStages().map((_, i) => {
     const bv = parseOptNum(document.getElementById("gp-buf-" + i).value);
     return bv !== null ? Math.max(0, bv) : 0;
   });
@@ -6436,12 +6826,19 @@ function saveSyncConfigAndPush() {
   pushToSheet(false);
 }
 
+function sheetBlockedForProject() {
+  if (mp.activeProjectId === "PRJ-01" || mp.backendVersion.includes("v6")) return false;
+  setSyncBadge("error", "โปรเจกต์ " + mp.activeProjectId + " เก็บในเครื่องเท่านั้น", "ต้องใช้ Apps Script v6 จึงจะซิงก์โปรเจกต์อื่นได้");
+  return true;
+}
+
 async function pullFromSheet() {
   if (!syncCfg.url) {
     toast("กรุณากรอกลิงก์ Google Apps Script Web App URL ก่อน");
     openSyncModal();
     return;
   }
+  if (sheetBlockedForProject()) { toast("โปรเจกต์นี้ยังซิงก์กับ Sheet ไม่ได้ (ต้องใช้ Apps Script v6)"); return; }
   setSyncBadge("syncing", "กำลังดึงข้อมูลจาก Sheet...");
   try {
     const sep = syncCfg.url.includes("?") ? "&" : "?";
@@ -6491,6 +6888,7 @@ async function pullFromSheet() {
     if (Array.isArray(d.scenarios) && d.scenarios.length) {
       state.scenarios = d.scenarios;
     }
+    if (typeof mpIngestPullResponse === "function") mpIngestPullResponse(json);
     ensureWaveConfigDefaults(state.simConfig, state.waves);
     // ถ้าหลังบ้านยังไม่ได้ส่งชีต 9_Wave_Schedule (v4/v5) ให้ปรับยอดรวมเวฟให้ตรงกับ dailyDO ที่ดึงมาจากชีต 2 เสมอ
     const pulledWaveSum = state.waves.reduce((s, w) => s + Math.max(0, Number(w.quota) || 0), 0);
@@ -6544,6 +6942,7 @@ async function pushToSheet(isSilent = false, force = false) {
     if (!isSilent) { toast("กรุณากรอกลิงก์ Google Apps Script Web App URL ก่อน"); openSyncModal(); }
     return;
   }
+  if (sheetBlockedForProject()) { if (!isSilent) toast("โปรเจกต์นี้ยังซิงก์กับ Sheet ไม่ได้ (ต้องใช้ Apps Script v6)"); return; }
   if (!sheetPulled && !force) {
     // ยังไม่เคยดึงข้อมูลจาก Sheet ในรอบนี้ -> ห้ามเขียนทับ (ข้อมูลในหน้านี้อาจเป็นค่าตั้งต้นหรือค่าเก่า)
     if (isSilent) setSyncBadge("error", "ล็อกการบันทึก: ยังไม่ได้ดึงข้อมูลจาก Sheet", "กดปุ่ม 'ดึงจาก Sheet' ก่อน");
@@ -6571,7 +6970,7 @@ async function pushToSheet(isSilent = false, force = false) {
     const res = await fetch(syncCfg.url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ token: syncCfg.token || "", payload: payloadOut })
+      body: JSON.stringify({ token: syncCfg.token || "", action: "push", projectId: (typeof mp !== "undefined" ? mp.activeProjectId : "PRJ-01"), mirrorToProject: true, payload: payloadOut })
     });
     const json = await res.json();
     if (json.status !== "ok") throw new Error(json.message || json.error || "บันทึกไม่สำเร็จ");
@@ -7236,6 +7635,13 @@ function switchTab(tab) {
     clampView(); applyViewTransform();
     document.getElementById("sim-clock").textContent = fmtSimTime(lb.scrubbing ? (lb.t0 + lb.idx) : sim.simMin);
   }
+  if (tab === "view3d" && !hasActive3dScene()) {
+    toast("โปรเจกต์นี้ยังไม่มีแบบจำลอง 3 มิติ — ใช้งานแผนผัง 2D ได้เต็มรูปแบบ");
+    tab = "canvas";
+    document.getElementById("app").dataset.tab = tab;
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === "view-" + tab));
+  }
   if (tab === "view3d") {
     ensureTimelineReady(true);
     document.getElementById("sim-clock").textContent = fmtSimTime(lb.scrubbing ? (lb.t0 + lb.idx) : sim.simMin);
@@ -7406,7 +7812,11 @@ function toast(msg) {
 }
 
 function syncUiControlsFromState() {
-  document.getElementById("scenario-select").value = state.scenario;
+  if (typeof renderProjectSwitcher === "function") renderProjectSwitcher();
+  if (typeof renderScenarioDropdown === "function") renderScenarioDropdown();
+  if (typeof syncProjectCapabilities === "function") syncProjectCapabilities();
+  const scSel = document.getElementById("scenario-select");
+  if (scSel) scSel.value = state.scenario;
   const o = state.simConfig.orientation || "horizontal";
   document.getElementById("btn-orient-v").classList.toggle("active", o === "vertical");
   document.getElementById("btn-orient-h").classList.toggle("active", o === "horizontal");
@@ -10849,7 +11259,7 @@ function manUpdateDbr() {
   if (!gantt) return;
   const origCut = Number(state.params.cutoffMinutes) || 960;
   const shift = cutMin - origCut;
-  const base = DBR_STAGES.map(g => {
+  const base = getProjectStages().map(g => {
     const d = analytics.dbrTimes[g] || { ls: origCut - 30, lf: origCut, dur: 20, buf: 10 };
     return { g, ls: d.ls, lf: d.lf, dur: d.dur, buf: d.buf };
   });
@@ -12092,6 +12502,896 @@ function manRender3dGuide() {
       <button class="btn btn-primary btn-sm" onclick="manJump3dZone('${cur.key}')">เปิดโซนนี้ในมุมมอง 3D เต็มจอ</button>
     </div>
   `;
+}
+
+
+
+/* ============================================================================
+ * 14. MULTI-PROJECT, MASTER STATION LIBRARY, SCENARIO BUILDER & DB ENGINE (v23)
+ *     Fully synchronized with Google Apps Script v6 (18-tab Hybrid A+B Sheet)
+ * ============================================================================ */
+const MP_STORE_KEY = "dc_outbound_mp_store_v1";
+
+function mpDefaultMasterStations() {
+  return DEFAULT_DATA.stations.map((s, idx) => ({
+    masterId: "WC-" + String(idx + 1).padStart(2, "0"),
+    defaultStepCode: s.id,
+    desc: s.desc,
+    dept: s.dept || "",
+    systemGroup: s.systemGroup || "",
+    flowType: s.flowType || "Product + Info",
+    accountable: s.accountable || "",
+    operator: s.operator || "",
+    uom: s.uom || "DO",
+    n: Number(s.n) || 1,
+    tm: s.tm,
+    to: s.to,
+    tp: s.tp,
+    te: calcStationTe(s),
+    yield: s.yield,
+    wip: Number(s.wip) || 0,
+    asme: s.asme || "O (ปฏิบัติงาน)",
+    va: s.va || "NNVA",
+    transferQty: Number(s.transferQty) || 1,
+    transferUom: s.transferUom || s.uom || "DO",
+    note: s.note || "",
+    status: "ACTIVE"
+  }));
+}
+
+function mpLoadStore() {
+  const defPrj1 = {
+    projectId: "PRJ-01",
+    projectName: "DC1-DC2 Outbound (DC Smart & Fitting)",
+    processType: "Outbound",
+    scene3dKey: "dc1_dc2_outbound",
+    primaryUom: "DO",
+    dailyVolume: Number(state.params && state.params.dailyDO) || 500,
+    stages: DBR_STAGES.slice(),
+    hasWavesTab: true,
+    status: "ACTIVE",
+    updatedAt: new Date().toISOString().slice(0, 10)
+  };
+  try {
+    const raw = localStorage.getItem(MP_STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.projects) && parsed.projects.length) {
+        if (!Array.isArray(parsed.masterStations) || !parsed.masterStations.length) {
+          parsed.masterStations = mpDefaultMasterStations();
+        }
+        if (!parsed.projectStates) parsed.projectStates = {};
+        if (!parsed.snapshots) parsed.snapshots = [];
+        if (!parsed.dbPolicy) parsed.dbPolicy = { Auto_Commit_Enabled: true, Schedule_Mode: "DAILY", Schedule_Value: "18:00", Retention_Max_Auto: 30, Active_Project_ID: parsed.activeProjectId || "PRJ-01", External_DB_Sheet_ID: "" };
+        return parsed;
+      }
+    }
+  } catch (_) {}
+  const st0 = deepClone(state);
+  st0.projectId = "PRJ-01";
+  st0.projectMeta = defPrj1;
+  return {
+    activeProjectId: "PRJ-01",
+    backendVersion: "",
+    projects: [defPrj1],
+    projectStates: { "PRJ-01": st0 },
+    masterStations: mpDefaultMasterStations(),
+    dbPolicy: { Auto_Commit_Enabled: true, Schedule_Mode: "DAILY", Schedule_Value: "18:00", Retention_Max_Auto: 30, Active_Project_ID: "PRJ-01", External_DB_Sheet_ID: "" },
+    snapshots: []
+  };
+}
+
+let mp = mpLoadStore();
+let scEditId = null;
+
+function mpSaveStore() {
+  try { localStorage.setItem(MP_STORE_KEY, JSON.stringify(mp)); } catch (_) {}
+}
+
+function mpPersistActiveState() {
+  if (!mp || !mp.activeProjectId) return;
+  state.projectId = mp.activeProjectId;
+  const meta = mp.projects.find(p => p.projectId === mp.activeProjectId);
+  if (meta) {
+    meta.dailyVolume = Number(state.params && state.params.dailyDO) || meta.dailyVolume || 300;
+    meta.updatedAt = new Date().toISOString().slice(0, 10);
+    state.projectMeta = meta;
+  }
+  mp.projectStates[mp.activeProjectId] = deepClone(state);
+  mpSaveStore();
+}
+
+function mpGetActiveMeta() {
+  return (mp.projects || []).find(p => p.projectId === mp.activeProjectId) || {
+    projectId: mp.activeProjectId || "PRJ-01",
+    projectName: "DC1-DC2 Outbound",
+    scene3dKey: "dc1_dc2_outbound",
+    primaryUom: "DO",
+    stages: DBR_STAGES.slice(),
+    hasWavesTab: true,
+    status: "ACTIVE"
+  };
+}
+
+function hasActive3dScene() {
+  const scObj = getActiveScenarioObj();
+  const meta = mpGetActiveMeta();
+  const key = (scObj && scObj.scene3dKey) ? scObj.scene3dKey : (meta && meta.scene3dKey ? meta.scene3dKey : "dc1_dc2_outbound");
+  return key && key !== "none";
+}
+
+function syncProjectCapabilities() {
+  const has3d = hasActive3dScene();
+  const tab3d = document.querySelector('.nav-tab[data-tab="view3d"]');
+  if (tab3d) tab3d.style.display = has3d ? "" : "none";
+  if (!has3d && activeTab() === "view3d") {
+    switchTab("canvas");
+  }
+  const dot = document.getElementById("proj-active-dot");
+  if (dot) dot.style.background = has3d ? "var(--bt-blue)" : "var(--bt-orange)";
+  if (typeof updateNavPill === "function") requestAnimationFrame(() => updateNavPill(true));
+}
+
+function renderProjectSwitcher() {
+  const sel = document.getElementById("project-select");
+  if (!sel) return;
+  const actives = (mp.projects || []).filter(p => p.status !== "ARCHIVED");
+  if (!actives.length) return;
+  sel.innerHTML = actives.map(p => {
+    const tag3d = (p.scene3dKey && p.scene3dKey !== "none") ? " · 3D" : "";
+    return `<option value="${esc(p.projectId)}" ${p.projectId === mp.activeProjectId ? "selected" : ""}>${esc(p.projectId)}: ${esc(p.projectName)}${tag3d}</option>`;
+  }).join("");
+}
+
+function renderScenarioDropdown() {
+  const sel = document.getElementById("scenario-select");
+  if (!sel) return;
+  if (!Array.isArray(state.scenarios) || !state.scenarios.length) {
+    state.scenarios = deepClone(DEFAULT_DATA.scenarios);
+  }
+  const list = state.scenarios.filter(s => s && s.name && s.active !== "ปิดไว้");
+  sel.innerHTML = list.map(sc => `<option value="${esc(sc.name)}" ${sc.name === state.scenario ? "selected" : ""}>${esc(sc.name)}</option>`).join("");
+  if (list.length && !list.some(s => s.name === state.scenario)) {
+    state.scenario = list[0].name;
+    sel.value = state.scenario;
+  }
+}
+
+function mpIngestPullResponse(json) {
+  const d = json.data || {};
+  mp.backendVersion = String(json.version || "");
+  const verEl = document.getElementById("sync-backend-ver");
+  if (verEl) {
+    verEl.textContent = mp.backendVersion ? ("Apps Script " + mp.backendVersion) : "Apps Script v5 (Legacy)";
+    verEl.className = "tag-pill " + (mp.backendVersion.includes("v6") ? "ok" : "warn");
+  }
+  if (Array.isArray(d.projects) && d.projects.length) {
+    mp.projects = d.projects;
+  }
+  if (Array.isArray(d.masterStations) && d.masterStations.length) {
+    mp.masterStations = d.masterStations;
+  }
+  if (d.dbPolicy) {
+    mp.dbPolicy = Object.assign({}, mp.dbPolicy, d.dbPolicy);
+  }
+  if (d.activeProjectId) {
+    mp.activeProjectId = d.activeProjectId;
+  }
+  state.projectId = mp.activeProjectId;
+  state.projectMeta = mpGetActiveMeta();
+  // Auto-link stations to masterId by defaultStepCode if missing
+  const byStep = {};
+  (mp.masterStations || []).forEach(m => { if (m.defaultStepCode) byStep[m.defaultStepCode] = m.masterId; });
+  state.stations.forEach(s => { if (!s.masterId && byStep[s.id]) s.masterId = byStep[s.id]; });
+
+  mp.projectStates[mp.activeProjectId] = deepClone(state);
+  mpSaveStore();
+  renderProjectSwitcher();
+  renderScenarioDropdown();
+  syncProjectCapabilities();
+}
+
+async function mpPostAction(action, bodyObj) {
+  if (!syncCfg.url) return null;
+  const res = await fetch(syncCfg.url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ token: syncCfg.token || "", action: action }, bodyObj || {}))
+  });
+  const json = await res.json();
+  if (json.status !== "ok") throw new Error(json.message || json.error || ("Action " + action + " ล้มเหลว"));
+  return json;
+}
+
+async function mpGetAction(action, paramsObj) {
+  if (!syncCfg.url) return null;
+  const sep = syncCfg.url.includes("?") ? "&" : "?";
+  const qs = Object.keys(paramsObj || {}).map(k => encodeURIComponent(k) + "=" + encodeURIComponent(paramsObj[k])).join("&");
+  const url = `${syncCfg.url}${sep}token=${encodeURIComponent(syncCfg.token || "")}&action=${encodeURIComponent(action)}${qs ? "&" + qs : ""}&t=${Date.now()}`;
+  const res = await fetch(url, { method: "GET" });
+  const json = await res.json();
+  if (json.status !== "ok") throw new Error(json.message || json.error || ("Action " + action + " ล้มเหลว"));
+  return json;
+}
+
+/* ---------- Project Switcher & Modal ---------- */
+async function onProjectSelectChange(pid) {
+  if (!pid || pid === mp.activeProjectId) return;
+  mpPersistActiveState();
+
+  const meta = mp.projects.find(p => p.projectId === pid);
+  if (!meta) return;
+
+  // ถ้าเชื่อมต่อ Apps Script v6 อยู่ ให้สั่งสลับ Active Project ใน Google Sheet (โหลด P1-P5 -> แท็บ 1-9)
+  let loadedState = null;
+  if (syncCfg.url && mp.backendVersion.includes("v6")) {
+    setSyncBadge("syncing", "กำลังสลับโปรเจกต์ " + pid + "...");
+    try {
+      const json = await mpPostAction("switchActiveProject", { projectId: pid, commitBeforeSwitch: false });
+      if (json && json.data) {
+        loadedState = json.data;
+        sheetPulled = true;
+        setSyncBadge("connected", "สลับโปรเจกต์ " + pid + " สำเร็จ");
+      }
+    } catch (err) {
+      setSyncBadge("error", "สลับโปรเจกต์บน Sheet ไม่สำเร็จ", err.message);
+      toast("สลับบน Sheet ไม่สำเร็จ (ใช้ข้อมูลในเครื่องแทน): " + err.message);
+    }
+  }
+
+  if (!loadedState) {
+    loadedState = mp.projectStates[pid] ? deepClone(mp.projectStates[pid]) : mpBuildBlankState(meta);
+  }
+  hydrateAsmeDefaults(loadedState.stations || []);
+  hydrateStationTransferDefaults(loadedState.stations || []);
+  loadedState.waves = normalizeWaveList(loadedState.waves || [{ name: "Wave 1", start: "08:00", end: "09:00", quota: meta.dailyVolume || 200 }]);
+  ensureWaveConfigDefaults(loadedState.simConfig || (loadedState.simConfig = {}), loadedState.waves);
+  loadedState.projectId = pid;
+  loadedState.projectMeta = meta;
+
+  mp.activeProjectId = pid;
+  state = loadedState;
+  mp.projectStates[pid] = deepClone(state);
+  mpSaveStore();
+
+  lb.nOv = {}; lbMarkManual(false); lb.lastGross = undefined; lb.scrubbing = false; lb.idx = 0; lbStop();
+  syncUiControlsFromState();
+  resetSim();
+  renderAll();
+  fitToView();
+  toast("เปิดโปรเจกต์ " + pid + ": " + meta.projectName);
+}
+
+function mpBuildBlankState(meta) {
+  const stages = (Array.isArray(meta.stages) && meta.stages.length) ? meta.stages : ["1-รับงาน", "2-ปฏิบัติการ", "3-ตรวจสอบ", "4-ส่งมอบ"];
+  const uom = meta.primaryUom || "กล่อง";
+  const vol = Number(meta.dailyVolume) || 200;
+  return {
+    projectId: meta.projectId,
+    projectMeta: meta,
+    scenario: "ทางเลือก 1: Baseline",
+    params: {
+      dailyDO: vol, shiftHours: 8, waveMin: 60, cushion: 0.2, cutoffMinutes: 960, tileRatio: 0.5,
+      doPerShip: 25, palPerDo: 1, palPerShip: 10, dcShare: 1, mrCycleMin: 5, mrPalPerTrip: 1,
+      dbrBuffers: stages.map(() => 10)
+    },
+    stations: [
+      { id: "ST-01", manualOn: "ใช้งาน", scenTag: "ทุกทางเลือก", dbrGroup: stages[0], dept: meta.processType || "ต้นน้ำ", desc: "จุดเริ่มต้นกระบวนการ (" + meta.projectId + ")", flowType: "Info Flow", accountable: "-", operator: "-", uom: uom, n: 1, tm: 5, to: 3, tp: 8, yield: 0.99, wip: 10, flowShare: 1, note: "", posXV: 380, posYV: 140, posXH: 80, posYH: 320, asme: "O (ปฏิบัติงาน)", va: "NNVA", transferQty: 1, transferUom: uom, systemGroup: meta.processType || "Custom" },
+      { id: "ST-02", manualOn: "ใช้งาน", scenTag: "ทุกทางเลือก", dbrGroup: stages[stages.length - 1], dept: meta.processType || "ปลายน้ำ", desc: "จุดส่งมอบ / ปิดงาน (" + meta.projectId + ")", flowType: "Product + Info", accountable: "-", operator: "-", uom: uom, n: 1, tm: 5, to: 3, tp: 8, yield: 0.99, wip: 10, flowShare: 1, note: "", posXV: 380, posYV: 520, posXH: 480, posYH: 320, asme: "O (ปฏิบัติงาน)", va: "VA", transferQty: 1, transferUom: uom, systemGroup: meta.processType || "Custom" }
+    ],
+    branches: [],
+    waves: [{ name: "Wave 1", start: "08:00", end: "09:00", window: "08:00 - 09:00", quota: vol }],
+    edges: [{ id: "E-01", from: "ST-01", to: "ST-02", splitPct: 1, type: "product", label: "เส้นทางหลัก" }],
+    simConfig: { orientation: "horizontal", releaseMode: "wave", useWipLimit: true, simSpeed: 20, showRope: true, showBufferStack: true, lastSyncedAt: "-", asmeMode: false, startMinutes: "08:00", waveCount: 1, waveIntervalMin: 60, breakEnabled: false, breakStart: "12:00", breakEnd: "13:00", quotaMode: "manual", toPerDo: 1, itemPerTo: 1, transferMode: "station", stochasticMode: false, lineBalanceMode: false, scene3dKey: meta.scene3dKey || "none", primaryUom: uom, autoLayoutOnEdit: true },
+    scenarios: [{ id: "SC-01", name: "ทางเลือก 1: Baseline", systemScope: meta.processType || "Custom", ruleMode: "EXCLUDE", stationList: "", offStations: "", stoppedStations: "", overrides: "", dailyDOOverride: vol, scene3dKey: meta.scene3dKey || "none", description: "แผนฐานเริ่มต้น", active: "ใช้งาน" }]
+  };
+}
+
+function openProjectModal(tab = "list") {
+  switchProjectModalTab(tab);
+  renderProjectModalList();
+  const cloneSel = document.getElementById("np-clone-src");
+  if (cloneSel) {
+    cloneSel.innerHTML = (mp.projects || []).map(p => `<option value="${esc(p.projectId)}">${esc(p.projectId)}: ${esc(p.projectName)}</option>`).join("");
+  }
+  document.getElementById("project-modal").classList.add("open");
+}
+function closeProjectModal() {
+  document.getElementById("project-modal").classList.remove("open");
+}
+function switchProjectModalTab(tab) {
+  document.querySelectorAll("#project-modal .mp-tab").forEach(b => b.classList.toggle("active", b.dataset.ptab === tab));
+  document.querySelectorAll("#project-modal .mp-pane").forEach(p => p.classList.toggle("active", p.id === "pm-pane-" + tab));
+}
+
+function renderProjectModalList() {
+  const box = document.getElementById("pm-project-list");
+  if (!box) return;
+  box.innerHTML = (mp.projects || []).map(p => {
+    const isAct = p.projectId === mp.activeProjectId;
+    const isArc = p.status === "ARCHIVED";
+    const has3d = p.scene3dKey && p.scene3dKey !== "none";
+    return `<div class="mp-card ${isAct ? "active" : ""} ${isArc ? "archived" : ""}">
+      <div class="mp-card-l">
+        <div class="mp-card-t">
+          <span class="tag-pill ${isAct ? "blue" : "ok"}">${esc(p.projectId)}</span>
+          <span>${esc(p.projectName)}</span>
+          <span class="tag-pill ${has3d ? "ok" : "warn"}">${has3d ? "มี 3D (" + esc(p.scene3dKey) + ")" : "ยังไม่มี 3D"}</span>
+          ${isArc ? '<span class="tag-pill bad">ARCHIVED</span>' : ''}
+        </div>
+        <div class="mp-card-s">ประเภท: ${esc(p.processType || "Custom")} · หน่วยหลัก: ${esc(p.primaryUom || "DO")} · เป้า ${p.dailyVolume || 0}/วัน · อัปเดต ${esc(p.updatedAt || "-")}</div>
+      </div>
+      <div class="mp-card-r">
+        ${!isAct && !isArc ? `<button class="btn btn-primary btn-sm" onclick="closeProjectModal(); onProjectSelectChange('${esc(p.projectId)}')">เปิดใช้งาน</button>` : (isAct ? '<span class="tag-pill blue">กำลังเปิดอยู่</span>' : '')}
+        ${!isAct && p.projectId !== "PRJ-01" ? `<button class="btn btn-danger btn-sm" onclick="toggleArchiveProject('${esc(p.projectId)}')">${isArc ? "กู้คืน" : "เก็บถาวร"}</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function submitCreateProject() {
+  const name = (document.getElementById("np-name").value || "").trim();
+  if (!name) { toast("กรุณากรอกชื่อโปรเจกต์ใหม่"); document.getElementById("np-name").focus(); return; }
+  const mode = document.getElementById("np-mode").value;
+  const processType = document.getElementById("np-type").value;
+  const primaryUom = document.getElementById("np-uom").value;
+  const dailyVolume = Math.max(1, Number(document.getElementById("np-vol").value) || 200);
+  const stages = (document.getElementById("np-stages").value || "").split(",").map(s => s.trim()).filter(Boolean);
+  const hasWavesTab = document.getElementById("np-has-waves").checked;
+  const cloneFromProjectId = mode === "clone" ? document.getElementById("np-clone-src").value : "";
+
+  // Compute next PRJ-xx ID
+  let maxN = 0;
+  (mp.projects || []).forEach(p => { const m = /^PRJ-(\d+)$/.exec(p.projectId); if (m) maxN = Math.max(maxN, parseInt(m[1], 10)); });
+  const newPid = "PRJ-" + String(maxN + 1).padStart(2, "0");
+
+  const newMeta = {
+    projectId: newPid,
+    projectName: name,
+    processType,
+    scene3dKey: "none",
+    primaryUom,
+    dailyVolume,
+    shiftHours: 8,
+    waveIntervalMin: 60,
+    cushion: 0.2,
+    cutoffMinutes: 960,
+    startMinutes: "08:00",
+    stages: stages.length ? stages : ["1-รับงาน", "2-ปฏิบัติการ", "3-ตรวจสอบ", "4-ส่งมอบ"],
+    hasWavesTab,
+    status: "ACTIVE",
+    updatedAt: new Date().toISOString().slice(0, 10)
+  };
+
+  let newState;
+  if (cloneFromProjectId && mp.projectStates[cloneFromProjectId]) {
+    newState = deepClone(mp.projectStates[cloneFromProjectId]);
+    newState.projectId = newPid;
+    newState.projectMeta = newMeta;
+    newState.params.dailyDO = dailyVolume;
+    newState.simConfig.scene3dKey = "none";
+    newState.simConfig.primaryUom = primaryUom;
+    fitQuotasToDaily(newState.waves || [], dailyVolume);
+  } else {
+    newState = mpBuildBlankState(newMeta);
+  }
+
+  mp.projects.push(newMeta);
+  mp.projectStates[newPid] = newState;
+  mpSaveStore();
+
+  if (syncCfg.url && mp.backendVersion.includes("v6")) {
+    try {
+      await mpPostAction("createProject", {
+        project: Object.assign({}, newMeta, { cloneFromProjectId, stations: newState.stations, edges: newState.edges })
+      });
+      toast("สร้างโปรเจกต์ " + newPid + " ลง Google Sheet (P1–P5) แล้ว");
+    } catch (err) {
+      toast("สร้างในเครื่องแล้ว (ซิงก์ Sheet ไม่สำเร็จ: " + err.message + ")");
+    }
+  }
+
+  document.getElementById("np-name").value = "";
+  closeProjectModal();
+  await onProjectSelectChange(newPid);
+}
+
+async function toggleArchiveProject(pid) {
+  const p = mp.projects.find(x => x.projectId === pid);
+  if (!p) return;
+  const nextStatus = p.status === "ARCHIVED" ? "ACTIVE" : "ARCHIVED";
+  p.status = nextStatus;
+  mpSaveStore();
+  renderProjectModalList();
+  renderProjectSwitcher();
+  if (syncCfg.url && mp.backendVersion.includes("v6") && nextStatus === "ARCHIVED") {
+    try { await mpPostAction("archiveProject", { projectId: pid }); } catch (_) {}
+  }
+  toast(nextStatus === "ARCHIVED" ? ("เก็บโปรเจกต์ " + pid + " เข้าคลังถาวรแล้ว") : ("กู้คืนโปรเจกต์ " + pid + " แล้ว"));
+}
+
+/* ---------- Master Station Library (M1_Master_Stations) ---------- */
+function openLibraryModal() {
+  renderLibraryList();
+  document.getElementById("library-modal").classList.add("open");
+}
+function closeLibraryModal() {
+  document.getElementById("library-modal").classList.remove("open");
+}
+
+function renderLibraryList() {
+  const box = document.getElementById("lib-list");
+  if (!box) return;
+  const q = (document.getElementById("lib-search") ? document.getElementById("lib-search").value : "").trim().toLowerCase();
+  const list = (mp.masterStations || []).filter(m => {
+    if (!q) return true;
+    const hay = [m.masterId, m.defaultStepCode, m.desc, m.dept, m.accountable, m.operator, m.systemGroup].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+  if (!list.length) {
+    box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:12px;">ไม่พบสถานีที่ตรงกับคำค้นหา</div>`;
+    return;
+  }
+  box.innerHTML = list.map(m => {
+    const teStr = m.te != null ? Number(m.te).toFixed(1) : (m.tm != null ? Number(m.tm).toFixed(1) : "-");
+    const usedInCur = state.stations.find(s => s.masterId === m.masterId);
+    return `<div class="mp-card">
+      <div class="mp-card-l">
+        <div class="mp-card-t">
+          <span class="master-badge">${esc(m.masterId)}</span>
+          ${m.defaultStepCode ? `<span class="spec-pill">เลขเดิม ${esc(m.defaultStepCode)}</span>` : ""}
+          <span>${esc(m.dept || m.systemGroup || "ทั่วไป")}</span>
+          ${usedInCur ? `<span class="tag-pill ok">ใช้อยู่ที่ ${esc(usedInCur.id)}</span>` : ""}
+        </div>
+        <div class="mp-card-s">${esc(m.desc)}</div>
+        <div class="mp-card-s" style="font-weight:700;">N=${m.n} · te=${teStr}น. · ${esc(m.uom)} · Y=${m.yield ? (m.yield*100).toFixed(1) : 100}% · WIP=${m.wip} · ผู้ดูแล: ${esc(m.accountable || "-")}</div>
+      </div>
+      <div class="mp-card-r">
+        <button class="btn btn-primary btn-sm" onclick="importFromMaster('${esc(m.masterId)}','Linked')" title="ดึงเข้าโปรเจกต์พร้อมออกเลข ST ใหม่และเชื่อมค่ามาตรฐาน">ดึงแบบ Linked</button>
+        <button class="btn btn-light btn-sm" onclick="importFromMaster('${esc(m.masterId)}','Custom')" title="คัดลอกค่าทั้งหมดเป็นสถานีอิสระ">คัดลอกอิสระ</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function importFromMaster(masterId, linkMode) {
+  const m = (mp.masterStations || []).find(x => x.masterId === masterId);
+  if (!m) return;
+  const newId = getNextAvailableStationId();
+  const stages = getProjectStages();
+  const last = state.stations[state.stations.length - 1];
+  const xv = last ? (Number(last.posXV) || 380) : 380;
+  const yv = last ? (Number(last.posYV) || 140) + 340 : 140;
+  const xh = last ? (Number(last.posXH) || 80) + 370 : 80;
+  const yh = last ? (Number(last.posYH) || 320) : 320;
+
+  // Prevent duplicate description guard
+  let desc = m.desc;
+  if (state.stations.some(s => normalizeStationDesc(s.desc) === normalizeStationDesc(desc))) {
+    desc = desc + " (" + newId + ")";
+  }
+
+  const st = {
+    id: newId,
+    masterId: linkMode === "Linked" ? m.masterId : "",
+    linkMode: linkMode,
+    manualOn: "ใช้งาน",
+    scenTag: "ทุกทางเลือก",
+    dbrGroup: stages[Math.min(1, stages.length - 1)] || "1-Planning",
+    dept: m.dept || "",
+    desc: desc,
+    flowType: m.flowType || "Product + Info",
+    accountable: m.accountable || "",
+    operator: m.operator || "",
+    uom: m.uom || "DO",
+    n: Number(m.n) || 1,
+    tm: m.tm,
+    to: m.to,
+    tp: m.tp,
+    yield: m.yield,
+    wip: Number(m.wip) || 0,
+    flowShare: 1,
+    note: m.note || "",
+    posXV: xv, posYV: yv, posXH: xh, posYH: yh,
+    asme: m.asme || "O (ปฏิบัติงาน)",
+    va: m.va || "NNVA",
+    transferQty: Number(m.transferQty) || 1,
+    transferUom: m.transferUom || m.uom || "DO",
+    systemGroup: m.systemGroup || ""
+  };
+  state.stations.push(st);
+  sortStationsNaturally();
+  if (state.simConfig && state.simConfig.autoLayoutOnEdit !== false) {
+    autoLayout(false, true);
+  }
+  resetAndRefreshSim(true);
+  closeLibraryModal();
+  focusNode(newId);
+  toast("ดึง " + m.masterId + " เข้าเป็น " + newId + " (" + linkMode + ") เรียบร้อย");
+}
+
+function syncLinkedStationsFromMaster() {
+  const byId = {};
+  (mp.masterStations || []).forEach(m => { byId[m.masterId] = m; });
+  let cnt = 0;
+  state.stations.forEach(s => {
+    if (!s.masterId || !byId[s.masterId]) return;
+    const m = byId[s.masterId];
+    s.dept = m.dept || s.dept;
+    s.accountable = m.accountable || s.accountable;
+    s.operator = m.operator || s.operator;
+    s.uom = m.uom || s.uom;
+    s.n = Number(m.n) || s.n;
+    s.tm = m.tm; s.to = m.to; s.tp = m.tp;
+    s.yield = m.yield;
+    s.wip = Number(m.wip) || 0;
+    s.asme = m.asme || s.asme;
+    s.va = m.va || s.va;
+    cnt++;
+  });
+  resetAndRefreshSim(true);
+  toast("ซิงก์ค่ามาตรฐานจากคลังกลางเข้า " + cnt + " สถานีเรียบร้อย");
+}
+
+async function promoteStationToMaster(stationId) {
+  const s = state.stations.find(x => x.id === stationId);
+  if (!s) return;
+  let mid = s.masterId;
+  if (!mid) {
+    let maxN = 0;
+    (mp.masterStations || []).forEach(m => { const mm = /^WC-(\d+)$/.exec(m.masterId); if (mm) maxN = Math.max(maxN, parseInt(mm[1], 10)); });
+    mid = "WC-" + String(maxN + 1).padStart(2, "0");
+  }
+  const rec = {
+    masterId: mid, defaultStepCode: s.id, desc: s.desc, dept: s.dept, systemGroup: s.systemGroup,
+    flowType: s.flowType, accountable: s.accountable, operator: s.operator, uom: s.uom,
+    n: Number(s.n) || 1, tm: s.tm, to: s.to, tp: s.tp, te: calcStationTe(s),
+    yield: s.yield, wip: Number(s.wip) || 0, asme: s.asme, va: s.va,
+    transferQty: Number(s.transferQty) || 1, transferUom: s.transferUom || s.uom, note: s.note, status: "ACTIVE"
+  };
+  const idx = (mp.masterStations || []).findIndex(m => m.masterId === mid);
+  if (idx >= 0) mp.masterStations[idx] = rec;
+  else mp.masterStations.push(rec);
+  s.masterId = mid;
+  s.linkMode = "Linked";
+  mpSaveStore();
+  saveLocalState(false);
+
+  if (syncCfg.url && mp.backendVersion.includes("v6")) {
+    try { await mpPostAction("upsertMasterStation", { station: rec }); } catch (err) { toast("บันทึกในเครื่องแล้ว (Sheet: " + err.message + ")"); }
+  }
+  openStationDrawer(s.id);
+  renderNodes();
+  toast("บันทึก " + s.id + " เข้าคลังสถานีกลาง (" + mid + ") เรียบร้อย");
+}
+
+/* ---------- Data-Driven Scenario Builder (Type ST + Overrides) ---------- */
+function openScenarioModal() {
+  if (!Array.isArray(state.scenarios) || !state.scenarios.length) {
+    state.scenarios = deepClone(DEFAULT_DATA.scenarios);
+  }
+  const cur = getActiveScenarioObj() || state.scenarios[0];
+  scEditId = cur ? cur.id : null;
+  renderScenarioModalList();
+  scLoadEditor(cur);
+  // Populate quick Override station dropdown
+  const ovSt = document.getElementById("sc-ov-st");
+  if (ovSt) {
+    ovSt.innerHTML = state.stations.map(s => `<option value="${esc(s.id)}">${esc(s.id)}</option>`).join("");
+  }
+  document.getElementById("scenario-modal").classList.add("open");
+}
+function closeScenarioModal() {
+  document.getElementById("scenario-modal").classList.remove("open");
+}
+
+function renderScenarioModalList() {
+  const box = document.getElementById("sc-list");
+  if (!box) return;
+  box.innerHTML = (state.scenarios || []).map(sc => {
+    const active = sc.id === scEditId;
+    return `<div class="mp-card ${active ? "active" : ""}" style="cursor:pointer;padding:8px 10px;" onclick="scSelectForEdit('${esc(sc.id)}')">
+      <div class="mp-card-l">
+        <div class="mp-card-t" style="font-size:11.5px;"><span>${esc(sc.id)}</span></div>
+        <div class="mp-card-s" style="font-weight:700;color:var(--text);">${esc(sc.name)}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function scSelectForEdit(scId) {
+  scEditId = scId;
+  const sc = (state.scenarios || []).find(x => x.id === scId);
+  renderScenarioModalList();
+  scLoadEditor(sc);
+}
+
+function scNewDraft() {
+  let maxN = 0;
+  (state.scenarios || []).forEach(s => { const m = /^SC-(\d+)$/.exec(s.id || ""); if (m) maxN = Math.max(maxN, parseInt(m[1], 10)); });
+  const newId = "SC-" + String(maxN + 1).padStart(2, "0");
+  scEditId = newId;
+  renderScenarioModalList();
+  scLoadEditor({
+    id: newId,
+    name: "ทางเลือก " + (maxN + 1) + ": กำหนดเอง",
+    systemScope: mpGetActiveMeta().processType || "Custom",
+    ruleMode: "INCLUDE",
+    stationList: state.stations.filter(isStationActive).map(s => s.id).join(", "),
+    offStations: "",
+    stoppedStations: "",
+    overrides: "",
+    dailyDOOverride: Number(state.params.dailyDO) || 300,
+    scene3dKey: mpGetActiveMeta().scene3dKey || "none",
+    description: ""
+  });
+}
+
+function scLoadEditor(sc) {
+  if (!sc) return;
+  const rm = sc.ruleMode || (sc.stationList ? "INCLUDE" : "EXCLUDE");
+  document.getElementById("sc-ed-name").value = sc.name || "";
+  document.getElementById("sc-ed-scope").value = sc.systemScope || "";
+  document.getElementById("sc-ed-mode").value = rm;
+  document.getElementById("sc-ed-vol").value = Number(sc.dailyDOOverride) || 0;
+  document.getElementById("sc-ed-list").value = rm === "INCLUDE" ? (sc.stationList || "") : (sc.offStations || "");
+  document.getElementById("sc-ed-stop").value = sc.stoppedStations || "";
+  document.getElementById("sc-ed-ov").value = sc.overrides || "";
+  document.getElementById("sc-ed-desc").value = sc.description || "";
+  const delBtn = document.getElementById("sc-ed-del-btn");
+  if (delBtn) delBtn.disabled = (state.scenarios || []).length <= 1;
+  scRenderStationPicker();
+}
+
+function scRenderStationPicker() {
+  const mode = document.getElementById("sc-ed-mode").value;
+  const lbl = document.getElementById("sc-ed-list-lbl");
+  if (lbl) {
+    lbl.textContent = mode === "INCLUDE"
+      ? "รหัสสถานีที่เปิดใช้งาน (INCLUDE · พิมพ์ ST คั่นด้วยจุลภาค หรือคลิกชิปด้านล่าง)"
+      : "รหัสสถานีที่ปิด/ข้าม (EXCLUDE · พิมพ์ ST ที่ต้องการปิด หรือคลิกชิปด้านล่าง)";
+  }
+  const picked = new Set(parseCsvCodes(document.getElementById("sc-ed-list").value));
+  const box = document.getElementById("sc-ed-chips");
+  if (!box) return;
+  box.innerHTML = state.stations.map(s => {
+    const up = s.id.toUpperCase();
+    const isHit = picked.has(up);
+    const cls = mode === "INCLUDE" ? (isHit ? "on" : "") : (isHit ? "stop" : "on");
+    return `<button type="button" class="st-chip-btn ${cls}" onclick="scToggleChip('${esc(s.id)}')" title="${esc(s.desc)}">${esc(s.id)}</button>`;
+  }).join("");
+}
+
+function scToggleChip(sid) {
+  const el = document.getElementById("sc-ed-list");
+  const list = parseCsvCodes(el.value);
+  const up = sid.toUpperCase();
+  const idx = list.indexOf(up);
+  if (idx >= 0) list.splice(idx, 1);
+  else list.push(up);
+  el.value = list.join(", ");
+  scRenderStationPicker();
+}
+
+function scAppendOverride() {
+  const sid = document.getElementById("sc-ov-st").value;
+  const nVal = document.getElementById("sc-ov-n").value;
+  const tmVal = document.getElementById("sc-ov-tm").value;
+  const parts = [];
+  if (nVal !== "" && Number(nVal) > 0) parts.push("N=" + Math.round(Number(nVal)));
+  if (tmVal !== "" && Number(tmVal) > 0) parts.push("tm=" + Number(tmVal));
+  if (!sid || !parts.length) { toast("กรุณากรอกค่า N หรือ tm ที่ต้องการปรับทับก่อน"); return; }
+  const ovEl = document.getElementById("sc-ed-ov");
+  const cur = ovEl.value.trim();
+  const entry = sid + ":" + parts.join(",");
+  ovEl.value = cur ? (cur + "; " + entry) : entry;
+  document.getElementById("sc-ov-n").value = "";
+  document.getElementById("sc-ov-tm").value = "";
+}
+
+async function scSaveCurrent(applyNow) {
+  const name = document.getElementById("sc-ed-name").value.trim();
+  if (!name) { toast("กรุณาระบุชื่อทางเลือก"); return; }
+  const mode = document.getElementById("sc-ed-mode").value;
+  const listTxt = document.getElementById("sc-ed-list").value.trim();
+  const rec = {
+    id: scEditId || ("SC-" + String((state.scenarios || []).length + 1).padStart(2, "0")),
+    name: name,
+    systemScope: document.getElementById("sc-ed-scope").value.trim() || "ปรับอิสระ",
+    ruleMode: mode,
+    stationList: mode === "INCLUDE" ? listTxt : "",
+    offStations: mode === "EXCLUDE" ? listTxt : "",
+    stoppedStations: document.getElementById("sc-ed-stop").value.trim(),
+    overrides: document.getElementById("sc-ed-ov").value.trim(),
+    dailyDOOverride: Number(document.getElementById("sc-ed-vol").value) || 0,
+    scene3dKey: mpGetActiveMeta().scene3dKey || "none",
+    description: document.getElementById("sc-ed-desc").value.trim(),
+    waveNote: "ตามชีต 8_Wave_Schedule",
+    active: "ใช้งาน"
+  };
+
+  const idx = (state.scenarios || []).findIndex(x => x.id === rec.id);
+  if (idx >= 0) state.scenarios[idx] = rec;
+  else state.scenarios.push(rec);
+
+  if (syncCfg.url && mp.backendVersion.includes("v6")) {
+    try { await mpPostAction("saveScenario", { projectId: mp.activeProjectId, scenario: rec }); } catch (_) {}
+  }
+
+  renderScenarioDropdown();
+  renderScenarioModalList();
+  if (applyNow) {
+    closeScenarioModal();
+    onScenarioChange(rec.name);
+    toast("บันทึกและเปิดใช้งานทางเลือก '" + rec.name + "' แล้ว");
+  } else {
+    saveLocalState(true);
+    toast("บันทึกทางเลือก " + rec.id + " แล้ว");
+  }
+}
+
+function scDeleteCurrent() {
+  if ((state.scenarios || []).length <= 1) { toast("ต้องมีอย่างน้อย 1 ทางเลือก"); return; }
+  const delObj = state.scenarios.find(x => x.id === scEditId);
+  state.scenarios = state.scenarios.filter(x => x.id !== scEditId);
+  if (delObj && state.scenario === delObj.name) {
+    state.scenario = state.scenarios[0].name;
+  }
+  scEditId = state.scenarios[0].id;
+  renderScenarioDropdown();
+  renderScenarioModalList();
+  scLoadEditor(state.scenarios[0]);
+  resetAndRefreshSim(true);
+  toast("ลบทางเลือกเรียบร้อย");
+}
+
+/* ---------- Database & Snapshot History Modal Logic ---------- */
+function switchSyncModalTab(tab) {
+  document.querySelectorAll("#sync-modal .mp-tab").forEach(b => b.classList.toggle("active", b.dataset.smtab === tab));
+  document.querySelectorAll("#sync-modal .mp-pane").forEach(p => p.classList.toggle("active", p.id === "sm-pane-" + tab));
+  if (tab === "db") {
+    hydrateDbPolicyInputs();
+    refreshSnapshotsList();
+  }
+}
+
+function hydrateDbPolicyInputs() {
+  const pol = mp.dbPolicy || {};
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const en = document.getElementById("db-pol-en");
+  if (en) en.checked = pol.Auto_Commit_Enabled !== false;
+  setV("db-pol-mode", pol.Schedule_Mode || "DAILY");
+  setV("db-pol-val", pol.Schedule_Value || "18:00");
+  setV("db-pol-ret", pol.Retention_Max_Auto || 30);
+  setV("db-pol-ext", pol.External_DB_Sheet_ID || "");
+}
+
+async function commitSnapshotNow() {
+  const note = (document.getElementById("db-commit-note").value || "").trim() || "Manual Commit จากหน้าเว็บ";
+  const localSnap = {
+    snapshotId: "SNAP-LOC-" + new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14),
+    timestamp: new Date().toLocaleString("sv-SE"),
+    projectId: mp.activeProjectId || "PRJ-01",
+    scenarioId: state.scenario,
+    triggerType: "MANUAL",
+    note: note,
+    bottleneckSt: analytics.bottleneckId || "-",
+    maxUtilPct: analytics.maxUtil || 0,
+    stateJson: deepClone(state)
+  };
+  mp.snapshots = [localSnap].concat(mp.snapshots || []).slice(0, 40);
+  mpSaveStore();
+
+  if (syncCfg.url && mp.backendVersion.includes("v6")) {
+    setSyncBadge("syncing", "กำลัง Commit ลง DB_Snapshots...");
+    try {
+      const json = await mpPostAction("commitSnapshot", { projectId: mp.activeProjectId, note: note, payload: deepClone(state) });
+      setSyncBadge("connected", "Commit ล่าสุด " + (json.syncedAt || "").split(" ").pop());
+      document.getElementById("db-commit-note").value = "";
+      toast("บันทึกลง DB_Snapshots สำเร็จ (" + (json.snapshot && json.snapshot.snapshotId ? json.snapshot.snapshotId : "OK") + ")");
+      await refreshSnapshotsList();
+      return;
+    } catch (err) {
+      setSyncBadge("error", "Commit ลง Sheet ไม่สำเร็จ", err.message);
+      toast("เก็บ Snapshot ในเครื่องแล้ว (Sheet Error: " + err.message + ")");
+    }
+  } else {
+    document.getElementById("db-commit-note").value = "";
+    toast("บันทึก Local Snapshot แล้ว (เชื่อม Apps Script v6 เพื่อเก็บขึ้น DB_Snapshots)");
+  }
+  renderSnapshotsTable(mp.snapshots);
+}
+
+async function saveDbPolicyToSheet() {
+  const pol = {
+    Auto_Commit_Enabled: !!document.getElementById("db-pol-en").checked,
+    Schedule_Mode: document.getElementById("db-pol-mode").value,
+    Schedule_Value: document.getElementById("db-pol-val").value.trim() || "18:00",
+    Retention_Max_Auto: Math.max(5, Number(document.getElementById("db-pol-ret").value) || 30),
+    Active_Project_ID: mp.activeProjectId || "PRJ-01",
+    External_DB_Sheet_ID: document.getElementById("db-pol-ext").value.trim()
+  };
+  mp.dbPolicy = pol;
+  mpSaveStore();
+  if (syncCfg.url && mp.backendVersion.includes("v6")) {
+    try {
+      await mpPostAction("setDbPolicy", { policy: pol, applyTrigger: true });
+      toast("บันทึก Policy และอัปเดตตัวตั้งเวลา Auto-Commit ใน Google Sheets เรียบร้อย");
+    } catch (err) {
+      toast("บันทึก Policy ไม่สำเร็จ: " + err.message);
+    }
+  } else {
+    toast("บันทึก Policy ในเครื่องแล้ว (เชื่อม Apps Script v6 เพื่อเปิด Trigger อัตโนมัติ)");
+  }
+}
+
+async function refreshSnapshotsList() {
+  const box = document.getElementById("db-snap-list");
+  if (!box) return;
+  if (syncCfg.url && mp.backendVersion.includes("v6")) {
+    box.innerHTML = `<div style="padding:14px;text-align:center;color:var(--text-muted);font-size:11.5px;">กำลังโหลดประวัติจาก DB_Snapshots...</div>`;
+    try {
+      const json = await mpGetAction("listSnapshots", { projectId: mp.activeProjectId, limit: 30 });
+      if (json && json.policy) { mp.dbPolicy = Object.assign({}, mp.dbPolicy, json.policy); hydrateDbPolicyInputs(); }
+      renderSnapshotsTable((json && json.snapshots) ? json.snapshots : []);
+      return;
+    } catch (err) {
+      box.innerHTML = `<div style="padding:12px;color:var(--bt-red);font-size:11.5px;">โหลดประวัติไม่สำเร็จ: ${esc(err.message)}</div>`;
+      return;
+    }
+  }
+  renderSnapshotsTable(mp.snapshots || []);
+}
+
+function renderSnapshotsTable(list) {
+  const box = document.getElementById("db-snap-list");
+  if (!box) return;
+  if (!list || !list.length) {
+    box.innerHTML = `<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:11.5px;">ยังไม่มีประวัติ Snapshot — กดปุ่ม 'บันทึกลง DB_Snapshots ทันที' ด้านบนเพื่อสร้างจุดบันทึกแรก</div>`;
+    return;
+  }
+  box.innerHTML = `<table class="snap-tbl">
+    <thead><tr><th>รหัส / เวลา</th><th>โปรเจกต์</th><th>โหมด</th><th>หมายเหตุ / KPI</th><th>กู้คืน</th></tr></thead>
+    <tbody>
+      ${list.map(s => `<tr>
+        <td><b>${esc(s.snapshotId)}</b><div style="font-size:10px;color:var(--text-light);">${esc(s.timestamp)}</div></td>
+        <td><span class="tag-pill blue">${esc(s.projectId)}</span></td>
+        <td><span class="tag-pill ${s.triggerType === "MANUAL" ? "ok" : "warn"}">${esc(s.triggerType || "MANUAL")}</span></td>
+        <td><div>${esc(s.note || "-")}</div><div style="font-size:10px;color:var(--text-muted);">คอขวด ${esc(s.bottleneckSt || "-")} (${Math.round((Number(s.maxUtilPct) || 0) * 100)}%)</div></td>
+        <td><button class="btn btn-light btn-sm" onclick="restoreSnapshotById('${esc(s.snapshotId)}')">Restore</button></td>
+      </tr>`).join("")}
+    </tbody>
+  </table>`;
+}
+
+async function restoreSnapshotById(snapId) {
+  if (snapId.startsWith("SNAP-LOC-")) {
+    const loc = (mp.snapshots || []).find(x => x.snapshotId === snapId);
+    if (!loc || !loc.stateJson) { toast("ไม่พบข้อมูล Snapshot ในเครื่อง"); return; }
+    state = deepClone(loc.stateJson);
+    syncUiControlsFromState();
+    resetAndRefreshSim(false);
+    closeSyncModal();
+    toast("กู้คืน Local Snapshot " + snapId + " เรียบร้อย");
+    return;
+  }
+  if (!syncCfg.url) return;
+  try {
+    setSyncBadge("syncing", "กำลังกู้คืน " + snapId + "...");
+    const json = await mpPostAction("restoreSnapshot", { snapshotId: snapId });
+    if (json && json.data) {
+      state = json.data;
+      hydrateStationTransferDefaults(state.stations || []);
+      syncUiControlsFromState();
+      resetAndRefreshSim(false);
+      setSyncBadge("connected", "กู้คืน " + snapId + " สำเร็จ");
+      closeSyncModal();
+      toast("กู้คืน Snapshot " + snapId + " จาก Database สำเร็จ");
+    }
+  } catch (err) {
+    setSyncBadge("error", "กู้คืนไม่สำเร็จ", err.message);
+    toast("กู้คืนไม่สำเร็จ: " + err.message);
+  }
 }
 
 
