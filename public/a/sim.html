@@ -67,6 +67,7 @@
     --radius: 18px;
     --font: 'Pretendard', 'PretendardLat', 'Kanit', -apple-system, BlinkMacSystemFont, sans-serif;
     --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --apple: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -144,6 +145,33 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 0.5px 1px rgba(0,0,0,0.06);
   }
   .nav-tab:hover:not(.active) { color: var(--text); }
+
+  /* ===== Smooth motion layer (Apple-style): sliding nav pill, tab enter, stagger, press feedback ===== */
+  .nav-tabs { position: relative; }
+  .nav-tab { position: relative; z-index: 1; }
+  #app .nav-tab.active, #app.dark .nav-tab.active { background: transparent; box-shadow: none; }
+  .nav-pill {
+    position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; z-index: 0; border-radius: 9px;
+    background: #FFFFFF; box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 0.5px 1px rgba(0,0,0,0.06);
+    transition: transform 0.5s var(--apple), width 0.5s var(--apple); pointer-events: none; will-change: transform, width;
+  }
+  .nav-pill.no-anim { transition: none; }
+  #app.dark .nav-pill { background: #2C2C35; box-shadow: 0 2px 8px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.08) inset; }
+  .nav-tab:active, .btn:active, .seg-btn:active, .pbtn:active, .v3d-pbtn:active { transform: scale(0.965); }
+
+  .pane-enter { animation: paneIn 0.55s var(--apple) backwards; }
+  #view-view3d.pane-enter { animation-name: paneIn3d; }
+  @keyframes paneIn { from { opacity: 0; transform: translateY(14px) scale(0.992); filter: blur(6px); } }
+  @keyframes paneIn3d { from { opacity: 0; transform: translateY(10px) scale(0.994); } }
+  @keyframes itemIn { from { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(4px); } }
+
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-old(root) { z-index: 1; }
+  ::view-transition-new(root) { z-index: 2; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pane-enter, .nav-pill { animation: none !important; transition: none !important; }
+  }
 
   .toolbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
@@ -360,8 +388,8 @@
     border: 1px solid var(--border); border-radius: 16px; padding: 8px;
     box-shadow: var(--shadow-lg); z-index: 90; flex-direction: column; gap: 4px;
   }
-  .pop-menu.open { display: flex; animation: popIn 0.16s var(--spring); }
-  @keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .pop-menu.open { display: flex; animation: popIn 0.3s var(--apple); transform-origin: top right; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(-8px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
   .pop-item {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
@@ -1620,6 +1648,7 @@
     </div>
 
     <nav class="nav-tabs">
+      <span class="nav-pill no-anim" id="nav-pill" aria-hidden="true"></span>
       <button class="nav-tab active" data-tab="canvas" onclick="switchTab('canvas')">แผนผังจำลอง</button>
       <button class="nav-tab" data-tab="view3d" onclick="switchTab('view3d')">มุมมอง 3D</button>
       <button class="nav-tab" data-tab="waves" onclick="switchTab('waves')">แผนเวฟ 18 สาขา</button>
@@ -2275,7 +2304,7 @@ function setThemeMode(mode, silent = false) {
 }
 function toggleTheme() {
   const next = themeMode === "light" ? "dark" : (themeMode === "dark" ? "auto" : "light");
-  setThemeMode(next, false);
+  withThemeReveal(() => setThemeMode(next, false), document.getElementById("btn-theme"));
   toast(next === "dark" ? "เปิดโหมดมืด (Obsidian Dark Mode)" : (next === "light" ? "เปิดโหมดสว่าง (Apple Light Mode)" : "โหมดอัตโนมัติ: สว่าง " + fmtMin(autoDark.to) + "–" + fmtMin(autoDark.from) + " นอกนั้นมืด ตามเวลาในจำลอง"));
 }
 function setAutoThemeTime(which, val) {
@@ -6214,7 +6243,81 @@ function switchTab(tab) {
   if (tab === "waves") renderWavesTab();
   if (tab !== "canvas" && tab !== "view3d") { lbStop(); if (sim.running) toggleSim(); }
   updatePlayButton(); updateStatusCards();
+  updateNavPill(); playTabEnter(tab);
 }
+
+/* ===== Smooth motion helpers ===== */
+const prefersReducedMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+function updateNavPill(instant) {
+  const pill = document.getElementById("nav-pill"), a = document.querySelector(".nav-tab.active");
+  if (!pill || !a || !a.offsetWidth) return;
+  if (instant) pill.classList.add("no-anim");
+  pill.style.width = a.offsetWidth + "px";
+  pill.style.transform = "translateX(" + a.offsetLeft + "px)";
+  if (instant) { void pill.offsetWidth; pill.classList.remove("no-anim"); }
+}
+function staggerIn(selector, step, base) {
+  document.querySelectorAll(selector).forEach((el, i) => {
+    const d = (base || 0) + i * (step || 45);
+    el.style.animation = "none"; void el.offsetWidth;
+    el.style.animation = "itemIn 0.65s var(--apple) " + d + "ms backwards";
+    setTimeout(() => { el.style.animation = ""; }, 800 + d);
+  });
+}
+function countUpIn(selector) {
+  document.querySelectorAll(selector).forEach(el => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = w.nextNode())) {
+      const m = /(^|[^\d:.,A-Za-z\-])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?![\d:])/.exec(node.nodeValue);
+      if (!m) continue;
+      const full = node.nodeValue, start = m.index + m[1].length, raw = m[2] + (m[3] || "");
+      const target = parseFloat(raw.replace(/,/g, "")), dec = m[3] ? m[3].length - 1 : 0, comma = m[2].indexOf(",") >= 0;
+      if (!isFinite(target) || target === 0) break;
+      const t0 = performance.now(), dur = 850;
+      const fmt = v => { const t = comma ? v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec); return full.slice(0, start) + t + full.slice(start + raw.length); };
+      const tick = now => {
+        if (!node.isConnected) return;
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+        node.nodeValue = k >= 1 ? full : fmt(target * e);
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      setTimeout(() => { if (node.isConnected) node.nodeValue = full; }, dur + 200);
+      break;
+    }
+  });
+}
+function playTabEnter(tab) {
+  if (prefersReducedMotion()) return;
+  const pane = document.getElementById("view-" + tab);
+  if (pane) { pane.classList.remove("pane-enter"); void pane.offsetWidth; pane.classList.add("pane-enter"); setTimeout(() => pane.classList.remove("pane-enter"), 700); }
+  staggerIn("#status-cards > .bento-card", 55, 70);
+  staggerIn("#sim-bar > *", 35, 140);
+  if (tab === "waves") staggerIn("#view-waves .panel-card", 70, 90);
+  if (tab === "canvas" || tab === "view3d") countUpIn("#status-cards .bento-v");
+}
+/* Circular theme reveal (View Transitions API), falls back to an instant switch */
+function withThemeReveal(change, originEl) {
+  if (!document.startViewTransition || prefersReducedMotion()) { change(); return; }
+  const r = originEl ? originEl.getBoundingClientRect() : { left: innerWidth - 40, top: 24, width: 0, height: 0 };
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  let done = false;
+  const run = () => { if (done) return; done = true; change(); };
+  let vt;
+  try { vt = document.startViewTransition(run); } catch (_) { run(); return; }
+  setTimeout(run, 450);
+  vt.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + rad + "px at " + x + "px " + y + "px)"] },
+      { duration: 650, easing: "cubic-bezier(0.32, 0.72, 0, 1)", pseudoElement: "::view-transition-new(root)" }
+    );
+  }).catch(() => {});
+}
+window.addEventListener("resize", () => updateNavPill(true));
+document.addEventListener("DOMContentLoaded", () => { updateNavPill(true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateNavPill(true)); });
+window.addEventListener("load", () => updateNavPill(true));
 function scrollManual(id) {
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -8814,7 +8917,8 @@ function sync3DTheme(dark) {
 function v3dOnEnter() {
   if (!v3d.inited && !v3d.failed) v3dInit();
   if (!v3d.inited) return;
-  setThemeMode("dark", true);
+  if (!isDarkTheme()) withThemeReveal(() => setThemeMode("dark", false), document.querySelector('.nav-tab[data-tab="view3d"]'));
+  else setThemeMode("dark", true);
   v3dResize(); v3dSyncStations(); sync3DTheme(isDarkTheme()); v3dOnSimTick();
   renderEdgesSVG(); updateStatusCards();
 }
