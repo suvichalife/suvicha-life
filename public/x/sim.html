@@ -2153,6 +2153,13 @@
   .mp-pane.active { display: flex; }
 
   .mp-list { display: flex; flex-direction: column; gap: 7px; }
+  /* ลากเรียงลำดับทางเลือก */
+  #sc-list .mp-card { justify-content: flex-start; gap: 6px; flex: 0 0 auto; }
+  .sc-grip { flex: 0 0 auto; width: 28px; align-self: stretch; margin: -4px 0 -4px -6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: grab; touch-action: none; border-radius: 8px; user-select: none; -webkit-user-select: none; }
+  .sc-grip i { width: 14px; height: 2px; border-radius: 2px; background: var(--text-muted); }
+  .sc-grip:hover { background: rgba(127,127,127,0.14); }
+  #sc-list .mp-card.sc-dragging { position: relative; z-index: 5; box-shadow: 0 10px 24px rgba(0,0,0,0.22); cursor: grabbing; }
+  .sc-dragging .sc-grip { cursor: grabbing; }
   .mp-card {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 13px;
@@ -13090,7 +13097,8 @@ function renderScenarioModalList() {
   if (!box) return;
   box.innerHTML = (state.scenarios || []).map(sc => {
     const active = sc.id === scEditId;
-    return `<div class="mp-card ${active ? "active" : ""}" style="cursor:pointer;padding:8px 10px;" onclick="scSelectForEdit('${esc(sc.id)}')">
+    return `<div class="mp-card ${active ? "active" : ""}" data-sc="${esc(sc.id)}" style="cursor:pointer;padding:8px 10px;" onclick="scSelectForEdit('${esc(sc.id)}')">
+      <span class="sc-grip" title="กดค้างแล้วลากเพื่อเรียงลำดับ" aria-label="ลากเพื่อเรียงลำดับ" onpointerdown="scDragStart(event)" onclick="event.stopPropagation()"><i></i><i></i><i></i></span>
       <div class="mp-card-l">
         <div class="mp-card-t" style="font-size:11.5px;"><span>${esc(sc.id)}</span></div>
         <div class="mp-card-s" style="font-weight:700;color:var(--text);">${esc(sc.name)}</div>
@@ -13099,6 +13107,50 @@ function renderScenarioModalList() {
   }).join("");
 }
 
+function scDragStart(ev) {
+  if (ev.button > 0) return;
+  ev.preventDefault();
+  const card = ev.currentTarget.closest(".mp-card");
+  const box = document.getElementById("sc-list");
+  if (!card || !box) return;
+  const grabY = ev.clientY - card.getBoundingClientRect().top;
+  const before = [...box.children].map(c => c.dataset.sc).join();
+  card.classList.add("sc-dragging");
+  const move = e => {
+    if (e.pointerId !== ev.pointerId) return;
+    const r = box.getBoundingClientRect();
+    if (e.clientY < r.top + 24) box.scrollTop -= 8;
+    else if (e.clientY > r.bottom - 24) box.scrollTop += 8;
+    const others = [...box.children].filter(c => c !== card);
+    const next = others.find(c => { const b = c.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; }) || null;
+    if (card.nextElementSibling !== next) {
+      const tops = new Map(others.map(c => [c, c.getBoundingClientRect().top]));
+      box.insertBefore(card, next);
+      if (!prefersReducedMotion()) others.forEach(c => {
+        const d = tops.get(c) - c.getBoundingClientRect().top;
+        if (d && c.animate) c.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(0.32,0.72,0,1)" });
+      });
+    }
+    card.style.transform = "";
+    card.style.transform = `translateY(${e.clientY - grabY - card.getBoundingClientRect().top}px)`;
+  };
+  const end = e => {
+    if (e.pointerId !== ev.pointerId) return;
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", end);
+    window.removeEventListener("pointercancel", end);
+    card.style.transform = "";
+    card.classList.remove("sc-dragging");
+    const ids = [...box.children].map(c => c.dataset.sc);
+    if (ids.join() === before) return;
+    state.scenarios.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    renderScenarioDropdown();
+    saveLocalState(true);
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
+}
 function scSelectForEdit(scId) {
   scEditId = scId;
   const sc = (state.scenarios || []).find(x => x.id === scId);
