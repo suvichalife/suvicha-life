@@ -2376,10 +2376,10 @@
         <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="sb-cut" value="16:00" onchange="setCutoffFromBar(this.value)">
       </div>
 
-      <div class="inline-input-pill" title="ยอดปล่อยงานเข้า = เป้า DO/วัน ÷ Yield สะสม (พิมพ์เลขทดลองเองได้)">
+      <div class="inline-input-pill" id="lb-total-pill" title="ยอดปล่อยงานเข้า = เป้าต่อวัน ÷ Yield สะสม (พิมพ์เลขทดลองเองได้)">
         <span>ปล่อยเข้า</span>
         <input type="number" id="lb-total" value="500">
-        <span>DO</span>
+        <span id="lb-total-uom">DO</span>
       </div>
       <button class="btn btn-light btn-sm" id="btn-lb-plan" style="display:none" onclick="lbBackToPlan()">กลับค่าตามแผน</button>
       <button class="btn btn-light btn-sm" id="btn-clear-whatif" style="display:none" onclick="lbClearWhatIf()" title="ปรับจำนวนคนในสถานีเพื่อทดลองอยู่ กดเพื่อคืนค่าจริงทั้งหมด">คืนคนเดิม</button>
@@ -2599,7 +2599,7 @@
               <input type="number" id="wg-int" min="5" max="240" step="5" value="60" onchange="wgSetInterval(this.value)"> น.
             </div>
 
-            <div class="wg-fld">เป้า DO/วัน
+            <div class="wg-fld"><span id="wg-do-lbl">เป้า DO/วัน</span>
               <input type="number" id="wg-do" min="1" step="10" value="500" onchange="wgSetDailyDO(this.value)">
             </div>
 
@@ -2627,7 +2627,7 @@
               <input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="t24" id="wg-bend" value="13:00" onchange="wgUpdateConfig('breakEnd', this.value, true)">
             </div>
 
-            <div class="wg-fld">แบ่งโควตา DO
+            <div class="wg-fld"><span id="wg-qmode-lbl">แบ่งโควตา DO</span>
               <div class="wg-pills" id="wg-qmode-pills">
                 <button class="wg-pill" data-qmode="equal" onclick="wgSetQuotaMode('equal')">แบ่งเท่ากัน</button>
                 <button class="wg-pill" data-qmode="front" onclick="wgSetQuotaMode('front')">เน้นช่วงเช้า</button>
@@ -2636,7 +2636,7 @@
               </div>
             </div>
 
-            <button class="btn btn-primary btn-sm" onclick="autoAssignBranchesToWaves()">เกลี่ย 18 สาขาลงเวฟ (DDATE + DTF)</button>
+            <button class="btn btn-primary btn-sm" id="btn-auto-assign-br" onclick="autoAssignBranchesToWaves()">เกลี่ยสาขาลงเวฟ (DDATE + DTF)</button>
           </div>
 
           <div id="wave-timeline-box" class="wg-tl-wrap"></div>
@@ -2654,12 +2654,13 @@
         <div style="overflow-x:auto;"><table class="data-tbl" id="wave-summary-tbl"></table></div>
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card" id="branch-panel-card">
         <div class="panel-title">
-          <span>รายการจัดกลุ่ม 18 สาขา (จัดลำดับด้วยกฎ DDATE — สายไกลปล่อยก่อน)</span>
+          <span id="branch-panel-title">รายการจัดกลุ่มสาขา (จัดลำดับด้วยกฎ DDATE — สายไกลปล่อยก่อน)</span>
           <button class="btn btn-primary btn-sm" onclick="addBranchRow()">+ เพิ่มสาขา</button>
         </div>
-        <div style="overflow-x:auto;"><table class="data-tbl" id="branch-tbl"></table></div>
+        <div id="branch-empty-note" style="display:none; padding:14px; border-radius:12px; background:var(--surface-2); border:1px dashed var(--border-strong); color:var(--text-muted); font-size:12px; line-height:1.6;"></div>
+        <div id="branch-tbl-wrap" style="overflow-x:auto;"><table class="data-tbl" id="branch-tbl"></table></div>
       </div>
     </div>
   </section>
@@ -2798,7 +2799,7 @@
               </div>
               <div class="sync-step-card">
                 <span class="tag-pill warn" style="align-self:flex-start;">ขั้นตอนที่ 3 · บันทึกข้อมูลแบบ 2 ทาง</span>
-                <b>Google Sheets Sync (Apps Script v5)</b>
+                <b>Google Sheets Sync (Apps Script v6)</b>
                 <span>การกด <b>บันทึก Sheet</b> จะอัปเดตเฉพาะคอลัมน์ข้อมูลนำเข้าและแผนเวฟ 1–24 โดยรักษาสูตรคำนวณในชีตทั้งหมดไว้ครบถ้วน <button class="btn btn-light btn-sm" style="margin-top:6px;" onclick="openSyncModal()">ตั้งค่าการเชื่อมต่อ</button></span>
               </div>
             </div>
@@ -3475,7 +3476,7 @@
  * ============================================================================ */
 const STORAGE_KEY = "dc_outbound_studio_v7_sheets";
 const SYNC_CFG_KEY = "dc_outbound_sheets_cfg_v1";
-const DEFAULT_DATA = {"scenario": "ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)", "params": {"dailyDO": 500, "shiftHours": 8, "waveMin": 60, "cushion": 0.2, "cutoffMinutes": 960, "tileRatio": 0.6, "doPerShip": 25, "palPerDo": 1.2, "palPerShip": 10, "dcShare": 0.35, "mrCycleMin": 5, "mrPalPerTrip": 1, "dbrBuffers": [10, 15, 10, 15, 10, 10]}, "stations": [{"id": "ST-01", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "ระบบต้นน้ำ", "desc": "ระบบ RP Run คำนวณยอดเติมสต็อก Min-Max จาก 18 สาขา และส่งเข้าสู่กองคำสั่ง CS/Planning", "flowType": "Info Flow", "accountable": "ฝ่าย Planning / IT", "operator": "ระบบ SAP (RP Run)", "uom": "รอบเวฟ", "n": 1, "tm": 10, "to": 5, "tp": 15, "yield": 0.995, "wip": 0, "flowShare": 1, "note": "เกินเวลาตัดรอบรัน RP | เช็กเวลาปิดยอด RP Run (?)", "posXV": 380, "posYV": 140, "posXH": 80, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "รอบเวฟ", "systemGroup": "1-Planning"}, {"id": "ST-02A", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "[กิ่ง Auto — Non-Tile] RPA Bot ตัดออเดอร์สร้าง DO และ TO อัตโนมัติ (00:00/01:00–เช้า)", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "RPA Bot (อัตโนมัติ)", "uom": "DO", "n": 1, "tm": 0.5, "to": 0.3, "tp": 1, "yield": 0.995, "wip": 50, "flowShare": 0.4, "note": "Bot ค้าง/ไม่รัน | ยืนยันขอบเขตคลังที่ Bot ตัดและยอด DO/วัน (?)", "posXV": 190, "posYV": 560, "posXH": 450, "posYH": 140, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "DO", "systemGroup": "1-Planning"}, {"id": "ST-02B", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "[กิ่ง Manual — Tile] ตัดออเดอร์สร้าง DO และ TO เองใน SAP รายเวฟ (เริ่ม 07:00 น.)", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "ทีมแอดมิน Planning", "uom": "DO", "n": 2, "tm": 2, "to": 1.5, "tp": 3, "yield": 0.985, "wip": 30, "flowShare": 0.6, "note": "ปล่อยเวฟ 1 ช้ากว่า 08:00 น. | เก็บยอดจริง DO/ชม. จากพี่อ้อย", "posXV": 570, "posYV": 560, "posXH": 450, "posYH": 700, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "DO", "systemGroup": "1-Planning"}, {"id": "ST-03", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "พิมพ์เอกสาร 'ใบสรุปใบเบิก' (ตัวแทน DO) ส่งต่อให้ทีมจัดเที่ยว [จุดต้องยืนยันผู้พิมพ์]", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "ทีมแอดมิน Planning", "uom": "Shipment", "n": 1, "tm": 3, "to": 2, "tp": 5, "yield": 0.99, "wip": 10, "flowShare": 1, "note": "กระดาษค้างรอพิมพ์ >10 นาที | เจ้านายให้เช็กว่าใครพิมพ์ (?)", "posXV": 380, "posYV": 980, "posXH": 820, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NVA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "1-Planning"}, {"id": "ST-04", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "จัดเที่ยว / ข้อมูล", "desc": "คำนวณรถ สร้างเลข Shipment (VT01N) และคีย์ส่งหน้าจอสีดำ (เที่ยว/ขนส่ง/ช่องวาง) เข้าคลัง", "flowType": "Info Flow", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "ทีมจัดเที่ยว / ข้อมูลจัดส่ง", "uom": "Shipment", "n": 2, "tm": 8, "to": 5, "tp": 14, "yield": 0.985, "wip": 10, "flowShare": 1, "note": "ปล่อยหน้าจอช้ากว่าเวฟ | ยืนยันหลัก 1 Shipment : 1 ช่องวาง", "posXV": 380, "posYV": 1400, "posXH": 1190, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "1-Planning"}, {"id": "ST-05", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] โฟล์กลิฟต์/Reach Truck รับงานหน้าจอ หยิบพาเลทลง Station พิมพ์สติกเกอร์ (1 หรือ 2 ใบ)", "flowType": "Product + Info", "accountable": "พี่ปอนด์ (คลังสินค้า)", "operator": "คนขับ Reach Truck / โฟล์กลิฟต์", "uom": "พาเลท", "n": 4, "tm": 5, "to": 3, "tp": 8, "yield": 0.985, "wip": 12, "flowShare": 1, "note": "ตักเกิน 6 นาที/พาเลท | เช็กจำนวนรถจริงและพาเลท/ชม. กับพี่ปอนด์", "posXV": 190, "posYV": 1820, "posXH": 1560, "posYH": 140, "asme": "O (ปฏิบัติงาน)", "va": "VA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "DC1"}, {"id": "ST-06", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] คัดแยกจ่าย–ทอน (กรณีไม่เต็มพาเลท) นำเศษเก็บคืนช่องเดิมและกด Confirm Keep", "flowType": "Product + Info", "accountable": "พี่ไทสัน (หัวหน้า DC1)", "operator": "พนักงานคัดแยก (เมียนมา)", "uom": "พาเลท", "n": 3, "tm": 3.5, "to": 2, "tp": 6, "yield": 0.98, "wip": 10, "flowShare": 1, "note": "เศษทอนค้างไม่ Confirm Keep | เช็กสัดส่วนงานตัดเศษ (%)", "posXV": 190, "posYV": 2240, "posXH": 1930, "posYH": 140, "asme": "O (ปฏิบัติงาน)", "va": "VA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "DC1"}, {"id": "ST-07", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] เช็กเกอร์ตรวจนับเทียบ DO และกด 'สร้าง SU (ปั้นพาเลท)' ยิงสัญญาณเรียก Milk Run", "flowType": "Product + Info", "accountable": "พี่ไทสัน (หัวหน้า DC1)", "operator": "เช็กเกอร์ขาจ่ายคลัง", "uom": "พาเลท", "n": 3, "tm": 3, "to": 2, "tp": 5, "yield": 0.985, "wip": 10, "flowShare": 1, "note": "ของรอเช็กเกิน WIP | ยืนยันตรรกะสร้าง SU เรียก Milk Run ทุกคลัง", "posXV": 190, "posYV": 2660, "posXH": 2300, "posYH": 140, "asme": "I (ตรวจสอบ)", "va": "NNVA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "DC1"}, {"id": "ST-05P", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสายกระดาษ", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง Fitting (Miniload)", "desc": "[สายกระดาษ — ไม่มี DC Smart] ข้อมูลคลังพิมพ์ใบเบิก (TO) + ใบสรุป (DO) ให้ Picker เดินหยิบจัดลงจุดพัก", "flowType": "Product + Info", "accountable": "พี่บอล (หัวหน้า Fitting)", "operator": "พนักงานเดินหยิบ (Picker)", "uom": "พาเลท", "n": 4, "tm": 7, "to": 4, "tp": 12, "yield": 0.975, "wip": 15, "flowShare": 1, "note": "ใบจัดค้างรอหัวหน้าเรียงคิว | ใช้แทน ST-05..07 สำหรับ Fitting/DC6/DC10", "posXV": 570, "posYV": 1820, "posXH": 1560, "posYH": 700, "asme": "O (ปฏิบัติงาน)", "va": "VA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "Fitting"}, {"id": "ST-06P", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสายกระดาษ", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง Fitting (Miniload)", "desc": "[สายกระดาษ — ไม่มี DC Smart] เช็กเกอร์ตรวจเทียบใบสรุป แพ็ก/ติดป้าย และแจ้ง Data กด Confirm TO ใน SAP มือ", "flowType": "Product + Info", "accountable": "พี่บอล (หัวหน้า Fitting)", "operator": "เช็กเกอร์ขาจ่ายคลัง", "uom": "พาเลท", "n": 3, "tm": 5.5, "to": 3.5, "tp": 9, "yield": 0.975, "wip": 12, "flowShare": 1, "note": "รอ Data คีย์ Confirm TO / รอเลข Shipment หลังแพ็กเสร็จ", "posXV": 570, "posYV": 2240, "posXH": 1930, "posYH": 700, "asme": "I (ตรวจสอบ)", "va": "NNVA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "Fitting"}, {"id": "ST-08", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "3-Milk Run", "dept": "ทีม Milk Run", "desc": "ทีม Milk Run (ย้ายอย่างเดียวไม่ตรวจ) ตักพาเลทวางช่อง DC2 และสแกนยืนยัน 2 จุด (SU + Location)", "flowType": "Product Flow", "accountable": "พี่อานนท์ / พี่ตอง (Milk Run)", "operator": "คนขับโฟล์กลิฟต์ Milk Run", "uom": "พาเลท", "n": 4, "tm": 5, "to": 3.5, "tp": 7.5, "yield": 0.98, "wip": 8, "flowShare": 1, "note": "ยิงสแกน 2 จุดไม่ครบ 100% | เช็กเวลาวิ่งไป–กลับและจำนวนรถจริง", "posXV": 380, "posYV": 3080, "posXH": 2670, "posYH": 420, "asme": "T (เคลื่อนย้าย)", "va": "NNVA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "Milk Run"}, {"id": "ST-09", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "4-DC2 Consolidate", "dept": "DC2 — Consolidate", "desc": "เช็กเกอร์คอนโซลตรวจของครบตาม Shipment (คุมไม่ให้ล้นเส้นแดง >12 พาเลท) และแจ้งข้อมูลจัดส่ง", "flowType": "Product + Info", "accountable": "พี่วัฒน์ (Consolidate)", "operator": "เช็กเกอร์คอนโซล + ทีมรวม DC2", "uom": "Shipment", "n": 2, "tm": 25, "to": 15, "tp": 40, "yield": 0.975, "wip": 12, "flowShare": 1, "note": "ล้นเส้นแดง >12 พาเลท | แยกบทบาท Consolidate กับ Shipping ให้ชัด", "posXV": 380, "posYV": 3500, "posXH": 3040, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "VA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "DC2-Outbound"}, {"id": "ST-10", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "5-DC2 Shipping", "dept": "DC2 — Shipping", "desc": "ข้อมูลจัดส่ง Confirm และเรียกรถเข้าจอด -> คนขับถือ 'ใบ Trip' มาแลกชุดเอกสารจัดเที่ยว (Inspect)", "flowType": "Info Flow", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "ทีมจัดเที่ยว / ข้อมูลจัดส่ง", "uom": "Shipment", "n": 2, "tm": 8, "to": 5, "tp": 14, "yield": 0.99, "wip": 8, "flowShare": 1, "note": "รถรอแลกใบ Trip >15 นาที | เก็บเวลารอคิวช่องจอดจริง (?)", "posXV": 380, "posYV": 3920, "posXH": 3410, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "DC2-Outbound"}, {"id": "ST-11", "manualOn": "ใช้งาน", "scenTag": "เฉพาะทางเลือก As-Is", "dbrGroup": "5-DC2 Shipping", "dept": "DC2 — Shipping", "desc": "[จุดซ้ำซ้อน As-Is] คนรถตรวจของและปั้นพาเลทซ้ำรอบที่ 2 ที่ช่องจอด (ปิดอัตโนมัติในทางเลือก To-Be)", "flowType": "Product Flow", "accountable": "พี่เซฟ (DC2 Outbound)", "operator": "คนขับรถขนส่ง (CRT/รถร่วม)", "uom": "Shipment", "n": 2, "tm": 40, "to": 25, "tp": 65, "yield": 0.975, "wip": 6, "flowShare": 1, "note": "ปั้นซ้ำซ้อนเกิน 45 นาที/Shipment | เป้าหมาย To-Be: เหลือเจ้าเดียว!", "posXV": 380, "posYV": 4340, "posXH": 3780, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NVA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "DC2-Outbound"}, {"id": "ST-12", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "6-โหลดและส่งออก", "dept": "DC2 — Shipping", "desc": "เรียกโฟล์กลิฟต์ตักพาเลทขึ้นรถ ชั่งน้ำหนักตาชั่ง (<=25T/50T) และถ่ายรูปเข้า gistic กด Confirm รับ", "flowType": "Product + Info", "accountable": "พี่เซฟ (DC2 Outbound)", "operator": "คนขับโฟล์กลิฟต์ DC2", "uom": "Shipment", "n": 2, "tm": 22, "to": 15, "tp": 35, "yield": 0.99, "wip": 6, "flowShare": 1, "note": "รอโฟล์กลิฟต์ >10 นาที / น้ำหนักเกิน | เก็บเวลารอโฟล์กลิฟต์จริง", "posXV": 380, "posYV": 4760, "posXH": 4150, "posYH": 420, "asme": "T (เคลื่อนย้าย)", "va": "VA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "DC2-Outbound"}, {"id": "ST-13", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "6-โหลดและส่งออก", "dept": "ขนส่ง & สาขา", "desc": "ส่งถึงสาขา -> สาขาเซ็นรับ (เก็บใบสรุป+Q-Doc / คืนใบนำส่ง) -> ข้อมูลจัดส่งกด Shipment END", "flowType": "Product + Info", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "เจ้าหน้าที่รับสินค้าสาขา", "uom": "Shipment", "n": 1, "tm": 5, "to": 3, "tp": 9, "yield": 0.995, "wip": 10, "flowShare": 1, "note": "ไม่กด Shipment END (วางบิลไม่ได้) | gistic เชื่อม API ปิดออโต้ได้", "posXV": 380, "posYV": 5180, "posXH": 4520, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "ขนส่ง-สาขา"}], "branches": [{"no": 1, "name": "สาขาสุราษฎร์ธานี (ตัวอย่างสายไกล)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 32, "actual": 28}, {"no": 2, "name": "สาขาเชียงใหม่ / ภาคเหนือ (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 30, "actual": 24}, {"no": 3, "name": "สาขาอุดรธานี / อีสาน (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 28, "actual": 22}, {"no": 4, "name": "สาขาโคราช / สายไกล 4 (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 30, "actual": 26}, {"no": 5, "name": "สาขารังสิต (ตัวอย่างเจ้านาย)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 35, "actual": 35}, {"no": 6, "name": "สาขาพัทยา / ตะวันออก (?)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 30, "actual": 32}, {"no": 7, "name": "สาขาหัวหิน / ตะวันตก (?)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 25, "actual": 22}, {"no": 8, "name": "สาขาบางนา (Hub หลัก)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 35, "actual": 38}, {"no": 9, "name": "สาขาพุทธมณฑล (DCB)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 32, "actual": 30}, {"no": 10, "name": "สาขารัชดาภิเษก (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 28, "actual": 28}, {"no": 11, "name": "สาขาเกษตร-นวมินทร์ (Fitting พิเศษ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 25, "actual": 25}, {"no": 12, "name": "สาขาพระราม 2 (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 28, "actual": 30}, {"no": 13, "name": "สาขาธนบุรี / ราชพฤกษ์ (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 24}, {"no": 14, "name": "สาขาหลักที่ 14 (รอระบุชื่อ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 22}, {"no": 15, "name": "สาขาหลักที่ 15 (รอระบุชื่อ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 25}, {"no": 16, "name": "สาขาย่อย/อื่นๆ ที่ 1 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 23, "actual": 20}, {"no": 17, "name": "สาขาย่อย/อื่นๆ ที่ 2 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 22, "actual": 22}, {"no": 18, "name": "สาขาย่อย/อื่นๆ ที่ 3 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 22, "actual": 20}], "waves": [{"name": "Wave 1", "window": "07:00 - 08:00", "quota": 120, "start": "07:00", "end": "08:00"}, {"name": "Wave 2", "window": "08:00 - 09:00", "quota": 120, "start": "08:00", "end": "09:00"}, {"name": "Wave 3", "window": "09:00 - 10:00", "quota": 110, "start": "09:00", "end": "10:00"}, {"name": "Wave 4", "window": "10:00 - 11:00", "quota": 80, "start": "10:00", "end": "11:00"}, {"name": "Wave 5", "window": "11:00 - 12:00", "quota": 70, "start": "11:00", "end": "12:00"}, {"name": "Wave 6", "window": "13:00 - 14:00", "quota": 0, "start": "13:00", "end": "14:00"}], "edges": [{"id": "E-01", "from": "ST-01", "to": "ST-02A", "splitPct": 0.4, "type": "info", "label": "Non-Tile 40%"}, {"id": "E-02", "from": "ST-01", "to": "ST-02B", "splitPct": 0.6, "type": "info", "label": "Tile 60%"}, {"id": "E-03", "from": "ST-02A", "to": "ST-03", "splitPct": 1, "type": "info", "label": "DO + TO (Auto)"}, {"id": "E-04", "from": "ST-02B", "to": "ST-03", "splitPct": 1, "type": "info", "label": "DO + TO (Manual)"}, {"id": "E-05", "from": "ST-03", "to": "ST-04", "splitPct": 1, "type": "info", "label": "ใบสรุปใบเบิก"}, {"id": "E-06", "from": "ST-04", "to": "ST-05", "splitPct": 1, "type": "info", "label": "หน้าจอ DC Smart"}, {"id": "E-07", "from": "ST-05", "to": "ST-06", "splitPct": 1, "type": "product", "label": "พาเลทลง Station"}, {"id": "E-08", "from": "ST-06", "to": "ST-07", "splitPct": 1, "type": "product", "label": "จ่าย–ทอนเสร็จ"}, {"id": "E-09", "from": "ST-07", "to": "ST-08", "splitPct": 1, "type": "kanban", "label": "Move Kanban (SU)"}, {"id": "E-10", "from": "ST-04", "to": "ST-05P", "splitPct": 1, "type": "info", "label": "ใบเบิกกระดาษ TO/DO"}, {"id": "E-11", "from": "ST-05P", "to": "ST-06P", "splitPct": 1, "type": "product", "label": "หยิบลงจุดพัก"}, {"id": "E-12", "from": "ST-06P", "to": "ST-08", "splitPct": 1, "type": "kanban", "label": "Confirm TO -> ย้าย"}, {"id": "E-13", "from": "ST-08", "to": "ST-09", "splitPct": 1, "type": "product", "label": "สแกน 2 จุดเข้า DC2"}, {"id": "E-14", "from": "ST-09", "to": "ST-10", "splitPct": 1, "type": "info", "label": "แจ้งครบ -> เรียกรถ"}, {"id": "E-15", "from": "ST-10", "to": "ST-11", "splitPct": 1, "type": "product", "label": "แลกใบ Trip -> ปั้นซ้ำ"}, {"id": "E-16", "from": "ST-11", "to": "ST-12", "splitPct": 1, "type": "product", "label": "พร้อมโหลดขึ้นรถ"}, {"id": "E-17", "from": "ST-12", "to": "ST-13", "splitPct": 1, "type": "product", "label": "ชั่งน้ำหนัก + gistic"}], "simConfig": {"orientation": "horizontal", "releaseMode": "wave", "useWipLimit": true, "simSpeed": 20, "showRope": true, "showBufferStack": true, "lastSyncedAt": "-", "asmeMode": false, "startMinutes": "07:00", "waveCount": 5, "waveIntervalMin": 60, "breakEnabled": true, "breakStart": "12:00", "breakEnd": "13:00", "quotaMode": "manual", "toPerDo": 1, "itemPerTo": 1, "transferMode": "station", "stochasticMode": false, "lineBalanceMode": false}, "scenarios": [{"id": "SC-01", "name": "ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)", "systemScope": "DC1 + DC2 (สาย DC Smart)", "description": "เปิดสาย DC Smart ครบทุกขั้นตอนรวมจุดปั้นพาเลทซ้ำ ST-11", "offStations": "ST-05P, ST-06P", "stoppedStations": "", "dailyDOOverride": 500, "waveNote": "ตามชีต 9_Wave_Schedule", "active": "ใช้งาน"}, {"id": "SC-02", "name": "ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)", "systemScope": "DC1 + DC2 (สาย DC Smart)", "description": "ตัดจุดปั้นพาเลทซ้ำ ST-11 ออก เหลือปั้นครั้งเดียวที่ต้นทาง", "offStations": "ST-05P, ST-06P, ST-11", "stoppedStations": "", "dailyDOOverride": 500, "waveNote": "ตามชีต 9_Wave_Schedule", "active": "ใช้งาน"}, {"id": "SC-03", "name": "ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)", "systemScope": "Fitting / คลังนอก (สายกระดาษ)", "description": "ใช้ขั้นตอนพิมพ์ใบเบิกกระดาษ ST-05P, ST-06P แทนสาย DC Smart", "offStations": "ST-05, ST-06, ST-07", "stoppedStations": "", "dailyDOOverride": 500, "waveNote": "ตามชีต 9_Wave_Schedule", "active": "ใช้งาน"}, {"id": "SC-04", "name": "กำหนดเอง (Custom เปิด/ปิดทีละสถานี)", "systemScope": "ปรับอิสระทุกคลัง", "description": "เปิด/ปิดแต่ละสถานีเองได้ตามการทดสอบหน้างาน", "offStations": "", "stoppedStations": "", "dailyDOOverride": 500, "waveNote": "ตามชีต 9_Wave_Schedule", "active": "ใช้งาน"}]};
+const DEFAULT_DATA = {"scenario": "ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)", "params": {"dailyDO": 500, "shiftHours": 8, "waveMin": 60, "cushion": 0.2, "cutoffMinutes": 960, "tileRatio": 0.6, "doPerShip": 25, "palPerDo": 1.2, "palPerShip": 10, "dcShare": 0.35, "mrCycleMin": 5, "mrPalPerTrip": 1, "dbrBuffers": [10, 15, 10, 15, 10, 10]}, "stations": [{"id": "ST-01", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "ระบบต้นน้ำ", "desc": "ระบบ RP Run คำนวณยอดเติมสต็อก Min-Max จาก 18 สาขา และส่งเข้าสู่กองคำสั่ง CS/Planning", "flowType": "Info Flow", "accountable": "ฝ่าย Planning / IT", "operator": "ระบบ SAP (RP Run)", "uom": "รอบเวฟ", "n": 1, "tm": 10, "to": 5, "tp": 15, "yield": 0.995, "wip": 0, "flowShare": 1, "note": "เกินเวลาตัดรอบรัน RP | เช็กเวลาปิดยอด RP Run (?)", "posXV": 380, "posYV": 140, "posXH": 80, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "รอบเวฟ", "systemGroup": "1-Planning"}, {"id": "ST-02A", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "[กิ่ง Auto — Non-Tile] RPA Bot ตัดออเดอร์สร้าง DO และ TO อัตโนมัติ (00:00/01:00–เช้า)", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "RPA Bot (อัตโนมัติ)", "uom": "DO", "n": 1, "tm": 0.5, "to": 0.3, "tp": 1, "yield": 0.995, "wip": 50, "flowShare": 0.4, "note": "Bot ค้าง/ไม่รัน | ยืนยันขอบเขตคลังที่ Bot ตัดและยอด DO/วัน (?)", "posXV": 190, "posYV": 560, "posXH": 450, "posYH": 140, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "DO", "systemGroup": "1-Planning"}, {"id": "ST-02B", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "[กิ่ง Manual — Tile] ตัดออเดอร์สร้าง DO และ TO เองใน SAP รายเวฟ (เริ่ม 07:00 น.)", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "ทีมแอดมิน Planning", "uom": "DO", "n": 2, "tm": 2, "to": 1.5, "tp": 3, "yield": 0.985, "wip": 30, "flowShare": 0.6, "note": "ปล่อยเวฟ 1 ช้ากว่า 08:00 น. | เก็บยอดจริง DO/ชม. จากพี่อ้อย", "posXV": 570, "posYV": 560, "posXH": 450, "posYH": 700, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "DO", "systemGroup": "1-Planning"}, {"id": "ST-03", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "CS / Planning", "desc": "พิมพ์เอกสาร 'ใบสรุปใบเบิก' (ตัวแทน DO) ส่งต่อให้ทีมจัดเที่ยว [จุดต้องยืนยันผู้พิมพ์]", "flowType": "Info Flow", "accountable": "พี่อ้อย (Planning)", "operator": "ทีมแอดมิน Planning", "uom": "Shipment", "n": 1, "tm": 3, "to": 2, "tp": 5, "yield": 0.99, "wip": 10, "flowShare": 1, "note": "กระดาษค้างรอพิมพ์ >10 นาที | เจ้านายให้เช็กว่าใครพิมพ์ (?)", "posXV": 380, "posYV": 980, "posXH": 820, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NVA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "1-Planning"}, {"id": "ST-04", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "1-Planning", "dept": "จัดเที่ยว / ข้อมูล", "desc": "คำนวณรถ สร้างเลข Shipment (VT01N) และคีย์ส่งหน้าจอสีดำ (เที่ยว/ขนส่ง/ช่องวาง) เข้าคลัง", "flowType": "Info Flow", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "ทีมจัดเที่ยว / ข้อมูลจัดส่ง", "uom": "Shipment", "n": 2, "tm": 8, "to": 5, "tp": 14, "yield": 0.985, "wip": 10, "flowShare": 1, "note": "ปล่อยหน้าจอช้ากว่าเวฟ | ยืนยันหลัก 1 Shipment : 1 ช่องวาง", "posXV": 380, "posYV": 1400, "posXH": 1190, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "1-Planning"}, {"id": "ST-05", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] โฟล์กลิฟต์/Reach Truck รับงานหน้าจอ หยิบพาเลทลง Station พิมพ์สติกเกอร์ (1 หรือ 2 ใบ)", "flowType": "Product + Info", "accountable": "พี่ปอนด์ (คลังสินค้า)", "operator": "คนขับ Reach Truck / โฟล์กลิฟต์", "uom": "พาเลท", "n": 4, "tm": 5, "to": 3, "tp": 8, "yield": 0.985, "wip": 12, "flowShare": 1, "note": "ตักเกิน 6 นาที/พาเลท | เช็กจำนวนรถจริงและพาเลท/ชม. กับพี่ปอนด์", "posXV": 190, "posYV": 1820, "posXH": 1560, "posYH": 140, "asme": "O (ปฏิบัติงาน)", "va": "VA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "DC1"}, {"id": "ST-06", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] คัดแยกจ่าย–ทอน (กรณีไม่เต็มพาเลท) นำเศษเก็บคืนช่องเดิมและกด Confirm Keep", "flowType": "Product + Info", "accountable": "พี่ไทสัน (หัวหน้า DC1)", "operator": "พนักงานคัดแยก (เมียนมา)", "uom": "พาเลท", "n": 3, "tm": 3.5, "to": 2, "tp": 6, "yield": 0.98, "wip": 10, "flowShare": 1, "note": "เศษทอนค้างไม่ Confirm Keep | เช็กสัดส่วนงานตัดเศษ (%)", "posXV": 190, "posYV": 2240, "posXH": 1930, "posYH": 140, "asme": "O (ปฏิบัติงาน)", "va": "VA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "DC1"}, {"id": "ST-07", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสาย DC Smart", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง DC1 (กระเบื้องไทย)", "desc": "[สาย DC Smart] เช็กเกอร์ตรวจนับเทียบ DO และกด 'สร้าง SU (ปั้นพาเลท)' ยิงสัญญาณเรียก Milk Run", "flowType": "Product + Info", "accountable": "พี่ไทสัน (หัวหน้า DC1)", "operator": "เช็กเกอร์ขาจ่ายคลัง", "uom": "พาเลท", "n": 3, "tm": 3, "to": 2, "tp": 5, "yield": 0.985, "wip": 10, "flowShare": 1, "note": "ของรอเช็กเกิน WIP | ยืนยันตรรกะสร้าง SU เรียก Milk Run ทุกคลัง", "posXV": 190, "posYV": 2660, "posXH": 2300, "posYH": 140, "asme": "I (ตรวจสอบ)", "va": "NNVA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "DC1"}, {"id": "ST-05P", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสายกระดาษ", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง Fitting (Miniload)", "desc": "[สายกระดาษ — ไม่มี DC Smart] ข้อมูลคลังพิมพ์ใบเบิก (TO) + ใบสรุป (DO) ให้ Picker เดินหยิบจัดลงจุดพัก", "flowType": "Product + Info", "accountable": "พี่บอล (หัวหน้า Fitting)", "operator": "พนักงานเดินหยิบ (Picker)", "uom": "พาเลท", "n": 4, "tm": 7, "to": 4, "tp": 12, "yield": 0.975, "wip": 15, "flowShare": 1, "note": "ใบจัดค้างรอหัวหน้าเรียงคิว | ใช้แทน ST-05..07 สำหรับ Fitting/DC6/DC10", "posXV": 570, "posYV": 1820, "posXH": 1560, "posYH": 700, "asme": "O (ปฏิบัติงาน)", "va": "VA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "Fitting"}, {"id": "ST-06P", "manualOn": "ใช้งาน", "scenTag": "เฉพาะสายกระดาษ", "dbrGroup": "2-คลังต้นทาง", "dept": "คลัง Fitting (Miniload)", "desc": "[สายกระดาษ — ไม่มี DC Smart] เช็กเกอร์ตรวจเทียบใบสรุป แพ็ก/ติดป้าย และแจ้ง Data กด Confirm TO ใน SAP มือ", "flowType": "Product + Info", "accountable": "พี่บอล (หัวหน้า Fitting)", "operator": "เช็กเกอร์ขาจ่ายคลัง", "uom": "พาเลท", "n": 3, "tm": 5.5, "to": 3.5, "tp": 9, "yield": 0.975, "wip": 12, "flowShare": 1, "note": "รอ Data คีย์ Confirm TO / รอเลข Shipment หลังแพ็กเสร็จ", "posXV": 570, "posYV": 2240, "posXH": 1930, "posYH": 700, "asme": "I (ตรวจสอบ)", "va": "NNVA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "Fitting"}, {"id": "ST-08", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "3-Milk Run", "dept": "ทีม Milk Run", "desc": "ทีม Milk Run (ย้ายอย่างเดียวไม่ตรวจ) ตักพาเลทวางช่อง DC2 และสแกนยืนยัน 2 จุด (SU + Location)", "flowType": "Product Flow", "accountable": "พี่อานนท์ / พี่ตอง (Milk Run)", "operator": "คนขับโฟล์กลิฟต์ Milk Run", "uom": "พาเลท", "n": 4, "tm": 5, "to": 3.5, "tp": 7.5, "yield": 0.98, "wip": 8, "flowShare": 1, "note": "ยิงสแกน 2 จุดไม่ครบ 100% | เช็กเวลาวิ่งไป–กลับและจำนวนรถจริง", "posXV": 380, "posYV": 3080, "posXH": 2670, "posYH": 420, "asme": "T (เคลื่อนย้าย)", "va": "NNVA", "transferQty": 1, "transferUom": "พาเลท", "systemGroup": "Milk Run"}, {"id": "ST-09", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "4-DC2 Consolidate", "dept": "DC2 — Consolidate", "desc": "เช็กเกอร์คอนโซลตรวจของครบตาม Shipment (คุมไม่ให้ล้นเส้นแดง >12 พาเลท) และแจ้งข้อมูลจัดส่ง", "flowType": "Product + Info", "accountable": "พี่วัฒน์ (Consolidate)", "operator": "เช็กเกอร์คอนโซล + ทีมรวม DC2", "uom": "Shipment", "n": 2, "tm": 25, "to": 15, "tp": 40, "yield": 0.975, "wip": 12, "flowShare": 1, "note": "ล้นเส้นแดง >12 พาเลท | แยกบทบาท Consolidate กับ Shipping ให้ชัด", "posXV": 380, "posYV": 3500, "posXH": 3040, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "VA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "DC2-Outbound"}, {"id": "ST-10", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "5-DC2 Shipping", "dept": "DC2 — Shipping", "desc": "ข้อมูลจัดส่ง Confirm และเรียกรถเข้าจอด -> คนขับถือ 'ใบ Trip' มาแลกชุดเอกสารจัดเที่ยว (Inspect)", "flowType": "Info Flow", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "ทีมจัดเที่ยว / ข้อมูลจัดส่ง", "uom": "Shipment", "n": 2, "tm": 8, "to": 5, "tp": 14, "yield": 0.99, "wip": 8, "flowShare": 1, "note": "รถรอแลกใบ Trip >15 นาที | เก็บเวลารอคิวช่องจอดจริง (?)", "posXV": 380, "posYV": 3920, "posXH": 3410, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "DC2-Outbound"}, {"id": "ST-11", "manualOn": "ใช้งาน", "scenTag": "เฉพาะทางเลือก As-Is", "dbrGroup": "5-DC2 Shipping", "dept": "DC2 — Shipping", "desc": "[จุดซ้ำซ้อน As-Is] คนรถตรวจของและปั้นพาเลทซ้ำรอบที่ 2 ที่ช่องจอด (ปิดอัตโนมัติในทางเลือก To-Be)", "flowType": "Product Flow", "accountable": "พี่เซฟ (DC2 Outbound)", "operator": "คนขับรถขนส่ง (CRT/รถร่วม)", "uom": "Shipment", "n": 2, "tm": 40, "to": 25, "tp": 65, "yield": 0.975, "wip": 6, "flowShare": 1, "note": "ปั้นซ้ำซ้อนเกิน 45 นาที/Shipment | เป้าหมาย To-Be: เหลือเจ้าเดียว!", "posXV": 380, "posYV": 4340, "posXH": 3780, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NVA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "DC2-Outbound"}, {"id": "ST-12", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "6-โหลดและส่งออก", "dept": "DC2 — Shipping", "desc": "เรียกโฟล์กลิฟต์ตักพาเลทขึ้นรถ ชั่งน้ำหนักตาชั่ง (<=25T/50T) และถ่ายรูปเข้า gistic กด Confirm รับ", "flowType": "Product + Info", "accountable": "พี่เซฟ (DC2 Outbound)", "operator": "คนขับโฟล์กลิฟต์ DC2", "uom": "Shipment", "n": 2, "tm": 22, "to": 15, "tp": 35, "yield": 0.99, "wip": 6, "flowShare": 1, "note": "รอโฟล์กลิฟต์ >10 นาที / น้ำหนักเกิน | เก็บเวลารอโฟล์กลิฟต์จริง", "posXV": 380, "posYV": 4760, "posXH": 4150, "posYH": 420, "asme": "T (เคลื่อนย้าย)", "va": "VA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "DC2-Outbound"}, {"id": "ST-13", "manualOn": "ใช้งาน", "scenTag": "ทุกทางเลือก", "dbrGroup": "6-โหลดและส่งออก", "dept": "ขนส่ง & สาขา", "desc": "ส่งถึงสาขา -> สาขาเซ็นรับ (เก็บใบสรุป+Q-Doc / คืนใบนำส่ง) -> ข้อมูลจัดส่งกด Shipment END", "flowType": "Product + Info", "accountable": "พี่พล (CS / ขนส่ง)", "operator": "เจ้าหน้าที่รับสินค้าสาขา", "uom": "Shipment", "n": 1, "tm": 5, "to": 3, "tp": 9, "yield": 0.995, "wip": 10, "flowShare": 1, "note": "ไม่กด Shipment END (วางบิลไม่ได้) | gistic เชื่อม API ปิดออโต้ได้", "posXV": 380, "posYV": 5180, "posXH": 4520, "posYH": 420, "asme": "O (ปฏิบัติงาน)", "va": "NNVA", "transferQty": 1, "transferUom": "Shipment", "systemGroup": "ขนส่ง-สาขา"}], "branches": [{"no": 1, "name": "สาขาสุราษฎร์ธานี (ตัวอย่างสายไกล)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 32, "actual": 28}, {"no": 2, "name": "สาขาเชียงใหม่ / ภาคเหนือ (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 30, "actual": 24}, {"no": 3, "name": "สาขาอุดรธานี / อีสาน (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 28, "actual": 22}, {"no": 4, "name": "สาขาโคราช / สายไกล 4 (?)", "zone": "1 - สายไกล (ตจว.)", "wave": "Wave 1", "dtfMinutes": 480, "fcst": 30, "actual": 26}, {"no": 5, "name": "สาขารังสิต (ตัวอย่างเจ้านาย)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 35, "actual": 35}, {"no": 6, "name": "สาขาพัทยา / ตะวันออก (?)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 30, "actual": 32}, {"no": 7, "name": "สาขาหัวหิน / ตะวันตก (?)", "zone": "2 - สายกลาง/ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 25, "actual": 22}, {"no": 8, "name": "สาขาบางนา (Hub หลัก)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 2", "dtfMinutes": 540, "fcst": 35, "actual": 38}, {"no": 9, "name": "สาขาพุทธมณฑล (DCB)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 32, "actual": 30}, {"no": 10, "name": "สาขารัชดาภิเษก (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 28, "actual": 28}, {"no": 11, "name": "สาขาเกษตร-นวมินทร์ (Fitting พิเศษ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 25, "actual": 25}, {"no": 12, "name": "สาขาพระราม 2 (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 3", "dtfMinutes": 600, "fcst": 28, "actual": 30}, {"no": 13, "name": "สาขาธนบุรี / ราชพฤกษ์ (?)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 24}, {"no": 14, "name": "สาขาหลักที่ 14 (รอระบุชื่อ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 22}, {"no": 15, "name": "สาขาหลักที่ 15 (รอระบุชื่อ)", "zone": "3 - กทม. / ปริมณฑล", "wave": "Wave 4", "dtfMinutes": 660, "fcst": 25, "actual": 25}, {"no": 16, "name": "สาขาย่อย/อื่นๆ ที่ 1 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 23, "actual": 20}, {"no": 17, "name": "สาขาย่อย/อื่นๆ ที่ 2 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 22, "actual": 22}, {"no": 18, "name": "สาขาย่อย/อื่นๆ ที่ 3 (3 สาขา)", "zone": "4 - สาขาเสริม (3 แห่ง)", "wave": "Wave 5", "dtfMinutes": 720, "fcst": 22, "actual": 20}], "waves": [{"name": "Wave 1", "window": "07:00 - 08:00", "quota": 120, "start": "07:00", "end": "08:00"}, {"name": "Wave 2", "window": "08:00 - 09:00", "quota": 120, "start": "08:00", "end": "09:00"}, {"name": "Wave 3", "window": "09:00 - 10:00", "quota": 110, "start": "09:00", "end": "10:00"}, {"name": "Wave 4", "window": "10:00 - 11:00", "quota": 80, "start": "10:00", "end": "11:00"}, {"name": "Wave 5", "window": "11:00 - 12:00", "quota": 70, "start": "11:00", "end": "12:00"}, {"name": "Wave 6", "window": "13:00 - 14:00", "quota": 0, "start": "13:00", "end": "14:00"}], "edges": [{"id": "E-01", "from": "ST-01", "to": "ST-02A", "splitPct": 0.4, "type": "info", "label": "Non-Tile 40%"}, {"id": "E-02", "from": "ST-01", "to": "ST-02B", "splitPct": 0.6, "type": "info", "label": "Tile 60%"}, {"id": "E-03", "from": "ST-02A", "to": "ST-03", "splitPct": 1, "type": "info", "label": "DO + TO (Auto)"}, {"id": "E-04", "from": "ST-02B", "to": "ST-03", "splitPct": 1, "type": "info", "label": "DO + TO (Manual)"}, {"id": "E-05", "from": "ST-03", "to": "ST-04", "splitPct": 1, "type": "info", "label": "ใบสรุปใบเบิก"}, {"id": "E-06", "from": "ST-04", "to": "ST-05", "splitPct": 1, "type": "info", "label": "หน้าจอ DC Smart"}, {"id": "E-07", "from": "ST-05", "to": "ST-06", "splitPct": 1, "type": "product", "label": "พาเลทลง Station"}, {"id": "E-08", "from": "ST-06", "to": "ST-07", "splitPct": 1, "type": "product", "label": "จ่าย–ทอนเสร็จ"}, {"id": "E-09", "from": "ST-07", "to": "ST-08", "splitPct": 1, "type": "kanban", "label": "Move Kanban (SU)"}, {"id": "E-10", "from": "ST-04", "to": "ST-05P", "splitPct": 1, "type": "info", "label": "ใบเบิกกระดาษ TO/DO"}, {"id": "E-11", "from": "ST-05P", "to": "ST-06P", "splitPct": 1, "type": "product", "label": "หยิบลงจุดพัก"}, {"id": "E-12", "from": "ST-06P", "to": "ST-08", "splitPct": 1, "type": "kanban", "label": "Confirm TO -> ย้าย"}, {"id": "E-13", "from": "ST-08", "to": "ST-09", "splitPct": 1, "type": "product", "label": "สแกน 2 จุดเข้า DC2"}, {"id": "E-14", "from": "ST-09", "to": "ST-10", "splitPct": 1, "type": "info", "label": "แจ้งครบ -> เรียกรถ"}, {"id": "E-15", "from": "ST-10", "to": "ST-11", "splitPct": 1, "type": "product", "label": "แลกใบ Trip -> ปั้นซ้ำ"}, {"id": "E-16", "from": "ST-11", "to": "ST-12", "splitPct": 1, "type": "product", "label": "พร้อมโหลดขึ้นรถ"}, {"id": "E-17", "from": "ST-12", "to": "ST-13", "splitPct": 1, "type": "product", "label": "ชั่งน้ำหนัก + gistic"}], "simConfig": {"orientation": "horizontal", "releaseMode": "wave", "useWipLimit": true, "simSpeed": 20, "showRope": true, "showBufferStack": true, "lastSyncedAt": "-", "asmeMode": false, "startMinutes": "07:00", "waveCount": 5, "waveIntervalMin": 60, "breakEnabled": true, "breakStart": "12:00", "breakEnd": "13:00", "quotaMode": "manual", "toPerDo": 1, "itemPerTo": 1, "transferMode": "station", "stochasticMode": false, "lineBalanceMode": false}, "scenarios": [{"id": "SC-01", "name": "ทางเลือก 1: As-Is (DC Smart ปัจจุบัน)", "systemScope": "DC1 + DC2 (สาย DC Smart)", "description": "เปิดสาย DC Smart ครบทุกขั้นตอนรวมจุดปั้นพาเลทซ้ำ ST-11", "offStations": "ST-05P, ST-06P", "stoppedStations": "", "dailyDOOverride": 500, "waveNote": "ตามชีต 8_Wave_Schedule", "active": "ใช้งาน"}, {"id": "SC-02", "name": "ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)", "systemScope": "DC1 + DC2 (สาย DC Smart)", "description": "ตัดจุดปั้นพาเลทซ้ำ ST-11 ออก เหลือปั้นครั้งเดียวที่ต้นทาง", "offStations": "ST-05P, ST-06P, ST-11", "stoppedStations": "", "dailyDOOverride": 500, "waveNote": "ตามชีต 8_Wave_Schedule", "active": "ใช้งาน"}, {"id": "SC-03", "name": "ทางเลือก 3: สายกระดาษ (ไม่มี DC Smart)", "systemScope": "Fitting / คลังนอก (สายกระดาษ)", "description": "ใช้ขั้นตอนพิมพ์ใบเบิกกระดาษ ST-05P, ST-06P แทนสาย DC Smart", "offStations": "ST-05, ST-06, ST-07", "stoppedStations": "", "dailyDOOverride": 500, "waveNote": "ตามชีต 8_Wave_Schedule", "active": "ใช้งาน"}, {"id": "SC-04", "name": "กำหนดเอง (Custom เปิด/ปิดทีละสถานี)", "systemScope": "ปรับอิสระทุกคลัง", "description": "เปิด/ปิดแต่ละสถานีเองได้ตามการทดสอบหน้างาน", "offStations": "", "stoppedStations": "", "dailyDOOverride": 500, "waveNote": "ตามชีต 8_Wave_Schedule", "active": "ใช้งาน"}]};
 
 const DBR_STAGES = [
   "1-Planning", "2-คลังต้นทาง", "3-Milk Run",
@@ -3494,7 +3495,7 @@ let selectedNodeId = null;
 let autoSyncEnabled = false;
 // กันเขียนทับ Sheet: บันทึกขึ้น Sheet ได้ก็ต่อเมื่อหน้านี้ "ดึงข้อมูลจาก Sheet สำเร็จ" แล้วในรอบนี้ (ไม่เก็บข้ามการเปิดหน้า)
 let sheetPulled = false;
-// Apps Script v4/v5 (มีชีต 9_Wave_Schedule รองรับ 24 เวฟ) จะตอบ waveSchedule:true ตอนดึงข้อมูล
+// Apps Script v6 (มีชีต 8_Wave_Schedule รองรับ 24 เวฟ) จะตอบ waveSchedule:true ตอนดึงข้อมูล
 let backendWaveV4 = false;
 let simSeed = 20260101;
 let autoSyncTimer = null;
@@ -3966,7 +3967,7 @@ function getActiveWaveSchedule() {
 function getWavePlanSummaryText() {
   const sched = getActiveWaveSchedule();
   const tot = sched.reduce((s, w) => s + w.quota, 0);
-  return `${sched.length} เวฟ (${sched[0].start}–${sched[sched.length - 1].end} · ${Math.round(tot)} DO)`;
+  return `${sched.length} เวฟ (${sched[0].start}–${sched[sched.length - 1].end} · ${Math.round(tot)} ${getPrimaryUom()})`;
 }
 
 const SIM_STEP = 0.5; // นาทีจำลองต่อ 1 ก้าว — Canvas และ Line Balance ใช้ก้าวเดียวกัน ผลจึงตรงกัน 100%
@@ -4191,7 +4192,7 @@ function autoAssignBranchesToWaves() {
 }
 
 function addWaveRow() {
-  if (state.waves.length >= 24) { toast("ครบจำนวนสูงสุด 24 เวฟที่รองรับในชีต 9_Wave_Schedule แล้ว"); return; }
+  if (state.waves.length >= 24) { toast("ครบจำนวนสูงสุด 24 เวฟที่รองรับในชีต 8_Wave_Schedule แล้ว"); return; }
   ensureWaveConfigDefaults(state.simConfig, state.waves);
   const step = Math.max(5, Number(state.simConfig.waveIntervalMin) || 60);
   const useBrk = !!state.simConfig.breakEnabled;
@@ -4328,7 +4329,8 @@ function calcAsmeSummary(useBaselineAsIs = false, nOverrideMap = null) {
   let cumY = 1;
   state.stations.forEach(s => {
     if (activeCheck(s)) {
-      const y = (s.yield !== null && s.yield !== "" && !isNaN(Number(s.yield))) ? Number(s.yield) : 1;
+      const yRaw = useBaselineAsIs ? s.yield : getEffectiveStationYield(s);
+      const y = (yRaw !== null && yRaw !== "" && !isNaN(Number(yRaw))) ? Number(yRaw) : 1;
       cumY *= y;
     }
   });
@@ -4348,7 +4350,7 @@ function calcAsmeSummary(useBaselineAsIs = false, nOverrideMap = null) {
     activeCount++;
     activeStages.add(s.dbrGroup);
     const te = calcStationTe(s);
-    const nBase = Number(s.n) || 1;
+    const nBase = useBaselineAsIs ? (Number(s.n) || 1) : getEffectiveStationBaseN(s);
     const n = (!useBaselineAsIs && nOverrideMap && nOverrideMap[s.id] != null) ? nOverrideMap[s.id] : nBase;
     totalN += n;
     const fshare = (s.flowShare !== null && s.flowShare !== "" && !isNaN(Number(s.flowShare))) ? Number(s.flowShare) : 1;
@@ -4579,6 +4581,80 @@ function getStationScenarioOverride(sid) {
   const ovMap = parseScenarioOverrides(scObj.overrides);
   return ovMap[String(sid || "").trim().toUpperCase()] || null;
 }
+function getPrimaryUom() {
+  const m = state && state.projectMeta;
+  if (m && m.primaryUom) return m.primaryUom;
+  const c = state && state.simConfig;
+  if (c && c.primaryUom) return c.primaryUom;
+  return "DO";
+}
+function getEffectiveStationBaseN(s) {
+  if (!s) return 1;
+  const ov = getStationScenarioOverride(s.id);
+  return (ov && ov.n != null) ? Math.max(1, Number(ov.n) || 1) : (Number(s.n) || 1);
+}
+function getEffectiveStationN(s, includeWhatIf = true) {
+  if (!s) return 1;
+  if (includeWhatIf && typeof lb !== "undefined" && lb && lb.nOv && lb.nOv[s.id] != null) {
+    return Math.max(1, Number(lb.nOv[s.id]) || 1);
+  }
+  return getEffectiveStationBaseN(s);
+}
+function getEffectiveStationWip(s) {
+  if (!s) return 0;
+  const ov = getStationScenarioOverride(s.id);
+  return (ov && ov.wip != null) ? Math.max(0, Number(ov.wip) || 0) : (Number(s.wip) || 0);
+}
+function getEffectiveStationYield(s) {
+  if (!s) return null;
+  const ov = getStationScenarioOverride(s.id);
+  const raw = (ov && ov.yield != null) ? ov.yield : s.yield;
+  if (raw === null || raw === undefined || raw === "" || isNaN(Number(raw))) return null;
+  return Number(raw);
+}
+function syncScenarioRefsOnStationChange(oldId, newId) {
+  const oldUp = normalizeStationId(oldId);
+  const newClean = newId ? String(newId).trim() : null;
+  if (!oldUp || !Array.isArray(state.scenarios)) return;
+  const rewriteCsv = (raw) => {
+    if (!raw) return "";
+    const parts = parseCsvCodes(raw);
+    const out = [];
+    parts.forEach(code => {
+      if (code === oldUp) {
+        if (newClean && !out.includes(newClean.toUpperCase())) out.push(newClean);
+      } else if (!out.includes(code)) {
+        out.push(code);
+      }
+    });
+    return out.join(", ");
+  };
+  const rewriteOv = (raw) => {
+    if (!raw) return "";
+    const out = [];
+    String(raw).split(/[;\n]+/).forEach(chunk => {
+      const c = chunk.trim();
+      if (!c) return;
+      const colon = c.indexOf(":");
+      if (colon === -1) { out.push(c); return; }
+      const sid = c.slice(0, colon).trim().toUpperCase();
+      const rest = c.slice(colon + 1).trim();
+      if (sid === oldUp) {
+        if (newClean) out.push(newClean + ":" + rest);
+      } else {
+        out.push(c);
+      }
+    });
+    return out.join("; ");
+  };
+  state.scenarios.forEach(sc => {
+    if (!sc) return;
+    if (sc.stationList) sc.stationList = rewriteCsv(sc.stationList);
+    if (sc.offStations) sc.offStations = rewriteCsv(sc.offStations);
+    if (sc.stoppedStations) sc.stoppedStations = rewriteCsv(sc.stoppedStations);
+    if (sc.overrides) sc.overrides = rewriteOv(sc.overrides);
+  });
+}
 function isStationStopped(s) {
   if (!s || !isStationActive(s)) return false;
   if (s.manualOn === "หยุด") return true;
@@ -4645,8 +4721,8 @@ function recomputeAnalytics(silent = false) {
   state.stations.forEach(s => {
     if (isStationActive(s)) {
       activeCount++;
-      const y = (s.yield !== null && s.yield !== "" && !isNaN(Number(s.yield))) ? Number(s.yield) : 1;
-      cumY *= y;
+      const yEff = getEffectiveStationYield(s);
+      cumY *= (yEff !== null ? yEff : 1);
     }
   });
 
@@ -5024,7 +5100,7 @@ function renderNodes() {
     const doneDO = scrubSnap ? Math.round(scrubSnap.done[s.id] || 0) : Math.round(ns.doneQty || 0);
     const doneCnt = scrubSnap ? doneDO : (ns.done || 0);
 
-    const wipLim = Number(s.wip) || 0;
+    const wipLim = getEffectiveStationWip(s);
     const isOverWip = wipLim > 0 && qRaw > wipLim;
     const isWarnWip = wipLim > 0 && qRaw >= wipLim * 0.7;
 
@@ -5094,11 +5170,13 @@ function renderNodes() {
     const barPct = (state.simConfig && state.simConfig.lineBalanceMode && (sim.running || lb.scrubbing || sim.totalReleasedDO > 0)) ? liveBusyPct : Math.min(100, utilPct);
     const fillCls = m.util > 1 ? "crit" : (m.util > 0.85 ? "warn" : "");
     const fsharePct = Math.round((m.fshare || 1) * 100);
-    const baseN = Number(s.n) || 1;
-    const curN  = (lb.nOv && lb.nOv[s.id] != null) ? lb.nOv[s.id] : baseN;
+    const baseN = getEffectiveStationBaseN(s);
+    const curN  = getEffectiveStationN(s, true);
     const isNEdited = curN !== baseN;
+    const effYield = getEffectiveStationYield(s);
+    const pUom = getPrimaryUom();
     const capMin = lbCap(s);
-    const capHrStr = capMin === Infinity ? "ไม่จำกัด" : (capMin > 0 ? Math.round(capMin * 60) + " DO/ชม." : "หยุด");
+    const capHrStr = capMin === Infinity ? "ไม่จำกัด" : (capMin > 0 ? Math.round(capMin * 60) + " " + pUom + "/ชม." : "หยุด");
 
     const isHorizPort = (state.simConfig.orientation || "horizontal") === "horizontal";
     const portHtml = isHorizPort
@@ -5140,7 +5218,7 @@ function renderNodes() {
           <span class="spec-pill">${esc(s.uom)}</span>
           <span class="spec-pill">N=${curN}${isNEdited ? "*" : ""}</span>
           <span class="spec-pill">te=${m.te ? m.te.toFixed(1) : "-"}น.</span>
-          <span class="spec-pill">Y=${s.yield ? (s.yield*100).toFixed(1) : "100"}%</span>
+          <span class="spec-pill">Y=${effYield !== null ? (effYield*100).toFixed(1) : "100"}%</span>
           <span class="spec-pill accent-transfer" title="ชุดส่งต่อของสถานี (Col AA:AB)">ส่ง ${s.transferQty || 1} ${esc(s.transferUom || s.uom)}</span>
           ${fsharePct < 100 ? `<span class="spec-pill" style="background:#FCE8F3;color:var(--bt-pink);">${fsharePct}%</span>` : ""}
           ${s.masterId ? `<span class="master-badge" title="เชื่อมคลังสถานีกลาง ${esc(s.masterId)}">${esc(s.masterId)}</span>` : ""}
@@ -5163,7 +5241,7 @@ function renderNodes() {
           <div class="lv-cell"><span class="lv-lbl">โหลดงาน</span><span class="lv-val ${fillCls}">${utilPct}%</span></div>
         </div>
         ${renderTelemetryTicks(barPct, fillCls)}
-        <div class="cv-lb-cap-row"><span>ความเร็ว ${capHrStr}</span><span>ผ่านแล้ว ${doneDO} DO</span></div>
+        <div class="cv-lb-cap-row"><span>ความเร็ว ${capHrStr}</span><span>ผ่านแล้ว ${doneDO} ${esc(pUom)}</span></div>
         <div class="dbr-time-row">${dbrStr}</div>
       </div>
     `;
@@ -5219,7 +5297,7 @@ function renderEdgesSVG() {
     const dstQDO = (dstStat.inQty || 0) + (dstStat.readyQ || []).reduce((acc, j) => acc + (j.qty || 0), 0);
     const dstQUom = scrubSnapE ? (scrubSnapE.q[e.to] || 0) : doToUom(tn.uom, dstQDO, sim.avgWaveDO || 100);
     const dstAn = analytics.stations[e.to] || { util: 0, dem: 0, eCap: 0 };
-    const dstWip = Number(tn.wip) || 0;
+    const dstWip = getEffectiveStationWip(tn);
     const isBlocked = !isDim && ((dstWip > 0 && dstQUom >= dstWip) || (sim.running && dstQUom >= 6 && dstAn.util > 1));
     const isWarnPipe = !isDim && !isBlocked && ((dstWip > 0 && dstQUom >= dstWip * 0.65) || dstAn.util > 1);
 
@@ -5724,6 +5802,8 @@ function syncBarInputs() {
   if (elStart && document.activeElement !== elStart) {
     elStart.value = fmtMin(getStartMinutes());
   }
+  const uomEl = document.getElementById("lb-total-uom");
+  if (uomEl) uomEl.textContent = getPrimaryUom();
   const wb = document.getElementById("lb-wave-badge");
   if (wb) wb.textContent = "แผน: " + getWavePlanSummaryText();
   const tm = (state.simConfig && state.simConfig.transferMode) || "station";
@@ -5849,7 +5929,7 @@ function releaseOneWave(idx, w, env) {
 function simStep(dtMin, env) {
   sim.simMin += dtMin;
 
-  // 1. Release orders from unified Wave Schedule (Tab 3 / 9_Wave_Schedule)
+  // 1. Release orders from unified Wave Schedule (Tab 2 / 8_Wave_Schedule)
   if (state.simConfig.releaseMode === "push") {
     if (!sim.releasedWaves["push_all"] && sim.simMin >= env.startMin) {
       sim.releasedWaves["push_all"] = true;
@@ -6040,7 +6120,7 @@ function updateAndonTracker() {
   state.stations.forEach(s => {
     if (!isStationActive(s)) return;
     const q = Math.round(getStationQueueUom(s.id));
-    const w = Number(s.wip) || 0;
+    const w = getEffectiveStationWip(s);
     const over = w > 0 ? Math.max(0, q - w) : 0;
     const ratio = w > 0 ? q / w : (q / 10);
     if (q > 0 && ratio > worstScore) {
@@ -6252,14 +6332,22 @@ function addNewStation() {
   const xh = last ? (Number(last.posXH) || 4000) + 350 : 200;
   const yh = last ? (Number(last.posYH) || 260) : 260;
 
+  const meta = (typeof mpGetActiveMeta === "function") ? mpGetActiveMeta() : {};
+  const stages = getProjectStages();
+  const isPrj01 = !meta.projectId || meta.projectId === "PRJ-01";
+  const defStage = stages[Math.min(1, stages.length - 1)] || stages[0] || "1-Planning";
+  const defUom = isPrj01 ? "พาเลท" : (getPrimaryUom() || "กล่อง");
   const newSt = {
-    id: newId, manualOn: "ใช้งาน", scenTag: "ทุกทางเลือก", dbrGroup: "2-คลังต้นทาง",
-    dept: "คลัง DC1 (กระเบื้องไทย)", desc: "ขั้นตอนใหม่ (" + newId + ") — คลิก 3 จุดเพื่อแก้ไข",
-    flowType: "Product + Info", accountable: "พี่ปอนด์ (คลังสินค้า)", operator: "เช็กเกอร์ขาจ่ายคลัง",
-    uom: "พาเลท", n: 2, tm: 5, to: null, tp: null, yield: 0.99, wip: 10, flowShare: 1,
+    id: newId, manualOn: "ใช้งาน", scenTag: "ทุกทางเลือก", dbrGroup: defStage,
+    dept: isPrj01 ? "คลัง DC1 (กระเบื้องไทย)" : (meta.processType || "ฝ่ายปฏิบัติการ"),
+    desc: "ขั้นตอนใหม่ (" + newId + ") — คลิก 3 จุดเพื่อแก้ไข",
+    flowType: "Product + Info",
+    accountable: isPrj01 ? "พี่ปอนด์ (คลังสินค้า)" : "-",
+    operator: isPrj01 ? "เช็กเกอร์ขาจ่ายคลัง" : "-",
+    uom: defUom, n: isPrj01 ? 2 : 1, tm: 5, to: null, tp: null, yield: 0.99, wip: 10, flowShare: 1,
     note: "", posXV: xv, posYV: yv, posXH: xh, posYH: yh,
     asme: "O (ปฏิบัติงาน)", va: "NNVA",
-    transferQty: 1, transferUom: "พาเลท", systemGroup: "DC1"
+    transferQty: 1, transferUom: defUom, systemGroup: isPrj01 ? "DC1" : (meta.processType || meta.projectId || "Custom")
   };
   state.stations.push(newSt);
   sortStationsNaturally();
@@ -6364,7 +6452,7 @@ function openStationDrawer(id) {
       </div>
       <div class="fld"><label>กลุ่มช่วงกระบวนการ (Stage)</label>
         <select id="ed-dbr">
-          ${getProjectStages().map(o=>`<option ${s.dbrGroup===o?"selected":""}>${esc(o)}</option>`).join("")}
+          ${(() => { const list = getProjectStages().slice(); if (s.dbrGroup && !list.includes(s.dbrGroup)) list.unshift(s.dbrGroup); return list.map(o=>`<option ${s.dbrGroup===o?"selected":""}>${esc(o)}</option>`).join(""); })()}
         </select>
       </div>
     </div>
@@ -6384,7 +6472,7 @@ function openStationDrawer(id) {
     <div class="fld-row3">
       <div class="fld"><label>หน่วยวัด (UOM)</label>
         <select id="ed-uom">
-          ${["รอบเวฟ","DO","TO","พาเลท","Shipment","รายการ","กล่อง","PO","ชิ้น"].map(o=>`<option ${s.uom===o?"selected":""}>${o}</option>`).join("")}
+          ${(() => { const uList = ["รอบเวฟ","DO","TO","พาเลท","Shipment","รายการ","กล่อง","PO","ชิ้น"]; if (s.uom && !uList.includes(s.uom)) uList.push(s.uom); return uList.map(o=>`<option ${s.uom===o?"selected":""}>${esc(o)}</option>`).join(""); })()}
         </select>
       </div>
       <div class="fld"><label>จำนวนคน/รถ (N)</label><input type="number" step="1" min="1" id="ed-n" value="${s.n ?? 1}"></div>
@@ -6417,7 +6505,7 @@ function openStationDrawer(id) {
       <div class="fld"><label>ส่งต่อทีละ (Col AA)</label><input type="number" step="0.5" min="0.1" id="ed-tqty" value="${s.transferQty ?? 1}"></div>
       <div class="fld"><label>หน่วยส่งต่อ (Col AB)</label>
         <select id="ed-tuom">
-          ${["รอบเวฟ","DO","TO","พาเลท","Shipment","รายการ"].map(o=>`<option ${(s.transferUom || s.uom)===o?"selected":""}>${o}</option>`).join("")}
+          ${(() => { const curT = s.transferUom || s.uom || "DO"; const uList = ["รอบเวฟ","DO","TO","พาเลท","Shipment","รายการ","กล่อง","PO","ชิ้น"]; if (curT && !uList.includes(curT)) uList.push(curT); return uList.map(o=>`<option ${curT===o?"selected":""}>${esc(o)}</option>`).join(""); })()}
         </select>
       </div>
       <div class="fld"><label>คลัง / ระบบ (Col AC)</label><input id="ed-sysgrp" value="${esc(s.systemGroup || "")}" placeholder="เช่น DC1, Fitting, DC2"></div>
@@ -6454,6 +6542,7 @@ function saveStationDrawer(oldId) {
       if (e.to === oldId) e.to = newId;
     });
     s.id = newId;
+    syncScenarioRefsOnStationChange(oldId, newId);
     if (selectedNodeId === oldId) selectedNodeId = newId;
     if (typeof v3d !== "undefined" && v3d.selId === oldId) v3d.selId = newId;
     if (typeof v3dPosMap !== "undefined" && v3dPosMap[oldId]) { v3dPosMap[newId] = v3dPosMap[oldId]; delete v3dPosMap[oldId]; v3dSaveLayout(); }
@@ -6497,6 +6586,7 @@ function saveStationDrawer(oldId) {
 function deleteStation(id) {
   state.stations = state.stations.filter(s => s.id !== id);
   state.edges = state.edges.filter(e => e.from !== id && e.to !== id);
+  syncScenarioRefsOnStationChange(id, null);
   delete lb.nOv[id];
   if (selectedNodeId === id) selectedNodeId = null;
   if (typeof v3d !== "undefined" && v3d.selId === id) { v3d.selId = null; v3dRenderSelCard(); }
@@ -6563,10 +6653,11 @@ function openParamsDrawer() {
   const p = state.params;
   const cfg = state.simConfig || {};
   const cutStr = fmtMin(p.cutoffMinutes || 960);
-  document.getElementById("drawer-title").textContent = "พารามิเตอร์กลาง & ตารางแปลงหน่วย (ซิงก์ชีต 2 & ชีต 8)";
+  const pUom = getPrimaryUom();
+  document.getElementById("drawer-title").textContent = "พารามิเตอร์กลาง & ตารางแปลงหน่วย (ซิงก์ชีต 2 & ชีต 7)";
   document.getElementById("drawer-body").innerHTML = `
     <div class="fld-row2">
-      <div class="fld"><label>ยอดออเดอร์เฉลี่ย (DO/วัน)</label><input type="number" id="gp-do" value="${p.dailyDO}"></div>
+      <div class="fld"><label>ยอดงานเป้าหมายเฉลี่ย (${esc(pUom)}/วัน)</label><input type="number" id="gp-do" value="${p.dailyDO}"></div>
       <div class="fld"><label>ชั่วโมงปล่อยเวฟ (ชม./วัน)</label><input type="number" step="0.5" min="0.25" id="gp-hrs" value="${releaseHours()}" oninput="gpLink('hrs')"></div>
     </div>
     <div class="fld-row3">
@@ -6580,13 +6671,13 @@ function openParamsDrawer() {
     </div>
     <div style="font-size:11.5px; font-weight:700; color:#555b61; margin-top:4px;">ตารางแปลงหน่วยกลาง (ปรับได้ตลอดเวลา · ใช้แปลงข้ามหน่วยทุกสถานี)</div>
     <div class="fld-row3">
-      <div class="fld"><label>DO / 1 Shipment</label><input type="number" step="0.5" min="1" id="gp-doship" value="${p.doPerShip}"></div>
-      <div class="fld"><label>พาเลท / 1 DO</label><input type="number" step="0.1" min="0.1" id="gp-paldo" value="${p.palPerDo}"></div>
+      <div class="fld"><label>${esc(pUom)} / 1 Shipment</label><input type="number" step="0.5" min="1" id="gp-doship" value="${p.doPerShip}"></div>
+      <div class="fld"><label>พาเลท / 1 ${esc(pUom)}</label><input type="number" step="0.1" min="0.1" id="gp-paldo" value="${p.palPerDo}"></div>
       <div class="fld"><label>เข้าคลังต้นแบบ (%)</label><input type="number" min="1" max="100" id="gp-dcsh" value="${Math.round((p.dcShare||0.35)*100)}"></div>
     </div>
     <div class="fld-row2">
-      <div class="fld"><label>TO / 1 DO (ชีต 8: toPerDo)</label><input type="number" step="0.5" min="0.1" id="gp-todo" value="${cfg.toPerDo ?? 1}"></div>
-      <div class="fld"><label>รายการ / 1 TO (ชีต 8: itemPerTo)</label><input type="number" step="1" min="0.1" id="gp-itemto" value="${cfg.itemPerTo ?? 1}"></div>
+      <div class="fld"><label>TO / 1 ${esc(pUom)} (ชีต 7: toPerDo)</label><input type="number" step="0.5" min="0.1" id="gp-todo" value="${cfg.toPerDo ?? 1}"></div>
+      <div class="fld"><label>รายการ / 1 TO (ชีต 7: itemPerTo)</label><input type="number" step="1" min="0.1" id="gp-itemto" value="${cfg.itemPerTo ?? 1}"></div>
     </div>
     <div class="fld-row2">
       <div class="fld"><label>รอบวิ่ง Milk Run (นาที/เที่ยว)</label><input type="number" step="0.5" id="gp-mrc" value="${p.mrCycleMin}"></div>
@@ -6696,6 +6787,17 @@ function renderWaveGeneratorControls() {
   document.querySelectorAll("#wg-qmode-pills .wg-pill").forEach(b => {
     b.classList.toggle("active", b.dataset.qmode === cfg.quotaMode);
   });
+  const pUom = getPrimaryUom();
+  const doLbl = document.getElementById("wg-do-lbl");
+  if (doLbl) doLbl.textContent = "เป้า " + pUom + "/วัน";
+  const qmLbl = document.getElementById("wg-qmode-lbl");
+  if (qmLbl) qmLbl.textContent = "แบ่งโควตา " + pUom;
+  const brCnt = (state.branches || []).length;
+  const autoBrBtn = document.getElementById("btn-auto-assign-br");
+  if (autoBrBtn) {
+    autoBrBtn.style.display = brCnt > 0 ? "" : "none";
+    autoBrBtn.textContent = "เกลี่ย " + brCnt + " สาขาลงเวฟ (DDATE + DTF)";
+  }
   const cntLbl = document.getElementById("wave-count-label");
   if (cntLbl) cntLbl.textContent = `(${state.waves.length} / 24 เวฟ)`;
 }
@@ -6762,10 +6864,10 @@ function renderWaveTimeline() {
     <div class="wg-kpis" style="margin-top:8px;">
       <div class="wg-kpi-group">
         <span class="wg-kpi">เปิดปล่อยจริง <b>${sched.length} เวฟ</b> (ช่วงละ ${cfg.waveIntervalMin} น.)</span>
-        <span class="wg-kpi ${qCls}">โควตารวม <b>${totalQuota} DO</b> / เป้าวัน ${dailyDO} DO</span>
-        <span class="wg-kpi" title="เป้ายอดสำเร็จ ÷ Yield สะสมตามเส้นทางจริง = ยอดที่ต้องปล่อยเข้าสาย">ปล่อยจริง <b>${planGrossTotal()} DO</b> (เผื่อ Yield)</span>
-        <span class="wg-kpi">ยอดจริง 18 สาขา <b>${totalBranchAct} DO</b></span>
-        <span class="wg-kpi">เฉลี่ย <b>${(totalQuota / Math.max(1, sched.length)).toFixed(1)} DO/เวฟ</b></span>
+        <span class="wg-kpi ${qCls}">โควตารวม <b>${totalQuota} ${esc(getPrimaryUom())}</b> / เป้าวัน ${dailyDO} ${esc(getPrimaryUom())}</span>
+        <span class="wg-kpi" title="เป้ายอดสำเร็จ ÷ Yield สะสมตามเส้นทางจริง = ยอดที่ต้องปล่อยเข้าสาย">ปล่อยจริง <b>${planGrossTotal()} ${esc(getPrimaryUom())}</b> (เผื่อ Yield)</span>
+        ${state.branches.length > 0 ? `<span class="wg-kpi">ยอดจริง ${state.branches.length} สาขา <b>${totalBranchAct} ${esc(getPrimaryUom())}</b></span>` : ""}
+        <span class="wg-kpi">เฉลี่ย <b>${(totalQuota / Math.max(1, sched.length)).toFixed(1)} ${esc(getPrimaryUom())}/เวฟ</b></span>
       </div>
     </div>
   `;
@@ -6776,10 +6878,11 @@ function renderWavesTab() {
   renderWaveGeneratorControls();
   renderWaveTimeline();
 
+  const pUom = getPrimaryUom();
   const doPerShip = Math.max(1, Number(state.params.doPerShip) || 25);
   let wHtml = `<thead><tr>
-    <th>รอบเวฟ</th><th>เวลาเริ่ม</th><th>เวลาจบ</th><th>จำนวนสาขา</th><th>โควตาเป้า (DO)</th>
-    <th>ยอดจริงรวม (DO)</th><th>ช่องว่างดึงเติม (Pull-Forward)</th><th>เทียบเป็น Shipment</th><th>สถานะโหลดเวฟ</th><th>ลบ</th>
+    <th>รอบเวฟ</th><th>เวลาเริ่ม</th><th>เวลาจบ</th><th>จำนวนสาขา</th><th>โควตาเป้า (${esc(pUom)})</th>
+    <th>ยอดจริงรวม (${esc(pUom)})</th><th>ช่องว่างดึงเติม (Pull-Forward)</th><th>เทียบเป็น Shipment</th><th>สถานะโหลดเวฟ</th><th>ลบ</th>
   </tr></thead><tbody>`;
 
   let sumQuota = 0, sumBranches = 0, sumActual = 0, sumGap = 0;
@@ -6803,28 +6906,50 @@ function renderWavesTab() {
       <td>${cnt} สาขา</td>
       <td><input type="number" min="0" value="${q}" style="width:82px" onchange="updateWaveRowQuota(${idx},this.value)"></td>
       <td><strong>${act}</strong></td>
-      <td>${gap > 0 ? "+" + gap + " DO" : "-"}</td>
+      <td>${gap > 0 ? "+" + gap + " " + esc(pUom) : "-"}</td>
       <td>${ships.toFixed(1)}</td>
       <td>${stBadge}</td>
       <td><button class="btn btn-danger btn-sm" onclick="deleteWaveRow(${idx})">ลบ</button></td>
     </tr>`;
   });
-  wHtml += `<tr style="background:#eef0f2;font-weight:800;">
+  wHtml += `<tr style="background:var(--surface-2);font-weight:800;">
     <td>รวมทั้งหมด</td>
     <td colspan="2">${state.waves.length} เวฟ</td>
     <td>${sumBranches} สาขา</td>
-    <td>${sumQuota} DO</td>
-    <td>${sumActual} DO</td>
-    <td>${sumGap > 0 ? "+" + sumGap + " DO" : "-"}</td>
+    <td>${sumQuota} ${esc(pUom)}</td>
+    <td>${sumActual} ${esc(pUom)}</td>
+    <td>${sumGap > 0 ? "+" + sumGap + " " + esc(pUom) : "-"}</td>
     <td>${(sumQuota / doPerShip).toFixed(1)}</td>
     <td colspan="2"></td>
   </tr>`;
   wHtml += "</tbody>";
   document.getElementById("wave-summary-tbl").innerHTML = wHtml;
 
+  const brMeta = (typeof mpGetActiveMeta === "function") ? mpGetActiveMeta() : {};
+  const brTitleEl = document.getElementById("branch-panel-title");
+  if (brTitleEl) {
+    brTitleEl.textContent = state.branches.length > 0
+      ? `รายการจัดกลุ่มสาขา (${state.branches.length} สาขา · จัดลำดับด้วยกฎ DDATE — สายไกลปล่อยก่อน)`
+      : `รายการจัดกลุ่มสาขา (DDATE)`;
+  }
+  const brEmptyEl = document.getElementById("branch-empty-note");
+  const brWrapEl = document.getElementById("branch-tbl-wrap");
+  if (brEmptyEl && brWrapEl) {
+    if (state.branches.length === 0) {
+      brEmptyEl.style.display = "block";
+      brEmptyEl.innerHTML = brMeta.hasWavesTab === false
+        ? `โปรเจกต์ <b>${esc(brMeta.projectId || "")}</b> ไม่ได้เปิดโหมดแบ่งเวฟรายสาขา — สามารถกำหนดโควตารายเวฟที่ตารางด้านบนได้โดยตรง หรือกดปุ่ม <b>+ เพิ่มสาขา</b> ด้านขวาบนหากต้องการเพิ่มรายการสาขาภายหลัง`
+        : `ยังไม่มีรายการสาขาในโปรเจกต์นี้ — กดปุ่ม <b>+ เพิ่มสาขา</b> ด้านขวาบนเพื่อเพิ่มรายการสาขา`;
+      brWrapEl.style.display = "none";
+    } else {
+      brEmptyEl.style.display = "none";
+      brWrapEl.style.display = "";
+    }
+  }
+
   let bHtml = `<thead><tr>
     <th>#</th><th>ชื่อสาขา</th><th>กลุ่มระยะทาง (DDATE)</th><th>รอบเวฟ</th>
-    <th>เวลาปิด DTF</th><th>พยากรณ์ (DO)</th><th>ยอดจริง (DO)</th><th>ผลต่าง</th><th>ลบ</th>
+    <th>เวลาปิด DTF</th><th>พยากรณ์ (${esc(pUom)})</th><th>ยอดจริง (${esc(pUom)})</th><th>ผลต่าง</th><th>ลบ</th>
   </tr></thead><tbody>`;
 
   state.branches.forEach((b, idx) => {
@@ -6889,6 +7014,20 @@ function renderSyncError() {
 function openSyncModal() {
   document.getElementById("inp-gas-url").value = syncCfg.url || "";
   document.getElementById("inp-gas-token").value = syncCfg.token || "";
+  const verEl = document.getElementById("sync-backend-ver");
+  if (verEl && typeof mp !== "undefined") {
+    if (mp.backendVersion) {
+      verEl.textContent = "Apps Script " + mp.backendVersion;
+      verEl.className = "tag-pill " + (mp.backendVersion.includes("v6") ? "ok" : "warn");
+    } else {
+      verEl.textContent = syncCfg.url ? "Apps Script: กดดึงข้อมูลเพื่อตรวจสอบเวอร์ชัน" : "Apps Script: รอเชื่อมต่อ";
+      verEl.className = "tag-pill blue";
+    }
+  }
+  const dbPane = document.getElementById("sm-pane-db");
+  if (dbPane && dbPane.classList.contains("active") && typeof hydrateDbPolicyInputs === "function") {
+    hydrateDbPolicyInputs();
+  }
   document.getElementById("sync-modal").classList.add("open");
   renderSyncError();
 }
@@ -6985,12 +7124,12 @@ async function pullFromSheet() {
     }
     if (typeof mpIngestPullResponse === "function") mpIngestPullResponse(json);
     ensureWaveConfigDefaults(state.simConfig, state.waves);
-    // ถ้าหลังบ้านยังไม่ได้ส่งชีต 9_Wave_Schedule (v4/v5) ให้ปรับยอดรวมเวฟให้ตรงกับ dailyDO ที่ดึงมาจากชีต 2 เสมอ
+    // ถ้าหลังบ้านยังไม่ได้ส่งชีต 8_Wave_Schedule ให้ปรับยอดรวมเวฟให้ตรงกับ dailyDO ที่ดึงมาจากชีต 2 เสมอ
     const pulledWaveSum = state.waves.reduce((s, w) => s + Math.max(0, Number(w.quota) || 0), 0);
     if (!backendWaveV4 && Math.abs(pulledWaveSum - (Number(state.params.dailyDO) || 500)) > 1) {
       fitQuotasToDaily(state.waves, Number(state.params.dailyDO) || 500);
     } else if (backendWaveV4 && pulledWaveSum > 0 && Math.abs(pulledWaveSum - (Number(state.params.dailyDO) || 500)) > 1) {
-      // ถ้ายอดรวมเวฟในชีต 9 ไม่ตรงกับ dailyDO ในชีต 2 ให้ยึด dailyDO จากชีต 2 แล้วเกลี่ยตามสัดส่วนเวฟ
+      // ถ้ายอดรวมเวฟในชีต 8 ไม่ตรงกับ dailyDO ในชีต 2 ให้ยึด dailyDO จากชีต 2 แล้วเกลี่ยตามสัดส่วนเวฟ
       fitQuotasToDaily(state.waves, Number(state.params.dailyDO) || 500);
     }
 
@@ -7075,7 +7214,7 @@ async function pushToSheet(isSilent = false, force = false) {
     state.simConfig.lastSyncedAt = rawTs || "-";
     saveLocalState(false);
     setSyncBadge("connected", "บันทึกล่าสุด " + (timePart || "สำเร็จ"));
-    if (!isSilent) toast(backendWaveV4 ? "บันทึกขึ้น Google Sheets สำเร็จ (สูตรทั้งหมดปลอดภัย)" : "บันทึกสำเร็จ (อัปเดต Apps Script เป็น v5 เพื่อซิงก์ชีต 9_Wave_Schedule)");
+    if (!isSilent) toast(backendWaveV4 ? "บันทึกขึ้น Google Sheets สำเร็จ (สูตรทั้งหมดปลอดภัย)" : "บันทึกสำเร็จ (อัปเดต Apps Script เป็น v6 เพื่อซิงก์ชีต 8_Wave_Schedule)");
   } catch (err) {
     setSyncBadge("error", "บันทึกลง Sheet ล้มเหลว", err.message);
     toast("บันทึกไม่สำเร็จ: " + err.message);
@@ -7093,6 +7232,7 @@ function exportJsonFile() {
 }
 function importJsonFile(ev) {
   const f = ev.target.files[0];
+  ev.target.value = "";
   if (!f) return;
   const rd = new FileReader();
   rd.onload = () => {
@@ -7100,9 +7240,15 @@ function importJsonFile(ev) {
       const obj = JSON.parse(rd.result);
       if (!obj.stations || !obj.params) throw new Error("โครงสร้างไฟล์ไม่ถูกต้อง");
       state = obj;
+      hydrateAsmeDefaults(state.stations);
       hydrateStationTransferDefaults(state.stations);
       state.waves = normalizeWaveList(state.waves);
       ensureWaveConfigDefaults(state.simConfig, state.waves);
+      if (state.projectId && mp.projects.some(p => p.projectId === state.projectId)) {
+        mp.activeProjectId = state.projectId;
+      }
+      state.projectId = mp.activeProjectId;
+      state.projectMeta = mpGetActiveMeta();
       sheetPulled = false;
       lb.nOv = {}; lbMarkManual(false); lb.lastGross = undefined; lb.scrubbing = false; lb.idx = 0; lbStop();
       syncUiControlsFromState();
@@ -7141,7 +7287,7 @@ function worstQueue(qOf) {
   let w = null;
   state.stations.forEach(s => {
     if (!isStationActive(s)) return;
-    const q = qOf(s.id), wip = Number(s.wip) || 0;
+    const q = qOf(s.id), wip = getEffectiveStationWip(s);
     if (!(q > 0.5)) return;
     const ratio = wip > 0 ? q / wip : q / 10;
     if (!w || ratio > w.ratio) w = { id: s.id, q, wip, ratio, over: wip > 0 && q > wip };
@@ -7185,8 +7331,9 @@ function buildBentoCardsHTML(d) {
       </div>
     </div>`;
 
+  const pUom = getPrimaryUom();
   const dlCard = `
-    <div class="bento-card clickable" onclick="switchTab('waves')" title="คลิกเพื่อปรับแผนเวฟ 18 สาขา">
+    <div class="bento-card clickable" onclick="switchTab('waves')" title="คลิกเพื่อปรับแผนเวฟ">
       <div class="bento-top">
         <span class="bento-k">${esc(d.dlLabel)}</span>
         <span class="tag-pill ${d.dlTone}">${esc(d.dlBadge)}</span>
@@ -7200,7 +7347,7 @@ function buildBentoCardsHTML(d) {
       <div class="mini-grid-4">
         <div class="mg-item"><span class="mg-lbl">สถานีเปิด</span><span class="mg-val">${analytics.activeCount} จุด</span></div>
         <div class="mg-item"><span class="mg-lbl">Yield สะสม</span><span class="mg-val green">${(analytics.cumYield * 100).toFixed(1)}%</span></div>
-        <div class="mg-item"><span class="mg-lbl">เป้า/ชม. (B)</span><span class="mg-val blue">${analytics.bWave.toFixed(0)} DO</span></div>
+        <div class="mg-item"><span class="mg-lbl">เป้า/ชม. (B)</span><span class="mg-val blue">${analytics.bWave.toFixed(0)} ${esc(pUom)}</span></div>
         <div class="mg-item"><span class="mg-lbl">รถ Milk Run</span><span class="mg-val">${analytics.mrTotal} คัน</span></div>
       </div>
     </div>`;
@@ -7210,6 +7357,7 @@ function buildBentoCardsHTML(d) {
 
 function getBentoData() {
   const cut = Number(state.params.cutoffMinutes) || 960;
+  const uom = getPrimaryUom();
   const startM = getStartMinutes();
   const targetGross = getManualTotalOverride() || planGrossTotal();
   const stops = state.stations.filter(isStationStopped).map(s => s.id);
@@ -7231,8 +7379,8 @@ function getBentoData() {
       const heroSubTxt = stops.length
         ? ("สถานีหยุดทำงาน — เปิดเป็น ON เพื่อดูเวลาเสร็จจริง")
         : (R.doneAll
-            ? ((R.finishMin > cut ? ("เกินเส้นตาย " + Math.floor(Math.round(R.finishMin - cut) / 60) + ":" + String(Math.round(R.finishMin - cut) % 60).padStart(2, "0") + " ชม. · ") : "") + (left > 0 ? ("ตอน " + fmtMin(cut) + " ค้าง " + left + " DO · ") : "") + "รวม " + fmtHoursDur(R.finishMin - lb.t0))
-            : ("ผ่านไป " + Math.round(snap.finished) + "/" + R.total + " DO ใน " + fmtHoursDur(R.capMin - lb.t0)));
+            ? ((R.finishMin > cut ? ("เกินเส้นตาย " + Math.floor(Math.round(R.finishMin - cut) / 60) + ":" + String(Math.round(R.finishMin - cut) % 60).padStart(2, "0") + " ชม. · ") : "") + (left > 0 ? ("ตอน " + fmtMin(cut) + " ค้าง " + left + " " + uom + " · ") : "") + "รวม " + fmtHoursDur(R.finishMin - lb.t0))
+            : ("ผ่านไป " + Math.round(snap.finished) + "/" + R.total + " " + uom + " ใน " + fmtHoursDur(R.capMin - lb.t0)));
       return {
         heroTone: ok ? "ok" : "bad",
         heroLabel: "ผลจำลอง (เส้นตาย " + fmtMin(cut) + ")",
@@ -7240,15 +7388,15 @@ function getBentoData() {
         heroValue: heroVal,
         heroSub: heroSubTxt,
         progLabel: R.doneAll ? "ผ่านสายครบแล้ว" : "ผ่านสายได้ถึงจุดหยุด",
-        progValue: Math.round(snap.finished) + " / " + R.total + " DO",
-        progSub: "ของดี " + Math.round(R.good) + " DO · เสีย " + Math.round(R.scrap) + " DO",
+        progValue: Math.round(snap.finished) + " / " + R.total + " " + uom,
+        progSub: "ของดี " + Math.round(R.good) + " " + uom + " · เสีย " + Math.round(R.scrap) + " " + uom,
         ringPct: R.total > 0 ? (snap.finished / R.total) * 100 : 0,
         bnLabel: "คอขวดหลักของสาย",
         bnValue: R.bn || bnIdTheo,
         bnSub: stOp(R.bn || bnIdTheo),
         bnUtil: bnUtilTheo,
         dlLabel: "ที่เส้นตาย " + fmtMin(cut),
-        dlBadge: left > 0 ? "ค้าง " + left + " DO" : "ครบ 100%",
+        dlBadge: left > 0 ? "ค้าง " + left + " " + uom : "ครบ 100%",
         dlTone: left > 0 ? "warn" : "ok",
         dlValue: fmtMin(lb.t0) + " – " + fmtSimTime(R.finishMin),
         dlSub: getWavePlanSummaryText()
@@ -7264,8 +7412,8 @@ function getBentoData() {
       heroValue: (w && w.over) ? (w.id + " ล้น WIP (" + Math.round(w.q) + "/" + w.wip + ")") : (w ? ("คิวสูงสุดที่ " + w.id + " (" + Math.round(w.q) + ")") : "ไม่มีงานกองค้าง"),
       heroSub: "ลากแถบเวลาหรือกดเล่นต่อได้ทันที",
       progLabel: "ผ่านสายแล้ว ณ " + fmtSimTime(clock),
-      progValue: Math.round(snap.finished) + " / " + R.total + " DO",
-      progSub: "ค้างอยู่ในสาย " + Math.round(snap.inLine) + " DO",
+      progValue: Math.round(snap.finished) + " / " + R.total + " " + uom,
+      progSub: "ค้างอยู่ในสาย " + Math.round(snap.inLine) + " " + uom,
       ringPct: R.total > 0 ? (snap.finished / R.total) * 100 : 0,
       bnLabel: w ? "จุดที่คิวหนาสุดตอนนี้" : "คอขวดทางทฤษฎี",
       bnValue: w ? (w.id + " · คิว " + Math.round(w.q)) : (bnIdTheo + " · " + Math.round(bnUtilTheo * 100) + "%"),
@@ -7300,7 +7448,7 @@ function getBentoData() {
         heroValue = (onTime ? "คาดเสร็จ " : "ไม่ทัน — คาดเสร็จ ") + fmtSimTime(R0.finishMin);
         heroSub   = onTime
           ? ("ใช้เวลารวม " + fmtHoursDur(R0.finishMin - lb.t0) + " · กดเริ่มจำลองเพื่อดูการไหล")
-          : ("เกินเส้นตาย " + Math.floor(lateMin / 60) + ":" + String(lateMin % 60).padStart(2, "0") + " ชม." + (leftCut > 0 ? (" · ตอน " + fmtMin(cut) + " ค้าง " + leftCut + " DO") : ""));
+          : ("เกินเส้นตาย " + Math.floor(lateMin / 60) + ":" + String(lateMin % 60).padStart(2, "0") + " ชม." + (leftCut > 0 ? (" · ตอน " + fmtMin(cut) + " ค้าง " + leftCut + " " + uom) : ""));
         dlBadge   = onTime ? ("ทันเส้นตาย " + fmtMin(cut)) : ("เกิน " + Math.floor(lateMin / 60) + ":" + String(lateMin % 60).padStart(2, "0") + " ชม.");
         dlTone    = onTime ? "ok" : "bad";
         dlValue   = fmtMin(startM) + " – " + fmtSimTime(R0.finishMin);
@@ -7324,8 +7472,8 @@ function getBentoData() {
       heroValue,
       heroSub,
       progLabel: "งานที่จะปล่อยทั้งหมด",
-      progValue: targetGross + " DO",
-      progSub: "เป้าสำเร็จ " + planNetTotal() + " DO (เผื่อ Yield)",
+      progValue: targetGross + " " + uom,
+      progSub: "เป้าสำเร็จ " + planNetTotal() + " " + uom + " (เผื่อ Yield)",
       ringPct: 0,
       bnLabel: "คอขวดหลักของสาย",
       bnValue: ((R0 && R0.bn) || bnIdTheo) + " (" + Math.round(bnUtilTheo * 100) + "%)",
@@ -7343,7 +7491,7 @@ function getBentoData() {
   const qOf = id => getStationQueueUom(id);
   const w = worstQueue(qOf);
   sim.peak = sim.peak || {};
-  state.stations.forEach(s => { const q = qOf(s.id), wip = Number(s.wip) || 0, r = wip > 0 ? q / wip : q / 10; if (q > 0 && r > (sim.peak[s.id] || 0)) sim.peak[s.id] = r; });
+  state.stations.forEach(s => { const q = qOf(s.id), wip = getEffectiveStationWip(s), r = wip > 0 ? q / wip : q / 10; if (q > 0 && r > (sim.peak[s.id] || 0)) sim.peak[s.id] = r; });
   const doneDO = sim.goodDO + sim.scrapDO;
   const inLineDO = Math.max(0, sim.totalReleasedDO - doneDO);
   if (sim.cutSnap == null && sim.simMin >= cut) sim.cutSnap = Math.round(inLineDO);
@@ -7367,8 +7515,8 @@ function getBentoData() {
     const heroSubTxt = stops.length
       ? ("สถานีหยุดทำงาน — เปิดเป็น ON เพื่อดูเวลาเสร็จจริง")
       : (allDone
-          ? ((fin > cut ? ("เกินเส้นตาย " + Math.floor(Math.round(fin - cut) / 60) + ":" + String(Math.round(fin - cut) % 60).padStart(2, "0") + " ชม. · ") : "") + (left > 0 ? ("ตอน " + fmtMin(cut) + " ค้าง " + left + " DO · ") : "") + "รวม " + fmtHoursDur(fin - s0CC))
-          : ("ผ่านไป " + Math.round(doneDO) + "/" + Math.round(sim.totalReleasedDO) + " DO ใน " + fmtHoursDur(fin - s0CC)));
+          ? ((fin > cut ? ("เกินเส้นตาย " + Math.floor(Math.round(fin - cut) / 60) + ":" + String(Math.round(fin - cut) % 60).padStart(2, "0") + " ชม. · ") : "") + (left > 0 ? ("ตอน " + fmtMin(cut) + " ค้าง " + left + " " + uom + " · ") : "") + "รวม " + fmtHoursDur(fin - s0CC))
+          : ("ผ่านไป " + Math.round(doneDO) + "/" + Math.round(sim.totalReleasedDO) + " " + uom + " ใน " + fmtHoursDur(fin - s0CC)));
     return {
       heroTone: ok ? "ok" : "bad",
       heroLabel: "ผลลัพธ์จำลอง (เส้นตาย " + fmtMin(cut) + ")",
@@ -7376,15 +7524,15 @@ function getBentoData() {
       heroValue: heroVal,
       heroSub: heroSubTxt,
       progLabel: allDone ? "ผ่านสายครบแล้ว" : "ผ่านสายได้ถึงจุดหยุด",
-      progValue: Math.round(doneDO) + " / " + Math.round(sim.totalReleasedDO) + " DO",
-      progSub: "ของดี " + Math.round(sim.goodDO) + " DO · เสีย " + Math.round(sim.scrapDO) + " DO",
+      progValue: Math.round(doneDO) + " / " + Math.round(sim.totalReleasedDO) + " " + uom,
+      progSub: "ของดี " + Math.round(sim.goodDO) + " " + uom + " · เสีย " + Math.round(sim.scrapDO) + " " + uom,
       ringPct: sim.totalReleasedDO > 0 ? (doneDO / sim.totalReleasedDO) * 100 : 100,
       bnLabel: "คอขวดของสายนี้",
       bnValue: (pk || bnIdTheo) + " (" + Math.round(bnUtilTheo * 100) + "%)",
       bnSub: stOp(pk || bnIdTheo),
       bnUtil: Math.max(pr, bnUtilTheo),
       dlLabel: "ที่เส้นตาย " + fmtMin(cut),
-      dlBadge: left > 0 ? "ค้าง " + left + " DO" : "ครบ 100%",
+      dlBadge: left > 0 ? "ค้าง " + left + " " + uom : "ครบ 100%",
       dlTone: left > 0 ? "warn" : "ok",
       dlValue: fmtMin(startM) + " – " + fmtSimTime(fin),
       dlSub: getWavePlanSummaryText()
@@ -7400,8 +7548,8 @@ function getBentoData() {
     heroValue: (w && w.over) ? (w.id + " ล้น WIP (" + Math.round(w.q) + "/" + w.wip + ")") : (w ? ("คิวสูงสุด " + w.id + " (" + Math.round(w.q) + ")") : "สายงานไหลคล่อง"),
     heroSub: (lb.res && lb.res.doneAll ? ("คาดเสร็จ " + fmtSimTime(lb.res.finishMin) + " · ") : "") + "คลิกการ์ดนี้เพื่อโฟกัสจุดคิวสูงสุด",
     progLabel: "ผ่านสายแล้ว",
-    progValue: Math.round(doneDO) + " / " + Math.round(sim.totalReleasedDO) + " DO",
-    progSub: "ค้างอยู่ในสาย " + Math.round(inLineDO) + " DO",
+    progValue: Math.round(doneDO) + " / " + Math.round(sim.totalReleasedDO) + " " + uom,
+    progSub: "ค้างอยู่ในสาย " + Math.round(inLineDO) + " " + uom,
     ringPct: targetGross > 0 ? (doneDO / targetGross) * 100 : 0,
     bnLabel: w ? "คอขวดขณะนี้" : "คอขวดทางทฤษฎี",
     bnValue: w ? (w.id + " · คิว " + Math.round(w.q)) : (bnIdTheo + " (" + Math.round(bnUtilTheo * 100) + "%)"),
@@ -7526,6 +7674,9 @@ function lbSimulate(total) {
 
 function computeSimInputKey(total) {
   const c = state.simConfig || {}, p = state.params || {};
+  const scObj = getActiveScenarioObj();
+  const scSig = scObj ? [scObj.ruleMode, scObj.stationList, scObj.offStations, scObj.stoppedStations, scObj.overrides, scObj.dailyDOOverride].join("|") : "";
+  const pidSig = (typeof mp !== "undefined" && mp && mp.activeProjectId) ? mp.activeProjectId : (state.projectId || "");
   const stSig = state.stations.map(s =>
     `${s.id}:${s.manualOn}:${s.scenTag}:${s.n}:${s.tm}:${s.to}:${s.tp}:${s.yield}:${s.wip}:${s.uom}:${s.transferQty}:${s.transferUom}:${s.flowShare}`
   ).join("|");
@@ -7533,7 +7684,7 @@ function computeSimInputKey(total) {
   const wSig  = (state.waves || []).map(w => `${w.start}-${w.end}:${w.quota}`).join("|");
   const ovSig = JSON.stringify(lb.nOv || {});
   return [
-    state.scenario, total, p.doPerShip, p.palPerDo, p.dcShare, p.cushion, p.cutoffMinutes,
+    pidSig, state.scenario, scSig, total, p.doPerShip, p.palPerDo, p.dcShare, p.cushion, p.cutoffMinutes,
     c.releaseMode, c.transferMode, c.useWipLimit !== false, !!c.stochasticMode,
     c.toPerDo, c.itemPerTo, simSeed, stSig, edSig, wSig, ovSig
   ].join("##");
@@ -7579,9 +7730,10 @@ function lbRender() {
 function lbNudge(id, d) {
   const s = state.stations.find(x => x.id === id);
   if (!s) return;
-  const cur = lb.nOv[id] != null ? lb.nOv[id] : (Number(s.n) || 1);
+  const baseN = getEffectiveStationBaseN(s);
+  const cur = lb.nOv[id] != null ? lb.nOv[id] : baseN;
   const next = Math.max(1, cur + d);
-  if (next === (Number(s.n) || 1)) delete lb.nOv[id];
+  if (next === baseN) delete lb.nOv[id];
   else lb.nOv[id] = next;
   if (!lb.scrubbing && (sim.running || sim.totalReleasedDO > 0)) {
     resetSim();
@@ -9881,8 +10033,9 @@ function v3dOnSimTick() {
     let qRaw = !isAct ? 0 : (scrubSnap
       ? (scrubSnap.q[s.id] || 0)
       : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((acc, j) => acc + (j.qty || 0), 0), sim.avgWaveDO || 100));
-    if (s.id === "ST-09" && v3d.testWip) qRaw = Math.max(qRaw, (Number(s.wip) || 12) + 8);
-    const qInt = Math.round(qRaw), wipLim = Number(s.wip) || 0;
+    const effWip = getEffectiveStationWip(s);
+    if (s.id === "ST-09" && v3d.testWip) qRaw = Math.max(qRaw, (effWip || 12) + 8);
+    const qInt = Math.round(qRaw), wipLim = effWip;
     const isOver = isAct && wipLim > 0 && qRaw > wipLim;
     const isWarn = isAct && !isOver && wipLim > 0 && qRaw >= wipLim * 0.7;
     if (s.id === "ST-09" && (isOver || isStop)) v3d.wipAlert = true;
@@ -10411,7 +10564,7 @@ function v3dDrawMinimap() {
     const isStop = isStationStopped(s);
     const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [] };
     const qRaw = scrubSnap ? (scrubSnap.q[s.id] || 0) : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
-    const wipLim = Number(s.wip) || 0;
+    const wipLim = getEffectiveStationWip(s);
     const over = wipLim > 0 && qRaw > wipLim, warn = !over && wipLim > 0 && qRaw >= wipLim * 0.7;
     ctx.fillStyle = (isStop || over) ? "#ed0100" : (warn ? "#f06421" : "#35c27a");
     ctx.beginPath(); ctx.arc(mx(sm.pos.x), mz(sm.pos.z), (isStop || over) ? (blink ? 3.8 : 2.6) : 2.2, 0, Math.PI * 2); ctx.fill();
@@ -10772,8 +10925,10 @@ function v3dRenderInspector() {
       const scrubSnap = (lb.scrubbing && lb.res && lb.res.snaps) ? lb.res.snaps[lb.idx] : null;
       const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [] };
       let qRaw = scrubSnap ? (scrubSnap.q[s.id] || 0) : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
-      if (s.id === "ST-09" && v3d.testWip) qRaw = Math.max(qRaw, (Number(s.wip) || 12) + 8);
-      const wip = Number(s.wip) || 0, curN = (lb.nOv && lb.nOv[s.id] != null) ? lb.nOv[s.id] : (Number(s.n) || 1);
+      const wip = getEffectiveStationWip(s);
+      if (s.id === "ST-09" && v3d.testWip) qRaw = Math.max(qRaw, (wip || 12) + 8);
+      const curN = getEffectiveStationN(s, true);
+      const effY3d = getEffectiveStationYield(s);
       const swCls = s.manualOn === "ใช้งาน" ? "on" : (s.manualOn === "หยุด" ? "stop" : "off");
       const swTxt = s.manualOn === "ใช้งาน" ? "ON" : (s.manualOn === "หยุด" ? "STOP" : "OFF");
       topCardHtml = `
@@ -10800,7 +10955,7 @@ function v3dRenderInspector() {
           <div class="v3d-kv-list">
             <div class="v3d-kv"><span>Owner</span><b>${esc(s.accountable || "-")}</b></div>
             <div class="v3d-kv"><span>Operator</span><b>${esc(s.operator || "-")}</b></div>
-            <div class="v3d-kv"><span>Yield</span><b>${s.yield ? (s.yield * 100).toFixed(1) + "%" : "100%"}</b></div>
+            <div class="v3d-kv"><span>Yield</span><b>${effY3d !== null ? (effY3d * 100).toFixed(1) + "%" : "100%"}</b></div>
           </div>
           <div class="v3d-sc-acts">
             <button class="btn btn-light btn-sm" onclick="openStationDrawer('${s.id}')">Edit</button>
@@ -10834,8 +10989,8 @@ function v3dRenderInspector() {
   const ranked = state.stations.filter(isStationActive).map(s => {
     const ns = sim.nodeStats[s.id] || { inQty: 0, readyQ: [] };
     let qRaw = scrubSnap ? (scrubSnap.q[s.id] || 0) : doToUom(s.uom, (ns.inQty || 0) + (ns.readyQ || []).reduce((a, j) => a + (j.qty || 0), 0), sim.avgWaveDO || 100);
-    if (s.id === "ST-09" && v3d.testWip) qRaw = Math.max(qRaw, (Number(s.wip) || 12) + 8);
-    const wip = Number(s.wip) || 0, util = (analytics.stations[s.id] && analytics.stations[s.id].util) || 0;
+    const wip = getEffectiveStationWip(s), util = (analytics.stations[s.id] && analytics.stations[s.id].util) || 0;
+    if (s.id === "ST-09" && v3d.testWip) qRaw = Math.max(qRaw, (wip || 12) + 8);
     const isStop = isStationStopped(s), over = wip > 0 && qRaw > wip, warn = !over && wip > 0 && qRaw >= wip * 0.7;
     return { s, qRaw, wip, util, isStop, over, warn, score: isStop ? 999 : (wip > 0 ? qRaw / wip : util) };
   }).sort((a, b) => b.score - a.score).slice(0, 5);
@@ -10909,7 +11064,7 @@ function v3dCancelMode() {
   document.querySelectorAll(".v3d-bitem[data-kind]").forEach(b => b.classList.remove("active"));
 }
 function v3dSpawnStationAt(kind, x, z) {
-  if (state.stations.length >= 25) { toast("ครบจำนวนสูงสุด 25 สถานีแล้ว"); return; }
+  if (state.stations.length >= 60) { toast("ครบจำนวนสูงสุด 60 สถานีต่อโปรเจกต์แล้ว"); return; }
   const newId = getNextAvailableStationId();
   const km = V3D_KIND_META[kind] || V3D_KIND_META.sort;
   const zone = v3dZoneOfXZ(x, z);
@@ -11072,7 +11227,7 @@ function manRefreshLive() {
     hero.innerHTML = `
       <div class="man-live-chip"><small>ทางเลือกที่ใช้งานอยู่</small><b style="font-size:12px;">${esc(scShort)}</b></div>
       <div class="man-live-chip"><small>สถานีคอขวดปัจจุบัน</small><b style="color:${analytics.maxUtil > 1 ? '#FF6B93' : '#5BE37F'}">${esc(analytics.bottleneckId || "-")} (${Math.round((analytics.maxUtil || 0)*100)}%)</b></div>
-      <div class="man-live-chip"><small>Yield สะสม / ยอดปล่อยเข้า</small><b>${(analytics.cumYield*100).toFixed(1)}% · ${planGrossTotal()} DO</b></div>
+      <div class="man-live-chip"><small>Yield สะสม / ยอดปล่อยเข้า</small><b>${(analytics.cumYield*100).toFixed(1)}% · ${planGrossTotal()} ${esc(getPrimaryUom())}</b></div>
       <div class="man-live-chip"><small>คาดการณ์แล้วเสร็จ (เส้นตาย ${fmtMin(state.params.cutoffMinutes || 960)})</small><b>${esc(finStr)}</b></div>
     `;
   }
@@ -11482,10 +11637,12 @@ function manBnToggleSkip(id) {
 function manApplyBnToCanvas() {
   Object.keys(manState.bnNOv).forEach(id => { lb.nOv[id] = manState.bnNOv[id]; });
   if (manState.bnSkip["ST-11"]) {
-    const sc = "ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)";
-    const sel = document.getElementById("scenario-select");
-    if (sel) sel.value = sc;
-    state.scenario = sc;
+    const toBeObj = (state.scenarios || []).find(x => x && x.name && (x.name.includes("To-Be") || String(x.offStations || "").toUpperCase().includes("ST-11")));
+    if (toBeObj) {
+      const sel = document.getElementById("scenario-select");
+      if (sel) sel.value = toBeObj.name;
+      state.scenario = toBeObj.name;
+    }
   }
   openCanvasWithLb(true);
   renderAll();
@@ -11710,12 +11867,17 @@ function manBnSetDir(k) { manState.bnDir = k; manRenderBnLab(); }
 function manBnSetShow(k) { manState.bnShow = k; manRenderBnLab(); }
 
 function manApplyToBeAndGo() {
-  const sc = "ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)";
+  const toBeObj = (state.scenarios || []).find(x => x && x.name && (x.name.includes("To-Be") || String(x.offStations || "").toUpperCase().includes("ST-11")));
+  if (!toBeObj) {
+    openCanvasWithLb(true);
+    toast("โปรเจกต์ปัจจุบันยังไม่มีทางเลือก To-Be — สร้างเพิ่มได้ที่ปุ่ม 'จัดการทางเลือก'");
+    return;
+  }
   const sel = document.getElementById("scenario-select");
-  if (sel) sel.value = sc;
-  onScenarioChange(sc);
+  if (sel) sel.value = toBeObj.name;
+  onScenarioChange(toBeObj.name);
   openCanvasWithLb(true);
-  toast("สลับเป็นทางเลือก To-Be (ตัด ST-11) บนแผนผัง Line Balance เรียบร้อย");
+  toast("สลับเป็นทางเลือก '" + toBeObj.name + "' บนแผนผัง Line Balance เรียบร้อย");
 }
 
 /* --- Chapter 5: Interactive 4-Pillar Visualizers + ASME & VA X-Ray Studio --- */
@@ -12917,7 +13079,12 @@ async function onProjectSelectChange(pid) {
   }
   hydrateAsmeDefaults(loadedState.stations || []);
   hydrateStationTransferDefaults(loadedState.stations || []);
-  loadedState.waves = normalizeWaveList(loadedState.waves || [{ name: "Wave 1", start: "08:00", end: "09:00", quota: meta.dailyVolume || 200 }]);
+  const fallbackStart = meta.startMinutes || "08:00";
+  const fallbackEnd = fmtMin(parseStartMinutesVal(fallbackStart, 480) + (Number(meta.waveIntervalMin) || 60));
+  const rawWaves = (Array.isArray(loadedState.waves) && loadedState.waves.length)
+    ? loadedState.waves
+    : [{ name: "Wave 1", start: fallbackStart, end: fallbackEnd, quota: meta.dailyVolume || 200 }];
+  loadedState.waves = normalizeWaveList(rawWaves, parseStartMinutesVal(fallbackStart, 480), meta.waveIntervalMin || 60);
   ensureWaveConfigDefaults(loadedState.simConfig || (loadedState.simConfig = {}), loadedState.waves);
   loadedState.projectId = pid;
   loadedState.projectMeta = meta;
@@ -13042,6 +13209,13 @@ async function submitCreateProject() {
     updatedAt: new Date().toISOString().slice(0, 10)
   };
 
+  if (cloneFromProjectId && !mp.projectStates[cloneFromProjectId] && syncCfg.url && mp.backendVersion.includes("v6")) {
+    try {
+      const resSrc = await mpGetAction("getProject", { projectId: cloneFromProjectId });
+      if (resSrc && resSrc.data) mp.projectStates[cloneFromProjectId] = resSrc.data;
+    } catch (_) {}
+  }
+
   let newState;
   if (cloneFromProjectId && mp.projectStates[cloneFromProjectId]) {
     newState = deepClone(mp.projectStates[cloneFromProjectId]);
@@ -13083,8 +13257,17 @@ async function toggleArchiveProject(pid) {
   mpSaveStore();
   renderProjectModalList();
   renderProjectSwitcher();
-  if (syncCfg.url && mp.backendVersion.includes("v6") && nextStatus === "ARCHIVED") {
-    try { await mpPostAction("archiveProject", { projectId: pid }); } catch (_) {}
+  if (syncCfg.url && mp.backendVersion.includes("v6")) {
+    try {
+      if (nextStatus === "ARCHIVED") {
+        await mpPostAction("archiveProject", { projectId: pid });
+      } else {
+        const cached = mp.projectStates[pid] ? deepClone(mp.projectStates[pid]) : { projectId: pid };
+        cached.projectId = pid;
+        cached.projectMeta = Object.assign({}, p, { status: "ACTIVE" });
+        await mpPostAction("saveProject", { projectId: pid, syncMemory: false, payload: cached });
+      }
+    } catch (_) {}
   }
   toast(nextStatus === "ARCHIVED" ? ("เก็บโปรเจกต์ " + pid + " เข้าคลังถาวรแล้ว") : ("กู้คืนโปรเจกต์ " + pid + " แล้ว"));
 }
@@ -13461,7 +13644,7 @@ async function scSaveCurrent(applyNow) {
   }
 }
 
-function scDeleteCurrent() {
+async function scDeleteCurrent() {
   if ((state.scenarios || []).length <= 1) { toast("ต้องมีอย่างน้อย 1 ทางเลือก"); return; }
   const delObj = state.scenarios.find(x => x.id === scEditId);
   state.scenarios = state.scenarios.filter(x => x.id !== scEditId);
@@ -13473,6 +13656,16 @@ function scDeleteCurrent() {
   renderScenarioModalList();
   scLoadEditor(state.scenarios[0]);
   resetAndRefreshSim(true);
+  if (syncCfg.url && mp.backendVersion.includes("v6")) {
+    try {
+      await mpPostAction("saveProject", { projectId: mp.activeProjectId, syncMemory: true, payload: deepClone(state) });
+      toast("ลบทางเลือกและอัปเดตบน Google Sheet เรียบร้อย");
+      return;
+    } catch (err) {
+      toast("ลบในเครื่องแล้ว (ซิงก์ Sheet ไม่สำเร็จ: " + err.message + ")");
+      return;
+    }
+  }
   toast("ลบทางเลือกเรียบร้อย");
 }
 
@@ -13596,12 +13789,28 @@ function renderSnapshotsTable(list) {
 }
 
 async function restoreSnapshotById(snapId) {
+  const applyRestoredState = (restored) => {
+    state = restored;
+    hydrateAsmeDefaults(state.stations || []);
+    hydrateStationTransferDefaults(state.stations || []);
+    if (!state.simConfig) state.simConfig = {};
+    state.waves = normalizeWaveList(state.waves);
+    ensureWaveConfigDefaults(state.simConfig, state.waves);
+    if (state.projectId && mp.projects.some(p => p.projectId === state.projectId)) {
+      mp.activeProjectId = state.projectId;
+    }
+    state.projectId = mp.activeProjectId;
+    state.projectMeta = mpGetActiveMeta();
+    lb.nOv = {}; lbMarkManual(false); lb.lastGross = undefined; lb.scrubbing = false; lb.idx = 0; lbStop();
+    mpPersistActiveState();
+    syncUiControlsFromState();
+    resetAndRefreshSim(false);
+    fitToView();
+  };
   if (snapId.startsWith("SNAP-LOC-")) {
     const loc = (mp.snapshots || []).find(x => x.snapshotId === snapId);
     if (!loc || !loc.stateJson) { toast("ไม่พบข้อมูล Snapshot ในเครื่อง"); return; }
-    state = deepClone(loc.stateJson);
-    syncUiControlsFromState();
-    resetAndRefreshSim(false);
+    applyRestoredState(deepClone(loc.stateJson));
     closeSyncModal();
     toast("กู้คืน Local Snapshot " + snapId + " เรียบร้อย");
     return;
@@ -13611,10 +13820,7 @@ async function restoreSnapshotById(snapId) {
     setSyncBadge("syncing", "กำลังกู้คืน " + snapId + "...");
     const json = await mpPostAction("restoreSnapshot", { snapshotId: snapId });
     if (json && json.data) {
-      state = json.data;
-      hydrateStationTransferDefaults(state.stations || []);
-      syncUiControlsFromState();
-      resetAndRefreshSim(false);
+      applyRestoredState(json.data);
       setSyncBadge("connected", "กู้คืน " + snapId + " สำเร็จ");
       closeSyncModal();
       toast("กู้คืน Snapshot " + snapId + " จาก Database สำเร็จ");
