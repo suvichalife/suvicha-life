@@ -6777,7 +6777,9 @@ function addBranchRow() {
  * 8. GOOGLE SHEETS 2-WAY SYNC (GET Pull + CORS-Safe text/plain POST Push!)
  * ============================================================================ */
 let syncLastError = null; // { text, detail, at } - stays until the next successful sync
+let lastConnectedText = "";
 function setSyncBadge(cls, text, detail) {
+  if (cls === "connected") lastConnectedText = text;
   const pill = document.getElementById("sync-status-btn");
   pill.className = "sync-pill " + cls;
   const txt = document.getElementById("sync-status-text");
@@ -12769,6 +12771,12 @@ async function onProjectSelectChange(pid) {
   renderAll();
   fitToView();
   toast("เปิดโปรเจกต์ " + pid + ": " + meta.projectName);
+
+  // Apps Script เก่า: แสดงสถานะของโปรเจกต์ที่เปิด และต่อ Sheet กลับเมื่อกลับมา PRJ-01
+  if (syncCfg.url && !mp.backendVersion.includes("v6") && !sheetBlockedForProject()) {
+    if (sheetPulled) setSyncBadge("connected", lastConnectedText || "เชื่อมต่อแล้ว");
+    else await pullFromSheet();
+  }
 }
 
 function mpBuildBlankState(meta) {
