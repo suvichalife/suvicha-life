@@ -131,12 +131,12 @@
 
   /* Apple Segmented Nav Tabs */
   .nav-tabs {
-    display: inline-flex; gap: 3px; background: rgba(118, 118, 128, 0.11);
-    padding: 3px; border-radius: 12px; flex-shrink: 0;
+    display: inline-flex; gap: 4px; background: rgba(118, 118, 128, 0.11);
+    padding: 4px; border-radius: 13px; flex-shrink: 0;
   }
   .nav-tab {
     border: none; background: transparent; color: var(--text-muted);
-    padding: 6px 14px; border-radius: 9px; font-size: 12px; font-weight: 700;
+    padding: 8px 26px; min-width: 104px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
     cursor: pointer; font-family: var(--font); transition: all 0.22s var(--spring);
     white-space: nowrap;
   }
@@ -149,9 +149,10 @@
   /* ===== Smooth motion layer (Apple-style): sliding nav pill, tab enter, stagger, press feedback ===== */
   .nav-tabs { position: relative; }
   .nav-tab { position: relative; z-index: 1; }
+  @media (max-width: 1000px) { .nav-tab { padding: 7px 16px; min-width: 0; } }
   #app .nav-tab.active, #app.dark .nav-tab.active { background: transparent; box-shadow: none; }
   .nav-pill {
-    position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; z-index: 0; border-radius: 9px;
+    position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; z-index: 0; border-radius: 10px;
     background: #FFFFFF; box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 0.5px 1px rgba(0,0,0,0.06);
     transition: transform 0.5s var(--apple), width 0.5s var(--apple); pointer-events: none; will-change: transform, width;
   }
@@ -2133,7 +2134,7 @@
       <span class="nav-pill no-anim" id="nav-pill" aria-hidden="true"></span>
       <button class="nav-tab active" data-tab="canvas" onclick="switchTab('canvas')">แผนผังจำลอง</button>
       <button class="nav-tab" data-tab="view3d" onclick="switchTab('view3d')">มุมมอง 3D</button>
-      <button class="nav-tab" data-tab="waves" onclick="switchTab('waves')">แผนเวฟ 18 สาขา</button>
+      <button class="nav-tab" data-tab="waves" onclick="switchTab('waves')">แผนเวฟ</button>
       <button class="nav-tab" data-tab="manual" onclick="switchTab('manual')">คู่มือ PPC</button>
     </nav>
 
