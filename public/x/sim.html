@@ -13136,7 +13136,10 @@ function scDragStart(ev) {
         if (d && c.animate) c.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(0.32,0.72,0,1)" });
       });
     }
-    card.style.transform = `translateY(${y - grabY - card.offsetTop}px)`;
+    // จำกัดการ์ดให้อยู่ภายในกรอบรายการที่มองเห็น
+    const maxTop = box.scrollTop + box.clientHeight - card.offsetHeight;
+    const top = Math.max(box.scrollTop, Math.min(maxTop, y - grabY));
+    card.style.transform = `translateY(${top - card.offsetTop}px)`;
   };
   const end = e => {
     if (e.pointerId !== ev.pointerId) return;
