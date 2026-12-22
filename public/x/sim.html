@@ -2154,7 +2154,9 @@
 
   .mp-list { display: flex; flex-direction: column; gap: 7px; }
   /* ลากเรียงลำดับทางเลือก */
-  #sc-list .mp-card { justify-content: flex-start; gap: 6px; flex: 0 0 auto; }
+  #sc-list { position: relative; }
+  /* transition เฉพาะสีและเงา ถ้าหน่วง transform ด้วย การ์ดที่ลากจะกระตุก */
+  #sc-list .mp-card { justify-content: flex-start; gap: 6px; flex: 0 0 auto; transition: background-color 0.16s, border-color 0.16s, box-shadow 0.16s; }
   .sc-grip { flex: 0 0 auto; width: 28px; align-self: stretch; margin: -4px 0 -4px -6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: grab; touch-action: none; border-radius: 8px; user-select: none; -webkit-user-select: none; }
   .sc-grip i { width: 14px; height: 2px; border-radius: 2px; background: var(--text-muted); }
   .sc-grip:hover { background: rgba(127,127,127,0.14); }
@@ -13113,7 +13115,9 @@ function scDragStart(ev) {
   const card = ev.currentTarget.closest(".mp-card");
   const box = document.getElementById("sc-list");
   if (!card || !box) return;
-  const grabY = ev.clientY - card.getBoundingClientRect().top;
+  // ใช้ตำแหน่งตาม layout (offsetTop) เท่านั้น ไม่ให้ภาพเคลื่อนไหวรบกวนการคำนวณ
+  const pointerInBox = y => y - box.getBoundingClientRect().top + box.scrollTop;
+  const grabY = pointerInBox(ev.clientY) - card.offsetTop;
   const before = [...box.children].map(c => c.dataset.sc).join();
   card.classList.add("sc-dragging");
   const move = e => {
@@ -13121,25 +13125,27 @@ function scDragStart(ev) {
     const r = box.getBoundingClientRect();
     if (e.clientY < r.top + 24) box.scrollTop -= 8;
     else if (e.clientY > r.bottom - 24) box.scrollTop += 8;
+    const y = pointerInBox(e.clientY);
     const others = [...box.children].filter(c => c !== card);
-    const next = others.find(c => { const b = c.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; }) || null;
+    const next = others.find(c => y < c.offsetTop + c.offsetHeight / 2) || null;
     if (card.nextElementSibling !== next) {
-      const tops = new Map(others.map(c => [c, c.getBoundingClientRect().top]));
+      const tops = new Map(others.map(c => [c, c.offsetTop]));
       box.insertBefore(card, next);
       if (!prefersReducedMotion()) others.forEach(c => {
-        const d = tops.get(c) - c.getBoundingClientRect().top;
-        if (d && c.animate) c.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(0.32,0.72,0,1)" });
+        const d = tops.get(c) - c.offsetTop;
+        if (d && c.animate) c.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(0.32,0.72,0,1)" });
       });
     }
-    card.style.transform = "";
-    card.style.transform = `translateY(${e.clientY - grabY - card.getBoundingClientRect().top}px)`;
+    card.style.transform = `translateY(${y - grabY - card.offsetTop}px)`;
   };
   const end = e => {
     if (e.pointerId !== ev.pointerId) return;
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", end);
     window.removeEventListener("pointercancel", end);
+    const from = card.style.transform;
     card.style.transform = "";
+    if (from && card.animate && !prefersReducedMotion()) card.animate([{ transform: from }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(0.32,0.72,0,1)" });
     card.classList.remove("sc-dragging");
     const ids = [...box.children].map(c => c.dataset.sc);
     if (ids.join() === before) return;
