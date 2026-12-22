@@ -1292,7 +1292,7 @@
     padding: 10px 12px 6px; margin-bottom: 11px; overflow: hidden;
   }
   .bn-pipe-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
-  .bn-pipe-svg { width: 100%; height: 104px; display: block; }
+  .bn-pipe-svg { width: 100%; height: 120px; display: block; }
 
   .bn-yam-row {
     display: grid; grid-template-columns: 158px 1fr 122px 64px; gap: 9px;
@@ -2829,7 +2829,7 @@
                   <span>แผนภาพคอขวดตามเส้นทางการไหล (ขนาดท่อแคบลงตามอัตราโหลดงานจริง)</span>
                   <span id="man-bn-pipe-note" style="color:var(--bt-blue);">ความเร็วการไหล: -</span>
                 </div>
-                <svg id="man-bn-pipe-svg" class="bn-pipe-svg" viewBox="0 0 760 104" preserveAspectRatio="xMidYMid meet"></svg>
+                <svg id="man-bn-pipe-svg" class="bn-pipe-svg" viewBox="0 0 760 120" preserveAspectRatio="xMidYMid meet"></svg>
               </div>
 
               <!-- Interactive Yamazumi Board (Direct +/- N & Bypass per Station) -->
@@ -10908,6 +10908,7 @@ function manInitDbrDrag() {
   window.addEventListener("pointercancel", end);
 }
 /* reset every slider of one formula lab back to its starting value */
+window.addEventListener("resize", () => { if (typeof activeTab === "function" && activeTab() === "manual" && document.getElementById("man-bn-bars")) { clearTimeout(window.__bnRz); window.__bnRz = setTimeout(manRenderBnLab, 150); } });
 function manLabReset(key) {
   const pane = document.getElementById("man-lab-" + key);
   if (!pane) return;
@@ -11063,28 +11064,32 @@ function manRenderBnLab() {
     // show EVERY active station along the flow (bypassed ones appear as an open, greyed section)
     const pipeNodes = items.slice();
     const Np = Math.max(1, pipeNodes.length);
-    const segW = 720 / Np;
-    const midY = 50;
+    // fill the whole card width (no white side margins): viewBox follows the real pixel width
+    const W = Math.max(520, Math.round(svgEl.getBoundingClientRect().width) || 760), H = 120;
+    svgEl.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svgEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    const segW = (W - 12) / Np;
+    const midY = 60;
     let topPts = [], botPts = [], labelsSvg = "";
     pipeNodes.forEach((it, idx) => {
-      const cx = 20 + segW * (idx + 0.5);
+      const cx = 6 + segW * (idx + 0.5);
       // Narrower radius when utilization is high (visual fluid constriction!)
-      const r = it.skipped ? 28 : Math.max(9, Math.min(28, 30 - Math.min(1.5, it.util) * 14.5));
-      const xL = 20 + segW * idx + 8;
-      const xR = 20 + segW * (idx + 1) - 8;
+      const r = it.skipped ? 32 : Math.max(10, Math.min(32, 34 - Math.min(1.5, it.util) * 16));
+      const xL = 6 + segW * idx + 4;
+      const xR = 6 + segW * (idx + 1) - 4;
       topPts.push([xL, midY - r], [cx, midY - r], [xR, midY - r]);
       botPts.push([xL, midY + r], [cx, midY + r], [xR, midY + r]);
 
       const isBn = it.id === simBnId;
       const col = it.skipped ? "#9A9DA3" : (it.util > 1 ? "#D21244" : (it.util > 0.85 ? "#FF9500" : "#34C759"));
-      const fs = Np > 9 ? 8.6 : (Np > 7 ? 9.6 : 10.5);
+      const fs = Np > 9 ? 9 : (Np > 7 ? 10 : 11);
       const txtCol = dk ? "#F5F5F7" : "#141417";
       const subCol = dk ? "#A1A1AA" : "#63636A";
       labelsSvg += `
         <line x1="${cx.toFixed(1)}" y1="${(midY - r - 3).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(midY + r + 3).toFixed(1)}" stroke="${col}" stroke-width="${isBn ? 2.4 : 1.2}" stroke-dasharray="${isBn ? '' : '3 3'}" opacity="${isBn ? 0.95 : 0.45}"/>
         <circle cx="${cx.toFixed(1)}" cy="${midY}" r="${isBn ? 5.5 : 3.5}" fill="${col}"/>
-        <text x="${cx.toFixed(1)}" y="14" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${isBn ? col : txtCol}">${esc(it.id)}${isBn ? ' *' : ''}</text>
-        <text x="${cx.toFixed(1)}" y="96" text-anchor="middle" font-size="${Np > 9 ? 8.6 : 10}" font-weight="800" fill="${it.util > 1 ? col : subCol}">${it.skipped ? 'ข้าม' : Math.round(it.util * 100) + '%'}</text>
+        <text x="${cx.toFixed(1)}" y="16" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${isBn ? col : txtCol}">${esc(it.id)}${isBn ? ' *' : ''}</text>
+        <text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="${Np > 9 ? 9 : 10.5}" font-weight="800" fill="${it.util > 1 ? col : subCol}">${it.skipped ? 'ข้าม' : Math.round(it.util * 100) + '%'}</text>
       `;
     });
 
@@ -11109,12 +11114,12 @@ function manRenderBnLab() {
         </linearGradient>
       </defs>
       <polygon points="${pipePoly}" fill="url(#bnPipeGrad)" stroke="${strokePipe}" stroke-width="1.8" stroke-linejoin="round"/>
-      <line x1="22" y1="${midY}" x2="738" y2="${midY}" stroke="${strokePipe}" stroke-width="2.5" stroke-dasharray="7 14" opacity="0.65">
+      <line x1="8" y1="${midY}" x2="${W - 8}" y2="${midY}" stroke="${strokePipe}" stroke-width="2.5" stroke-dasharray="7 14" opacity="0.65">
         <animate attributeName="stroke-dashoffset" from="42" to="0" dur="${durSec}s" repeatCount="indefinite"/>
       </line>
       ${[0, 1, 2, 3, 4].map(pi => `
         <circle r="4.2" cy="${midY}" fill="${strokePipe}" opacity="0.9">
-          <animate attributeName="cx" from="24" to="736" dur="${durSec}s" begin="-${(pi * Number(durSec) / 5).toFixed(2)}s" repeatCount="indefinite"/>
+          <animate attributeName="cx" from="10" to="${W - 10}" dur="${durSec}s" begin="-${(pi * Number(durSec) / 5).toFixed(2)}s" repeatCount="indefinite"/>
         </circle>
       `).join("")}
       ${labelsSvg}
