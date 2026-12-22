@@ -1287,6 +1287,14 @@
   .bn-kpi-card .bn-delta.good { color: var(--bt-green); }
   .bn-kpi-card .bn-delta.bad  { color: var(--bt-red); }
 
+  .bn-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 10px; }
+  .bn-f-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .bn-seg { display: inline-flex; flex-wrap: wrap; background: rgba(118,118,128,0.11); padding: 2px; border-radius: 10px; gap: 2px; }
+  .bn-seg button { border: none; background: transparent; padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; color: var(--text-muted); cursor: pointer; font-family: var(--font); transition: all 0.3s var(--apple); }
+  .bn-seg button:hover:not(.active) { color: var(--text); }
+  .bn-seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  #app.dark .bn-seg { background: rgba(255,255,255,0.07); }
+  #app.dark .bn-seg button.active { background: #2C2C35; color: #fff; }
   .bn-pipe-wrap {
     background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
     padding: 10px 12px 6px; margin-bottom: 11px; overflow: hidden;
@@ -11127,8 +11135,29 @@ function manRenderBnLab() {
   }
 
   // 3. Render Interactive Yamazumi Board (Top 8 Stations by Load with direct +/- N & Bypass controls)
-  const ranked = items.slice().sort((a, b) => (b.skipped ? -1 : b.util) - (a.skipped ? -1 : a.util)).slice(0, 8);
-  box.innerHTML = ranked.map(it => {
+  const sortMode = manState.bnSort || "util", showMode = manState.bnShow || "top8";
+  const idKey = id => { const m = /^([A-Z]+)-?(\d+)([A-Z0-9]*)$/.exec(String(id).toUpperCase()); return m ? [m[1], parseInt(m[2], 10), m[3] || ""] : ["ZZZ", 9999, String(id)]; };
+  let ranked = items.slice();
+  if (sortMode === "util") ranked.sort((a, b) => (b.skipped ? -1 : b.util) - (a.skipped ? -1 : a.util));
+  else if (sortMode === "dur") ranked.sort((a, b) => (b.skipped ? -1 : b.dur) - (a.skipped ? -1 : a.dur));
+  else ranked.sort((a, b) => { const x = idKey(a.id), y = idKey(b.id); return x[0].localeCompare(y[0]) || (x[1] - y[1]) || x[2].localeCompare(y[2]); });
+  const totalRows = ranked.length;
+  if (showMode !== "all") ranked = ranked.slice(0, 8);
+  const segBtn = (fn, val, cur, txt) => `<button type="button" class="${cur === val ? 'active' : ''}" onclick="${fn}('${val}')">${txt}</button>`;
+  const filterBar = `<div class="bn-filter">
+      <span class="bn-f-lbl">เรียงตาม</span>
+      <div class="bn-seg" role="group" aria-label="เรียงลำดับสถานี">
+        ${segBtn("manBnSetSort", "util", sortMode, "ภาระงาน % (มาก ไป น้อย)")}
+        ${segBtn("manBnSetSort", "dur", sortMode, "เวลา น./เวฟ (มาก ไป น้อย)")}
+        ${segBtn("manBnSetSort", "id", sortMode, "ลำดับสถานี (ปิดการเรียง)")}
+      </div>
+      <span class="bn-f-lbl">แสดง</span>
+      <div class="bn-seg" role="group" aria-label="จำนวนสถานีที่แสดง">
+        ${segBtn("manBnSetShow", "top8", showMode, "8 แถว")}
+        ${segBtn("manBnSetShow", "all", showMode, "ทั้งหมด (" + totalRows + ")")}
+      </div>
+    </div>`;
+  box.innerHTML = filterBar + ranked.map(it => {
     const pct = Math.round(it.util * 100);
     const barW = it.skipped ? 0 : Math.min(100, (pct / 150) * 100);
     const isBn = !it.skipped && it.id === simBnId;
@@ -11160,6 +11189,9 @@ function manRenderBnLab() {
     <span><a style="color:var(--bt-blue);font-weight:700;cursor:pointer;" onclick="manBnPreset('asis')">คืนค่าเดิมทั้งหมด</a></span>
   </div>`;
 }
+
+function manBnSetSort(k) { manState.bnSort = k; manRenderBnLab(); }
+function manBnSetShow(k) { manState.bnShow = k; manRenderBnLab(); }
 
 function manApplyToBeAndGo() {
   const sc = "ทางเลือก 2: To-Be (ตัดปั้นพาเลทซ้ำ)";
